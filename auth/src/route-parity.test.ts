@@ -90,6 +90,37 @@ test('publishable-key-only discovery and passkey assertion use Identity bearer a
 	expect(fetch).toHaveBeenCalledTimes(2)
 })
 
+test('discovery and start admit the same social providers and omit gated entries', async () => {
+	const additional = [
+		'line',
+		'kakao',
+		'discord',
+		'x',
+		'twitch',
+		'linkedin',
+		'slack',
+		'gitlab',
+		'bitbucket',
+		'spotify',
+	]
+	const social = [...additional, 'wechat', 'telegram'].map((provider) => ({
+		provider,
+		credentials: 'shared',
+	}))
+	const fetch = mock<AuthFetch>(async (url) => {
+		if (url.pathname === '/v1/client/config') return Response.json({ ...config, social })
+		expect(url.pathname).toBe('/v1/client/oauth/gitlab/start')
+		return Response.redirect('https://gitlab.com/oauth/authorize?state=fixture', 303)
+	})
+	const auth = create(fetch, { publishableKey })
+	expect((await (await auth(configRequest())).json()).providers).toEqual(additional)
+	const response = await auth(post({}, 'start/gitlab'))
+	expect(response.status).toBe(200)
+	expect(await response.json()).toEqual({
+		authorize: 'https://gitlab.com/oauth/authorize?state=fixture',
+	})
+})
+
 test('a rejected key or a different tuple is not retried as an anonymous slug', async () => {
 	for (const [body, status] of [
 		[{}, 401],
