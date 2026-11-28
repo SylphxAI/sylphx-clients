@@ -10,7 +10,11 @@ pub struct CreateScaleSetRequest {
     /// The parent to create in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// The scale set to create; only spec and caller-writable metadata are read.
     ///
@@ -21,6 +25,7 @@ pub struct CreateScaleSetRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "scaleSetId"
     )]
     pub scale_set_id: String,
@@ -28,6 +33,7 @@ pub struct CreateScaleSetRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
@@ -40,15 +46,24 @@ pub struct DeleteScaleSetRequest {
     /// The name of the scale set to delete.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// Delete only if the current etag matches.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub etag: String,
     /// Succeed when the Resource does not exist.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "allowMissing"
     )]
     pub allow_missing: bool,
@@ -56,12 +71,17 @@ pub struct DeleteScaleSetRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
     /// Also delete every child Resource; without it a parent with children fails
     /// with FAILED_PRECONDITION.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub force: bool,
 }
 
@@ -72,7 +92,11 @@ pub struct GetRunnerRequest {
     /// The name of the runner to get.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -83,7 +107,11 @@ pub struct GetScaleSetRequest {
     /// The name of the scale set to get.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -94,12 +122,17 @@ pub struct ListRunnersRequest {
     /// The parent to list in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// At most this many; default 50, clamped to 1000.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageSize"
     )]
     pub page_size: i32,
@@ -107,16 +140,22 @@ pub struct ListRunnersRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageToken"
     )]
     pub page_token: String,
     /// AIP-160 filter over labels, filterable fields, and Ready.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub filter: String,
     /// AIP-132 ordering over filterable fields.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "orderBy"
     )]
     pub order_by: String,
@@ -127,12 +166,17 @@ pub struct ListRunnersRequest {
 #[non_exhaustive]
 pub struct ListRunnersResponse {
     /// The page.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub runners: Vec<Runner>,
     /// The token of the next page; empty on the last page.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "nextPageToken"
     )]
     pub next_page_token: String,
@@ -145,12 +189,17 @@ pub struct ListScaleSetsRequest {
     /// The parent to list in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// At most this many; default 50, clamped to 1000.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageSize"
     )]
     pub page_size: i32,
@@ -158,16 +207,22 @@ pub struct ListScaleSetsRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageToken"
     )]
     pub page_token: String,
     /// AIP-160 filter over labels, filterable fields, and Ready.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub filter: String,
     /// AIP-132 ordering over filterable fields.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "orderBy"
     )]
     pub order_by: String,
@@ -178,12 +233,18 @@ pub struct ListScaleSetsRequest {
 #[non_exhaustive]
 pub struct ListScaleSetsResponse {
     /// The page.
-    #[serde(default, skip_serializing_if = "Vec::is_empty", alias = "scaleSets")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "scaleSets"
+    )]
     pub scale_sets: Vec<ScaleSet>,
     /// The token of the next page; empty on the last page.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "nextPageToken"
     )]
     pub next_page_token: String,
@@ -198,12 +259,20 @@ pub struct Runner {
     /// `orgs/{org}/scale_sets/{scale_set}/runners/{runner}`.
     ///
     /// Field behavior: `identifier`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// `rnr_<cell><ulid>`; never reused.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub uid: String,
     /// Resource metadata.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -224,18 +293,27 @@ pub struct Runner {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "runnerClass"
     )]
     pub runner_class: String,
     /// Its Sandboxes lease.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub lease: String,
     /// The repository of its job, `<owner>/<name>`.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub repository: String,
     /// The job on the forge.
     ///
@@ -243,6 +321,7 @@ pub struct Runner {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "jobUri"
     )]
     pub job_uri: String,
@@ -252,6 +331,7 @@ pub struct Runner {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "startTime"
     )]
     pub start_time: String,
@@ -261,6 +341,7 @@ pub struct Runner {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "endTime"
     )]
     pub end_time: String,
@@ -275,12 +356,20 @@ pub struct ScaleSet {
     /// `orgs/{org}/scale_sets/{scale_set}`.
     ///
     /// Field behavior: `identifier`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// `rss_<cell><ulid>`; never reused.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub uid: String,
     /// Resource metadata.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -304,7 +393,11 @@ pub struct ScaleSetSpec {
     /// The Sylphx Runners installation Connection.
     ///
     /// Field behavior: `required`, `immutable`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub connection: String,
     /// The class, `sylphx-<os>-<size>`, for example `sylphx-linux-standard`. It
     /// is the label workflows ask for.
@@ -313,6 +406,7 @@ pub struct ScaleSetSpec {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "runnerClass"
     )]
     pub runner_class: String,
@@ -321,6 +415,7 @@ pub struct ScaleSetSpec {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "runnerGroup"
     )]
     pub runner_group: String,
@@ -328,6 +423,7 @@ pub struct ScaleSetSpec {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "maxRunners"
     )]
     pub max_runners: i32,
@@ -350,12 +446,20 @@ pub struct ScaleSetStatus {
     /// Ready, Reconciling, Stalled.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub conditions: Vec<crate::common::Condition>,
     /// The forge's id of the registered scale set.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub registration: String,
     /// The region whose holder owns the message session.
     ///
@@ -363,6 +467,7 @@ pub struct ScaleSetStatus {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "sessionRegion"
     )]
     pub session_region: String,
@@ -372,6 +477,7 @@ pub struct ScaleSetStatus {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "busyRunners"
     )]
     pub busy_runners: i32,
@@ -381,6 +487,7 @@ pub struct ScaleSetStatus {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "idleRunners"
     )]
     pub idle_runners: i32,
@@ -399,6 +506,7 @@ pub struct UpdateScaleSetRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "updateMask"
     )]
     pub update_mask: String,
@@ -406,6 +514,7 @@ pub struct UpdateScaleSetRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "allowMissing"
     )]
     pub allow_missing: bool,
@@ -413,6 +522,7 @@ pub struct UpdateScaleSetRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,

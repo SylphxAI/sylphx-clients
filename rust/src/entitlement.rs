@@ -13,12 +13,20 @@ pub struct Entitlement {
     /// `orgs/{org}/entitlements/default`.
     ///
     /// Field behavior: `identifier`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// `ent_<cell><ulid>`.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub uid: String,
     /// Resource metadata.
     ///
@@ -44,7 +52,11 @@ pub struct EntitlementSpec {
     /// The plan, for example `plans/pro`.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub plan: String,
     /// The plan version, for example `pro@2026-11-02`.
     ///
@@ -52,6 +64,7 @@ pub struct EntitlementSpec {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "planVersion"
     )]
     pub plan_version: String,
@@ -63,12 +76,20 @@ pub struct EntitlementSpec {
     /// Sylphx for Platforms is enabled (partner sub-orgs).
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub platforms: bool,
     /// Included usage and over-limit behaviour per meter.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub meters: Vec<MeterAllowance>,
     /// Limits on how many Resources of a collection the org may hold.
     ///
@@ -76,18 +97,29 @@ pub struct EntitlementSpec {
     #[serde(
         default,
         skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
         alias = "resourceLimits"
     )]
     pub resource_limits: Vec<ResourceLimit>,
     /// Request rate limits per rate class.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty", alias = "rateLimits")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "rateLimits"
+    )]
     pub rate_limits: Vec<RateLimit>,
     /// Budget-lease policy per hard-spend pool.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty", alias = "leasePools")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "leasePools"
+    )]
     pub lease_pools: Vec<LeasePolicy>,
     /// When Billing computed this decision. The platform enforces it as is for
     /// 24 hours after this time; past that, non-hard-spend checks fail open.
@@ -96,6 +128,7 @@ pub struct EntitlementSpec {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "computeTime"
     )]
     pub compute_time: String,
@@ -113,7 +146,11 @@ pub struct EntitlementSpec {
     /// Caps a partner set on this sub-org, each at most the partner's own.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub overrides: Vec<PartnerOverride>,
 }
 
@@ -134,7 +171,11 @@ pub struct EntitlementStatus {
     /// Ready, Reconciling, Stalled.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub conditions: Vec<crate::common::Condition>,
     /// The Snapshot generation that first carried this decision.
     ///
@@ -155,7 +196,11 @@ pub struct GetEntitlementRequest {
     /// The name of the entitlement to get.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -166,7 +211,11 @@ pub struct LeasePolicy {
     /// The pool: `sandboxes`, `ai`, `runners`, or `notify.sms`.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub pool: String,
     /// The largest lease Billing grants, in nano-USD.
     ///
@@ -195,6 +244,7 @@ pub struct LeasePolicy {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "leaseRequired"
     )]
     pub lease_required: bool,
@@ -207,12 +257,17 @@ pub struct ListEntitlementsRequest {
     /// The org to list in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// At most this many; default 50, clamped to 1000.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageSize"
     )]
     pub page_size: i32,
@@ -220,16 +275,22 @@ pub struct ListEntitlementsRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageToken"
     )]
     pub page_token: String,
     /// AIP-160 filter over labels, filterable spec fields, and Ready.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub filter: String,
     /// AIP-132 ordering over filterable fields.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "orderBy"
     )]
     pub order_by: String,
@@ -240,12 +301,17 @@ pub struct ListEntitlementsRequest {
 #[non_exhaustive]
 pub struct ListEntitlementsResponse {
     /// The page.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub entitlements: Vec<Entitlement>,
     /// The token of the next page; empty on the last page.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "nextPageToken"
     )]
     pub next_page_token: String,
@@ -258,7 +324,11 @@ pub struct MeterAllowance {
     /// The meter id, for example `hosting.vcpu_seconds`.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub meter: String,
     /// Included quantity per billing period, in the meter's base unit.
     ///
@@ -277,7 +347,11 @@ pub struct MeterAllowance {
     /// The included quantity is used up, as of `compute_time`.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub exhausted: bool,
     /// An org-specific price version (enterprise, partner); empty for list price.
     ///
@@ -285,6 +359,7 @@ pub struct MeterAllowance {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "priceVersionOverride"
     )]
     pub price_version_override: String,
@@ -297,7 +372,11 @@ pub struct PartnerOverride {
     /// The meter id.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub meter: String,
     /// The cap, in the meter's base unit per billing period.
     ///
@@ -314,6 +393,7 @@ pub struct PartnerOverride {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "partnerOrg"
     )]
     pub partner_org: String,
@@ -329,6 +409,7 @@ pub struct RateLimit {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "rateClass"
     )]
     pub rate_class: String,
@@ -371,7 +452,11 @@ pub struct ResourceLimit {
     /// The collection, for example `projects`.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub collection: String,
     /// The most Resources allowed; zero means none, -1 means unlimited.
     ///

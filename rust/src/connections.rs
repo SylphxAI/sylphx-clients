@@ -11,7 +11,11 @@ pub struct AdoptConnectionProviderRequest {
     /// Organization owning both the provider and the public SIGN Key target.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// Explicit immutable provider identity.
     ///
@@ -19,6 +23,7 @@ pub struct AdoptConnectionProviderRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "connectionProviderId"
     )]
     pub connection_provider_id: String,
@@ -31,7 +36,11 @@ pub struct AdoptConnectionProviderRequest {
     /// Accountable operator's reason for adopting the existing App.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub reason: String,
 }
 
@@ -55,7 +64,11 @@ pub struct BeginConnectionAuthorizationRequest {
     /// Explicit Connection name. Creates a pending Connection if it does not exist.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// Verified App provider and expected user; must match an existing Connection.
     ///
@@ -63,7 +76,11 @@ pub struct BeginConnectionAuthorizationRequest {
     #[serde(default, skip_serializing_if = "Option::is_none", alias = "githubUser")]
     pub github_user: Option<GitHubUserConfig>,
     /// Required current etag when replacing an existing authorization attempt.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub etag: String,
 }
 
@@ -74,7 +91,11 @@ pub struct BeginConnectionProviderRegistrationRequest {
     /// The organization that will own the provider and custody references.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// Explicit immutable provider identity.
     ///
@@ -82,6 +103,7 @@ pub struct BeginConnectionProviderRegistrationRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "connectionProviderId"
     )]
     pub connection_provider_id: String,
@@ -91,6 +113,7 @@ pub struct BeginConnectionProviderRegistrationRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "signingKey"
     )]
     pub signing_key: String,
@@ -100,6 +123,7 @@ pub struct BeginConnectionProviderRegistrationRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "webhookSecret"
     )]
     pub webhook_secret: String,
@@ -119,6 +143,7 @@ pub struct BeginConnectionProviderRegistrationRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "expectedGithubAppSlug"
     )]
     pub expected_github_app_slug: String,
@@ -126,6 +151,7 @@ pub struct BeginConnectionProviderRegistrationRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "githubOrganization"
     )]
     pub github_organization: String,
@@ -136,12 +162,17 @@ pub struct BeginConnectionProviderRegistrationRequest {
 #[non_exhaustive]
 pub struct BeginConnectionProviderRegistrationResponse {
     /// Cryptographic one-use capability; never log or persist client-side.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub state: String,
     /// Actual state-authorized callback, requiring no ordinary Access bearer.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "callbackUrl"
     )]
     pub callback_url: String,
@@ -149,16 +180,22 @@ pub struct BeginConnectionProviderRegistrationResponse {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "registrationUrl"
     )]
     pub registration_url: String,
     /// JSON-encoded normalized intent, for inspecting the requested configuration.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub manifest: String,
     /// State expires ten minutes after begin.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "expireTime"
     )]
     pub expire_time: String,
@@ -171,12 +208,17 @@ pub struct BeginOauth2AuthorizationRequest {
     /// OAuth 2.0 ConnectionProvider resource name.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// Target Connection id to create or reauthorize on callback; server-assigned when empty.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "connectionId"
     )]
     pub connection_id: String,
@@ -184,16 +226,22 @@ pub struct BeginOauth2AuthorizationRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "postAuthorizeRedirectUri"
     )]
     pub post_authorize_redirect_uri: String,
     /// Optional scopes overriding the provider defaults.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub scopes: Vec<String>,
     /// Additional per-request query parameters appended to `authorize_url`.
     #[serde(
         default,
         skip_serializing_if = "std::collections::BTreeMap::is_empty",
+        deserialize_with = "crate::runtime::null_default",
         alias = "extraAuthorizeParams"
     )]
     pub extra_authorize_params: std::collections::BTreeMap<String, String>,
@@ -201,6 +249,7 @@ pub struct BeginOauth2AuthorizationRequest {
     #[serde(
         default,
         skip_serializing_if = "std::collections::BTreeMap::is_empty",
+        deserialize_with = "crate::runtime::null_default",
         alias = "providerMetadata"
     )]
     pub provider_metadata: std::collections::BTreeMap<String, String>,
@@ -208,6 +257,7 @@ pub struct BeginOauth2AuthorizationRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "externalAccountId"
     )]
     pub external_account_id: String,
@@ -221,6 +271,7 @@ pub struct BeginOauth2AuthorizationResponse {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "authorizationUrl"
     )]
     pub authorization_url: String,
@@ -228,6 +279,7 @@ pub struct BeginOauth2AuthorizationResponse {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "callbackUrl"
     )]
     pub callback_url: String,
@@ -235,6 +287,7 @@ pub struct BeginOauth2AuthorizationResponse {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "expireTime"
     )]
     pub expire_time: String,
@@ -247,7 +300,11 @@ pub struct CompleteConnectionAuthorizationRequest {
     /// User Connection being authorized.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// Exact attempt returned by begin; stale attempts never poll the provider.
     ///
@@ -255,6 +312,7 @@ pub struct CompleteConnectionAuthorizationRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "authorizationId"
     )]
     pub authorization_id: String,
@@ -269,12 +327,20 @@ pub struct Connection {
     /// `orgs/{org}/connections/{connection}`.
     ///
     /// Field behavior: `identifier`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// `cnx_<cell><ulid>`.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub uid: String,
     /// Resource metadata.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -301,12 +367,20 @@ pub struct ConnectionProvider {
     /// `orgs/{org}/connection_providers/{connection_provider}`.
     ///
     /// Field behavior: `identifier`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// `cnp_<cell><ulid>`.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub uid: String,
     /// Resource metadata.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -337,6 +411,7 @@ pub struct ConnectionProviderSpec {
     #[serde(
         default,
         skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
         alias = "sharingGrants"
     )]
     pub sharing_grants: Vec<ProviderSharingGrant>,
@@ -362,12 +437,20 @@ pub struct ConnectionProviderStatus {
     /// Ready, Reconciling, Stalled.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub conditions: Vec<crate::common::Condition>,
     /// The provider's plugin kind, for example `github_app` or `oauth2`.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub kind: String,
     /// How many active Connections the provider has.
     ///
@@ -375,6 +458,7 @@ pub struct ConnectionProviderStatus {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "connectionCount"
     )]
     pub connection_count: i32,
@@ -384,6 +468,7 @@ pub struct ConnectionProviderStatus {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "clientSecretConfigured"
     )]
     pub client_secret_configured: bool,
@@ -396,7 +481,11 @@ pub struct ConnectionSpec {
     /// The provider this is an installation of; unset for Web Push.
     ///
     /// Field behavior: `immutable`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub provider: String,
     /// The provider's id of the installation, for example a GitHub App
     /// installation id. Unset for Web Push.
@@ -405,6 +494,7 @@ pub struct ConnectionSpec {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "externalId"
     )]
     pub external_id: String,
@@ -448,7 +538,11 @@ pub struct ConnectionStatus {
     /// Ready, Reconciling, Stalled.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub conditions: Vec<crate::common::Condition>,
     /// The installation's lifecycle state.
     ///
@@ -473,12 +567,20 @@ pub struct ConnectionStatus {
     /// `{"contents": "read"}`.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "std::collections::BTreeMap::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub permissions: std::collections::BTreeMap<String, String>,
     /// The webhook events the installation delivers.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub events: Vec<String>,
     /// When the provider says the installation was created.
     ///
@@ -486,6 +588,7 @@ pub struct ConnectionStatus {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "installTime"
     )]
     pub install_time: String,
@@ -495,6 +598,7 @@ pub struct ConnectionStatus {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "suspendTime"
     )]
     pub suspend_time: String,
@@ -504,6 +608,7 @@ pub struct ConnectionStatus {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "verifyTime"
     )]
     pub verify_time: String,
@@ -531,7 +636,11 @@ pub struct CreateConnectionProviderRequest {
     /// The org to create in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// The connection provider to create; only spec and caller-writable metadata are read.
     ///
@@ -546,6 +655,7 @@ pub struct CreateConnectionProviderRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "connectionProviderId"
     )]
     pub connection_provider_id: String,
@@ -553,6 +663,7 @@ pub struct CreateConnectionProviderRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
@@ -565,7 +676,11 @@ pub struct CreateConnectionRequest {
     /// The org to create in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// The connection to create; only spec and caller-writable metadata are read.
     ///
@@ -577,6 +692,7 @@ pub struct CreateConnectionRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "connectionId"
     )]
     pub connection_id: String,
@@ -584,6 +700,7 @@ pub struct CreateConnectionRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
@@ -596,21 +713,34 @@ pub struct DeleteConnectionProviderRequest {
     /// The name of the connection provider to delete.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// Delete only if the current etag matches.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub etag: String,
     /// Validate without deleting anything.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
     /// Also forget every child Resource; without it a parent with children
     /// fails with INVALID_STATE. This never uninstalls the App at GitHub.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub force: bool,
 }
 
@@ -621,15 +751,24 @@ pub struct DeleteConnectionRequest {
     /// The name of the connection to delete.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// Delete only if the current etag matches.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub etag: String,
     /// Validate without deleting anything.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
@@ -645,13 +784,18 @@ pub struct ExternalAccount {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "externalId"
     )]
     pub external_id: String,
     /// The account's login, for example `SylphxAI`.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub login: String,
     /// Whether the account is a person or an organization.
     ///
@@ -667,7 +811,11 @@ pub struct GetConnectionProviderRequest {
     /// The name of the connection provider to get.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -678,7 +826,11 @@ pub struct GetConnectionRequest {
     /// The name of the connection to get.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -699,12 +851,17 @@ pub struct GitHubAppConfig {
     /// The App's slug, for example `sylphx`.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub slug: String,
     /// The App's OAuth client id.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "clientId"
     )]
     pub client_id: String,
@@ -715,6 +872,7 @@ pub struct GitHubAppConfig {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "signingKey"
     )]
     pub signing_key: String,
@@ -722,6 +880,7 @@ pub struct GitHubAppConfig {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "webhookSecret"
     )]
     pub webhook_secret: String,
@@ -734,17 +893,29 @@ pub struct GitHubAppManifest {
     /// Proposed GitHub display name.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// HTTPS homepage, not an OAuth callback or webhook destination.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub url: String,
     /// Whether other accounts may install the App. This is GitHub's own manifest
     /// key, which clients must read and write verbatim; the JSON, SDK, CLI and
     /// Terraform names therefore stay `public` too.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub public: bool,
     /// GitHub read/write permissions; metadata:read is always included.
     ///
@@ -752,6 +923,7 @@ pub struct GitHubAppManifest {
     #[serde(
         default,
         skip_serializing_if = "std::collections::BTreeMap::is_empty",
+        deserialize_with = "crate::runtime::null_default",
         alias = "defaultPermissions"
     )]
     pub default_permissions: std::collections::BTreeMap<String, String>,
@@ -761,6 +933,7 @@ pub struct GitHubAppManifest {
     #[serde(
         default,
         skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
         alias = "defaultEvents"
     )]
     pub default_events: Vec<String>,
@@ -783,12 +956,20 @@ pub struct GitHubManifestHookAttributes {
     /// org and provider must match this registration's parent and provider id.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub url: String,
     /// Must be true: deliveries verify the generated secret at the receiver.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub active: bool,
 }
 
@@ -802,6 +983,7 @@ pub struct GitHubUserAuthorization {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "authorizationId"
     )]
     pub authorization_id: String,
@@ -811,6 +993,7 @@ pub struct GitHubUserAuthorization {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "userCode"
     )]
     pub user_code: String,
@@ -820,6 +1003,7 @@ pub struct GitHubUserAuthorization {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "verificationUri"
     )]
     pub verification_uri: String,
@@ -829,6 +1013,7 @@ pub struct GitHubUserAuthorization {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "expireTime"
     )]
     pub expire_time: String,
@@ -838,6 +1023,7 @@ pub struct GitHubUserAuthorization {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "nextPollTime"
     )]
     pub next_poll_time: String,
@@ -851,12 +1037,20 @@ pub struct GitHubUserConfig {
     /// App provider whose OAuth client issued the authorization.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub provider: String,
     /// Expected verified GitHub login; never inferred from untrusted input alone.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub login: String,
 }
 
@@ -871,6 +1065,7 @@ pub struct GitLabConfig {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "instanceUrl"
     )]
     pub instance_url: String,
@@ -880,6 +1075,7 @@ pub struct GitLabConfig {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "projectId"
     )]
     pub project_id: String,
@@ -889,6 +1085,7 @@ pub struct GitLabConfig {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "apiTokenVersion"
     )]
     pub api_token_version: String,
@@ -898,6 +1095,7 @@ pub struct GitLabConfig {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "webhookTokenVersion"
     )]
     pub webhook_token_version: String,
@@ -911,10 +1109,18 @@ pub struct ImportOauth2CredentialsRequest {
     /// Connection atomically when absent if `provider` is supplied.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// OAuth 2.0 ConnectionProvider resource name; required when creating a new Connection.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub provider: String,
     /// Write-only refresh token sealed inside Broker custody and never returned.
     ///
@@ -922,6 +1128,7 @@ pub struct ImportOauth2CredentialsRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "refreshToken"
     )]
     pub refresh_token: String,
@@ -931,6 +1138,7 @@ pub struct ImportOauth2CredentialsRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "accessToken"
     )]
     pub access_token: String,
@@ -938,6 +1146,7 @@ pub struct ImportOauth2CredentialsRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "accessTokenExpireTime"
     )]
     pub access_token_expire_time: String,
@@ -945,6 +1154,7 @@ pub struct ImportOauth2CredentialsRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "externalAccountId"
     )]
     pub external_account_id: String,
@@ -952,6 +1162,7 @@ pub struct ImportOauth2CredentialsRequest {
     #[serde(
         default,
         skip_serializing_if = "std::collections::BTreeMap::is_empty",
+        deserialize_with = "crate::runtime::null_default",
         alias = "providerMetadata"
     )]
     pub provider_metadata: std::collections::BTreeMap<String, String>,
@@ -975,12 +1186,17 @@ pub struct ListConnectionProvidersRequest {
     /// The org to list in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// At most this many; default 50, clamped to 1000.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageSize"
     )]
     pub page_size: i32,
@@ -988,16 +1204,22 @@ pub struct ListConnectionProvidersRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageToken"
     )]
     pub page_token: String,
     /// AIP-160 filter over labels and filterable fields.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub filter: String,
     /// AIP-132 ordering over filterable fields.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "orderBy"
     )]
     pub order_by: String,
@@ -1011,6 +1233,7 @@ pub struct ListConnectionProvidersResponse {
     #[serde(
         default,
         skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
         alias = "connectionProviders"
     )]
     pub connection_providers: Vec<ConnectionProvider>,
@@ -1018,6 +1241,7 @@ pub struct ListConnectionProvidersResponse {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "nextPageToken"
     )]
     pub next_page_token: String,
@@ -1030,12 +1254,17 @@ pub struct ListConnectionsRequest {
     /// The org to list in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// At most this many; default 50, clamped to 1000.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageSize"
     )]
     pub page_size: i32,
@@ -1043,16 +1272,22 @@ pub struct ListConnectionsRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageToken"
     )]
     pub page_token: String,
     /// AIP-160 filter over labels and filterable fields.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub filter: String,
     /// AIP-132 ordering over filterable fields.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "orderBy"
     )]
     pub order_by: String,
@@ -1063,12 +1298,17 @@ pub struct ListConnectionsRequest {
 #[non_exhaustive]
 pub struct ListConnectionsResponse {
     /// The page.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub connections: Vec<Connection>,
     /// The token of the next page; empty on the last page.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "nextPageToken"
     )]
     pub next_page_token: String,
@@ -1084,6 +1324,7 @@ pub struct Oauth2Authorization {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "refreshTokenConfigured"
     )]
     pub refresh_token_configured: bool,
@@ -1093,6 +1334,7 @@ pub struct Oauth2Authorization {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "accessTokenExpireTime"
     )]
     pub access_token_expire_time: String,
@@ -1102,6 +1344,7 @@ pub struct Oauth2Authorization {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "lastRefreshTime"
     )]
     pub last_refresh_time: String,
@@ -1111,6 +1354,7 @@ pub struct Oauth2Authorization {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "requiresReauthorization"
     )]
     pub requires_reauthorization: bool,
@@ -1120,6 +1364,7 @@ pub struct Oauth2Authorization {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "refreshError"
     )]
     pub refresh_error: String,
@@ -1144,6 +1389,7 @@ pub struct Oauth2Config {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "authorizeUrl"
     )]
     pub authorize_url: String,
@@ -1153,6 +1399,7 @@ pub struct Oauth2Config {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "tokenUrl"
     )]
     pub token_url: String,
@@ -1160,6 +1407,7 @@ pub struct Oauth2Config {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "refreshUrl"
     )]
     pub refresh_url: String,
@@ -1169,6 +1417,7 @@ pub struct Oauth2Config {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "clientId"
     )]
     pub client_id: String,
@@ -1178,17 +1427,23 @@ pub struct Oauth2Config {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "clientSecret"
     )]
     pub client_secret: String,
     /// Default OAuth scopes requested during authorization.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub scopes: Vec<String>,
     /// Static query parameters appended to `authorize_url`. Reserved keys
     /// (`state`, `redirect_uri`) are rejected.
     #[serde(
         default,
         skip_serializing_if = "std::collections::BTreeMap::is_empty",
+        deserialize_with = "crate::runtime::null_default",
         alias = "extraAuthorizeParams"
     )]
     pub extra_authorize_params: std::collections::BTreeMap<String, String>,
@@ -1197,6 +1452,7 @@ pub struct Oauth2Config {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "redirectUri"
     )]
     pub redirect_uri: String,
@@ -1215,6 +1471,7 @@ pub struct Oauth2Config {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "authorizeCodeParam"
     )]
     pub authorize_code_param: String,
@@ -1223,6 +1480,7 @@ pub struct Oauth2Config {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "tokenCodeParam"
     )]
     pub token_code_param: String,
@@ -1231,6 +1489,7 @@ pub struct Oauth2Config {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "exchangeGrantType"
     )]
     pub exchange_grant_type: String,
@@ -1239,6 +1498,7 @@ pub struct Oauth2Config {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "clientIdParam"
     )]
     pub client_id_param: String,
@@ -1247,6 +1507,7 @@ pub struct Oauth2Config {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "clientSecretParam"
     )]
     pub client_secret_param: String,
@@ -1255,6 +1516,7 @@ pub struct Oauth2Config {
     #[serde(
         default,
         skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
         alias = "callbackMetadataParams"
     )]
     pub callback_metadata_params: Vec<String>,
@@ -1262,6 +1524,7 @@ pub struct Oauth2Config {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "postAuthorizeRedirectUri"
     )]
     pub post_authorize_redirect_uri: String,
@@ -1270,6 +1533,7 @@ pub struct Oauth2Config {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "authorizeClientIdParam"
     )]
     pub authorize_client_id_param: String,
@@ -1283,6 +1547,7 @@ pub struct Oauth2ConnectionConfig {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "externalAccountId"
     )]
     pub external_account_id: String,
@@ -1291,6 +1556,7 @@ pub struct Oauth2ConnectionConfig {
     #[serde(
         default,
         skip_serializing_if = "std::collections::BTreeMap::is_empty",
+        deserialize_with = "crate::runtime::null_default",
         alias = "providerMetadata"
     )]
     pub provider_metadata: std::collections::BTreeMap<String, String>,
@@ -1304,13 +1570,22 @@ pub struct ProviderSharingGrant {
     /// The recipient, `orgs/{org}`; wildcards are not accepted.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub organization: String,
     /// Exact provider installation ids. For GitHub these are canonical positive
     /// decimal installation ids. An empty list grants nothing.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty", alias = "externalIds")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "externalIds"
+    )]
     pub external_ids: Vec<String>,
 }
 
@@ -1322,12 +1597,20 @@ pub struct RoomBotBinding {
     /// Canonical room resource: orgs/{org}/projects/{project}/envs/{env}/rooms/{room}.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub room: String,
     /// Concrete Agent actor in the room: {room}/agents/{agent}.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub actor: String,
     /// Exact Slack workspace (team) ID expected from the Broker's identity check.
     ///
@@ -1335,6 +1618,7 @@ pub struct RoomBotBinding {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "slackTeamId"
     )]
     pub slack_team_id: String,
@@ -1344,6 +1628,7 @@ pub struct RoomBotBinding {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "slackBotId"
     )]
     pub slack_bot_id: String,
@@ -1356,7 +1641,11 @@ pub struct S3SigningConfig {
     /// Exact Access workload principal, in the Connection organization.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub principal: String,
     /// Pinned same-org SecretVersion containing the R2 signing key pair.
     ///
@@ -1364,13 +1653,18 @@ pub struct S3SigningConfig {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "secretVersion"
     )]
     pub secret_version: String,
     /// Canonical R2 HTTPS origin (no path, port, query or fragment).
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub origin: String,
     /// Bucket and an object namespace; slash-terminated, no leading slash.
     ///
@@ -1378,6 +1672,7 @@ pub struct S3SigningConfig {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "objectPrefix"
     )]
     pub object_prefix: String,
@@ -1386,6 +1681,7 @@ pub struct S3SigningConfig {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "allowActorHeadReplacement"
     )]
     pub allow_actor_head_replacement: bool,
@@ -1408,6 +1704,7 @@ pub struct UpdateConnectionProviderRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "updateMask"
     )]
     pub update_mask: String,
@@ -1415,6 +1712,7 @@ pub struct UpdateConnectionProviderRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
@@ -1433,6 +1731,7 @@ pub struct UpdateConnectionRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "updateMask"
     )]
     pub update_mask: String,
@@ -1440,6 +1739,7 @@ pub struct UpdateConnectionRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
@@ -1452,12 +1752,20 @@ pub struct WebPushConfig {
     /// Enabled, generated SIGN/ec_p256_sha256 Key in the Connection organization.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub key: String,
     /// Operator contact, a mailto: or HTTPS URI; used as the JWT subject.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub contact: String,
 }
 

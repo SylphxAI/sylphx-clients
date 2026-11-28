@@ -10,12 +10,20 @@ pub struct BindSubscriptionRequest {
     /// The Events Subscription's resource name.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub subscription: String,
     /// The channel its events are published to, `namespace:name`.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub channel: String,
 }
 
@@ -24,10 +32,18 @@ pub struct BindSubscriptionRequest {
 #[non_exhaustive]
 pub struct BindSubscriptionResponse {
     /// The Subscription bound.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub subscription: String,
     /// The channel it feeds.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub channel: String,
 }
 
@@ -40,12 +56,20 @@ pub struct ChannelGrant {
     /// namespace part.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub pattern: String,
     /// The capabilities granted. At least one.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub capabilities: Vec<Capability>,
 }
 
@@ -56,7 +80,11 @@ pub struct DeleteNamespaceRequest {
     /// The namespace name.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -72,7 +100,11 @@ pub struct GetNamespaceRequest {
     /// The namespace name.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -86,16 +118,28 @@ pub struct IssueTokenRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub kind: Option<TokenKind>,
     /// The end user's id. Required for a connection token.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub user: String,
     /// The channels and capabilities to grant. A channel token takes exactly one
     /// grant whose pattern has no `*`. At most 64 grants.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub grants: Vec<ChannelGrant>,
     /// How long the token lives; 1 minute to 24 hours, default 1 hour.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub ttl: String,
 }
 
@@ -107,12 +151,17 @@ pub struct IssueTokenResponse {
     /// header, never in a URL.
     ///
     /// Field behavior: `sensitive`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub token: String,
     /// When it expires.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "expireTime"
     )]
     pub expire_time: String,
@@ -124,6 +173,7 @@ pub struct IssueTokenResponse {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "connectUri"
     )]
     pub connect_uri: String,
@@ -132,6 +182,7 @@ pub struct IssueTokenResponse {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "refreshTime"
     )]
     pub refresh_time: String,
@@ -144,16 +195,25 @@ pub struct ListMessagesRequest {
     /// The channel, `namespace:name`.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub channel: String,
     /// Return messages after this cursor. Empty starts at the oldest kept
     /// message.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub cursor: String,
     /// At most this many messages; default 100, at most 1,000.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageSize"
     )]
     pub page_size: i32,
@@ -162,6 +222,7 @@ pub struct ListMessagesRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "waitSeconds"
     )]
     pub wait_seconds: i32,
@@ -172,13 +233,18 @@ pub struct ListMessagesRequest {
 #[non_exhaustive]
 pub struct ListMessagesResponse {
     /// The messages, oldest first. Empty when the wait ran out.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub messages: Vec<Message>,
     /// The cursor to pass as `cursor` next. Always set unless the
     /// namespace is ephemeral.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "nextCursor"
     )]
     pub next_cursor: String,
@@ -192,6 +258,7 @@ pub struct ListNamespacesRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageSize"
     )]
     pub page_size: i32,
@@ -199,6 +266,7 @@ pub struct ListNamespacesRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageToken"
     )]
     pub page_token: String,
@@ -209,12 +277,17 @@ pub struct ListNamespacesRequest {
 #[non_exhaustive]
 pub struct ListNamespacesResponse {
     /// The page of namespaces.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub namespaces: Vec<Namespace>,
     /// Empty on the last page.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "nextPageToken"
     )]
     pub next_page_token: String,
@@ -227,12 +300,17 @@ pub struct ListPresenceRequest {
     /// The channel, `namespace:name`.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub channel: String,
     /// At most this many members; default 100, at most 1,000.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageSize"
     )]
     pub page_size: i32,
@@ -240,6 +318,7 @@ pub struct ListPresenceRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageToken"
     )]
     pub page_token: String,
@@ -250,12 +329,17 @@ pub struct ListPresenceRequest {
 #[non_exhaustive]
 pub struct ListPresenceResponse {
     /// The members present.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub members: Vec<Member>,
     /// Empty on the last page.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "nextPageToken"
     )]
     pub next_page_token: String,
@@ -266,12 +350,17 @@ pub struct ListPresenceResponse {
 #[non_exhaustive]
 pub struct Member {
     /// The user id from the token.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub user: String,
     /// The connection id, unique while the connection lives.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "connectionId"
     )]
     pub connection_id: String,
@@ -282,6 +371,7 @@ pub struct Member {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "enterTime"
     )]
     pub enter_time: String,
@@ -292,25 +382,42 @@ pub struct Member {
 #[non_exhaustive]
 pub struct Message {
     /// The channel, `namespace:name`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub channel: String,
     /// The message's cursor: opaque, ordered within the channel, and the value
     /// to resume from. Empty in an ephemeral namespace.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub cursor: String,
     /// The application's event name, for example `move`. 1 to 64 characters.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub event: String,
     /// The JSON payload, at most 64 KiB encoded.
     #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
     pub data: serde_json::Value,
     /// The user id of the publisher; empty when a server published without one.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub publisher: String,
     /// When the service accepted the message.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "publishTime"
     )]
     pub publish_time: String,
@@ -328,19 +435,28 @@ pub struct Namespace {
     /// colon, and never changes.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// How much history channels keep. Default NONE.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub history: Option<HistoryPreset>,
     /// Whether channels track who is present. Default off.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub presence: bool,
     /// Whether a client holding a token with the publish capability may publish.
     /// Default off: only servers publish.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "clientPublish"
     )]
     pub client_publish: bool,
@@ -350,6 +466,7 @@ pub struct Namespace {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "createTime"
     )]
     pub create_time: String,
@@ -359,6 +476,7 @@ pub struct Namespace {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "updateTime"
     )]
     pub update_time: String,
@@ -372,12 +490,20 @@ pub struct PublishRequest {
     /// `a-z A-Z 0-9 - _ . =` and no `*`.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub channel: String,
     /// The application's event name, 1 to 64 characters.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub event: String,
     /// The JSON payload, at most 64 KiB encoded.
     #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
@@ -400,18 +526,27 @@ pub struct PutNamespaceRequest {
     /// The namespace name; see Namespace.name.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// How much history channels keep.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub history: Option<HistoryPreset>,
     /// Whether channels track presence.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub presence: bool,
     /// Whether clients may publish.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "clientPublish"
     )]
     pub client_publish: bool,
@@ -428,20 +563,33 @@ pub struct TokenClaims {
     pub kind: Option<TokenKind>,
     /// The authoritative Access environment id, not a client-supplied value.
     /// Valid only within the organization, project and cell below.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub environment: String,
     /// The end user's id (`sub`). Required for a connection token; it is the
     /// user shown in presence.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub user: String,
     /// The channels the holder may use. A connection token holds the grants of
     /// every channel its connection may touch; a channel token holds exactly one.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub grants: Vec<ChannelGrant>,
     /// When the token was issued.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "issueTime"
     )]
     pub issue_time: String,
@@ -451,6 +599,7 @@ pub struct TokenClaims {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "expireTime"
     )]
     pub expire_time: String,
@@ -458,6 +607,7 @@ pub struct TokenClaims {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "tokenId"
     )]
     pub token_id: String,
@@ -467,17 +617,30 @@ pub struct TokenClaims {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "issuerKeyId"
     )]
     pub issuer_key_id: String,
     /// The authoritative Access organization id of the issuing tenant. Required.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub organization: String,
     /// The authoritative Access project id of the issuing tenant. Required.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub project: String,
     /// The authoritative Access cell id of the issuing tenant. Required.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub cell: String,
 }
 

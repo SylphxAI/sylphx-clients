@@ -10,7 +10,11 @@ pub struct CheckCarrierSmsDeliveryRequest {
     /// Exact SecretVersion used to send; "latest" is not accepted.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// The original attested Notify send's Idempotency-Key.
     ///
@@ -18,6 +22,7 @@ pub struct CheckCarrierSmsDeliveryRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "sendKey"
     )]
     pub send_key: String,
@@ -28,10 +33,18 @@ pub struct CheckCarrierSmsDeliveryRequest {
 #[non_exhaustive]
 pub struct CheckCarrierSmsDeliveryResponse {
     /// The canonical receipt recorded by Broker for this send.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub receipt: String,
     /// One of "pending", "delivered", or "failed".
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub state: String,
 }
 
@@ -42,7 +55,11 @@ pub struct CreateTrustPolicyRequest {
     /// The org to create in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// The trust policy to create; only spec and caller-writable metadata are read.
     ///
@@ -58,6 +75,7 @@ pub struct CreateTrustPolicyRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "trustPolicyId"
     )]
     pub trust_policy_id: String,
@@ -65,6 +83,7 @@ pub struct CreateTrustPolicyRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
@@ -77,15 +96,24 @@ pub struct DeleteTrustPolicyRequest {
     /// The name of the trust policy to delete.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// Delete only if the current etag matches.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub etag: String,
     /// Validate without deleting anything.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
@@ -98,19 +126,35 @@ pub struct ExchangeReadTokenRequest {
     /// The trust policy to exchange under.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// The permissions this call needs, at most the policy's; empty means the
     /// policy's. Every resolved permission must be read-only.
-    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "std::collections::BTreeMap::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub permissions: std::collections::BTreeMap<String, String>,
     /// The one repository this call needs, `owner/name`, one of the policy's;
     /// leave empty for non-repository Connections such as OAuth 2.0.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub repositories: Vec<String>,
     /// How long the credential should live, at most the policy's `max_ttl`.
     /// A GitHub installation token always lives one hour: unset or `3600s`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub ttl: String,
 }
 
@@ -122,7 +166,11 @@ pub struct ExchangeReadTokenResponse {
     /// caller beyond `expire_time`.
     ///
     /// Field behavior: `sensitive`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub token: String,
     /// What `token` is.
     #[serde(
@@ -135,14 +183,23 @@ pub struct ExchangeReadTokenResponse {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "expireTime"
     )]
     pub expire_time: String,
     /// The permissions the credential carries.
-    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "std::collections::BTreeMap::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub permissions: std::collections::BTreeMap<String, String>,
     /// The one repository the credential covers.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub repositories: Vec<String>,
     /// The record of this credential,
     /// `orgs/{org}/trust_policies/{trust_policy}/token_exchanges/{token_exchange}`:
@@ -150,15 +207,24 @@ pub struct ExchangeReadTokenResponse {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "tokenExchange"
     )]
     pub token_exchange: String,
     /// The Connection the credential was issued on, the policy's.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub connection: String,
     /// The provider identity that signed the credential: for GitHub,
     /// `github-apps/{app_id}` of the installation it was minted against.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub issuer: String,
 }
 
@@ -169,19 +235,35 @@ pub struct ExchangeTokenRequest {
     /// The trust policy to exchange under.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// The permissions this call needs, at most the policy's; empty means the
     /// policy's.
-    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "std::collections::BTreeMap::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub permissions: std::collections::BTreeMap<String, String>,
     /// The one repository this call needs, `owner/name`, one of the policy's;
     /// leave empty for non-repository Connections such as OAuth 2.0.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub repositories: Vec<String>,
     /// How long the credential should live, at most the policy's `max_ttl`.
     /// A GitHub installation token always lives one hour: unset or `3600s`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub ttl: String,
 }
 
@@ -193,7 +275,11 @@ pub struct ExchangeTokenResponse {
     /// caller beyond `expire_time`.
     ///
     /// Field behavior: `sensitive`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub token: String,
     /// What `token` is.
     #[serde(
@@ -206,14 +292,23 @@ pub struct ExchangeTokenResponse {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "expireTime"
     )]
     pub expire_time: String,
     /// The permissions the credential carries.
-    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "std::collections::BTreeMap::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub permissions: std::collections::BTreeMap<String, String>,
     /// The one repository the credential covers.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub repositories: Vec<String>,
     /// The record of this credential,
     /// `orgs/{org}/trust_policies/{trust_policy}/token_exchanges/{token_exchange}`:
@@ -221,15 +316,24 @@ pub struct ExchangeTokenResponse {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "tokenExchange"
     )]
     pub token_exchange: String,
     /// The Connection the credential was issued on, the policy's.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub connection: String,
     /// The provider identity that signed the credential: for GitHub,
     /// `github-apps/{app_id}` of the installation it was minted against.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub issuer: String,
 }
 
@@ -240,7 +344,11 @@ pub struct GetMediaExecutionRequest {
     /// Original immutable Broker billing SecretVersion; "latest" is not allowed.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// Original platform-hold execution identity. No supplier ID or URL is accepted.
     ///
@@ -248,6 +356,7 @@ pub struct GetMediaExecutionRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "executionKey"
     )]
     pub execution_key: String,
@@ -268,6 +377,7 @@ pub struct GetMediaExecutionResponse {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "supplierRequestId"
     )]
     pub supplier_request_id: String,
@@ -277,6 +387,7 @@ pub struct GetMediaExecutionResponse {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "holdUid"
     )]
     pub hold_uid: String,
@@ -286,6 +397,7 @@ pub struct GetMediaExecutionResponse {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "skuRevision"
     )]
     pub sku_revision: String,
@@ -305,6 +417,7 @@ pub struct GetMediaExecutionResponse {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "videoUrl"
     )]
     pub video_url: String,
@@ -317,7 +430,11 @@ pub struct GetTokenExchangeRequest {
     /// The name of the record to get.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -328,7 +445,11 @@ pub struct GetTrustPolicyRequest {
     /// The name of the trust policy to get.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -343,6 +464,7 @@ pub struct GitHubActionBudget {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "perMinute"
     )]
     pub per_minute: i32,
@@ -352,6 +474,7 @@ pub struct GitHubActionBudget {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "perHour"
     )]
     pub per_hour: i32,
@@ -362,7 +485,11 @@ pub struct GitHubActionBudget {
 #[non_exhaustive]
 pub struct GitHubPullRequestHead {
     /// Full Git object id returned by GitHub.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub sha: String,
 }
 
@@ -373,12 +500,17 @@ pub struct ListTokenExchangesRequest {
     /// The trust policy to list under.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// At most this many; default 50, clamped to 1000.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageSize"
     )]
     pub page_size: i32,
@@ -386,6 +518,7 @@ pub struct ListTokenExchangesRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageToken"
     )]
     pub page_token: String,
@@ -399,6 +532,7 @@ pub struct ListTokenExchangesResponse {
     #[serde(
         default,
         skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
         alias = "tokenExchanges"
     )]
     pub token_exchanges: Vec<TokenExchange>,
@@ -406,6 +540,7 @@ pub struct ListTokenExchangesResponse {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "nextPageToken"
     )]
     pub next_page_token: String,
@@ -418,12 +553,17 @@ pub struct ListTrustPoliciesRequest {
     /// The org to list in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// At most this many; default 50, clamped to 1000.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageSize"
     )]
     pub page_size: i32,
@@ -431,16 +571,22 @@ pub struct ListTrustPoliciesRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageToken"
     )]
     pub page_token: String,
     /// AIP-160 filter over labels and filterable fields.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub filter: String,
     /// AIP-132 ordering over filterable fields.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "orderBy"
     )]
     pub order_by: String,
@@ -454,6 +600,7 @@ pub struct ListTrustPoliciesResponse {
     #[serde(
         default,
         skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
         alias = "trustPolicies"
     )]
     pub trust_policies: Vec<TrustPolicy>,
@@ -461,6 +608,7 @@ pub struct ListTrustPoliciesResponse {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "nextPageToken"
     )]
     pub next_page_token: String,
@@ -491,33 +639,61 @@ pub struct OpenGitHubPullRequestRequest {
     /// Policy authorizing this action, not an installation-token exchange.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// One exact owner/name from the policy's repository list.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub repository: String,
     /// Existing branch in repository. Cross-fork owner:branch syntax is refused.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub head: String,
     /// Existing target branch in repository.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub base: String,
     /// Pull request title.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub title: String,
     /// Pull request description.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub body: String,
     /// Whether to create a draft.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub draft: bool,
 }
 
@@ -536,6 +712,7 @@ pub struct OpenGitHubPullRequestResponse {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "htmlUrl"
     )]
     pub html_url: String,
@@ -551,12 +728,20 @@ pub struct QuoteMediaExecutionRequest {
     /// Exact SecretVersion for the scoped Broker account; no alias is accepted.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// Exact provider endpoint identifier, not a URL.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub endpoint: String,
     /// Original JSON object containing bounded inline images and parameters.
     /// Supplied as text so duplicate fields cannot be collapsed before validation.
@@ -565,6 +750,7 @@ pub struct QuoteMediaExecutionRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "inputJson"
     )]
     pub input_json: String,
@@ -578,6 +764,7 @@ pub struct QuoteMediaExecutionResponse {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "skuRevision"
     )]
     pub sku_revision: String,
@@ -601,6 +788,7 @@ pub struct QuoteMediaExecutionResponse {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "requestSha256"
     )]
     pub request_sha256: String,
@@ -624,7 +812,11 @@ pub struct RecoverMediaExecutionRequest {
     /// Original immutable Broker billing SecretVersion; "latest" is not allowed.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// Original platform-hold execution identity.
     ///
@@ -632,6 +824,7 @@ pub struct RecoverMediaExecutionRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "executionKey"
     )]
     pub execution_key: String,
@@ -642,7 +835,11 @@ pub struct RecoverMediaExecutionRequest {
 #[non_exhaustive]
 pub struct RecoverMediaExecutionResponse {
     /// Opaque supplier request ID, present only when positively correlated.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub receipt: String,
     /// Money hold UID recorded by the Broker execution fence. This is not
     /// permission to claim, settle, or release the hold.
@@ -651,6 +848,7 @@ pub struct RecoverMediaExecutionResponse {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "holdUid"
     )]
     pub hold_uid: String,
@@ -663,7 +861,11 @@ pub struct RevokeTokenExchangeRequest {
     /// The record of the credential to revoke.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -675,7 +877,11 @@ pub struct SendCarrierSmsRequest {
     /// Exact SecretVersion name; the "latest" alias is not accepted.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// Sending number, in E.164 form.
     ///
@@ -683,6 +889,7 @@ pub struct SendCarrierSmsRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "senderNumber"
     )]
     pub sender_number: String,
@@ -692,13 +899,18 @@ pub struct SendCarrierSmsRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "recipientNumber"
     )]
     pub recipient_number: String,
     /// Text to send, at most 1,600 UTF-8 bytes.
     ///
     /// Field behavior: `required`, `sensitive`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub text: String,
 }
 
@@ -707,7 +919,11 @@ pub struct SendCarrierSmsRequest {
 #[non_exhaustive]
 pub struct SendCarrierSmsResponse {
     /// Opaque carrier-assigned receipt, qualified with the carrier name.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub receipt: String,
 }
 
@@ -718,17 +934,29 @@ pub struct SignS3RequestRequest {
     /// Same-org S3 signing Connection.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// GET or PUT only.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub method: String,
     /// Exact canonical HTTPS origin from the Connection.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub origin: String,
     /// Path-style bucket and key, without the initial slash.
     ///
@@ -736,6 +964,7 @@ pub struct SignS3RequestRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "objectKey"
     )]
     pub object_key: String,
@@ -744,6 +973,7 @@ pub struct SignS3RequestRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "ifNoneMatch"
     )]
     pub if_none_match: String,
@@ -753,6 +983,7 @@ pub struct SignS3RequestRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "payloadSha256"
     )]
     pub payload_sha256: String,
@@ -770,7 +1001,11 @@ pub struct SignS3RequestResponse {
     /// SigV4 Authorization header.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub authorization: String,
     /// x-amz-date wire header in the exact SigV4 signing format.
     ///
@@ -778,6 +1013,7 @@ pub struct SignS3RequestResponse {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "amzDate"
     )]
     pub amz_date: String,
@@ -787,6 +1023,7 @@ pub struct SignS3RequestResponse {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "payloadSha256"
     )]
     pub payload_sha256: String,
@@ -799,15 +1036,27 @@ pub struct SignVapidAssertionRequest {
     /// Exact same-org Web Push Connection.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// HTTPS origin only, without explicit path, userinfo, query or fragment.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub audience: String,
     /// Positive whole seconds; default 43200s, maximum 86400s and policy ceiling.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub ttl: String,
 }
 
@@ -818,18 +1067,27 @@ pub struct SignVapidAssertionResponse {
     /// Complete RFC 8292 Authorization header, returned only on this call.
     ///
     /// Field behavior: `sensitive`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub authorization: String,
     /// Compact ES256 JWT, returned only on this call.
     ///
     /// Field behavior: `sensitive`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub jwt: String,
     /// The raw 65-byte uncompressed P-256 public point. ProtoJSON uses padded
     /// standard base64; decode it to bytes before passing it to PushManager.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "applicationServerKey"
     )]
     pub application_server_key: String,
@@ -837,6 +1095,7 @@ pub struct SignVapidAssertionResponse {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "expireTime"
     )]
     pub expire_time: String,
@@ -849,7 +1108,11 @@ pub struct SubmitMediaExecutionRequest {
     /// The exact recovery SecretVersion bound to the Broker account.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// Original durable platform-hold execution key.
     ///
@@ -857,13 +1120,18 @@ pub struct SubmitMediaExecutionRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "executionKey"
     )]
     pub execution_key: String,
     /// Exact approved supplier endpoint identifier, not a URL.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub endpoint: String,
     /// Original bounded input, encoded as JSON text so duplicates can be refused.
     ///
@@ -871,6 +1139,7 @@ pub struct SubmitMediaExecutionRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "inputJson"
     )]
     pub input_json: String,
@@ -880,6 +1149,7 @@ pub struct SubmitMediaExecutionRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "jobCreateTime"
     )]
     pub job_create_time: String,
@@ -889,6 +1159,7 @@ pub struct SubmitMediaExecutionRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "skuRevision"
     )]
     pub sku_revision: String,
@@ -898,6 +1169,7 @@ pub struct SubmitMediaExecutionRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "requestSha256"
     )]
     pub request_sha256: String,
@@ -908,7 +1180,11 @@ pub struct SubmitMediaExecutionRequest {
 #[non_exhaustive]
 pub struct SubmitMediaExecutionResponse {
     /// Opaque supplier request ID, returned only after durable acknowledgment.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub receipt: String,
     /// Money hold UID recorded by the Broker execution fence. This is not
     /// permission to claim, settle, or release the hold.
@@ -917,6 +1193,7 @@ pub struct SubmitMediaExecutionResponse {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "holdUid"
     )]
     pub hold_uid: String,
@@ -933,12 +1210,20 @@ pub struct TokenExchange {
     /// `orgs/{org}/trust_policies/{trust_policy}/token_exchanges/{token_exchange}`.
     ///
     /// Field behavior: `identifier`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// `tkx_<cell><ulid>`; also the `{token_exchange}` id.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub uid: String,
     /// Resource metadata.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -946,23 +1231,39 @@ pub struct TokenExchange {
     /// The accountable principal, `orgs/{org}/principals/{id}`.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub subject: String,
     /// The Agent the subject's delegated grant acted for; empty when the
     /// subject exchanged for itself.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub actor: String,
     /// The repository an access token covers, `owner/name`; empty for VAPID.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub repository: String,
     /// The permissions the credential carries.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "std::collections::BTreeMap::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub permissions: std::collections::BTreeMap<String, String>,
     /// What the credential is.
     ///
@@ -979,6 +1280,7 @@ pub struct TokenExchange {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "createTime"
     )]
     pub create_time: String,
@@ -988,6 +1290,7 @@ pub struct TokenExchange {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "expireTime"
     )]
     pub expire_time: String,
@@ -998,6 +1301,7 @@ pub struct TokenExchange {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "revokeTime"
     )]
     pub revoke_time: String,
@@ -1008,23 +1312,36 @@ pub struct TokenExchange {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "tokenSha256"
     )]
     pub token_sha256: String,
     /// The Connection the credential was issued on.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub connection: String,
     /// Signing identity: GitHub `github-apps/{app_id}` or a VAPID KeyVersion name.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub issuer: String,
     /// Push-service origin for a VAPID assertion; empty for an access token.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub audience: String,
 }
 
@@ -1037,12 +1354,20 @@ pub struct TrustPolicy {
     /// `orgs/{org}/trust_policies/{trust_policy}`.
     ///
     /// Field behavior: `identifier`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// `tpol_<cell><ulid>`.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub uid: String,
     /// Resource metadata.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -1068,27 +1393,43 @@ pub struct TrustPolicySpec {
     /// Connection in the same org.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub connection: String,
     /// The Access principals allowed to exchange, `orgs/{org}/principals/{id}`
     /// in the policy's org: the caller's own principal, or the accountable
     /// principal of a delegated grant. 1 to 64.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub subjects: Vec<String>,
     /// Empty for a VAPID assertion or generic OAuth 2.0 Connection. Otherwise the
     /// GitHub permission ceiling,
     /// for example `{"contents": "write", "pull_requests": "write"}`.
     /// `administration` is read only; organization permissions are refused.
     /// A policy with `actors` carries at most `contents` and `pull_requests`.
-    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "std::collections::BTreeMap::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub permissions: std::collections::BTreeMap<String, String>,
     /// Empty for a VAPID assertion or generic OAuth 2.0 Connection. Otherwise 1
     /// to 1000 exact `owner/name` entries, no wildcard, each owned by the
     /// Connection's account.
     /// One exchange covers exactly one repository.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub repositories: Vec<String>,
     /// What Broker issues: `access_token` or `vapid_assertion` on the wire.
     ///
@@ -1105,6 +1446,7 @@ pub struct TrustPolicySpec {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "maxTtl"
     )]
     pub max_ttl: String,
@@ -1114,7 +1456,11 @@ pub struct TrustPolicySpec {
     /// only a delegated grant whose actor matches may exchange; a grant with no
     /// actor is refused. When empty, any grant of a subject may exchange,
     /// delegated or not.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub actors: Vec<String>,
     /// Required for GitHub user actions. Zero denies actions; ceilings are 80 per
     /// minute and 500 per hour. This policy budget does not replace GitHub limits.
@@ -1145,7 +1491,11 @@ pub struct TrustPolicyStatus {
     /// `CapabilityMissing`.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub conditions: Vec<crate::common::Condition>,
 }
 
@@ -1166,6 +1516,7 @@ pub struct UpdateTrustPolicyRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "updateMask"
     )]
     pub update_mask: String,
@@ -1173,6 +1524,7 @@ pub struct UpdateTrustPolicyRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
