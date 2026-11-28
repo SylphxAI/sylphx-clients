@@ -353,6 +353,7 @@ async fn prove_first_commit(f: &Fixture) {
 
 async fn prove_runtime_access(f: &Fixture) {
     let mut api = f.session(&f.api).await;
+    denied(&mut api, READY_RECEIPTS).await;
     let table = r#"public."Sample Rows""#;
     api.execute(
         format!(
@@ -499,6 +500,199 @@ async fn prove_reconciliation(f: &Fixture) {
     worker.execute(r#"INSERT INTO public."Sample Rows" VALUES ('left', 'after concurrent'); SELECT id FROM public._sylphx_migrations"#).await.unwrap();
 }
 
+const READY_RECEIPTS: &str = "SELECT id, sha256, finished_at::text, source
+    FROM public._sylphx_migrations WHERE finished_at IS NOT NULL ORDER BY id";
+
+async fn ready_receipts(db: &mut PgConnection) -> Vec<(i64, String, String, String)> {
+    sqlx::query_as(READY_RECEIPTS).fetch_all(db).await.unwrap()
+}
+
+async fn prove_receipt_reader(f: &Fixture) {
+    use sha2::Sha384;
+
+    let target = f.target();
+    let roles = || RuntimeRoles::new([&f.api]).unwrap();
+    let tree = source(Some("CREATE TABLE public.next_payload (id bigint);"))
+        .with_runtime_roles(roles())
+        .with_receipt_reader(ReceiptReader::WithSource);
+    let mut api = f.session(&f.api).await;
+    let mut writer = f.session(&f.writer).await;
+    writer.execute(FIRST).await.unwrap();
+    writer.execute("CREATE TABLE public._sqlx_migrations (version bigint, checksum bytea, success boolean)")
+        .await.unwrap();
+    sqlx::query("INSERT INTO public._sqlx_migrations VALUES (1, $1, true)")
+        .bind(Sha384::digest(FIRST).to_vec())
+        .execute(&mut writer)
+        .await
+        .unwrap();
+    let previous = source(Some("CREATE TABLE public.next_payload (id bigint);"))
+        .with_runtime_roles(roles())
+        .release_plan(&mut writer, &target)
+        .await
+        .unwrap();
+    let plan = tree.release_plan(&mut writer, &target).await.unwrap();
+    assert_ne!(previous.seal, plan.seal);
+    assert!(source(None)
+        .with_receipt_reader(ReceiptReader::WithSource)
+        .release_plan(&mut writer, &target)
+        .await
+        .is_err());
+    assert!(tree.apply(&mut writer).await.is_err());
+    assert!(tree
+        .apply_release(&mut writer, &target, &previous.seal)
+        .await
+        .is_err());
+    // A default write ACL must roll back both the imported ledger and its read grant.
+    drop(writer);
+    let mut writer = f.session(&f.writer).await;
+    writer
+        .execute(
+            format!(
+                "ALTER DEFAULT PRIVILEGES GRANT INSERT ON TABLES TO {}",
+                f.api
+            )
+            .as_str(),
+        )
+        .await
+        .unwrap();
+    assert!(tree
+        .apply_release(&mut writer, &target, &plan.seal)
+        .await
+        .err()
+        .unwrap()
+        .contains("write privileges"));
+    assert!(missing(&mut api, "public._sylphx_migrations").await);
+    drop(writer);
+    let mut writer = f.session(&f.writer).await;
+    writer
+        .execute(
+            format!(
+                "ALTER DEFAULT PRIVILEGES REVOKE INSERT ON TABLES FROM {};
+                            CREATE TABLE public.next_payload (id bigint)",
+                f.api
+            )
+            .as_str(),
+        )
+        .await
+        .unwrap();
+    // Force the pending SQL to fail after import so only the initial commit can supply the grant.
+    assert!(tree
+        .apply_release(&mut writer, &target, &plan.seal)
+        .await
+        .err()
+        .unwrap()
+        .contains("42P07"));
+    let imported = ready_receipts(&mut api).await;
+    assert_eq!(imported.len(), 1);
+    assert_eq!((imported[0].0, imported[0].3.as_str()), (1, "sqlx"));
+    assert_eq!(imported[0].1, tree.files[&1].sha256);
+    drop(writer);
+    let mut writer = f.session(&f.writer).await;
+    writer
+        .execute("DROP TABLE public.next_payload")
+        .await
+        .unwrap();
+    // Effective column DML inherited through a different runtime login still fences apply.
+    f.session("postgres")
+        .await
+        .execute(format!("GRANT {} TO {}", f.worker, f.api).as_str())
+        .await
+        .unwrap();
+    writer
+        .execute(
+            format!(
+                "GRANT UPDATE (id) ON public._sylphx_migrations TO {}",
+                f.worker
+            )
+            .as_str(),
+        )
+        .await
+        .unwrap();
+    let plan = tree.release_plan(&mut writer, &target).await.unwrap();
+    assert!(tree
+        .apply_release(&mut writer, &target, &plan.seal)
+        .await
+        .err()
+        .unwrap()
+        .contains("write privileges"));
+    assert!(missing(&mut api, "public.next_payload").await);
+    writer
+        .execute(
+            format!(
+                "REVOKE UPDATE (id) ON public._sylphx_migrations FROM {}",
+                f.worker
+            )
+            .as_str(),
+        )
+        .await
+        .unwrap();
+    drop(writer);
+    let mut writer = f.session(&f.writer).await;
+    assert!(matches!(
+        tree.apply_release(&mut writer, &target, &plan.seal)
+            .await
+            .unwrap(),
+        Apply::Applied(_)
+    ));
+    let applied = ready_receipts(&mut api).await;
+    assert_eq!(applied.len(), 2);
+    assert_eq!((applied[1].0, applied[1].3.as_str()), (2, "sylphx"));
+    assert_eq!(applied[1].1, tree.files[&2].sha256);
+    denied(&mut f.session(&f.worker).await, READY_RECEIPTS).await;
+    for sql in [
+        "SELECT * FROM public._sylphx_migrations",
+        "SELECT file FROM public._sylphx_migrations",
+        "INSERT INTO public._sylphx_migrations (id) VALUES (9)",
+        "UPDATE public._sylphx_migrations SET id = 9",
+        "DELETE FROM public._sylphx_migrations",
+        "TRUNCATE public._sylphx_migrations",
+        &format!("SET ROLE {}", f.writer),
+    ] {
+        denied(&mut api, sql).await;
+    }
+    writer
+        .execute(
+            "INSERT INTO public._sylphx_migrations (id, file, sha256, source)
+                    VALUES (3, '3_incomplete.sql', repeat('0', 64), 'sylphx')",
+        )
+        .await
+        .unwrap();
+    assert_eq!(ready_receipts(&mut api).await, applied);
+}
+
+async fn prove_basic_receipt_reader(f: &Fixture) {
+    let target = f.target();
+    let tree = || source(None).with_runtime_roles(RuntimeRoles::new([&f.api]).unwrap());
+    let mut writer = f.session(&f.writer).await;
+    let basic = tree().with_receipt_reader(ReceiptReader::Basic);
+    let plan = basic.release_plan(&mut writer, &target).await.unwrap();
+    let wider = tree().with_receipt_reader(ReceiptReader::WithSource);
+    assert!(wider
+        .apply_release(&mut writer, &target, &plan.seal)
+        .await
+        .err()
+        .unwrap()
+        .contains("plan changed"));
+    assert!(missing(&mut writer, "public._sylphx_migrations").await);
+    drop(writer);
+    let mut writer = f.session(&f.writer).await;
+    assert!(matches!(
+        basic
+            .apply_release(&mut writer, &target, &plan.seal)
+            .await
+            .unwrap(),
+        Apply::Applied(_)
+    ));
+    let mut api = f.session(&f.api).await;
+    let row = sqlx::query_as::<_, (i64, String, String)>("SELECT id, sha256, finished_at::text FROM public._sylphx_migrations WHERE finished_at IS NOT NULL")
+        .fetch_one(&mut api).await.unwrap();
+    assert_eq!(
+        (row.0, row.1.as_str()),
+        (1, basic.files[&1].sha256.as_str())
+    );
+    denied(&mut api, "SELECT source FROM public._sylphx_migrations").await;
+}
+
 #[test]
 #[ignore = "requires local disposable PostgreSQL admin URL: SYLPHX_MIGRATE_TEST_DATABASE_URL"]
 fn runtime_role_postgres_proof() {
@@ -512,6 +706,12 @@ fn runtime_role_postgres_proof() {
             prove_first_commit(&f).await;
             prove_runtime_access(&f).await;
             prove_reconciliation(&f).await;
+            f.finish().await;
+            let f = Fixture::new().await;
+            prove_receipt_reader(&f).await;
+            f.finish().await;
+            let f = Fixture::new().await;
+            prove_basic_receipt_reader(&f).await;
             f.finish().await;
         });
 }
