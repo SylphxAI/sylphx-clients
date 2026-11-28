@@ -1485,6 +1485,27 @@ pub struct LeaseEndpoints {
         alias = "e2bSandboxId"
     )]
     pub e2b_sandbox_id: String,
+    /// ConnectLeaseWorker: outbound, bidirectional WebSocket authenticated with
+    /// a WORKER-scoped MintLeaseToken. See LeaseWorkerClientFrame.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "workerUri"
+    )]
+    pub worker_uri: String,
+    /// Controller WebSocket, authenticated with a tenant Access key.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "workerControllerUri"
+    )]
+    pub worker_controller_uri: String,
 }
 
 /// A LeaseEvent is one immutable fact in a lease's life: grant, ready, end,
@@ -4927,6 +4948,8 @@ pub enum TokenScope {
     Cdp,
     /// Computer actions (subject to control).
     Computer,
+    /// Receive work and steering, and publish events over ConnectLeaseWorker.
+    Worker,
     /// A value this SDK version does not know.
     Unknown(String),
 }
@@ -4939,6 +4962,7 @@ impl TokenScope {
             Self::Ports => "ports",
             Self::Cdp => "cdp",
             Self::Computer => "computer",
+            Self::Worker => "worker",
             Self::Unknown(s) => s.as_str(),
         }
     }
@@ -4950,6 +4974,7 @@ impl TokenScope {
             "ports" => Self::Ports,
             "cdp" => Self::Cdp,
             "computer" => Self::Computer,
+            "worker" => Self::Worker,
             other => Self::Unknown(other.to_string()),
         }
     }

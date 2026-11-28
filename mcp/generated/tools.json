@@ -46263,7 +46263,8 @@
                 "guest",
                 "ports",
                 "cdp",
-                "computer"
+                "computer",
+                "worker"
               ],
               "type": "string"
             },

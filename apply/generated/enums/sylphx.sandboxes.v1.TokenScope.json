@@ -21,6 +21,11 @@
       "number": 4,
       "proto_name": "TOKEN_SCOPE_COMPUTER",
       "wire": "computer"
+    },
+    {
+      "number": 5,
+      "proto_name": "TOKEN_SCOPE_WORKER",
+      "wire": "worker"
     }
   ]
 }

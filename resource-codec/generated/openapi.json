@@ -47525,6 +47525,16 @@
             "description": "The guest daemon: the E2B envd protocol (Connect-RPC `process.Process`,\n`filesystem.Filesystem`, HTTP `/files`), routed by the `E2b-Sandbox-Id`\nheader, for streaming exec and PTYs.",
             "readOnly": true,
             "type": "string"
+          },
+          "worker_controller_uri": {
+            "description": "Controller WebSocket, authenticated with a tenant Access key.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "worker_uri": {
+            "description": "ConnectLeaseWorker: outbound, bidirectional WebSocket authenticated with\na WORKER-scoped MintLeaseToken. See LeaseWorkerClientFrame.",
+            "readOnly": true,
+            "type": "string"
           }
         },
         "type": "object"
@@ -49228,7 +49238,8 @@
           "guest",
           "ports",
           "cdp",
-          "computer"
+          "computer",
+          "worker"
         ],
         "type": "string"
       },

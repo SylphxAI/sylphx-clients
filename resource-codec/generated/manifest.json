@@ -5660,6 +5660,12 @@
           "number": 4,
           "proto_name": "TOKEN_SCOPE_COMPUTER",
           "wire": "computer"
+        },
+        {
+          "doc": "Receive work and steering, and publish events over ConnectLeaseWorker.",
+          "number": 5,
+          "proto_name": "TOKEN_SCOPE_WORKER",
+          "wire": "worker"
         }
       ]
     },
@@ -143318,6 +143324,44 @@
           "filterable": false,
           "name": "e2b_sandbox_id",
           "number": 3,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "ConnectLeaseWorker: outbound, bidirectional WebSocket authenticated with\na WORKER-scoped MintLeaseToken. See LeaseWorkerClientFrame.",
+          "filterable": false,
+          "name": "worker_uri",
+          "number": 4,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Controller WebSocket, authenticated with a tenant Access key.",
+          "filterable": false,
+          "name": "worker_controller_uri",
+          "number": 5,
           "oneof": null,
           "optional": false,
           "repeated": false,
