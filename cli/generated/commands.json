@@ -18433,6 +18433,12 @@
                   "flag": "--plan-fingerprint",
                   "summary": "If set on apply, refuse the entire operation if the plan no longer matches.",
                   "type": "string"
+                },
+                {
+                  "field": "add_only",
+                  "flag": "--add-only",
+                  "summary": "Limit observation and writes to the named products. Existing processor objects must match; apply requires the fingerprint from a scoped dry run.",
+                  "type": "json"
                 }
               ],
               "http": "POST /v1/{name=orgs/*/projects/*/envs/*/price_catalogs/*}:sync",

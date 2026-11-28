@@ -244,6 +244,22 @@ export interface Catalog {
 	readonly status?: CatalogStatus
 }
 
+/** Scope for a create-only catalog sync. */
+export interface CatalogAddOnlyScope {
+	/** Nonempty set of distinct product keys from the stored catalog. */
+	productKeys?: string[]
+	/** Atomically publish new web products after all scoped writes verify. */
+	append?: CatalogAppend
+}
+
+/** Append new web products and project their verified prices in one commit. */
+export interface CatalogAppend {
+	/** Exact current catalog meta.etag (or send it with If-Match instead). */
+	catalogEtag?: string
+	/** New products, exactly matching product_keys. Store bindings are not supported. */
+	products?: Product[]
+}
+
 /** CatalogSpec is the caller-writable state of a Catalog. */
 export interface CatalogSpec {
 	/** What an entitlement can grant. */
@@ -2994,6 +3010,11 @@ export interface SyncCatalogRequest {
 	dryRun?: boolean
 	/** If set on apply, refuse the entire operation if the plan no longer matches. */
 	planFingerprint?: string
+	/**
+	 * Limit observation and writes to the named products. Existing processor
+	 * objects must match; apply requires the fingerprint from a scoped dry run.
+	 */
+	addOnly?: CatalogAddOnlyScope
 }
 
 /**
@@ -3637,6 +3658,14 @@ runtime.registerSchemas({
 		['meta', 'meta', 'sylphx.common.v1.ResourceMeta'],
 		['spec', 'spec', 'sylphx.money.v1.CatalogSpec'],
 		['status', 'status', 'sylphx.money.v1.CatalogStatus'],
+	],
+	'sylphx.money.v1.CatalogAddOnlyScope': [
+		['productKeys', 'product_keys'],
+		['append', 'append', 'sylphx.money.v1.CatalogAppend'],
+	],
+	'sylphx.money.v1.CatalogAppend': [
+		['catalogEtag', 'catalog_etag'],
+		['products', 'products', 'sylphx.money.v1.Product'],
 	],
 	'sylphx.money.v1.CatalogSpec': [
 		['features', 'features', 'sylphx.money.v1.Feature'],
@@ -4398,6 +4427,7 @@ runtime.registerSchemas({
 	'sylphx.money.v1.SyncCatalogRequest': [
 		['dryRun', 'dry_run'],
 		['planFingerprint', 'plan_fingerprint'],
+		['addOnly', 'add_only', 'sylphx.money.v1.CatalogAddOnlyScope'],
 	],
 	'sylphx.money.v1.TaxThresholdStatus': [
 		['meta', 'meta', 'sylphx.common.v1.ResourceMeta'],
@@ -5183,7 +5213,7 @@ export class PriceCatalogsCollection {
 	 *
 	 * `POST /v1/{name=orgs/*\/projects/*\/envs/*\/price_catalogs/*}:sync` · permission `billing:write` · effect `write`
 	 *
-	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_STATE`, `UNAVAILABLE`.
+	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `ETAG_MISMATCH`, `INVALID_STATE`, `UNAVAILABLE`.
 	 */
 	async sync(request: SyncCatalogRequest): Promise<Catalog> {
 		return this.client.call<Catalog>({

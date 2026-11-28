@@ -760,6 +760,48 @@ pub struct Catalog {
     pub status: Option<CatalogStatus>,
 }
 
+/// Scope for a create-only catalog sync.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct CatalogAddOnlyScope {
+    /// Nonempty set of distinct product keys from the stored catalog.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "productKeys"
+    )]
+    pub product_keys: Vec<String>,
+    /// Atomically publish new web products after all scoped writes verify.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub append: Option<CatalogAppend>,
+}
+
+/// Append new web products and project their verified prices in one commit.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct CatalogAppend {
+    /// Exact current catalog meta.etag (or send it with If-Match instead).
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "catalogEtag"
+    )]
+    pub catalog_etag: String,
+    /// New products, exactly matching product_keys. Store bindings are not supported.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub products: Vec<Product>,
+}
+
 /// CatalogSpec is the caller-writable state of a Catalog.
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]
@@ -8338,6 +8380,10 @@ pub struct SyncCatalogRequest {
         alias = "planFingerprint"
     )]
     pub plan_fingerprint: String,
+    /// Limit observation and writes to the named products. Existing processor
+    /// objects must match; apply requires the fingerprint from a scoped dry run.
+    #[serde(default, skip_serializing_if = "Option::is_none", alias = "addOnly")]
+    pub add_only: Option<CatalogAddOnlyScope>,
 }
 
 /// A Tax Threshold Status is where the environment's consumer (B2C) paid
@@ -11167,7 +11213,7 @@ impl<'a, T: crate::runtime::Transport> PriceCatalogsCollection<'a, T> {
     ///
     /// `POST /v1/{name=orgs/*/projects/*/envs/*/price_catalogs/*}:sync` · permission `billing:write` · effect `write`
     ///
-    /// Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_STATE`, `UNAVAILABLE`.
+    /// Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `ETAG_MISMATCH`, `INVALID_STATE`, `UNAVAILABLE`.
     pub async fn sync(
         &self,
         request: SyncCatalogRequest,
