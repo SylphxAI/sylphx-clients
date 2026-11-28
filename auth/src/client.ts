@@ -4,6 +4,16 @@ export const providers = {
 	apple: ['Apple', 'https://appleid.apple.com/auth/authorize'],
 	facebook: ['Facebook', 'https://www.facebook.com/v25.0/dialog/oauth'],
 	microsoft: ['Microsoft', 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize'],
+	line: ['LINE', 'https://access.line.me/oauth2/v2.1/authorize'],
+	kakao: ['Kakao', 'https://kauth.kakao.com/oauth/authorize'],
+	discord: ['Discord', 'https://discord.com/oauth2/authorize'],
+	x: ['X', 'https://x.com/i/oauth2/authorize'],
+	twitch: ['Twitch', 'https://id.twitch.tv/oauth2/authorize'],
+	linkedin: ['LinkedIn', 'https://www.linkedin.com/oauth/v2/authorization'],
+	slack: ['Slack', 'https://slack.com/openid/connect/authorize'],
+	gitlab: ['GitLab', 'https://gitlab.com/oauth/authorize'],
+	bitbucket: ['Bitbucket', 'https://bitbucket.org/site/oauth2/authorize'],
+	spotify: ['Spotify', 'https://accounts.spotify.com/authorize'],
 } as const
 
 export type Provider = keyof typeof providers
