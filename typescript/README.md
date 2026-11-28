@@ -146,11 +146,17 @@ explicit opt-out. Consent Mode updates a tag already loaded on the page; it
 does not unload it, clear cookies set by third parties, or guarantee zero
 network requests after withdrawal.
 
-On the server, import `bindCheckoutAttribution` directly. Pass the original
-browser request's `headers` plus `privacy: { region, storedChoice }` from your trusted
-region and persisted-choice sources. Omitting a choice is distinct from
-opting out. Use a single writer and await the binding before redirecting to
-payment; do not retry an old consent snapshot after it changes.
+Pass `meta_capi: 'granted'` or `'denied'` in the browser binding options to
+forward the site's explicit Meta Conversions API choice. On the server, import
+`bindCheckoutAttribution` directly and pass the original browser request's
+`headers` plus `privacy: { region, storedChoice, meta_capi }` from trusted
+region and persisted-choice sources. Omit `meta_capi` when there is no
+separate destination choice. For withdrawal, send `'denied'`, not omission.
+A Meta grant cannot override denied ad consent, and a checkout with an
+acknowledged Meta denial stays denied on retries. GPC is forwarded and
+always denies ads and Meta CAPI. Use a single writer and await the binding
+before redirecting to payment; do not retry an old consent snapshot after
+it changes.
 
 The Events endpoint preserves existing attribution fields on sparse upserts.
 Denied requests send checkout identity and the denied consent flags only, so

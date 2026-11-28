@@ -4,12 +4,13 @@ export type ConsentChoice = 'granted' | 'denied'
 /** Explicit user choice; the wire flags themselves remain binary. */
 export type SignalConsentChoice = ConsentChoice | 'analytics_only'
 
-/** The four Consent Mode v2 flags, also used verbatim by the Events API. */
+/** The four Consent Mode v2 flags plus optional destination-specific Events consent. */
 export interface SignalConsent {
 	readonly analytics_storage: ConsentChoice
 	readonly ad_storage: ConsentChoice
 	readonly ad_user_data: ConsentChoice
 	readonly ad_personalization: ConsentChoice
+	readonly meta_capi?: ConsentChoice
 }
 
 export interface SignalPrivacy {
@@ -17,6 +18,8 @@ export interface SignalPrivacy {
 	region?: string
 	/** The user's explicit choice, not a boolean inferred from banner visibility. */
 	storedChoice?: SignalConsentChoice
+	/** Explicit Meta CAPI choice. A regional default never supplies it. */
+	meta_capi?: ConsentChoice
 	/** An additional opt-out signal, e.g. received from the server. */
 	gpc?: boolean
 }
@@ -41,12 +44,11 @@ export function normalizeRegion(value: string | undefined): string | undefined {
 }
 
 export function hasGpc(privacy: SignalPrivacy, headers?: Headers): boolean {
+	const header = headers?.get('Sec-GPC')
 	return (
 		privacy.gpc === true ||
-		headers
-			?.get('Sec-GPC')
-			?.split(',')
-			.some((value) => value.trim() === '1') === true ||
+		// Match Events: a present header other than an exact "0" opts out.
+		(header != null && header !== '0') ||
 		(typeof navigator !== 'undefined' &&
 			(navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl === true)
 	)
@@ -57,18 +59,37 @@ export function resolveEffectiveConsent(
 	privacy: SignalPrivacy = {},
 	headers?: Headers,
 ): SignalConsent {
+	return resolveSignalPrivacy(privacy, headers).consent
+}
+
+/** Resolve consent and the GPC bit from the same snapshot for checkout. */
+export function resolveSignalPrivacy(
+	privacy: SignalPrivacy = {},
+	headers?: Headers,
+): { consent: SignalConsent; gpc: boolean } {
 	const region = normalizeRegion(privacy.region)
 	const gpc = hasGpc(privacy, headers)
+	const { meta_capi, storedChoice } = privacy
 	const granted =
 		!gpc &&
-		(privacy.storedChoice === 'granted' ||
-			(privacy.storedChoice === undefined && region !== undefined && !optIn.has(region)))
+		(storedChoice === 'granted' ||
+			(storedChoice === undefined && region !== undefined && !optIn.has(region)))
 	const storage = granted ? 'granted' : 'denied'
+	let metaConsent: ConsentChoice | undefined
+	if (meta_capi === 'granted' && granted) metaConsent = 'granted'
+	// Missing opt-in is not a refusal. Do not persist a denial just because opt-in is pending.
+	else if (meta_capi !== undefined && (meta_capi !== 'granted' || gpc || storedChoice !== undefined)) {
+		metaConsent = 'denied'
+	}
 	return {
-		analytics_storage: !gpc && privacy.storedChoice === 'analytics_only' ? 'granted' : storage,
-		ad_storage: storage,
-		ad_user_data: storage,
-		ad_personalization: storage,
+		gpc,
+		consent: {
+			analytics_storage: !gpc && storedChoice === 'analytics_only' ? 'granted' : storage,
+			ad_storage: storage,
+			ad_user_data: storage,
+			ad_personalization: storage,
+			...(metaConsent !== undefined && { meta_capi: metaConsent }),
+		},
 	}
 }
 

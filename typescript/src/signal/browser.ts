@@ -13,6 +13,7 @@ import {
 } from './binding.js'
 import {
 	detectSignalRegion,
+	type ConsentChoice,
 	hasGpc,
 	normalizeRegion,
 	resolveEffectiveConsent,
@@ -103,7 +104,10 @@ export interface SignalPageViewOptions {
 type BrowserBindOptions = Pick<
 	BindCheckoutOptions,
 	'apiKey' | 'baseUrl' | 'fetch' | 'signal' | 'pageLocation' | 'gaMeasurementId'
->
+> & {
+	/** The current Meta CAPI choice from the site's consent manager, if set. */
+	meta_capi?: ConsentChoice
+}
 // Include malformed and repeated values when deciding which URL keys to remove.
 const signalQueryFields = Object.keys({
 	gclid: true, gbraid: true, wbraid: true, fbclid: true,
@@ -848,12 +852,15 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 			pendingPath = undefined
 			return emitPage(url, attribution, properties, options?.eventId)
 		},
-		async bindCheckoutAttribution(checkout: CheckoutIdentifiers, binding: BrowserBindOptions) {
+		async bindCheckoutAttribution(
+			checkout: CheckoutIdentifiers,
+			{ meta_capi, ...binding }: BrowserBindOptions,
+		) {
 			await ready
 			const attribution = capture()
 			return bindCheckoutAttribution(checkout, {
 				...binding,
-				privacy,
+				privacy: { ...privacy, meta_capi },
 				attribution,
 				clickIdMaxAgeMs,
 				readCookies: () => document.cookie,
