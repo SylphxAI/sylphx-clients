@@ -102,23 +102,40 @@ test('discovery and start admit the same social providers and omit gated entries
 		'gitlab',
 		'bitbucket',
 		'spotify',
+		'tiktok',
+		'notion',
+		'linear',
+		'atlassian',
+		'huggingface',
+		'figma',
 	]
 	const social = [...additional, 'wechat', 'telegram'].map((provider) => ({
 		provider,
 		credentials: 'shared',
 	}))
+	const destinations: Record<string, string> = {
+		gitlab: 'https://gitlab.com/oauth/authorize',
+		tiktok: 'https://www.tiktok.com/v2/auth/authorize/',
+		notion: 'https://api.notion.com/v1/oauth/authorize',
+		linear: 'https://linear.app/oauth/authorize',
+		atlassian: 'https://auth.atlassian.com/authorize',
+		huggingface: 'https://huggingface.co/oauth/authorize',
+		figma: 'https://www.figma.com/oauth',
+	}
 	const fetch = mock<AuthFetch>(async (url) => {
 		if (url.pathname === '/v1/client/config') return Response.json({ ...config, social })
-		expect(url.pathname).toBe('/v1/client/oauth/gitlab/start')
-		return Response.redirect('https://gitlab.com/oauth/authorize?state=fixture', 303)
+		const provider = url.pathname.split('/').at(-2) ?? ''
+		expect(url.pathname).toBe(`/v1/client/oauth/${provider}/start`)
+		expect(destinations[provider]).toBeDefined()
+		return Response.redirect(`${destinations[provider]}?state=fixture`, 303)
 	})
 	const auth = create(fetch, { publishableKey })
 	expect((await (await auth(configRequest())).json()).providers).toEqual(additional)
-	const response = await auth(post({}, 'start/gitlab'))
-	expect(response.status).toBe(200)
-	expect(await response.json()).toEqual({
-		authorize: 'https://gitlab.com/oauth/authorize?state=fixture',
-	})
+	for (const [provider, destination] of Object.entries(destinations)) {
+		const response = await auth(post({}, `start/${provider}`))
+		expect(response.status).toBe(200)
+		expect(await response.json()).toEqual({ authorize: `${destination}?state=fixture` })
+	}
 })
 
 test('a rejected key or a different tuple is not retried as an anonymous slug', async () => {
