@@ -78,6 +78,36 @@ async fn apply_json_empty_manifest_has_no_changes_and_errors_exit_one() {
 const ENV: &str = "orgs/org_a/projects/prj_a/envs/env_a";
 
 #[tokio::test]
+async fn lease_exec_sends_exact_argv_for_both_flag_forms() {
+    let sb = Sandbox::new("lease-exec-argv");
+    let (url, log) = serve(vec![(200, json!({"exit_code": 0})); 2]).await;
+    let lease = format!("{ENV}/leases/lease_a");
+    for flags in [
+        &["--command", r#"["sh","-c","echo a,b"]"#][..],
+        &[
+            "--command",
+            "sh",
+            "--command",
+            "-c",
+            "--command",
+            "echo a,b",
+        ],
+    ] {
+        let mut args = vec!["sandboxes", "leases", "exec", &lease, "--timeout", "30s"];
+        args.extend_from_slice(flags);
+        assert_success(&run(&sb, &url, &args).await);
+    }
+    let requests = log.lock();
+    assert_eq!(requests.len(), 2);
+    for request in requests.iter() {
+        assert_eq!(request.line, format!("POST /v1/{lease}:exec HTTP/1.1"));
+        let body: Value = serde_json::from_str(&request.body).unwrap();
+        assert_eq!(body["command"], json!(["sh", "-c", "echo a,b"]));
+        assert_eq!(body["timeout"], "30s");
+    }
+}
+
+#[tokio::test]
 async fn lease_file_unknown_fields_are_refused_before_dispatch() {
     for (case, request, path) in [
         (
