@@ -11012,6 +11012,12 @@
                   "flag": "--external-account-id",
                   "summary": "Optional non-secret external account id recorded on creation.",
                   "type": "string"
+                },
+                {
+                  "field": "return_path",
+                  "flag": "--return-path",
+                  "summary": "Origin-relative path under the provider redirect base, exclusive with post_authorize_redirect_uri.",
+                  "type": "string"
                 }
               ],
               "http": "POST /v1/{name=orgs/*/connection_providers/*}:beginOauth2Authorization",

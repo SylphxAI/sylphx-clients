@@ -15619,6 +15619,10 @@
             "description": "Optional non-secret metadata persisted onto the resulting Connection.",
             "type": "object"
           },
+          "return_path": {
+            "description": "Origin-relative path under the provider redirect base, exclusive with post_authorize_redirect_uri.",
+            "type": "string"
+          },
           "scopes": {
             "description": "Optional scopes overriding the provider defaults.",
             "items": {
