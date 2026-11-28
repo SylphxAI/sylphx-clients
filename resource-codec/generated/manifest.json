@@ -181878,7 +181878,6 @@
               "request": "sylphx.hosting.v1.GetPreviewRequest",
               "resource_field": null,
               "response": "sylphx.hosting.v1.Preview",
-              "served": false,
               "supports_validate_only": false,
               "validate_only_unsupported": false,
               "verb": "get"
@@ -181927,7 +181926,6 @@
               "request": "sylphx.hosting.v1.ListPreviewsRequest",
               "resource_field": null,
               "response": "sylphx.hosting.v1.ListPreviewsResponse",
-              "served": false,
               "supports_validate_only": false,
               "validate_only_unsupported": false,
               "verb": "list"
@@ -181979,7 +181977,6 @@
               "request": "sylphx.hosting.v1.CreatePreviewRequest",
               "resource_field": "preview",
               "response": "sylphx.common.v1.Operation",
-              "served": false,
               "supports_validate_only": false,
               "validate_only_unsupported": false,
               "verb": "create"
@@ -182030,7 +182027,6 @@
               "request": "sylphx.hosting.v1.DeletePreviewRequest",
               "resource_field": null,
               "response": "sylphx.common.v1.Operation",
-              "served": false,
               "supports_validate_only": false,
               "validate_only_unsupported": false,
               "verb": "delete"

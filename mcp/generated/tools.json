@@ -23938,7 +23938,7 @@
         "readOnlyHint": true,
         "title": "Gets a preview."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Gets a preview.",
+      "description": "Gets a preview.",
       "effect": "read",
       "http": "GET /v1/{name=orgs/*/projects/*/envs/*/previews/*}",
       "input_schema": {
@@ -23959,7 +23959,6 @@
       "long_running": false,
       "method_id": "hosting.previews.get",
       "permission": "hosting:read",
-      "served": false,
       "tool": "hosting_previews_get"
     },
     {
@@ -23970,7 +23969,7 @@
         "readOnlyHint": true,
         "title": "Lists previews in a environment."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Lists previews in a environment.",
+      "description": "Lists previews in a environment.",
       "effect": "read",
       "http": "GET /v1/{parent=orgs/*/projects/*/envs/*}/previews",
       "input_schema": {
@@ -24008,7 +24007,6 @@
       "long_running": false,
       "method_id": "hosting.previews.list",
       "permission": "hosting:read",
-      "served": false,
       "tool": "hosting_previews_list"
     },
     {
@@ -24019,7 +24017,7 @@
         "readOnlyHint": false,
         "title": "Creates a preview. The Operation is done when the controller settles it."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Creates a preview. The Operation is done when the controller settles it.",
+      "description": "Creates a preview. The Operation is done when the controller settles it.",
       "effect": "write",
       "http": "POST /v1/{parent=orgs/*/projects/*/envs/*}/previews",
       "input_schema": {
@@ -24112,7 +24110,6 @@
       "long_running": true,
       "method_id": "hosting.previews.create",
       "permission": "hosting:write",
-      "served": false,
       "tool": "hosting_previews_create"
     },
     {
@@ -24123,7 +24120,7 @@
         "readOnlyHint": false,
         "title": "Deletes a preview."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Deletes a preview.",
+      "description": "Deletes a preview.",
       "effect": "destructive",
       "http": "DELETE /v1/{name=orgs/*/projects/*/envs/*/previews/*}",
       "input_schema": {
@@ -24162,7 +24159,6 @@
       "long_running": true,
       "method_id": "hosting.previews.delete",
       "permission": "hosting:write",
-      "served": false,
       "tool": "hosting_previews_delete"
     },
     {
