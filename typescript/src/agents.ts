@@ -371,6 +371,12 @@ export interface Approval {
 	readonly principal?: string
 	/** The reason given, if any. */
 	readonly reason?: string
+	/** The tool awaiting approval, when a request preview is available. */
+	readonly tool?: string
+	/** The pinned tool input, when a request preview is available. */
+	readonly input?: Record<string, unknown>
+	/** The fixed expiry of the approval request, not the tool execution deadline. */
+	readonly deadline?: string
 }
 
 /** The request of ArchiveAgentSession. */
@@ -2187,6 +2193,7 @@ runtime.registerSchemas({
 	],
 	'sylphx.agents.v1.Approval': [
 		['callId', 'call_id'],
+		['input', 'input', undefined, 'json'],
 	],
 	'sylphx.agents.v1.ArchiveAgentSessionRequest': [],
 	'sylphx.agents.v1.BeginAgentSessionTransferRequest': [

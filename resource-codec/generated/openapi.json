@@ -1921,10 +1921,22 @@
             "readOnly": true,
             "type": "string"
           },
+          "deadline": {
+            "description": "The fixed expiry of the approval request, not the tool execution deadline.",
+            "format": "date-time",
+            "readOnly": true,
+            "type": "string"
+          },
           "decision": {
             "$ref": "#/components/schemas/sylphx.agents.v1.ApprovalDecision",
             "description": "The answer, once given; unset while it waits.",
             "readOnly": true
+          },
+          "input": {
+            "additionalProperties": true,
+            "description": "The pinned tool input, when a request preview is available.",
+            "readOnly": true,
+            "type": "object"
           },
           "principal": {
             "description": "Who answered.",
@@ -1940,6 +1952,11 @@
             "description": "Whether the answer covers later calls of the same tool in this session\n(\"always allow\").",
             "readOnly": true,
             "type": "boolean"
+          },
+          "tool": {
+            "description": "The tool awaiting approval, when a request preview is available.",
+            "readOnly": true,
+            "type": "string"
           }
         },
         "type": "object"
