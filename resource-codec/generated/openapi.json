@@ -112512,7 +112512,7 @@
     },
     "/v1/orgs/{org}/projects/{project}/envs/{env}/previews": {
       "get": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nLists previews in a environment.",
+        "description": "Lists previews in a environment.",
         "operationId": "hosting_previews_list",
         "parameters": [
           {
@@ -112617,11 +112617,10 @@
         ],
         "x-sylphx-method": "hosting.previews.list",
         "x-sylphx-permission": "hosting:read",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       },
       "post": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nCreates a preview. The Operation is done when the controller settles it.",
+        "description": "Creates a preview. The Operation is done when the controller settles it.",
         "operationId": "hosting_previews_create",
         "parameters": [
           {
@@ -112738,13 +112737,12 @@
         },
         "x-sylphx-method": "hosting.previews.create",
         "x-sylphx-permission": "hosting:write",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       }
     },
     "/v1/orgs/{org}/projects/{project}/envs/{env}/previews/{preview}": {
       "delete": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nDeletes a preview.",
+        "description": "Deletes a preview.",
         "operationId": "hosting_previews_delete",
         "parameters": [
           {
@@ -112866,11 +112864,10 @@
         },
         "x-sylphx-method": "hosting.previews.delete",
         "x-sylphx-permission": "hosting:write",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       },
       "get": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nGets a preview.",
+        "description": "Gets a preview.",
         "operationId": "hosting_previews_get",
         "parameters": [
           {
@@ -112945,7 +112942,6 @@
         ],
         "x-sylphx-method": "hosting.previews.get",
         "x-sylphx-permission": "hosting:read",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       }
     },
