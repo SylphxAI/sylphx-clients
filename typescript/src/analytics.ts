@@ -336,6 +336,11 @@ export interface EventInput {
 	properties?: Record<string, unknown>
 	/** The sender's context. */
 	context?: EventContext
+	/**
+	 * True for internal QA, false for verified customer traffic; omit if unknown.
+	 * Honored only with a verified secret key.
+	 */
+	isInternalQa?: boolean
 }
 
 /** The outcome of one event, in the order it was sent. */
@@ -502,6 +507,8 @@ export interface QueryAnalyticsEventsRequest {
 	timeZone?: string
 	/** Ranked event sequences before or after an anchor in each session. */
 	paths?: PathsQuery
+	/** Applied to every query leg; unspecified includes all traffic. */
+	trafficFilter?: TrafficFilter
 }
 
 /** The response of QueryAnalyticsEvents. Only the requested result is populated. */
@@ -671,6 +678,9 @@ export type RollupInterval = 'hour' | 'day' | 'week' | 'month' | (string & {})
 /** Calendar intervals for session reporting. */
 export type SessionInterval = 'day' | 'week' | 'month' | (string & {})
 
+/** Controls whether queries include QA and traffic with no trusted classification. */
+export type TrafficFilter = 'all' | 'exclude_internal_qa' | 'verified_customer_only' | (string & {})
+
 runtime.registerSchemas({
 	'sylphx.analytics.v1.ActiveUsersQuery': [
 		['breakdownProperty', 'breakdown_property'],
@@ -756,6 +766,7 @@ runtime.registerSchemas({
 		['sessionId', 'session_id'],
 		['properties', 'properties', undefined, 'json'],
 		['context', 'context', 'sylphx.analytics.v1.EventContext'],
+		['isInternalQa', 'is_internal_qa'],
 	],
 	'sylphx.analytics.v1.EventResult': [
 		['eventId', 'event_id'],
@@ -808,6 +819,7 @@ runtime.registerSchemas({
 		['sessions', 'sessions', 'sylphx.analytics.v1.SessionsQuery'],
 		['timeZone', 'time_zone'],
 		['paths', 'paths', 'sylphx.analytics.v1.PathsQuery'],
+		['trafficFilter', 'traffic_filter'],
 	],
 	'sylphx.analytics.v1.QueryAnalyticsEventsResponse': [
 		['rollupBuckets', 'rollup_buckets', 'sylphx.analytics.v1.AnalyticsRollupBucket'],
