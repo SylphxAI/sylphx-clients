@@ -983,6 +983,29 @@ pub struct Approval {
         deserialize_with = "crate::runtime::null_default"
     )]
     pub reason: String,
+    /// The tool awaiting approval, when a request preview is available.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub tool: String,
+    /// The pinned tool input, when a request preview is available.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub input: Option<serde_json::Value>,
+    /// The fixed expiry of the approval request, not the tool execution deadline.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub deadline: String,
 }
 
 /// The request of ArchiveAgentSession.
