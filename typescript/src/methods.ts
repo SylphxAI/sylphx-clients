@@ -5297,6 +5297,17 @@ export const METHODS: Readonly<Record<string, MethodSpec>> = {
 		effect: 'write',
 		permission: 'billing:write',
 	},
+	'money.entitlement_grants.batch_check': {
+		id: 'money.entitlement_grants.batch_check',
+		httpMethod: 'POST',
+		template: '/v1/{parent=orgs/*/projects/*/envs/*}/entitlement_grants:batchCheck',
+		pathParams: [['parent', 'orgs/*/projects/*/envs/*']],
+		queryParams: [],
+		body: '*',
+		longRunning: false,
+		effect: 'read',
+		permission: 'billing:read',
+	},
 	'money.entitlement_grants.check': {
 		id: 'money.entitlement_grants.check',
 		httpMethod: 'POST',

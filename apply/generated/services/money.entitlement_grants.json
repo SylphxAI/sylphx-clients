@@ -41,6 +41,13 @@
         },
         {
           "http": {
+            "query_params": []
+          },
+          "id": "money.entitlement_grants.batch_check",
+          "kind": "custom"
+        },
+        {
+          "http": {
             "query_params": [
               "entitlement_grant_id"
             ]

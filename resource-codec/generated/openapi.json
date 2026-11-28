@@ -29761,6 +29761,46 @@
         },
         "type": "object"
       },
+      "sylphx.money.v1.BatchCheckEntitlementsRequest": {
+        "description": "The request of BatchCheckEntitlements.",
+        "properties": {
+          "features": {
+            "description": "Feature keys to check. Duplicate keys are allowed and count toward the cap.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "parent": {
+            "description": "The environment to check in.",
+            "type": "string",
+            "x-sylphx-resource-reference": "money.sylphx.com/EntitlementGrant"
+          },
+          "subject": {
+            "$ref": "#/components/schemas/sylphx.money.v1.Subject",
+            "description": "The subject shared by every check."
+          }
+        },
+        "required": [
+          "parent",
+          "subject",
+          "features"
+        ],
+        "type": "object"
+      },
+      "sylphx.money.v1.BatchCheckEntitlementsResponse": {
+        "description": "The response of BatchCheckEntitlements.",
+        "properties": {
+          "results": {
+            "description": "One decision per input position, in request order, including duplicates\nand features with no active grant.",
+            "items": {
+              "$ref": "#/components/schemas/sylphx.money.v1.CheckEntitlementResponse"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
       "sylphx.money.v1.BatchIngestUsageEventsRequest": {
         "description": "The request of BatchIngestUsageEvents.",
         "properties": {
@@ -91506,6 +91546,108 @@
           "RESOURCE_NOT_FOUND"
         ],
         "x-sylphx-method": "money.entitlement_grants.get",
+        "x-sylphx-permission": "billing:read",
+        "x-sylphx-stage": "preview"
+      }
+    },
+    "/v1/orgs/{org}/projects/{project}/envs/{env}/entitlement_grants:batchCheck": {
+      "post": {
+        "description": "Checks multiple features for one subject in the same entitlement snapshot.",
+        "operationId": "money_entitlement_grants_batch_check",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "env",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/SylphxVersion"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "features": {
+                    "description": "Feature keys to check. Duplicate keys are allowed and count toward the cap.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "subject": {
+                    "$ref": "#/components/schemas/sylphx.money.v1.Subject",
+                    "description": "The subject shared by every check."
+                  }
+                },
+                "required": [
+                  "subject",
+                  "features"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/sylphx.money.v1.BatchCheckEntitlementsResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "summary": "Checks multiple features for one subject in the same entitlement snapshot.",
+        "tags": [
+          "money"
+        ],
+        "x-sylphx-effect": "read",
+        "x-sylphx-errors": [
+          "UNAUTHENTICATED",
+          "PERMISSION_DENIED",
+          "INVALID_FIELD"
+        ],
+        "x-sylphx-method": "money.entitlement_grants.batch_check",
         "x-sylphx-permission": "billing:read",
         "x-sylphx-stage": "preview"
       }
