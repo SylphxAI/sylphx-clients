@@ -175,6 +175,10 @@ fn arg_id(flag: &str) -> String {
     flag.trim_start_matches("--").to_string()
 }
 
+fn is_exec_argv(m: &MethodCmd, f: &FlagSpec) -> bool {
+    m.method == "sandboxes.leases.exec" && f.field == "command"
+}
+
 /// The clap command of one generated method.
 pub fn method_command(m: &MethodCmd) -> Command {
     let mut about = m.summary.clone();
@@ -231,6 +235,20 @@ pub fn method_command(m: &MethodCmd) -> Command {
             _ if f.repeated => arg.action(ArgAction::Append).value_name(value_name(f)),
             _ => arg.action(ArgAction::Set).value_name(value_name(f)),
         };
+        if is_exec_argv(m, f) {
+            arg = arg.allow_hyphen_values(true).help(concat!(
+                "The program and its arguments. Repeat --command once per argv element ",
+                "(commas are literal), or pass one quoted JSON string array. ",
+                "Shell example: --command '[\"sh\",\"-c\",\"echo a,b\"]'.",
+            ));
+        }
+        if m.method == "sandboxes.leases.install_app" && f.field == "apk_path" {
+            arg = arg.help(concat!(
+                "APK path inside the Android lease, under /home/user/ (not a local path). ",
+                "Upload it first with write-file, then pass the same guest path here. ",
+                "Installs the app without launching it. Exactly one app path is required.",
+            ));
+        }
         if let Some(values) = &f.values {
             if f.r#type == "enum" {
                 arg = arg.value_parser(clap::builder::PossibleValuesParser::new(values.clone()));
@@ -461,7 +479,12 @@ pub fn flag_values(
                     continue;
                 };
                 let raw: Vec<String> = raw.cloned().collect();
-                parse_value(f, &raw).map_err(|e| format!("{}: {e}", f.flag))?
+                if is_exec_argv(m, f) {
+                    parse_exec_argv(raw)
+                } else {
+                    parse_value(f, &raw)
+                }
+                .map_err(|e| format!("{}: {e}", f.flag))?
             }
         };
         if let Some(r) = &resource {
@@ -480,6 +503,22 @@ pub fn flag_values(
         }
     }
     Ok((out, mask))
+}
+
+fn parse_exec_argv(raw: Vec<String>) -> Result<Value, String> {
+    // Only a single value starting with '[' is JSON. With multiple occurrences,
+    // every token is literal, including commas, brackets and empty arguments.
+    if let [value] = raw.as_slice() {
+        if value.trim_start().starts_with('[') {
+            let argv = serde_json::from_str::<Vec<String>>(value)
+                .map_err(|e| format!("expected a JSON string array: {e}"))?;
+            if argv.is_empty() {
+                return Err("the JSON array must include a program".into());
+            }
+            return Ok(json!(argv));
+        }
+    }
+    Ok(json!(raw))
 }
 
 fn parse_value(f: &FlagSpec, raw: &[String]) -> Result<Value, String> {
@@ -611,6 +650,106 @@ mod tests {
         let m = cmd.try_get_matches_from(argv).expect("parses");
         let (service, sub) = m.subcommand().expect("service");
         find(&load(), service, sub).map(|(c, _)| c.method.clone())
+    }
+
+    fn cli_flag_values(argv: &[&str]) -> Result<FlagValues, String> {
+        let matches = root(crate::HAND_WRITTEN)
+            .try_get_matches_from(argv)
+            .expect("parses");
+        let (service, sub) = matches.subcommand().expect("service");
+        let tree = load();
+        let (method, leaf) = find(&tree, service, sub).expect("generated method");
+        flag_values(method, &leaf).map(|(values, _)| values)
+    }
+
+    fn exec_flags(args: &[&str]) -> Result<FlagValues, String> {
+        let mut argv = vec!["sylphx", "sandboxes", "leases", "exec", "lease1"];
+        argv.extend_from_slice(args);
+        cli_flag_values(&argv)
+    }
+
+    #[test]
+    fn lease_exec_accepts_json_or_repeated_argv() {
+        for args in [
+            &["--command", r#"["sh","-c","echo a,b"]"#][..],
+            &[
+                "--command",
+                "sh",
+                "--command",
+                "-c",
+                "--command",
+                "echo a,b",
+            ],
+        ] {
+            assert_eq!(
+                exec_flags(args).unwrap(),
+                vec![("command".into(), json!(["sh", "-c", "echo a,b"]))]
+            );
+        }
+        assert_eq!(
+            exec_flags(&["--command", "printf", "--command", "", "--command", "[a,b]"]).unwrap(),
+            vec![("command".into(), json!(["printf", "", "[a,b]"]))]
+        );
+    }
+
+    #[test]
+    fn lease_exec_rejects_invalid_json_argv() {
+        for invalid in ["[", r#"["sh",42]"#, "[]"] {
+            assert!(exec_flags(&["--command", invalid])
+                .unwrap_err()
+                .starts_with("--command: "));
+        }
+    }
+
+    #[test]
+    fn api_key_scopes_still_accept_comma_separated_values() {
+        assert_eq!(
+            cli_flag_values(&[
+                "sylphx",
+                "access",
+                "api-keys",
+                "create",
+                "--spec.scopes",
+                "a,b"
+            ])
+            .unwrap(),
+            vec![("api_key.spec.scopes".into(), json!(["a", "b"]))]
+        );
+    }
+
+    #[test]
+    fn lease_help_explains_argv_and_apk_upload() {
+        for (verb, expected) in [
+            (
+                "exec",
+                concat!(
+                    "Repeat --command once per argv element (commas are literal), ",
+                    "or pass one quoted JSON string array. ",
+                    "Shell example: --command '[\"sh\",\"-c\",\"echo a,b\"]'.",
+                ),
+            ),
+            (
+                "install-app",
+                concat!(
+                    "APK path inside the Android lease, under /home/user/ (not a local path). ",
+                    "Upload it first with write-file, then pass the same guest path here. ",
+                    "Installs the app without launching it. Exactly one app path is required.",
+                ),
+            ),
+        ] {
+            let help = root(crate::HAND_WRITTEN)
+                .try_get_matches_from(["sylphx", "sandboxes", "leases", verb, "--help"])
+                .expect_err("--help must display help");
+            assert_eq!(help.kind(), clap::error::ErrorKind::DisplayHelp);
+            let help = help.to_string();
+            assert!(
+                help.split_whitespace()
+                    .collect::<Vec<_>>()
+                    .join(" ")
+                    .contains(expected),
+                "{help}"
+            );
+        }
     }
 
     #[test]
