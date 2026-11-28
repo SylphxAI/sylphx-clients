@@ -14,6 +14,12 @@ export const providers = {
 	gitlab: ['GitLab', 'https://gitlab.com/oauth/authorize'],
 	bitbucket: ['Bitbucket', 'https://bitbucket.org/site/oauth2/authorize'],
 	spotify: ['Spotify', 'https://accounts.spotify.com/authorize'],
+	tiktok: ['TikTok', 'https://www.tiktok.com/v2/auth/authorize/'],
+	notion: ['Notion', 'https://api.notion.com/v1/oauth/authorize'],
+	linear: ['Linear', 'https://linear.app/oauth/authorize'],
+	atlassian: ['Atlassian', 'https://auth.atlassian.com/authorize'],
+	huggingface: ['Hugging Face', 'https://huggingface.co/oauth/authorize'],
+	figma: ['Figma', 'https://www.figma.com/oauth'],
 } as const
 
 export type Provider = keyof typeof providers
