@@ -625,6 +625,13 @@ export interface LeaseEndpoints {
 	readonly cdpUri?: string
 	/** The E2B sandbox id this lease answers to on the E2B-compatible API. */
 	readonly e2bSandboxId?: string
+	/**
+	 * ConnectLeaseWorker: outbound, bidirectional WebSocket authenticated with
+	 * a WORKER-scoped MintLeaseToken. See LeaseWorkerClientFrame.
+	 */
+	readonly workerUri?: string
+	/** Controller WebSocket, authenticated with a tenant Access key. */
+	readonly workerControllerUri?: string
 }
 
 /**
@@ -1631,7 +1638,7 @@ export type SnapshotState = 'creating' | 'ready' | 'failed' | 'deleting' | (stri
 export type StreamRole = 'viewer' | 'controller' | (string & {})
 
 /** TokenScope is what a lease token admits. */
-export type TokenScope = 'guest' | 'ports' | 'cdp' | 'computer' | (string & {})
+export type TokenScope = 'guest' | 'ports' | 'cdp' | 'computer' | 'worker' | (string & {})
 
 /** VolumeDurability describes the data-loss boundary of a scoped Volume. */
 export type VolumeDurability = 'replicated' | 'node_local' | (string & {})
@@ -1804,6 +1811,8 @@ runtime.registerSchemas({
 		['guestUri', 'guest_uri'],
 		['cdpUri', 'cdp_uri'],
 		['e2bSandboxId', 'e2b_sandbox_id'],
+		['workerUri', 'worker_uri'],
+		['workerControllerUri', 'worker_controller_uri'],
 	],
 	'sylphx.sandboxes.v1.LeaseEvent': [
 		['meta', 'meta', 'sylphx.common.v1.ResourceMeta'],
