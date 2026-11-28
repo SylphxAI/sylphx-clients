@@ -29875,14 +29875,14 @@
             "properties": {
               "append": {
                 "additionalProperties": false,
-                "description": "Atomically publish new web products after all scoped writes verify.",
+                "description": "Atomically publish new products and their store bindings after all scoped writes verify.",
                 "properties": {
                   "catalog_etag": {
                     "description": "Exact current catalog meta.etag (or send it with If-Match instead).",
                     "type": "string"
                   },
                   "products": {
-                    "description": "New products, exactly matching product_keys. Store bindings are not supported.",
+                    "description": "New products with sellable web prices, exactly matching product_keys.",
                     "items": {
                       "additionalProperties": false,
                       "description": "A Product is one thing sold, with its prices and the features it grants.",
@@ -30172,7 +30172,7 @@
                 "type": "object"
               },
               "product_keys": {
-                "description": "Nonempty set of distinct product keys from the stored catalog.",
+                "description": "Nonempty set of distinct product keys from the stored catalog or append draft.",
                 "items": {
                   "type": "string"
                 },

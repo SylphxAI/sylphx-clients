@@ -29978,15 +29978,67 @@
         ],
         "type": "object"
       },
+      "sylphx.money.v1.CatalogAddOnlyAttestation": {
+        "description": "CatalogAddOnlyAttestation identifies the scope and catalog fence of a successful plan or apply.",
+        "properties": {
+          "committed_catalog_etag": {
+            "description": "Catalog ETag after commit, absent in a dry run.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "committed_catalog_generation": {
+            "description": "Catalog generation after commit, absent in a dry run.",
+            "format": "int64",
+            "readOnly": true,
+            "type": "string"
+          },
+          "merchant_scope_fence": {
+            "description": "Opaque merchant scope fence, not a processor identifier or credential.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "mode": {
+            "description": "scoped_add_only, or atomic_append_with_store_bindings when inserting store rows.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "pre_apply_catalog_etag": {
+            "description": "Catalog ETag fenced by the plan fingerprint.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "pre_apply_catalog_generation": {
+            "description": "Catalog generation fenced by the plan fingerprint.",
+            "format": "int64",
+            "readOnly": true,
+            "type": "string"
+          },
+          "product_keys": {
+            "description": "The exact target product keys, sorted.",
+            "items": {
+              "type": "string"
+            },
+            "readOnly": true,
+            "type": "array"
+          },
+          "store_binding_count": {
+            "description": "Number of validated store rows to insert (or inserted on apply); can be zero.",
+            "format": "int32",
+            "readOnly": true,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
       "sylphx.money.v1.CatalogAddOnlyScope": {
         "description": "Scope for a create-only catalog sync.",
         "properties": {
           "append": {
             "$ref": "#/components/schemas/sylphx.money.v1.CatalogAppend",
-            "description": "Atomically publish new web products after all scoped writes verify."
+            "description": "Atomically publish new products and their store bindings after all scoped writes verify."
           },
           "product_keys": {
-            "description": "Nonempty set of distinct product keys from the stored catalog.",
+            "description": "Nonempty set of distinct product keys from the stored catalog or append draft.",
             "items": {
               "type": "string"
             },
@@ -30006,7 +30058,7 @@
             "type": "string"
           },
           "products": {
-            "description": "New products, exactly matching product_keys. Store bindings are not supported.",
+            "description": "New products with sellable web prices, exactly matching product_keys.",
             "items": {
               "$ref": "#/components/schemas/sylphx.money.v1.Product"
             },
@@ -30077,6 +30129,11 @@
       "sylphx.money.v1.CatalogStatus": {
         "description": "CatalogStatus is the observed state of a Catalog.",
         "properties": {
+          "add_only_attestation": {
+            "$ref": "#/components/schemas/sylphx.money.v1.CatalogAddOnlyAttestation",
+            "description": "Present only in scoped add-only SyncCatalog responses, even with an empty diff.",
+            "readOnly": true
+          },
           "conditions": {
             "description": "Synced, Reconciling, Stalled.",
             "items": {

@@ -760,11 +760,95 @@ pub struct Catalog {
     pub status: Option<CatalogStatus>,
 }
 
+/// CatalogAddOnlyAttestation identifies the scope and catalog fence of a successful plan or apply.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct CatalogAddOnlyAttestation {
+    /// scoped_add_only, or atomic_append_with_store_bindings when inserting store rows.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub mode: String,
+    /// The exact target product keys, sorted.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "productKeys"
+    )]
+    pub product_keys: Vec<String>,
+    /// Number of validated store rows to insert (or inserted on apply); can be zero.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        alias = "storeBindingCount"
+    )]
+    pub store_binding_count: Option<i32>,
+    /// Catalog ETag fenced by the plan fingerprint.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "preApplyCatalogEtag"
+    )]
+    pub pre_apply_catalog_etag: String,
+    /// Catalog generation fenced by the plan fingerprint.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        with = "crate::runtime::int64",
+        alias = "preApplyCatalogGeneration"
+    )]
+    pub pre_apply_catalog_generation: i64,
+    /// Catalog ETag after commit, absent in a dry run.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "committedCatalogEtag"
+    )]
+    pub committed_catalog_etag: String,
+    /// Catalog generation after commit, absent in a dry run.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        with = "crate::runtime::int64",
+        alias = "committedCatalogGeneration"
+    )]
+    pub committed_catalog_generation: i64,
+    /// Opaque merchant scope fence, not a processor identifier or credential.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "merchantScopeFence"
+    )]
+    pub merchant_scope_fence: String,
+}
+
 /// Scope for a create-only catalog sync.
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]
 pub struct CatalogAddOnlyScope {
-    /// Nonempty set of distinct product keys from the stored catalog.
+    /// Nonempty set of distinct product keys from the stored catalog or append draft.
     ///
     /// Field behavior: `required`.
     #[serde(
@@ -774,7 +858,7 @@ pub struct CatalogAddOnlyScope {
         alias = "productKeys"
     )]
     pub product_keys: Vec<String>,
-    /// Atomically publish new web products after all scoped writes verify.
+    /// Atomically publish new products and their store bindings after all scoped writes verify.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub append: Option<CatalogAppend>,
 }
@@ -791,7 +875,7 @@ pub struct CatalogAppend {
         alias = "catalogEtag"
     )]
     pub catalog_etag: String,
-    /// New products, exactly matching product_keys. Store bindings are not supported.
+    /// New products with sellable web prices, exactly matching product_keys.
     ///
     /// Field behavior: `required`.
     #[serde(
@@ -940,6 +1024,15 @@ pub struct CatalogStatus {
     /// Field behavior: `output_only`.
     #[serde(default, skip_serializing_if = "Option::is_none", alias = "syncPlan")]
     pub sync_plan: Option<CatalogSyncPlan>,
+    /// Present only in scoped add-only SyncCatalog responses, even with an empty diff.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        alias = "addOnlyAttestation"
+    )]
+    pub add_only_attestation: Option<CatalogAddOnlyAttestation>,
 }
 
 /// CatalogSyncChange describes a managed product or price that needs to change.

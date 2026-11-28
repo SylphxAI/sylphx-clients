@@ -91613,6 +91613,165 @@
       "package": "sylphx.money.v1"
     },
     {
+      "doc": "CatalogAddOnlyAttestation identifies the scope and catalog fence of a successful plan or apply.",
+      "fields": [
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "scoped_add_only, or atomic_append_with_store_bindings when inserting store rows.",
+          "filterable": false,
+          "name": "mode",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "The exact target product keys, sorted.",
+          "filterable": false,
+          "name": "product_keys",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": true,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Number of validated store rows to insert (or inserted on apply); can be zero.",
+          "filterable": false,
+          "name": "store_binding_count",
+          "number": 3,
+          "oneof": null,
+          "optional": true,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "int32"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Catalog ETag fenced by the plan fingerprint.",
+          "filterable": false,
+          "name": "pre_apply_catalog_etag",
+          "number": 4,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Catalog generation fenced by the plan fingerprint.",
+          "filterable": false,
+          "name": "pre_apply_catalog_generation",
+          "number": 5,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "int64"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Catalog ETag after commit, absent in a dry run.",
+          "filterable": false,
+          "name": "committed_catalog_etag",
+          "number": 6,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Catalog generation after commit, absent in a dry run.",
+          "filterable": false,
+          "name": "committed_catalog_generation",
+          "number": 7,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "int64"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Opaque merchant scope fence, not a processor identifier or credential.",
+          "filterable": false,
+          "name": "merchant_scope_fence",
+          "number": 8,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        }
+      ],
+      "name": "sylphx.money.v1.CatalogAddOnlyAttestation",
+      "package": "sylphx.money.v1"
+    },
+    {
       "doc": "Scope for a create-only catalog sync.",
       "fields": [
         {
@@ -91620,7 +91779,7 @@
             "REQUIRED"
           ],
           "cli_flag": "",
-          "doc": "Nonempty set of distinct product keys from the stored catalog.",
+          "doc": "Nonempty set of distinct product keys from the stored catalog or append draft.",
           "filterable": false,
           "name": "product_keys",
           "number": 1,
@@ -91639,7 +91798,7 @@
             "OPTIONAL"
           ],
           "cli_flag": "",
-          "doc": "Atomically publish new web products after all scoped writes verify.",
+          "doc": "Atomically publish new products and their store bindings after all scoped writes verify.",
           "filterable": false,
           "name": "append",
           "number": 2,
@@ -91684,7 +91843,7 @@
             "REQUIRED"
           ],
           "cli_flag": "",
-          "doc": "New products, exactly matching product_keys. Store bindings are not supported.",
+          "doc": "New products with sellable web prices, exactly matching product_keys.",
           "filterable": false,
           "name": "products",
           "number": 2,
@@ -91988,6 +92147,25 @@
           "type": {
             "kind": "message",
             "name": "sylphx.money.v1.CatalogSyncPlan"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Present only in scoped add-only SyncCatalog responses, even with an empty diff.",
+          "filterable": false,
+          "name": "add_only_attestation",
+          "number": 13,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "message",
+            "name": "sylphx.money.v1.CatalogAddOnlyAttestation"
           }
         }
       ],

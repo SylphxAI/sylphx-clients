@@ -244,11 +244,31 @@ export interface Catalog {
 	readonly status?: CatalogStatus
 }
 
+/** CatalogAddOnlyAttestation identifies the scope and catalog fence of a successful plan or apply. */
+export interface CatalogAddOnlyAttestation {
+	/** scoped_add_only, or atomic_append_with_store_bindings when inserting store rows. */
+	readonly mode?: string
+	/** The exact target product keys, sorted. */
+	readonly productKeys?: string[]
+	/** Number of validated store rows to insert (or inserted on apply); can be zero. */
+	readonly storeBindingCount?: number
+	/** Catalog ETag fenced by the plan fingerprint. */
+	readonly preApplyCatalogEtag?: string
+	/** Catalog generation fenced by the plan fingerprint. */
+	readonly preApplyCatalogGeneration?: string
+	/** Catalog ETag after commit, absent in a dry run. */
+	readonly committedCatalogEtag?: string
+	/** Catalog generation after commit, absent in a dry run. */
+	readonly committedCatalogGeneration?: string
+	/** Opaque merchant scope fence, not a processor identifier or credential. */
+	readonly merchantScopeFence?: string
+}
+
 /** Scope for a create-only catalog sync. */
 export interface CatalogAddOnlyScope {
-	/** Nonempty set of distinct product keys from the stored catalog. */
+	/** Nonempty set of distinct product keys from the stored catalog or append draft. */
 	productKeys?: string[]
-	/** Atomically publish new web products after all scoped writes verify. */
+	/** Atomically publish new products and their store bindings after all scoped writes verify. */
 	append?: CatalogAppend
 }
 
@@ -256,7 +276,7 @@ export interface CatalogAddOnlyScope {
 export interface CatalogAppend {
 	/** Exact current catalog meta.etag (or send it with If-Match instead). */
 	catalogEtag?: string
-	/** New products, exactly matching product_keys. Store bindings are not supported. */
+	/** New products with sellable web prices, exactly matching product_keys. */
 	products?: Product[]
 }
 
@@ -325,6 +345,8 @@ export interface CatalogStatus {
 	readonly processorPriceIds?: Record<string, string>
 	/** The observed diff, present only in a dry-run SyncCatalog response. */
 	readonly syncPlan?: CatalogSyncPlan
+	/** Present only in scoped add-only SyncCatalog responses, even with an empty diff. */
+	readonly addOnlyAttestation?: CatalogAddOnlyAttestation
 }
 
 /** CatalogSyncChange describes a managed product or price that needs to change. */
@@ -3659,6 +3681,15 @@ runtime.registerSchemas({
 		['spec', 'spec', 'sylphx.money.v1.CatalogSpec'],
 		['status', 'status', 'sylphx.money.v1.CatalogStatus'],
 	],
+	'sylphx.money.v1.CatalogAddOnlyAttestation': [
+		['productKeys', 'product_keys'],
+		['storeBindingCount', 'store_binding_count'],
+		['preApplyCatalogEtag', 'pre_apply_catalog_etag'],
+		['preApplyCatalogGeneration', 'pre_apply_catalog_generation'],
+		['committedCatalogEtag', 'committed_catalog_etag'],
+		['committedCatalogGeneration', 'committed_catalog_generation'],
+		['merchantScopeFence', 'merchant_scope_fence'],
+	],
 	'sylphx.money.v1.CatalogAddOnlyScope': [
 		['productKeys', 'product_keys'],
 		['append', 'append', 'sylphx.money.v1.CatalogAppend'],
@@ -3684,6 +3715,7 @@ runtime.registerSchemas({
 		['syncTime', 'sync_time'],
 		['processorPriceIds', 'processor_price_ids', undefined, 'map'],
 		['syncPlan', 'sync_plan', 'sylphx.money.v1.CatalogSyncPlan'],
+		['addOnlyAttestation', 'add_only_attestation', 'sylphx.money.v1.CatalogAddOnlyAttestation'],
 	],
 	'sylphx.money.v1.CatalogSyncChange': [
 		['productKey', 'product_key'],
