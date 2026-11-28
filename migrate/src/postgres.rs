@@ -266,6 +266,7 @@ async fn apply_locked<'a>(
     if !diagnostics.is_empty() {
         return Ok(Apply::LintFailed(diagnostics));
     }
+    let has_imports = !initialized && !report.imports.is_empty();
     if !initialized {
         tx.execute(
             "CREATE TABLE public._sylphx_migrations (
@@ -289,7 +290,10 @@ async fn apply_locked<'a>(
     }
     if pending.is_empty() {
         // Also reconcile an existing database without replaying migration SQL.
-        sync_runtime_role_grants(&mut tx, roles).await?;
+        sync_runtime_role_grants(&mut tx, roles, tree.receipt_reader).await?;
+    } else if let Some(reader) = tree.receipt_reader.filter(|_| has_imports) {
+        // Imported receipts become readable in the same commit as the import.
+        runtime_roles::grant_import_receipt_reads(&mut tx, roles, reader).await?;
     } else {
         // In particular, do not commit a fresh ledger if default ACLs grant a
         // runtime role writes. The revoke above only removes PUBLIC grants.
@@ -339,7 +343,7 @@ async fn apply_locked<'a>(
                     .await
                     .map_err(|_| "cannot start concurrent migration receipt transaction")?;
                 confirm_concurrent(&mut *tx, m).await?;
-                sync_runtime_role_grants(&mut tx, roles).await?;
+                sync_runtime_role_grants(&mut tx, roles, tree.receipt_reader).await?;
                 tx.commit().await.map_err(|_| {
                     format!(
                         "cannot confirm commit for migration {}; inspect ledger before retrying",
@@ -355,7 +359,7 @@ async fn apply_locked<'a>(
             for span in checked.spans {
                 execute(&mut *tx, m, &m.sql[span]).await?;
             }
-            sync_runtime_role_grants(&mut tx, roles).await?;
+            sync_runtime_role_grants(&mut tx, roles, tree.receipt_reader).await?;
             record(&mut *tx, m, Source::Sylphx, true, &checked.overrides).await?;
             tx.commit().await.map_err(|_| {
                 format!(

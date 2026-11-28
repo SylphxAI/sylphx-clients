@@ -9,7 +9,7 @@ use std::{
     fs,
     path::{Path, PathBuf},
 };
-use sylphx_migrate::{Apply, ReleaseTarget, RuntimeRoles, SourceTree};
+use sylphx_migrate::{Apply, ReceiptReader, ReleaseTarget, RuntimeRoles, SourceTree};
 type Result<T> = std::result::Result<T, String>;
 
 pub(crate) fn command() -> Command {
@@ -50,7 +50,8 @@ pub(crate) fn command() -> Command {
                         .action(clap::ArgAction::SetTrue)
                         .hide(true),
                 )
-                .arg(runtime_role_arg().requires("release")),
+                .arg(runtime_role_arg().requires("release"))
+                .arg(receipt_reader_arg().requires("release")),
             Command::new("lint").about("Lint every SQL file without contacting PostgreSQL"),
             Command::new("apply")
                 .about("Lint and execute pending SQL against DATABASE_URL")
@@ -61,9 +62,17 @@ pub(crate) fn command() -> Command {
                         .value_parser(["data-migrate"])
                         .help("Use the canonical data-migrate binary (sealed Release Jobs only)"),
                 )
-                .arg(runtime_role_arg()),
+                .arg(runtime_role_arg())
+                .arg(receipt_reader_arg().requires("release-seal").conflicts_with("engine")),
             Command::new("status").about("Read target history and reconcile it with local SQL"),
         ])
+}
+
+fn receipt_reader_arg() -> Arg {
+    Arg::new("receipt-reader")
+        .long("receipt-reader")
+        .value_parser(["basic", "with-source"])
+        .help("Grant verified release runtime roles column-only migration receipt reads")
 }
 
 fn runtime_role_arg() -> Arg {
@@ -186,6 +195,16 @@ pub(crate) async fn run(args: &ArgMatches) -> std::result::Result<(), Failure> {
             runtime_roles(args, std::env::var_os("SYLPHX_MIGRATE_RUNTIME_ROLES"))
                 .map_err(Failure::Usage)?,
         )
+    } else {
+        files
+    };
+    let files = if release_plan || action == "apply" {
+        match args.get_one::<String>("receipt-reader").map(String::as_str) {
+            Some("basic") => files.with_receipt_reader(ReceiptReader::Basic),
+            Some("with-source") => files.with_receipt_reader(ReceiptReader::WithSource),
+            Some(_) => return Err(Failure::Usage("invalid receipt-reader projection".into())),
+            None => files,
+        }
     } else {
         files
     };

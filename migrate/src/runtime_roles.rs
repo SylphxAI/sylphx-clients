@@ -5,6 +5,22 @@ use sqlx::{PgConnection, Postgres, Transaction};
 
 use crate::Result;
 
+/// Approved projections for managed readiness checks.
+#[derive(Clone, Copy)]
+pub enum ReceiptReader {
+    Basic,
+    WithSource,
+}
+
+impl ReceiptReader {
+    pub(super) fn columns(self) -> &'static [&'static str] {
+        match self {
+            Self::Basic => &["id", "sha256", "finished_at"],
+            Self::WithSource => &["id", "sha256", "finished_at", "source"],
+        }
+    }
+}
+
 /// Canonical runtime role list shared by the grant fence and the release seal.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct RuntimeRoles(Vec<String>);
@@ -112,16 +128,69 @@ pub(super) async fn assert_ledger_read_only(
     Ok(())
 }
 
+pub(super) async fn grant_import_receipt_reads(
+    tx: &mut Transaction<'_, Postgres>,
+    roles: &RuntimeRoles,
+    reader: ReceiptReader,
+) -> Result<()> {
+    let grantees = verified_grantees(tx, roles).await?.join(", ");
+    grant_receipt_reads(tx, roles, &grantees, reader).await?;
+    assert_ledger_read_only(tx, roles).await
+}
+
+async fn grant_receipt_reads(
+    tx: &mut Transaction<'_, Postgres>,
+    roles: &RuntimeRoles,
+    grantees: &str,
+    reader: ReceiptReader,
+) -> Result<()> {
+    let columns = reader.columns();
+    sqlx::query(&format!(
+        "GRANT SELECT ({}) ON public._sylphx_migrations TO {grantees}",
+        columns.join(", ")
+    ))
+    .persistent(false)
+    .execute(&mut **tx)
+    .await
+    .map_err(|_| "cannot grant migration receipt reads")?;
+    // Also refuse wider effective privileges or a GRANT that had no effect.
+    let exact: bool = sqlx::query_scalar(
+        "SELECT NOT EXISTS (
+             SELECT FROM pg_catalog.unnest($1::text[]) AS role_name
+             CROSS JOIN pg_catalog.pg_attribute a
+             WHERE a.attrelid = 'public._sylphx_migrations'::pg_catalog.regclass
+               AND NOT a.attisdropped
+               AND pg_catalog.has_column_privilege(role_name::name, a.attrelid, a.attnum, 'SELECT')
+                   <> (a.attname = ANY($2::text[]))
+         )",
+    )
+    .bind(roles.as_slice())
+    .bind(columns)
+    .fetch_one(&mut **tx)
+    .await
+    .map_err(|_| "cannot verify migration receipt read privileges")?;
+    if !exact {
+        return Err(
+            "runtime role does not have exactly the migration receipt read privileges".into(),
+        );
+    }
+    Ok(())
+}
+
 /// Execute only inside the writer transaction. The same ACL and DDL either
 /// commit together, or neither does. Never revoke pre-existing application ACLs.
 pub(super) async fn sync_runtime_role_grants(
     tx: &mut Transaction<'_, Postgres>,
     roles: &RuntimeRoles,
+    receipt_reader: Option<ReceiptReader>,
 ) -> Result<()> {
     if roles.is_empty() {
         return Ok(());
     }
     let grantees = verified_grantees(tx, roles).await?.join(", ");
+    if let Some(reader) = receipt_reader {
+        grant_receipt_reads(tx, roles, &grantees, reader).await?;
+    }
     // PostgreSQL quotes identifiers and deparses exact overload identities;
     // fixed catalog predicates select only objects owned by this writer.
     let grants = sqlx::query_scalar::<_, String>(

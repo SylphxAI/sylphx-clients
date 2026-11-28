@@ -16,7 +16,7 @@ type Files = BTreeMap<i64, Migration>;
 pub use history::{File, Report, Source};
 pub use lint::Diagnostic;
 pub use postgres::{connect, Apply};
-pub use runtime_roles::RuntimeRoles;
+pub use runtime_roles::{ReceiptReader, RuntimeRoles};
 
 mod release;
 pub use release::{ReleasePlan, ReleaseTarget};
@@ -25,6 +25,7 @@ pub struct SourceTree {
     files: Files,
     baseline_sha: Option<String>,
     runtime_roles: RuntimeRoles,
+    receipt_reader: Option<ReceiptReader>,
 }
 
 struct Migration {
@@ -114,6 +115,7 @@ impl SourceTree {
             files,
             baseline_sha,
             runtime_roles: RuntimeRoles::default(),
+            receipt_reader: None,
         })
     }
 
@@ -141,7 +143,16 @@ impl SourceTree {
         postgres::inspect(db, &self.files).await
     }
 
+    /// Opt in to column-only receipt reads for the sealed runtime roles.
+    pub fn with_receipt_reader(mut self, reader: ReceiptReader) -> Self {
+        self.receipt_reader = Some(reader);
+        self
+    }
+
     pub async fn apply(&self, db: &mut sqlx::PgConnection) -> Result<Apply<'_>> {
+        if self.receipt_reader.is_some() {
+            return Err("receipt-reader requires sealed native apply".into());
+        }
         postgres::apply(db, self, None).await
     }
 }

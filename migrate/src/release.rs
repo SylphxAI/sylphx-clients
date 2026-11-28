@@ -5,7 +5,9 @@ use sha2::{Digest, Sha256};
 use sqlx::{postgres::PgConnectOptions, PgConnection};
 use url::Url;
 
-use crate::{postgres, runtime_roles, Apply, Report, Result, RuntimeRoles, SourceTree};
+use crate::{
+    postgres, runtime_roles, Apply, ReceiptReader, Report, Result, RuntimeRoles, SourceTree,
+};
 
 #[derive(Serialize)]
 pub struct ReleaseTarget {
@@ -137,7 +139,7 @@ pub struct ReleasePlan {
 
 impl SourceTree {
     pub fn seal(&self, target: &ReleaseTarget, report: &Report<'_>) -> Result<String> {
-        self.seal_with_runtime_roles(target, report, &self.runtime_roles)
+        self.seal_with_runtime_roles(target, report, &self.runtime_roles, self.receipt_reader)
     }
 
     fn seal_with_runtime_roles(
@@ -145,8 +147,22 @@ impl SourceTree {
         target: &ReleaseTarget,
         report: &Report<'_>,
         roles: &RuntimeRoles,
+        receipt_reader: Option<ReceiptReader>,
     ) -> Result<String> {
-        let bytes = if roles.is_empty() {
+        let bytes = if let Some(reader) = receipt_reader {
+            if roles.is_empty() {
+                return Err("receipt-reader requires verified runtime roles".into());
+            }
+            serde_json::to_vec(&(
+                "sylphx-release-migrate-v3-receipt-reader",
+                target,
+                &self.baseline_sha,
+                &report.applied,
+                &report.pending,
+                roles.as_slice(),
+                reader.columns(),
+            ))
+        } else if roles.is_empty() {
             serde_json::to_vec(&(
                 "sylphx-release-migrate-v1",
                 target,
@@ -185,6 +201,28 @@ impl SourceTree {
         target: &ReleaseTarget,
         roles: &RuntimeRoles,
     ) -> Result<ReleasePlan> {
+        self.plan_native(conn, target, roles, self.receipt_reader)
+            .await
+    }
+
+    /// Plan the receipt-reader variant against verified serving roles.
+    pub async fn release_plan_with_receipt_reader(
+        &self,
+        conn: &mut PgConnection,
+        target: &ReleaseTarget,
+        roles: &RuntimeRoles,
+        reader: ReceiptReader,
+    ) -> Result<ReleasePlan> {
+        self.plan_native(conn, target, roles, Some(reader)).await
+    }
+
+    async fn plan_native(
+        &self,
+        conn: &mut PgConnection,
+        target: &ReleaseTarget,
+        roles: &RuntimeRoles,
+        receipt_reader: Option<ReceiptReader>,
+    ) -> Result<ReleasePlan> {
         if self.files.is_empty() {
             return Err("native migration source is empty".into());
         }
@@ -193,7 +231,7 @@ impl SourceTree {
         let report = self.inspect(conn).await?;
         let pending = self.release_pending(&report)?;
         Ok(ReleasePlan {
-            seal: self.seal_with_runtime_roles(target, &report, roles)?,
+            seal: self.seal_with_runtime_roles(target, &report, roles, receipt_reader)?,
             pending,
         })
     }
@@ -223,7 +261,10 @@ impl SourceTree {
         legacy_oid: Option<i64>,
         receipts: &std::collections::BTreeMap<i64, String>,
     ) -> Result<String> {
-        let seal = self.seal_with_runtime_roles(target, report, roles)?;
+        if self.receipt_reader.is_some() {
+            return Err("receipt-reader is not supported by data-migrate".into());
+        }
+        let seal = self.seal_with_runtime_roles(target, report, roles, None)?;
         let bytes =
             serde_json::to_vec(&("sylphx-release-data-migrate-v1", seal, legacy_oid, receipts))
                 .map_err(|_| "cannot encode data-migrate plan")?;
