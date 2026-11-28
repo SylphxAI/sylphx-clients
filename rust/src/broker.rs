@@ -265,6 +265,15 @@ pub struct ExchangeTokenRequest {
         deserialize_with = "crate::runtime::null_default"
     )]
     pub ttl: String,
+    /// OAuth 2.0 only. If nonempty, the token must grant exactly these scopes,
+    /// all of which must be within the policy's OAuth scope ceiling.
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "oauthScopes"
+    )]
+    pub oauth_scopes: Vec<String>,
 }
 
 /// The response of ExchangeToken.
@@ -335,6 +344,15 @@ pub struct ExchangeTokenResponse {
         deserialize_with = "crate::runtime::null_default"
     )]
     pub issuer: String,
+    /// Granted OAuth 2.0 scopes reported by the provider. Empty if not reported
+    /// or for a non-OAuth 2.0 exchange.
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "oauthScopes"
+    )]
+    pub oauth_scopes: Vec<String>,
 }
 
 /// Reads the exact attempt identified by the original platform-hold key.
@@ -1470,6 +1488,17 @@ pub struct TrustPolicySpec {
         alias = "githubActionBudget"
     )]
     pub github_action_budget: Option<GitHubActionBudget>,
+    /// Optional OAuth 2.0 scope ceiling. When set, the Broker only issues
+    /// tokens whose provider-reported scopes are entirely in this list.
+    /// Empty authorizes the full grant of the referenced OAuth 2.0 Connection
+    /// and does not permit requests for explicit scopes. Other kinds leave it empty.
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "oauthScopeCeiling"
+    )]
+    pub oauth_scope_ceiling: Vec<String>,
 }
 
 /// TrustPolicyStatus is the observed state of a TrustPolicy.
@@ -1865,19 +1894,16 @@ impl<'a, T: crate::runtime::Transport> TrustPoliciesCollection<'a, T> {
         self.client.call(http).await
     }
 
-    /// Exchanges the caller's Access grant for a short-lived provider
-    /// credential under a trust policy (RFC 8693 token exchange): a GitHub App
-    /// installation token for exactly one of the policy's repositories,
-    /// narrowed to the requested permissions. The grant's principal (for a
-    /// delegated grant, its accountable principal) must be a policy subject,
-    /// its actor must match the policy's actors, and it must hold
-    /// `broker:exchange` on this policy. Every call writes one TokenExchange
-    /// record. A permission the Connection lacks is PERMISSION_DENIED with
-    /// reason `CapabilityMissing`, never an outage.
+    /// Exchanges the caller's Access grant for a short-lived provider credential
+    /// under a trust policy. For OAuth 2.0, returns only the upstream access
+    /// token, never the refresh token or client credentials. For a repository
+    /// installation, returns a token narrowed to one repository and its
+    /// requested permissions. Callers must satisfy the policy's subject and
+    /// actor restrictions. Each successful issuance writes one TokenExchange.
     ///
     /// `POST /v1/{name=orgs/*/trust_policies/*}:exchangeToken` · permission `broker:exchange` · effect `write`
     ///
-    /// Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `RATE_LIMITED`, `UNAVAILABLE`.
+    /// Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `FAILED_PRECONDITION`, `RATE_LIMITED`, `UNAVAILABLE`.
     pub async fn exchange_token(
         &self,
         request: ExchangeTokenRequest,
