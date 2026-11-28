@@ -917,6 +917,31 @@
       ]
     },
     {
+      "doc": "Controls whether queries include QA and traffic with no trusted classification.",
+      "name": "sylphx.analytics.v1.TrafficFilter",
+      "package": "sylphx.analytics.v1",
+      "values": [
+        {
+          "doc": "Include all traffic, even internal QA and unknown traffic.",
+          "number": 1,
+          "proto_name": "TRAFFIC_FILTER_ALL",
+          "wire": "all"
+        },
+        {
+          "doc": "Exclude server-attested QA; retain unknown traffic.",
+          "number": 2,
+          "proto_name": "TRAFFIC_FILTER_EXCLUDE_INTERNAL_QA",
+          "wire": "exclude_internal_qa"
+        },
+        {
+          "doc": "Include only traffic explicitly classified as non-QA by a trusted server.",
+          "number": 3,
+          "proto_name": "TRAFFIC_FILTER_VERIFIED_CUSTOMER_ONLY",
+          "wire": "verified_customer_only"
+        }
+      ]
+    },
+    {
       "doc": "ArtifactKind is what an Artifact is.",
       "name": "sylphx.artifacts.v1.ArtifactKind",
       "package": "sylphx.artifacts.v1",
@@ -23807,6 +23832,25 @@
             "kind": "message",
             "name": "sylphx.analytics.v1.EventContext"
           }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "True for internal QA, false for verified customer traffic; omit if unknown.\nHonored only with a verified secret key.",
+          "filterable": false,
+          "name": "is_internal_qa",
+          "number": 9,
+          "oneof": null,
+          "optional": true,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "bool"
+          }
         }
       ],
       "name": "sylphx.analytics.v1.EventInput",
@@ -24718,6 +24762,25 @@
           "type": {
             "kind": "message",
             "name": "sylphx.analytics.v1.PathsQuery"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Applied to every query leg; unspecified includes all traffic.",
+          "filterable": false,
+          "name": "traffic_filter",
+          "number": 11,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "enum",
+            "name": "sylphx.analytics.v1.TrafficFilter"
           }
         }
       ],

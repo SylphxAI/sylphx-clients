@@ -1,0 +1,21 @@
+{
+  "name": "sylphx.analytics.v1.TrafficFilter",
+  "package": "sylphx.analytics.v1",
+  "values": [
+    {
+      "number": 1,
+      "proto_name": "TRAFFIC_FILTER_ALL",
+      "wire": "all"
+    },
+    {
+      "number": 2,
+      "proto_name": "TRAFFIC_FILTER_EXCLUDE_INTERNAL_QA",
+      "wire": "exclude_internal_qa"
+    },
+    {
+      "number": 3,
+      "proto_name": "TRAFFIC_FILTER_VERIFIED_CUSTOMER_ONLY",
+      "wire": "verified_customer_only"
+    }
+  ]
+}

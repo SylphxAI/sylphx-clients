@@ -6077,6 +6077,10 @@
             "description": "A UUID made by the sender when the event happens (UUIDv7 recommended). It\nis the deduplication key: a resend, in any batch, is counted once.",
             "type": "string"
           },
+          "is_internal_qa": {
+            "description": "True for internal QA, false for verified customer traffic; omit if unknown.\nHonored only with a verified secret key.",
+            "type": "boolean"
+          },
           "name": {
             "description": "The event name: 1 to 128 characters of `A-Za-z0-9_.:/-`; a leading `$` is\nreserved for the platform.",
             "type": "string"
@@ -6423,6 +6427,10 @@
           "time_zone": {
             "description": "Case-sensitive IANA reporting time zone for calendar buckets; defaults to UTC.\nBucket starts are UTC instants; the query interval, funnels, and paths are unchanged.",
             "type": "string"
+          },
+          "traffic_filter": {
+            "$ref": "#/components/schemas/sylphx.analytics.v1.TrafficFilter",
+            "description": "Applied to every query leg; unspecified includes all traffic."
           }
         },
         "required": [
@@ -6649,6 +6657,15 @@
           }
         },
         "type": "object"
+      },
+      "sylphx.analytics.v1.TrafficFilter": {
+        "description": "Controls whether queries include QA and traffic with no trusted classification.",
+        "enum": [
+          "all",
+          "exclude_internal_qa",
+          "verified_customer_only"
+        ],
+        "type": "string"
       },
       "sylphx.artifacts.v1.Artifact": {
         "description": "An Artifact is one immutable content object addressed by digest: an\nimage, or evidence about one (an SBOM, a provenance attestation, a\nsignature) that names it as its subject.",
@@ -71661,6 +71678,10 @@
                   "time_zone": {
                     "description": "Case-sensitive IANA reporting time zone for calendar buckets; defaults to UTC.\nBucket starts are UTC instants; the query interval, funnels, and paths are unchanged.",
                     "type": "string"
+                  },
+                  "traffic_filter": {
+                    "$ref": "#/components/schemas/sylphx.analytics.v1.TrafficFilter",
+                    "description": "Applied to every query leg; unspecified includes all traffic."
                   }
                 },
                 "required": [

@@ -4300,6 +4300,17 @@
                   "flag": "--paths",
                   "summary": "Ranked event sequences before or after an anchor in each session.",
                   "type": "json"
+                },
+                {
+                  "field": "traffic_filter",
+                  "flag": "--traffic-filter",
+                  "summary": "Applied to every query leg; unspecified includes all traffic.",
+                  "type": "enum",
+                  "values": [
+                    "all",
+                    "exclude_internal_qa",
+                    "verified_customer_only"
+                  ]
                 }
               ],
               "http": "POST /v1/{parent=orgs/*/projects/*/envs/*}/analytics_events:query",

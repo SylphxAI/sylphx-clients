@@ -724,6 +724,14 @@ pub struct EventInput {
     /// The sender's context.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub context: Option<EventContext>,
+    /// True for internal QA, false for verified customer traffic; omit if unknown.
+    /// Honored only with a verified secret key.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        alias = "isInternalQa"
+    )]
+    pub is_internal_qa: Option<bool>,
 }
 
 /// The outcome of one event, in the order it was sent.
@@ -1086,6 +1094,13 @@ pub struct QueryAnalyticsEventsRequest {
     /// Ranked event sequences before or after an anchor in each session.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub paths: Option<PathsQuery>,
+    /// Applied to every query leg; unspecified includes all traffic.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        alias = "trafficFilter"
+    )]
+    pub traffic_filter: Option<TrafficFilter>,
 }
 
 /// The response of QueryAnalyticsEvents. Only the requested result is populated.
@@ -1865,6 +1880,61 @@ impl<'de> serde::Deserialize<'de> for SessionInterval {
 }
 
 impl crate::runtime::QueryValue for SessionInterval {
+    fn query_value(&self) -> Option<String> {
+        Some(self.as_str().to_string())
+    }
+}
+
+/// Controls whether queries include QA and traffic with no trusted classification.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[non_exhaustive]
+pub enum TrafficFilter {
+    /// Include all traffic, even internal QA and unknown traffic.
+    All,
+    /// Exclude server-attested QA; retain unknown traffic.
+    ExcludeInternalQa,
+    /// Include only traffic explicitly classified as non-QA by a trusted server.
+    VerifiedCustomerOnly,
+    /// A value this SDK version does not know.
+    Unknown(String),
+}
+
+impl TrafficFilter {
+    /// The wire string.
+    pub fn as_str(&self) -> &str {
+        match self {
+            Self::All => "all",
+            Self::ExcludeInternalQa => "exclude_internal_qa",
+            Self::VerifiedCustomerOnly => "verified_customer_only",
+            Self::Unknown(s) => s.as_str(),
+        }
+    }
+
+    /// Parses a wire string; unknown values are kept.
+    pub fn from_wire(s: &str) -> Self {
+        match s {
+            "all" => Self::All,
+            "exclude_internal_qa" => Self::ExcludeInternalQa,
+            "verified_customer_only" => Self::VerifiedCustomerOnly,
+            other => Self::Unknown(other.to_string()),
+        }
+    }
+}
+
+impl serde::Serialize for TrafficFilter {
+    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        s.serialize_str(self.as_str())
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for TrafficFilter {
+    fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        let s = <String as serde::Deserialize>::deserialize(d)?;
+        Ok(Self::from_wire(&s))
+    }
+}
+
+impl crate::runtime::QueryValue for TrafficFilter {
     fn query_value(&self) -> Option<String> {
         Some(self.as_str().to_string())
     }
