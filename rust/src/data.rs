@@ -358,9 +358,9 @@ pub struct ConnectBucketRequest {
         deserialize_with = "crate::runtime::null_default"
     )]
     pub name: String,
-    /// How long the S3 keys last: `900s` to `604800s` (7 days), default `3600s`.
-    /// Ask for what the work needs (a server that signs 7-day URLs asks for
-    /// `604800s`); connect again for fresh keys, they are cheap.
+    /// Bucket-wide keys accept 900s to 604800s (7 days); omit or use 0s for a
+    /// revocable key without expiry. Prefix-scoped sessions accept 900s to
+    /// 43200s (12 hours) and default to 3600s when omitted or zero.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
@@ -368,6 +368,16 @@ pub struct ConnectBucketRequest {
         alias = "credentialTtl"
     )]
     pub credential_ttl: String,
+    /// A nonempty, relative directory prefix for the S3 session, e.g. tables/orders/.
+    /// A missing trailing slash is appended. Empty, dot and parent segments,
+    /// backslashes and control characters are not accepted. The normalized
+    /// prefix is at most 512 UTF-8 bytes. Omit for bucket-wide credentials.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub prefix: Option<String>,
+    /// The access granted by a prefix-scoped session. Requires prefix when
+    /// set to a mode other than UNSPECIFIED.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub access: Option<S3CredentialAccess>,
 }
 
 /// The response of ConnectBucket.
@@ -3320,8 +3330,9 @@ pub struct S3Connection {
         alias = "sessionToken"
     )]
     pub session_token: String,
-    /// When the keys stop working; always set. A presigned URL made with them
-    /// stops working then too, whatever its own expiry says.
+    /// When expiring keys stop working; always set for a prefix-scoped session.
+    /// A presigned URL made with them stops working then too, whatever its own
+    /// expiry says.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
@@ -4492,6 +4503,61 @@ impl<'de> serde::Deserialize<'de> for DatastoreState {
 }
 
 impl crate::runtime::QueryValue for DatastoreState {
+    fn query_value(&self) -> Option<String> {
+        Some(self.as_str().to_string())
+    }
+}
+
+/// S3 object access for a prefix-scoped session.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[non_exhaustive]
+pub enum S3CredentialAccess {
+    /// Read objects and list within the prefix.
+    ReadOnly,
+    /// Write or delete objects within the prefix, without reads, lists, or copies.
+    WriteOnly,
+    /// Read and write objects, including copies wholly within the prefix.
+    ReadWrite,
+    /// A value this SDK version does not know.
+    Unknown(String),
+}
+
+impl S3CredentialAccess {
+    /// The wire string.
+    pub fn as_str(&self) -> &str {
+        match self {
+            Self::ReadOnly => "read_only",
+            Self::WriteOnly => "write_only",
+            Self::ReadWrite => "read_write",
+            Self::Unknown(s) => s.as_str(),
+        }
+    }
+
+    /// Parses a wire string; unknown values are kept.
+    pub fn from_wire(s: &str) -> Self {
+        match s {
+            "read_only" => Self::ReadOnly,
+            "write_only" => Self::WriteOnly,
+            "read_write" => Self::ReadWrite,
+            other => Self::Unknown(other.to_string()),
+        }
+    }
+}
+
+impl serde::Serialize for S3CredentialAccess {
+    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        s.serialize_str(self.as_str())
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for S3CredentialAccess {
+    fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        let s = <String as serde::Deserialize>::deserialize(d)?;
+        Ok(Self::from_wire(&s))
+    }
+}
+
+impl crate::runtime::QueryValue for S3CredentialAccess {
     fn query_value(&self) -> Option<String> {
         Some(self.as_str().to_string())
     }

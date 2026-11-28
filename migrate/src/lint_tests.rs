@@ -39,6 +39,34 @@ fn postgres_fast_defaults_do_not_allow_volatile_or_unresolved_expressions() {
 }
 
 #[test]
+fn sequence_creation_is_additive_and_limited_to_literal_settings() {
+    for sql in [
+        "CREATE SEQUENCE seq;",
+        "CREATE SEQUENCE IF NOT EXISTS public.data_object_revision_seq AS bigint START WITH 281474976710656 CACHE 1 NO CYCLE;",
+    ] {
+        assert!(rules(sql).is_empty(), "{sql}");
+    }
+    for sql in [
+        "CREATE SEQUENCE;",
+        "CREATE SEQUENCE s START WITH 1 + 2;",
+        "CREATE SEQUENCE s OWNED BY legacy.id;",
+        "CREATE SEQUENCE s AS text;",
+        "CREATE SEQUENCE s CACHE 0;",
+        "CREATE SEQUENCE s CYCLE;",
+        "CREATE TEMP SEQUENCE s;",
+        "ALTER SEQUENCE s RESTART WITH 1;",
+        "DROP SEQUENCE s;",
+        "CREATE SEQUENCE s; SELECT setval('s', 1);",
+    ] {
+        assert_eq!(rules(sql), ["MIG002"], "{sql}");
+    }
+    assert_eq!(
+        rules("CREATE SEQUENCE public._sylphx_migrations;"),
+        ["MIG109"]
+    );
+}
+
+#[test]
 fn enum_allowance_is_append_only_and_ignores_literal_keywords() {
     assert_eq!(
         rules("ALTER TYPE public.t ADD VALUE IF NOT EXISTS 'DROP INDEX;';"),

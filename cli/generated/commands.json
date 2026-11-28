@@ -12988,8 +12988,25 @@
                 {
                   "field": "credential_ttl",
                   "flag": "--credential-ttl",
-                  "summary": "How long the S3 keys last: `900s` to `604800s` (7 days), default `3600s`. Ask for what the work needs (a server that signs 7-day URLs asks for `604800s`); connect again for fresh keys, they are cheap.",
+                  "summary": "Bucket-wide keys accept 900s to 604800s (7 days); omit or use 0s for a revocable key without expiry. Prefix-scoped sessions accept 900s to 43200s (12 hours) and default to 3600s when omitted or zero.",
                   "type": "duration"
+                },
+                {
+                  "field": "prefix",
+                  "flag": "--prefix",
+                  "summary": "A nonempty, relative directory prefix for the S3 session, e.g. tables/orders/. A missing trailing slash is appended. Empty, dot and parent segments, backslashes and control characters are not accepted. The normalized prefix is at most 512 UTF-8 bytes. Omit for bucket-wide credentials.",
+                  "type": "string"
+                },
+                {
+                  "field": "access",
+                  "flag": "--access",
+                  "summary": "The access granted by a prefix-scoped session. Requires prefix when set to a mode other than UNSPECIFIED.",
+                  "type": "enum",
+                  "values": [
+                    "read_only",
+                    "write_only",
+                    "read_write"
+                  ]
                 }
               ],
               "http": "POST /v1/{name=orgs/*/projects/*/envs/*/buckets/*}:connect",
