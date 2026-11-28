@@ -18381,8 +18381,17 @@
         "additionalProperties": false,
         "description": "The request of ConnectBucket.",
         "properties": {
+          "access": {
+            "description": "The access granted by a prefix-scoped session. Requires prefix when\nset to a mode other than UNSPECIFIED.",
+            "enum": [
+              "read_only",
+              "write_only",
+              "read_write"
+            ],
+            "type": "string"
+          },
           "credential_ttl": {
-            "description": "How long the S3 keys last: `900s` to `604800s` (7 days), default `3600s`.\nAsk for what the work needs (a server that signs 7-day URLs asks for\n`604800s`); connect again for fresh keys, they are cheap.",
+            "description": "Bucket-wide keys accept 900s to 604800s (7 days); omit or use 0s for a\nrevocable key without expiry. Prefix-scoped sessions accept 900s to\n43200s (12 hours) and default to 3600s when omitted or zero.",
             "pattern": "^-?[0-9]+(\\.[0-9]+)?s$",
             "type": "string"
           },
@@ -18390,6 +18399,10 @@
             "description": "The name of the bucket.",
             "type": "string",
             "x-sylphx-resource-reference": "data.sylphx.com/Bucket"
+          },
+          "prefix": {
+            "description": "A nonempty, relative directory prefix for the S3 session, e.g. tables/orders/.\nA missing trailing slash is appended. Empty, dot and parent segments,\nbackslashes and control characters are not accepted. The normalized\nprefix is at most 512 UTF-8 bytes. Omit for bucket-wide credentials.",
+            "type": "string"
           }
         },
         "required": [

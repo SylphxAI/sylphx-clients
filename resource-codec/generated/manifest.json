@@ -2872,6 +2872,31 @@
       ]
     },
     {
+      "doc": "S3 object access for a prefix-scoped session.",
+      "name": "sylphx.data.v1.S3CredentialAccess",
+      "package": "sylphx.data.v1",
+      "values": [
+        {
+          "doc": "Read objects and list within the prefix.",
+          "number": 1,
+          "proto_name": "S3_CREDENTIAL_ACCESS_READ_ONLY",
+          "wire": "read_only"
+        },
+        {
+          "doc": "Write or delete objects within the prefix, without reads, lists, or copies.",
+          "number": 2,
+          "proto_name": "S3_CREDENTIAL_ACCESS_WRITE_ONLY",
+          "wire": "write_only"
+        },
+        {
+          "doc": "Read and write objects, including copies wholly within the prefix.",
+          "number": 3,
+          "proto_name": "S3_CREDENTIAL_ACCESS_READ_WRITE",
+          "wire": "read_write"
+        }
+      ]
+    },
+    {
       "doc": "AccountState is an org's standing, derived from plan and payment.",
       "name": "sylphx.entitlement.v1.AccountState",
       "package": "sylphx.entitlement.v1",
@@ -56170,7 +56195,7 @@
             "OPTIONAL"
           ],
           "cli_flag": "",
-          "doc": "How long the S3 keys last: `900s` to `604800s` (7 days), default `3600s`.\nAsk for what the work needs (a server that signs 7-day URLs asks for\n`604800s`); connect again for fresh keys, they are cheap.",
+          "doc": "Bucket-wide keys accept 900s to 604800s (7 days); omit or use 0s for a\nrevocable key without expiry. Prefix-scoped sessions accept 900s to\n43200s (12 hours) and default to 3600s when omitted or zero.",
           "filterable": false,
           "name": "credential_ttl",
           "number": 2,
@@ -56182,6 +56207,44 @@
           "type": {
             "kind": "well_known",
             "wkt": "duration"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "A nonempty, relative directory prefix for the S3 session, e.g. tables/orders/.\nA missing trailing slash is appended. Empty, dot and parent segments,\nbackslashes and control characters are not accepted. The normalized\nprefix is at most 512 UTF-8 bytes. Omit for bucket-wide credentials.",
+          "filterable": false,
+          "name": "prefix",
+          "number": 3,
+          "oneof": null,
+          "optional": true,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "The access granted by a prefix-scoped session. Requires prefix when\nset to a mode other than UNSPECIFIED.",
+          "filterable": false,
+          "name": "access",
+          "number": 4,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "enum",
+            "name": "sylphx.data.v1.S3CredentialAccess"
           }
         }
       ],
@@ -62262,7 +62325,7 @@
         {
           "behaviors": [],
           "cli_flag": "",
-          "doc": "When the keys stop working; always set. A presigned URL made with them\nstops working then too, whatever its own expiry says.",
+          "doc": "When expiring keys stop working; always set for a prefix-scoped session.\nA presigned URL made with them stops working then too, whatever its own\nexpiry says.",
           "filterable": false,
           "name": "expire_time",
           "number": 8,

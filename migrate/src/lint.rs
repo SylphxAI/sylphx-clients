@@ -280,6 +280,46 @@ fn col_id(t: &Token<'_>) -> bool {
         && (t.kind == Kind::Ident || !NON_COL_IDS.split_ascii_whitespace().any(|w| t.is(w)))
 }
 
+// Admit only a new persistent sequence with literal allocator settings.
+// Do not admit ALTER/OWNED BY, which can affect existing objects.
+fn create_sequence(t: &Tokens<'_>) -> bool {
+    let [name, ..] = skip(t, &["if", "not", "exists"]) else {
+        return false;
+    };
+    if !col_id(name) {
+        return false;
+    }
+    let Some((parts, mut tail)) = object(skip(t, &["if", "not", "exists"])) else {
+        return false;
+    };
+    if parts.len() > 2 || parts.iter().any(String::is_empty) {
+        return false;
+    }
+    if let [as_kw, ty, rest @ ..] = tail {
+        if as_kw.is("as") {
+            if !["smallint", "integer", "bigint"]
+                .iter()
+                .any(|name| ty.is(name))
+            {
+                return false;
+            }
+            tail = rest;
+        }
+    }
+    for option in [&["start", "with"][..], &["cache"]] {
+        if starts(tail, option) {
+            let Some((value, rest)) = tail[option.len()..].split_first() else {
+                return false;
+            };
+            if value.kind != Kind::Number || !value.text.parse::<i64>().is_ok_and(|n| n > 0) {
+                return false;
+            }
+            tail = rest;
+        }
+    }
+    skip(tail, &["no", "cycle"]).is_empty()
+}
+
 fn drop_policy(t: &Tokens<'_>) -> bool {
     let [policy, on, table, tail @ ..] = skip(t, &["if", "exists"]) else {
         return false;
@@ -520,6 +560,10 @@ pub(super) fn check(m: &Migration) -> Checked<'_> {
             destructive = true;
         } else if transaction(t) {
             rules.push(TRANSACTION);
+        } else if starts(t, &["create", "sequence"]) {
+            if !create_sequence(&t[2..]) {
+                rules.push(UNSUPPORTED);
+            }
         } else if enum_append(t) {
             // Extends a catalog enum; no table rewrite or row scan.
         } else if ![

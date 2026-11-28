@@ -17548,8 +17548,12 @@
       "sylphx.data.v1.ConnectBucketRequest": {
         "description": "The request of ConnectBucket.",
         "properties": {
+          "access": {
+            "$ref": "#/components/schemas/sylphx.data.v1.S3CredentialAccess",
+            "description": "The access granted by a prefix-scoped session. Requires prefix when\nset to a mode other than UNSPECIFIED."
+          },
           "credential_ttl": {
-            "description": "How long the S3 keys last: `900s` to `604800s` (7 days), default `3600s`.\nAsk for what the work needs (a server that signs 7-day URLs asks for\n`604800s`); connect again for fresh keys, they are cheap.",
+            "description": "Bucket-wide keys accept 900s to 604800s (7 days); omit or use 0s for a\nrevocable key without expiry. Prefix-scoped sessions accept 900s to\n43200s (12 hours) and default to 3600s when omitted or zero.",
             "pattern": "^-?[0-9]+(\\.[0-9]+)?s$",
             "type": "string"
           },
@@ -17557,6 +17561,10 @@
             "description": "The name of the bucket.",
             "type": "string",
             "x-sylphx-resource-reference": "data.sylphx.com/Bucket"
+          },
+          "prefix": {
+            "description": "A nonempty, relative directory prefix for the S3 session, e.g. tables/orders/.\nA missing trailing slash is appended. Empty, dot and parent segments,\nbackslashes and control characters are not accepted. The normalized\nprefix is at most 512 UTF-8 bytes. Omit for bucket-wide credentials.",
+            "type": "string"
           }
         },
         "required": [
@@ -19704,7 +19712,7 @@
             "type": "string"
           },
           "expire_time": {
-            "description": "When the keys stop working; always set. A presigned URL made with them\nstops working then too, whatever its own expiry says.",
+            "description": "When expiring keys stop working; always set for a prefix-scoped session.\nA presigned URL made with them stops working then too, whatever its own\nexpiry says.",
             "format": "date-time",
             "type": "string"
           },
@@ -19732,6 +19740,15 @@
           }
         },
         "type": "object"
+      },
+      "sylphx.data.v1.S3CredentialAccess": {
+        "description": "S3 object access for a prefix-scoped session.",
+        "enum": [
+          "read_only",
+          "write_only",
+          "read_write"
+        ],
+        "type": "string"
       },
       "sylphx.data.v1.S3PresignRules": {
         "description": "S3PresignRules are the limits on presigned URLs (SigV4 query signing) and\nmultipart uploads for every bucket. A presigned URL is valid for its own\n`X-Amz-Expires` or until the keys that signed it expire, whichever comes\nfirst; the endpoint refuses a longer `X-Amz-Expires` than `max_expires`.",
@@ -76357,9 +76374,17 @@
             "application/json": {
               "schema": {
                 "properties": {
+                  "access": {
+                    "$ref": "#/components/schemas/sylphx.data.v1.S3CredentialAccess",
+                    "description": "The access granted by a prefix-scoped session. Requires prefix when\nset to a mode other than UNSPECIFIED."
+                  },
                   "credential_ttl": {
-                    "description": "How long the S3 keys last: `900s` to `604800s` (7 days), default `3600s`.\nAsk for what the work needs (a server that signs 7-day URLs asks for\n`604800s`); connect again for fresh keys, they are cheap.",
+                    "description": "Bucket-wide keys accept 900s to 604800s (7 days); omit or use 0s for a\nrevocable key without expiry. Prefix-scoped sessions accept 900s to\n43200s (12 hours) and default to 3600s when omitted or zero.",
                     "pattern": "^-?[0-9]+(\\.[0-9]+)?s$",
+                    "type": "string"
+                  },
+                  "prefix": {
+                    "description": "A nonempty, relative directory prefix for the S3 session, e.g. tables/orders/.\nA missing trailing slash is appended. Empty, dot and parent segments,\nbackslashes and control characters are not accepted. The normalized\nprefix is at most 512 UTF-8 bytes. Omit for bucket-wide credentials.",
                     "type": "string"
                   }
                 },
