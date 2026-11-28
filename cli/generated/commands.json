@@ -19518,6 +19518,37 @@
               "verb": "check"
             },
             {
+              "effect": "read",
+              "flags": [
+                {
+                  "field": "subject",
+                  "flag": "--subject",
+                  "required": true,
+                  "summary": "The subject shared by every check.",
+                  "type": "json"
+                },
+                {
+                  "field": "features",
+                  "flag": "--features",
+                  "repeated": true,
+                  "required": true,
+                  "summary": "Feature keys to check. Duplicate keys are allowed and count toward the cap.",
+                  "type": "string"
+                }
+              ],
+              "http": "POST /v1/{parent=orgs/*/projects/*/envs/*}/entitlement_grants:batchCheck",
+              "method": "money.entitlement_grants.batch_check",
+              "permission": "billing:read",
+              "positional": {
+                "arg": "NAME",
+                "default_from_context": false,
+                "field": "parent",
+                "pattern": "orgs/{org}/projects/{project}/envs/{env}"
+              },
+              "summary": "Checks multiple features for one subject in the same entitlement snapshot.",
+              "verb": "batch-check"
+            },
+            {
               "effect": "write",
               "flags": [
                 {

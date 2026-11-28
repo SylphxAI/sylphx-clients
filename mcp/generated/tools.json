@@ -31282,6 +31282,61 @@
         "destructiveHint": false,
         "idempotentHint": false,
         "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Checks multiple features for one subject in the same entitlement snapshot."
+      },
+      "description": "Checks multiple features for one subject in the same entitlement snapshot.",
+      "effect": "read",
+      "http": "POST /v1/{parent=orgs/*/projects/*/envs/*}/entitlement_grants:batchCheck",
+      "input_schema": {
+        "additionalProperties": false,
+        "description": "The request of BatchCheckEntitlements.",
+        "properties": {
+          "features": {
+            "description": "Feature keys to check. Duplicate keys are allowed and count toward the cap.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "parent": {
+            "description": "The environment to check in.",
+            "type": "string",
+            "x-sylphx-resource-reference": "money.sylphx.com/EntitlementGrant"
+          },
+          "subject": {
+            "additionalProperties": false,
+            "description": "The subject shared by every check.",
+            "properties": {
+              "customer_organization": {
+                "description": "A customer organization's id.",
+                "type": "string"
+              },
+              "end_user": {
+                "description": "An end user's id (Sylphx Auth, or the app's own OIDC issuer).",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "parent",
+          "subject",
+          "features"
+        ],
+        "type": "object"
+      },
+      "long_running": false,
+      "method_id": "money.entitlement_grants.batch_check",
+      "permission": "billing:read",
+      "tool": "money_entitlement_grants_batch_check"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
         "readOnlyHint": false,
         "title": "Creates a manual entitlement grant (support, comp, grace). Append-only. The subject decides what it needs: an end user the env's Sylphx Auth stamped as a born-synthetic test account gets a test grant (`test/<id>`, at most 90 days, approval_ref set by the server) with `billing:test_grants:write`; any other subject needs the approval-class `billing:credits.approve` and is refused PERMISSION_DENIED (`subject_not_synthetic`) otherwise. The approver recorded is the key's principal."
       },

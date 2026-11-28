@@ -137,6 +137,25 @@ export interface BankTransferInstructions {
 	readonly qrSvg?: string
 }
 
+/** The request of BatchCheckEntitlements. */
+export interface BatchCheckEntitlementsRequest {
+	/** The environment to check in. */
+	parent: string
+	/** The subject shared by every check. */
+	subject: Subject
+	/** Feature keys to check. Duplicate keys are allowed and count toward the cap. */
+	features: string[]
+}
+
+/** The response of BatchCheckEntitlements. */
+export interface BatchCheckEntitlementsResponse {
+	/**
+	 * One decision per input position, in request order, including duplicates
+	 * and features with no active grant.
+	 */
+	results?: CheckEntitlementResponse[]
+}
+
 /** The request of BatchIngestUsageEvents. */
 export interface BatchIngestUsageEventsRequest {
 	/** The environment to record in. */
@@ -3587,6 +3606,12 @@ runtime.registerSchemas({
 		['qrPayload', 'qr_payload'],
 		['qrSvg', 'qr_svg'],
 	],
+	'sylphx.money.v1.BatchCheckEntitlementsRequest': [
+		['subject', 'subject', 'sylphx.money.v1.Subject'],
+	],
+	'sylphx.money.v1.BatchCheckEntitlementsResponse': [
+		['results', 'results', 'sylphx.money.v1.CheckEntitlementResponse'],
+	],
 	'sylphx.money.v1.BatchIngestUsageEventsRequest': [
 		['usageEvents', 'usage_events', 'sylphx.money.v1.IngestedUsageEvent'],
 	],
@@ -5714,6 +5739,24 @@ export class EntitlementGrantsCollection {
 			body: runtime.omit(request, ['parent']),
 			bodyType: 'sylphx.money.v1.CheckEntitlementRequest',
 			responseType: 'sylphx.money.v1.CheckEntitlementResponse',
+			mutation: true,
+		})
+	}
+
+	/**
+	 * Checks multiple features for one subject in the same entitlement snapshot.
+	 *
+	 * `POST /v1/{parent=orgs/*\/projects/*\/envs/*}/entitlement_grants:batchCheck` · permission `billing:read` · effect `read`
+	 *
+	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`.
+	 */
+	async batchCheck(request: BatchCheckEntitlementsRequest): Promise<BatchCheckEntitlementsResponse> {
+		return this.client.call<BatchCheckEntitlementsResponse>({
+			method: 'POST',
+			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/entitlement_grants:batchCheck`,
+			body: runtime.omit(request, ['parent']),
+			bodyType: 'sylphx.money.v1.BatchCheckEntitlementsRequest',
+			responseType: 'sylphx.money.v1.BatchCheckEntitlementsResponse',
 			mutation: true,
 		})
 	}

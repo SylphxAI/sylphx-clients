@@ -457,6 +457,49 @@ pub struct BankTransferInstructions {
     pub qr_svg: String,
 }
 
+/// The request of BatchCheckEntitlements.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct BatchCheckEntitlementsRequest {
+    /// The environment to check in.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub parent: String,
+    /// The subject shared by every check.
+    ///
+    /// Field behavior: `required`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub subject: Option<Subject>,
+    /// Feature keys to check. Duplicate keys are allowed and count toward the cap.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub features: Vec<String>,
+}
+
+/// The response of BatchCheckEntitlements.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct BatchCheckEntitlementsResponse {
+    /// One decision per input position, in request order, including duplicates
+    /// and features with no active grant.
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub results: Vec<CheckEntitlementResponse>,
+}
+
 /// The request of BatchIngestUsageEvents.
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]
@@ -12011,6 +12054,32 @@ impl<'a, T: crate::runtime::Transport> EntitlementGrantsCollection<'a, T> {
         self.client
             .call_validated(http, crate::money::validate_check_entitlement)
             .await
+    }
+
+    /// Checks multiple features for one subject in the same entitlement snapshot.
+    ///
+    /// `POST /v1/{parent=orgs/*/projects/*/envs/*}/entitlement_grants:batchCheck` · permission `billing:read` · effect `read`
+    ///
+    /// Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`.
+    pub async fn batch_check(
+        &self,
+        request: BatchCheckEntitlementsRequest,
+    ) -> Result<BatchCheckEntitlementsResponse, crate::runtime::Error> {
+        let path = format!(
+            "/v1/{}/entitlement_grants:batchCheck",
+            crate::runtime::path_param(&request.parent, "orgs/*/projects/*/envs/*", "parent")?
+        );
+        let query = crate::runtime::Query::default();
+        let http = crate::runtime::HttpRequest {
+            method: "POST",
+            path,
+            query: query.0,
+            body: Some(crate::runtime::body_without(&request, &["parent"])?),
+            mutation: true,
+            origin: None,
+            effect_ids: false,
+        };
+        self.client.call(http).await
     }
 
     /// Creates a manual entitlement grant (support, comp, grace). Append-only.

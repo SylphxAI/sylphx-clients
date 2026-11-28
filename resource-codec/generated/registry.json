@@ -90974,6 +90974,94 @@
       "package": "sylphx.money.v1"
     },
     {
+      "doc": "The request of BatchCheckEntitlements.",
+      "fields": [
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "The environment to check in.",
+          "filterable": false,
+          "name": "parent",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": "money.sylphx.com/EntitlementGrant",
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "The subject shared by every check.",
+          "filterable": false,
+          "name": "subject",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "message",
+            "name": "sylphx.money.v1.Subject"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Feature keys to check. Duplicate keys are allowed and count toward the cap.",
+          "filterable": false,
+          "name": "features",
+          "number": 3,
+          "oneof": null,
+          "optional": false,
+          "repeated": true,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        }
+      ],
+      "name": "sylphx.money.v1.BatchCheckEntitlementsRequest",
+      "package": "sylphx.money.v1"
+    },
+    {
+      "doc": "The response of BatchCheckEntitlements.",
+      "fields": [
+        {
+          "behaviors": [],
+          "cli_flag": "",
+          "doc": "One decision per input position, in request order, including duplicates\nand features with no active grant.",
+          "filterable": false,
+          "name": "results",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": true,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "message",
+            "name": "sylphx.money.v1.CheckEntitlementResponse"
+          }
+        }
+      ],
+      "name": "sylphx.money.v1.BatchCheckEntitlementsResponse",
+      "package": "sylphx.money.v1"
+    },
+    {
       "doc": "The request of BatchIngestUsageEvents.",
       "fields": [
         {
@@ -187296,6 +187384,45 @@
               "supports_validate_only": false,
               "validate_only_unsupported": false,
               "verb": "check"
+            },
+            {
+              "cancellable": false,
+              "cli_verb": "",
+              "doc": "Checks multiple features for one subject in the same entitlement snapshot.",
+              "effect": "read",
+              "errors": [
+                "UNAUTHENTICATED",
+                "PERMISSION_DENIED",
+                "INVALID_FIELD"
+              ],
+              "http": {
+                "body": "*",
+                "method": "POST",
+                "path_params": [
+                  {
+                    "field": "parent",
+                    "named_pattern": "orgs/{org}/projects/{project}/envs/{env}",
+                    "pattern": "orgs/*/projects/*/envs/*"
+                  }
+                ],
+                "query_params": [],
+                "template": "/v1/{parent=orgs/*/projects/*/envs/*}/entitlement_grants:batchCheck"
+              },
+              "id": "money.entitlement_grants.batch_check",
+              "kind": "custom",
+              "lro": null,
+              "mcp": "default",
+              "page": null,
+              "permission": "billing:read",
+              "proto": "sylphx.money.v1.MoneyService.BatchCheckEntitlements",
+              "publishable_ok": false,
+              "rate_class": "default",
+              "request": "sylphx.money.v1.BatchCheckEntitlementsRequest",
+              "resource_field": null,
+              "response": "sylphx.money.v1.BatchCheckEntitlementsResponse",
+              "supports_validate_only": false,
+              "validate_only_unsupported": false,
+              "verb": "batch_check"
             },
             {
               "cancellable": false,
