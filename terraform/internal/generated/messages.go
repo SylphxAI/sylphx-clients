@@ -193,6 +193,7 @@ func brokerTrustPolicySpec() []def.Field {
 		{Name: "max_ttl", Kind: def.Duration, Doc: "The longest a credential lives: GitHub default/maximum 3600s; OAuth 2.0 and VAPID default/maximum 86400s (capped by upstream expiry). Positive whole seconds only for VAPID."},
 		{Name: "actors", Kind: def.String, Repeated: true, Doc: "The Agents a delegated grant may act for: an Agent name `orgs/{org}/projects/{project}/envs/{env}/agents/{agent}`, or every Agent of an environment, `.../envs/{env}/agents/*`. 0 to 64. When set, only a delegated grant whose actor matches may exchange; a grant with no actor is refused. When empty, any grant of a subject may exchange, delegated or not."},
 		{Name: "github_action_budget", Kind: def.Message, Msg: brokerGitHubActionBudget, Doc: "Required for GitHub user actions. Zero denies actions; ceilings are 80 per minute and 500 per hour. This policy budget does not replace GitHub limits."},
+		{Name: "oauth_scope_ceiling", Kind: def.String, Repeated: true, Doc: "Optional OAuth 2.0 scope ceiling. When set, the Broker only issues tokens whose provider-reported scopes are entirely in this list. Empty authorizes the full grant of the referenced OAuth 2.0 Connection and does not permit requests for explicit scopes. Other kinds leave it empty."},
 	}
 }
 
