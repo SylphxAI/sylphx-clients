@@ -90,6 +90,8 @@ export interface BeginOauth2AuthorizationRequest {
 	providerMetadata?: Record<string, string>
 	/** Optional non-secret external account id recorded on creation. */
 	externalAccountId?: string
+	/** Origin-relative path under the provider redirect base, exclusive with post_authorize_redirect_uri. */
+	returnPath?: string
 }
 
 /** The response of BeginOauth2Authorization. */
@@ -697,6 +699,7 @@ runtime.registerSchemas({
 		['extraAuthorizeParams', 'extra_authorize_params', undefined, 'map'],
 		['providerMetadata', 'provider_metadata', undefined, 'map'],
 		['externalAccountId', 'external_account_id'],
+		['returnPath', 'return_path'],
 	],
 	'sylphx.connections.v1.BeginOauth2AuthorizationResponse': [
 		['authorizationUrl', 'authorization_url'],

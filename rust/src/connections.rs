@@ -261,6 +261,9 @@ pub struct BeginOauth2AuthorizationRequest {
         alias = "externalAccountId"
     )]
     pub external_account_id: String,
+    /// Origin-relative path under the provider redirect base, exclusive with post_authorize_redirect_uri.
+    #[serde(default, skip_serializing_if = "Option::is_none", alias = "returnPath")]
+    pub return_path: Option<String>,
 }
 
 /// The response of BeginOauth2Authorization.
