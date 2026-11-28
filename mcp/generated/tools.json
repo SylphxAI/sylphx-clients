@@ -29869,6 +29869,321 @@
         "additionalProperties": false,
         "description": "The request of SyncCatalog.",
         "properties": {
+          "add_only": {
+            "additionalProperties": false,
+            "description": "Limit observation and writes to the named products. Existing processor\nobjects must match; apply requires the fingerprint from a scoped dry run.",
+            "properties": {
+              "append": {
+                "additionalProperties": false,
+                "description": "Atomically publish new web products after all scoped writes verify.",
+                "properties": {
+                  "catalog_etag": {
+                    "description": "Exact current catalog meta.etag (or send it with If-Match instead).",
+                    "type": "string"
+                  },
+                  "products": {
+                    "description": "New products, exactly matching product_keys. Store bindings are not supported.",
+                    "items": {
+                      "additionalProperties": false,
+                      "description": "A Product is one thing sold, with its prices and the features it grants.",
+                      "properties": {
+                        "appstore_bundle_id": {
+                          "description": "Exact Apple bundle id that scopes `appstore_sku`.",
+                          "type": "string"
+                        },
+                        "appstore_sku": {
+                          "description": "Exact App Store product id. Set together with `appstore_bundle_id`.",
+                          "type": "string"
+                        },
+                        "consumable": {
+                          "description": "Whether one purchase is used up (a pack of game currency) rather than\nkept (an unlock or a subscription).",
+                          "type": "boolean"
+                        },
+                        "description": {
+                          "description": "Shown on checkout.",
+                          "type": "string"
+                        },
+                        "display_name": {
+                          "description": "Shown on checkout and invoices.",
+                          "type": "string"
+                        },
+                        "features": {
+                          "additionalProperties": {
+                            "type": "string"
+                          },
+                          "description": "Feature grants: a feature key and, for a `limit` feature, the allowance as\na decimal string; `true` for a boolean feature.",
+                          "type": "object"
+                        },
+                        "googleplay_package_name": {
+                          "description": "Exact Google Play package name that scopes `googleplay_sku`.",
+                          "type": "string"
+                        },
+                        "googleplay_sku": {
+                          "description": "Exact Google Play product id. Set together with `googleplay_package_name`.",
+                          "type": "string"
+                        },
+                        "grant_cadence": {
+                          "description": "Default wallet grant cadence for recurring prices: billing_period or monthly.",
+                          "type": "string"
+                        },
+                        "grants": {
+                          "additionalProperties": {
+                            "type": "string"
+                          },
+                          "description": "What one unit grants in the app's own assets, by asset code, as decimal\nstrings, for example `{\"GEMS\": \"650\"}`. Carried in the signed grant so the\napp's server credits exactly this.",
+                          "type": "object"
+                        },
+                        "key": {
+                          "description": "The product key; `^[a-z][a-z0-9_]{0,63}$`.",
+                          "type": "string"
+                        },
+                        "licence": {
+                          "additionalProperties": false,
+                          "description": "The offline licence a paid one-time purchase carries; refused on a\nconsumable product and on a product with a recurring price.",
+                          "properties": {
+                            "enforce_term_window": {
+                              "description": "Enforce the frozen effective start, including deferred renewals. Unset\nor false retains legacy immediate access.",
+                              "type": "boolean"
+                            },
+                            "key": {
+                              "description": "The id of the LicenceKey that signs new terms.",
+                              "type": "string",
+                              "x-sylphx-resource-reference": "money.sylphx.com/LicenceKey"
+                            },
+                            "plan": {
+                              "description": "The `plan` the token carries.",
+                              "type": "string"
+                            },
+                            "scheme": {
+                              "description": "The token scheme; `sylphx-offline-ed25519-v1`.",
+                              "type": "string"
+                            },
+                            "term": {
+                              "additionalProperties": false,
+                              "description": "How long one purchase lasts.",
+                              "properties": {
+                                "count": {
+                                  "description": "How many units; at least 1.",
+                                  "format": "int32",
+                                  "maximum": 36500,
+                                  "minimum": 1,
+                                  "type": "integer"
+                                },
+                                "unit": {
+                                  "description": "The unit of `count`.",
+                                  "enum": [
+                                    "calendar_years",
+                                    "calendar_months",
+                                    "days"
+                                  ],
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "unit",
+                                "count"
+                              ],
+                              "type": "object"
+                            },
+                            "token_product": {
+                              "description": "The `product` the token carries (what the client checks it against).",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "scheme",
+                            "plan",
+                            "token_product",
+                            "key",
+                            "term"
+                          ],
+                          "type": "object"
+                        },
+                        "prices": {
+                          "description": "The product's prices.",
+                          "items": {
+                            "additionalProperties": false,
+                            "description": "A Price is one way to pay for a product, named by its lookup key.",
+                            "properties": {
+                              "archived": {
+                                "description": "Whether checkout may sell this price.",
+                                "type": "boolean"
+                              },
+                              "default_currency": {
+                                "description": "The processor's base currency: an upper-case ISO 4217 code that is a key of\n`unit_amounts`. Unset uses the first currency in code order. Changing it\ncreates a new processor price under the same lookup key, because the base\ncurrency is immutable there.",
+                                "type": "string"
+                              },
+                              "features": {
+                                "additionalProperties": {
+                                  "type": "string"
+                                },
+                                "description": "Feature grants overriding the product for this price.",
+                                "type": "object"
+                              },
+                              "fx_pricing": {
+                                "additionalProperties": false,
+                                "description": "Localized pricing intent. Unset to author `unit_amounts` directly.",
+                                "properties": {
+                                  "currencies": {
+                                    "description": "The exact set of currencies to publish, including USD only if listed.\nEvery non-USD currency needs a rate unless it has an exact override.",
+                                    "items": {
+                                      "type": "string"
+                                    },
+                                    "type": "array"
+                                  },
+                                  "deadband_bps": {
+                                    "description": "How far conversion must cross the next tier boundary before changing a\nprior Money-generated tier, in basis points of that prior amount. Unset\nmeans 500 (5%); 0 disables hysteresis.",
+                                    "format": "int32",
+                                    "maximum": 10000,
+                                    "minimum": 0,
+                                    "type": "integer"
+                                  },
+                                  "overrides": {
+                                    "additionalProperties": {
+                                      "type": "string"
+                                    },
+                                    "description": "Exact positive minor-unit amounts, by listed currency. Bypass snapping\nand hysteresis for these currencies.",
+                                    "type": "object"
+                                  },
+                                  "usd_minor": {
+                                    "description": "Positive base anchor, in USD minor units (cents), as a decimal integer.",
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "usd_minor",
+                                  "currencies"
+                                ],
+                                "type": "object"
+                              },
+                              "grant_cadence": {
+                                "description": "Overrides the product cadence. Unset inherits the product cadence.",
+                                "type": "string"
+                              },
+                              "introductory_unit_amounts": {
+                                "additionalProperties": {
+                                  "type": "string"
+                                },
+                                "description": "Optional introductory unit amounts for the first paid billing period of a\nnew subject's subscription to this product. `unit_amounts` remains the\nrenewal price. Must cover exactly the same currencies, each strictly lower\nthan its renewal amount and greater than zero. Recurring prices only;\ncannot be combined with a free trial. Web checkout accepts one line item\nfor an introductory offer and does not combine it with promotion codes.\nStore introductory offers are configured and enforced by the store.",
+                                "type": "object"
+                              },
+                              "key": {
+                                "description": "The lookup key the app uses; `^[a-z][a-z0-9_]{0,63}$`, unique in the\ncatalog.",
+                                "type": "string"
+                              },
+                              "non_repeatable_single_seat": {
+                                "description": "Opt in on an exact one-time licence offer. A verified web buyer ordering\none seat cannot rebuy after a paid, non-refunded one-seat checkout of this\nprice. Unset leaves repeat purchases unchanged.",
+                                "type": "boolean"
+                              },
+                              "portal_annual_price": {
+                                "description": "Opt in to a Stripe-hosted switch from this active monthly price to the\nnamed active yearly price on the same product. Both intervals must have\na count of one. Empty disables buyer-initiated switches from this price.",
+                                "type": "string"
+                              },
+                              "recurring_interval": {
+                                "description": "Unset for a one-time price; `day`, `week`, `month`, or `year`.",
+                                "type": "string"
+                              },
+                              "recurring_interval_count": {
+                                "description": "Intervals per period; default 1.",
+                                "format": "int32",
+                                "maximum": 12,
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "tax_behavior": {
+                                "description": "`inclusive` (the amount includes tax) or `exclusive`.",
+                                "type": "string"
+                              },
+                              "trial_days": {
+                                "description": "Free trial days for a recurring price.",
+                                "format": "int32",
+                                "maximum": 730,
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "unit_amounts": {
+                                "additionalProperties": {
+                                  "type": "string"
+                                },
+                                "description": "Unit amount per ISO 4217 currency code in upper case, as a decimal string\nof minor units, for example `{\"USD\": \"499\", \"GBP\": \"399\"}`. The processor's\nbase currency is `default_currency` when set, else the first currency in\ncode order.\nRequired for a price without `fx_pricing`. For an opted-in price Money\nignores this field on input and returns the materialized amounts here.",
+                                "type": "object"
+                              }
+                            },
+                            "required": [
+                              "key",
+                              "unit_amounts"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "store_product_aliases": {
+                          "description": "Additional exact store/app/product bindings for this same product.\nA binding may repeat on this product, but never on another product.",
+                          "items": {
+                            "additionalProperties": false,
+                            "description": "One exact provider namespace: no inferred suffixes or cross-app fallback.",
+                            "properties": {
+                              "app_id": {
+                                "description": "Verified bundle id (Apple) or package name (Google Play).",
+                                "type": "string"
+                              },
+                              "product_id": {
+                                "description": "Exact provider product id, not the catalog product key.",
+                                "type": "string"
+                              },
+                              "store": {
+                                "description": "app_store or google_play.",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "store",
+                              "app_id",
+                              "product_id"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "store_product_ids": {
+                          "additionalProperties": {
+                            "type": "string"
+                          },
+                          "description": "Store product ids that sell this product, by store (`app_store`,\n`google_play`).",
+                          "type": "object"
+                        },
+                        "stored_value": {
+                          "description": "A stored-value top-up: each paid unit credits the buyer's Money wallet in\nthe currency its checkout was charged in, with the price's unit amount in\nthat currency (a £8.00 top-up credits 800 GBP minor units). One-time\nprices only and no `grants`; its checkout needs a currency when it starts\n(a `currency_code`, a locking `currency_mode`, or the price's\n`default_currency`) and refuses promotion codes, so the credit is the\nprice paid.",
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "display_name"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "products"
+                ],
+                "type": "object"
+              },
+              "product_keys": {
+                "description": "Nonempty set of distinct product keys from the stored catalog.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "product_keys"
+            ],
+            "type": "object"
+          },
           "dry_run": {
             "description": "Observe Stripe and return a plan without updating Stripe or Money.",
             "type": "boolean"

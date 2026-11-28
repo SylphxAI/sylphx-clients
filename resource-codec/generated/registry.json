@@ -91612,6 +91612,96 @@
       "package": "sylphx.money.v1"
     },
     {
+      "doc": "Scope for a create-only catalog sync.",
+      "fields": [
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Nonempty set of distinct product keys from the stored catalog.",
+          "filterable": false,
+          "name": "product_keys",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": true,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Atomically publish new web products after all scoped writes verify.",
+          "filterable": false,
+          "name": "append",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "message",
+            "name": "sylphx.money.v1.CatalogAppend"
+          }
+        }
+      ],
+      "name": "sylphx.money.v1.CatalogAddOnlyScope",
+      "package": "sylphx.money.v1"
+    },
+    {
+      "doc": "Append new web products and project their verified prices in one commit.",
+      "fields": [
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Exact current catalog meta.etag (or send it with If-Match instead).",
+          "filterable": false,
+          "name": "catalog_etag",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "New products, exactly matching product_keys. Store bindings are not supported.",
+          "filterable": false,
+          "name": "products",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": true,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "message",
+            "name": "sylphx.money.v1.Product"
+          }
+        }
+      ],
+      "name": "sylphx.money.v1.CatalogAppend",
+      "package": "sylphx.money.v1"
+    },
+    {
       "doc": "CatalogSpec is the caller-writable state of a Catalog.",
       "fields": [
         {
@@ -106994,6 +107084,25 @@
           "type": {
             "kind": "scalar",
             "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Limit observation and writes to the named products. Existing processor\nobjects must match; apply requires the fingerprint from a scoped dry run.",
+          "filterable": false,
+          "name": "add_only",
+          "number": 4,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "message",
+            "name": "sylphx.money.v1.CatalogAddOnlyScope"
           }
         }
       ],
@@ -186278,6 +186387,8 @@
                 "UNAUTHENTICATED",
                 "PERMISSION_DENIED",
                 "RESOURCE_NOT_FOUND",
+                "INVALID_FIELD",
+                "ETAG_MISMATCH",
                 "INVALID_STATE",
                 "UNAVAILABLE"
               ],

@@ -29978,6 +29978,46 @@
         ],
         "type": "object"
       },
+      "sylphx.money.v1.CatalogAddOnlyScope": {
+        "description": "Scope for a create-only catalog sync.",
+        "properties": {
+          "append": {
+            "$ref": "#/components/schemas/sylphx.money.v1.CatalogAppend",
+            "description": "Atomically publish new web products after all scoped writes verify."
+          },
+          "product_keys": {
+            "description": "Nonempty set of distinct product keys from the stored catalog.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "product_keys"
+        ],
+        "type": "object"
+      },
+      "sylphx.money.v1.CatalogAppend": {
+        "description": "Append new web products and project their verified prices in one commit.",
+        "properties": {
+          "catalog_etag": {
+            "description": "Exact current catalog meta.etag (or send it with If-Match instead).",
+            "type": "string"
+          },
+          "products": {
+            "description": "New products, exactly matching product_keys. Store bindings are not supported.",
+            "items": {
+              "$ref": "#/components/schemas/sylphx.money.v1.Product"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "products"
+        ],
+        "type": "object"
+      },
       "sylphx.money.v1.CatalogSpec": {
         "description": "CatalogSpec is the caller-writable state of a Catalog.",
         "properties": {
@@ -35046,6 +35086,10 @@
       "sylphx.money.v1.SyncCatalogRequest": {
         "description": "The request of SyncCatalog.",
         "properties": {
+          "add_only": {
+            "$ref": "#/components/schemas/sylphx.money.v1.CatalogAddOnlyScope",
+            "description": "Limit observation and writes to the named products. Existing processor\nobjects must match; apply requires the fingerprint from a scoped dry run."
+          },
           "dry_run": {
             "description": "Observe Stripe and return a plan without updating Stripe or Money.",
             "type": "boolean"
@@ -113345,6 +113389,10 @@
             "application/json": {
               "schema": {
                 "properties": {
+                  "add_only": {
+                    "$ref": "#/components/schemas/sylphx.money.v1.CatalogAddOnlyScope",
+                    "description": "Limit observation and writes to the named products. Existing processor\nobjects must match; apply requires the fingerprint from a scoped dry run."
+                  },
                   "dry_run": {
                     "description": "Observe Stripe and return a plan without updating Stripe or Money.",
                     "type": "boolean"
@@ -113383,6 +113431,9 @@
           "404": {
             "$ref": "#/components/responses/Problem"
           },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
           "503": {
             "$ref": "#/components/responses/Problem"
           },
@@ -113399,6 +113450,8 @@
           "UNAUTHENTICATED",
           "PERMISSION_DENIED",
           "RESOURCE_NOT_FOUND",
+          "INVALID_FIELD",
+          "ETAG_MISMATCH",
           "INVALID_STATE",
           "UNAVAILABLE"
         ],
