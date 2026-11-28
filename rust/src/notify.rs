@@ -10,17 +10,26 @@ pub struct AdoptSmsNumberRequest {
     /// The environment to bind the existing carrier number in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// The binding id; server-assigned when empty.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "smsNumberId"
     )]
     pub sms_number_id: String,
     /// The carrier provider ("telnyx"). Defaults to "telnyx" when empty.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub provider: String,
     /// Carrier phone number identifier to verify live before binding.
     ///
@@ -28,6 +37,7 @@ pub struct AdoptSmsNumberRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "providerNumberId"
     )]
     pub provider_number_id: String,
@@ -37,6 +47,7 @@ pub struct AdoptSmsNumberRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "phoneNumber"
     )]
     pub phone_number: String,
@@ -46,6 +57,7 @@ pub struct AdoptSmsNumberRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "messagingProfileId"
     )]
     pub messaging_profile_id: String,
@@ -53,6 +65,7 @@ pub struct AdoptSmsNumberRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
@@ -65,12 +78,20 @@ pub struct AppPassword {
     /// The resource name.
     ///
     /// Field behavior: `identifier`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// The immutable unique identifier.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub uid: String,
     /// Resource metadata.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -94,12 +115,17 @@ pub struct AppPasswordSpec {
     /// A device or client label.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub label: String,
     /// The expiration time, if set.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "expireTime"
     )]
     pub expire_time: String,
@@ -122,7 +148,11 @@ pub struct AppPasswordStatus {
     /// Resource conditions, if any.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub conditions: Vec<crate::common::Condition>,
     /// The time of creation.
     ///
@@ -130,13 +160,18 @@ pub struct AppPasswordStatus {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "createTime"
     )]
     pub create_time: String,
     /// Only the create response includes the secret.
     ///
     /// Field behavior: `output_only`, `sensitive`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub password: String,
 }
 
@@ -150,7 +185,11 @@ pub struct ApplyPhoneNumberRouteRequest {
     /// Connected line.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// Stable logical operation id. A different route needs a different id.
     ///
@@ -158,6 +197,7 @@ pub struct ApplyPhoneNumberRouteRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "operationId"
     )]
     pub operation_id: String,
@@ -172,6 +212,7 @@ pub struct ApplyPhoneNumberRouteRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "providerSessionToken"
     )]
     pub provider_session_token: String,
@@ -179,6 +220,7 @@ pub struct ApplyPhoneNumberRouteRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
@@ -191,7 +233,11 @@ pub struct ArchiveInboxItemRequest {
     /// The name of the inbox item.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -204,12 +250,20 @@ pub struct Broadcast {
     /// `orgs/{org}/projects/{project}/envs/{env}/broadcasts/{broadcast}`.
     ///
     /// Field behavior: `identifier`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// `bct_<cell><ulid>`; never reused.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub uid: String,
     /// Resource metadata.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -233,12 +287,20 @@ pub struct BroadcastSpec {
     /// The topic every message carries.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub topic: String,
     /// The template to render.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub template: String,
     /// AIP-160 filter over recipient labels and fields selecting the segment.
     ///
@@ -246,6 +308,7 @@ pub struct BroadcastSpec {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "segmentFilter"
     )]
     pub segment_filter: String,
@@ -256,6 +319,7 @@ pub struct BroadcastSpec {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "sendTime"
     )]
     pub send_time: String,
@@ -278,7 +342,11 @@ pub struct BroadcastStatus {
     /// Ready, Reconciling, Stalled.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub conditions: Vec<crate::common::Condition>,
     /// The broadcast's progress.
     ///
@@ -288,7 +356,11 @@ pub struct BroadcastStatus {
     /// The Workflows Schedule that fires it.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub schedule: String,
     /// Messages admitted.
     ///
@@ -319,10 +391,18 @@ pub struct CancelBroadcastRequest {
     /// The name of the broadcast.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// Act only if the current etag matches.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub etag: String,
 }
 
@@ -333,7 +413,11 @@ pub struct CancelMessageRequest {
     /// The name of the message.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -352,6 +436,7 @@ pub struct ChannelDelivery {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "maskedAddress"
     )]
     pub masked_address: String,
@@ -366,6 +451,7 @@ pub struct ChannelDelivery {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "providerReceipt"
     )]
     pub provider_receipt: String,
@@ -375,6 +461,7 @@ pub struct ChannelDelivery {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "receiptTime"
     )]
     pub receipt_time: String,
@@ -384,6 +471,7 @@ pub struct ChannelDelivery {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "errorCode"
     )]
     pub error_code: String,
@@ -393,13 +481,18 @@ pub struct ChannelDelivery {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "providerResponse"
     )]
     pub provider_response: String,
     /// Hand-off attempts so far.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub attempts: i32,
 }
 
@@ -410,12 +503,20 @@ pub struct ConfigureSmsNumberVoicemailRequest {
     /// The number resource.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// Plain-text greeting spoken before recording.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub greeting: String,
     /// Content retention, 1–30 days.
     ///
@@ -423,6 +524,7 @@ pub struct ConfigureSmsNumberVoicemailRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "retentionDays"
     )]
     pub retention_days: i32,
@@ -432,6 +534,7 @@ pub struct ConfigureSmsNumberVoicemailRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "maxRecordingDuration"
     )]
     pub max_recording_duration: String,
@@ -444,7 +547,11 @@ pub struct ConnectPhoneNumberRequest {
     /// Tenant environment.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// Stable caller-chosen id; retries reuse this id.
     ///
@@ -452,6 +559,7 @@ pub struct ConnectPhoneNumberRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "phoneNumberId"
     )]
     pub phone_number_id: String,
@@ -461,6 +569,7 @@ pub struct ConnectPhoneNumberRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "phoneNumber"
     )]
     pub phone_number: String,
@@ -472,6 +581,7 @@ pub struct ConnectPhoneNumberRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "providerSessionToken"
     )]
     pub provider_session_token: String,
@@ -479,6 +589,7 @@ pub struct ConnectPhoneNumberRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
@@ -491,12 +602,17 @@ pub struct CreateAppPasswordRequest {
     /// The parent resource name.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// The ID; generated if not provided.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "appPasswordId"
     )]
     pub app_password_id: String,
@@ -513,6 +629,7 @@ pub struct CreateAppPasswordRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
@@ -525,13 +642,18 @@ pub struct CreateBroadcastRequest {
     /// The parent to create in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// The broadcast id, the final name segment; the server assigns one when
     /// empty.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "broadcastId"
     )]
     pub broadcast_id: String,
@@ -544,6 +666,7 @@ pub struct CreateBroadcastRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
@@ -556,13 +679,18 @@ pub struct CreateEmailDomainRequest {
     /// The parent to create in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// The email domain id, the final name segment; the server assigns one when
     /// empty.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "emailDomainId"
     )]
     pub email_domain_id: String,
@@ -579,6 +707,7 @@ pub struct CreateEmailDomainRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
@@ -591,13 +720,18 @@ pub struct CreateMailboxConnectLinkRequest {
     /// The parent to create in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// The mailbox connect link id, the final name segment; the server assigns one when
     /// empty.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "mailboxConnectLinkId"
     )]
     pub mailbox_connect_link_id: String,
@@ -614,6 +748,7 @@ pub struct CreateMailboxConnectLinkRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
@@ -626,13 +761,18 @@ pub struct CreateMailboxOauthAppRequest {
     /// The parent to create in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// The mailbox OAuth app id, the final name segment; the server assigns one when
     /// empty.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "mailboxOauthAppId"
     )]
     pub mailbox_oauth_app_id: String,
@@ -649,6 +789,7 @@ pub struct CreateMailboxOauthAppRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
@@ -661,13 +802,18 @@ pub struct CreateMailboxRequest {
     /// The parent to create in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// The mailbox id, the final name segment; the server assigns one when
     /// empty.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "mailboxId"
     )]
     pub mailbox_id: String,
@@ -680,6 +826,7 @@ pub struct CreateMailboxRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
@@ -692,12 +839,17 @@ pub struct CreateMaskedAliasRequest {
     /// The parent resource name.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// The ID; generated if not provided.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "maskedAliasId"
     )]
     pub masked_alias_id: String,
@@ -714,6 +866,7 @@ pub struct CreateMaskedAliasRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
@@ -726,12 +879,17 @@ pub struct CreateMessageRequest {
     /// The parent to create in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// The message id, the final name segment; the server assigns one when empty.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "messageId"
     )]
     pub message_id: String,
@@ -744,6 +902,7 @@ pub struct CreateMessageRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
@@ -756,13 +915,18 @@ pub struct CreateRecipientRequest {
     /// The parent to create in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// The recipient id, the final name segment; the server assigns one when
     /// empty.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "recipientId"
     )]
     pub recipient_id: String,
@@ -775,6 +939,7 @@ pub struct CreateRecipientRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
@@ -787,12 +952,17 @@ pub struct CreateRouteRequest {
     /// The email domain to create in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// The route id, the final name segment; the server assigns one when empty.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "routeId"
     )]
     pub route_id: String,
@@ -805,6 +975,7 @@ pub struct CreateRouteRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
@@ -817,12 +988,17 @@ pub struct CreateSenderRequest {
     /// The parent to create in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// The sender id, the final name segment; the server assigns one when empty.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "senderId"
     )]
     pub sender_id: String,
@@ -835,6 +1011,7 @@ pub struct CreateSenderRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
@@ -847,12 +1024,17 @@ pub struct CreateSmsNumberRequest {
     /// The environment to bind the number in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// The binding id; server-assigned when empty.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "smsNumberId"
     )]
     pub sms_number_id: String,
@@ -870,13 +1052,18 @@ pub struct CreateSuppressionRequest {
     /// The parent to create in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// The suppression id, the final name segment; the server assigns one when
     /// empty.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "suppressionId"
     )]
     pub suppression_id: String,
@@ -889,6 +1076,7 @@ pub struct CreateSuppressionRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
@@ -901,13 +1089,18 @@ pub struct CreateTemplateRequest {
     /// The parent to create in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// The template id, the final name segment; the server assigns one when
     /// empty.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "templateId"
     )]
     pub template_id: String,
@@ -920,6 +1113,7 @@ pub struct CreateTemplateRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
@@ -932,15 +1126,24 @@ pub struct DeleteAppPasswordRequest {
     /// The name resource name.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// The resource etag.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub etag: String,
     /// Validate without deleting.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
@@ -953,15 +1156,24 @@ pub struct DeleteBroadcastRequest {
     /// The name of the broadcast to delete.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// Delete only if the current etag matches.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub etag: String,
     /// Succeed when the broadcast does not exist.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "allowMissing"
     )]
     pub allow_missing: bool,
@@ -969,6 +1181,7 @@ pub struct DeleteBroadcastRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
@@ -981,15 +1194,24 @@ pub struct DeleteEmailDomainRequest {
     /// The name of the email domain to delete.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// Delete only if the current etag matches.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub etag: String,
     /// Succeed when the email domain does not exist.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "allowMissing"
     )]
     pub allow_missing: bool,
@@ -997,11 +1219,16 @@ pub struct DeleteEmailDomainRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
     /// Also delete the domain's routes.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub force: bool,
 }
 
@@ -1012,15 +1239,24 @@ pub struct DeleteMailboxOauthAppRequest {
     /// The name of the mailbox OAuth app to delete.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// Delete only if the current etag matches.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub etag: String,
     /// Succeed when the mailbox OAuth app does not exist.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "allowMissing"
     )]
     pub allow_missing: bool,
@@ -1028,6 +1264,7 @@ pub struct DeleteMailboxOauthAppRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
@@ -1040,15 +1277,24 @@ pub struct DeleteMailboxRequest {
     /// The name of the mailbox to delete.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// Delete only if the current etag matches.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub etag: String,
     /// Succeed when the mailbox does not exist.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "allowMissing"
     )]
     pub allow_missing: bool,
@@ -1056,12 +1302,17 @@ pub struct DeleteMailboxRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
     /// Delete its inbound email with it; a mailbox holding inbound email is not
     /// deleted without it.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub force: bool,
 }
 
@@ -1072,15 +1323,24 @@ pub struct DeleteMessageTopicRequest {
     /// The name of the message topic to delete.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// Delete only if the current etag matches.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub etag: String,
     /// Succeed when the message topic does not exist.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "allowMissing"
     )]
     pub allow_missing: bool,
@@ -1088,6 +1348,7 @@ pub struct DeleteMessageTopicRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
@@ -1100,15 +1361,24 @@ pub struct DeletePreferenceRequest {
     /// The name of the preference to delete.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// Delete only if the current etag matches.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub etag: String,
     /// Succeed when the preference does not exist.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "allowMissing"
     )]
     pub allow_missing: bool,
@@ -1116,6 +1386,7 @@ pub struct DeletePreferenceRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
@@ -1128,15 +1399,24 @@ pub struct DeleteRecipientRequest {
     /// The name of the recipient to delete.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// Delete only if the current etag matches.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub etag: String,
     /// Succeed when the recipient does not exist.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "allowMissing"
     )]
     pub allow_missing: bool,
@@ -1144,11 +1424,16 @@ pub struct DeleteRecipientRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
     /// Also delete the recipient's preferences and inbox items.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub force: bool,
 }
 
@@ -1159,15 +1444,24 @@ pub struct DeleteRouteRequest {
     /// The name of the route to delete.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// Delete only if the current etag matches.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub etag: String,
     /// Succeed when the route does not exist.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "allowMissing"
     )]
     pub allow_missing: bool,
@@ -1175,6 +1469,7 @@ pub struct DeleteRouteRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
@@ -1187,15 +1482,24 @@ pub struct DeleteSenderRequest {
     /// The name of the sender to delete.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// Delete only if the current etag matches.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub etag: String,
     /// Succeed when the sender does not exist.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "allowMissing"
     )]
     pub allow_missing: bool,
@@ -1203,6 +1507,7 @@ pub struct DeleteSenderRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
@@ -1215,7 +1520,11 @@ pub struct DeleteSmsNumberRequest {
     /// The name of the number to release.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -1226,15 +1535,24 @@ pub struct DeleteSuppressionRequest {
     /// The name of the suppression to delete.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// Delete only if the current etag matches.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub etag: String,
     /// Succeed when the suppression does not exist.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "allowMissing"
     )]
     pub allow_missing: bool,
@@ -1242,6 +1560,7 @@ pub struct DeleteSuppressionRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
@@ -1254,15 +1573,24 @@ pub struct DeleteTemplateRequest {
     /// The name of the template to delete.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// Delete only if the current etag matches.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub etag: String,
     /// Succeed when the template does not exist.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "allowMissing"
     )]
     pub allow_missing: bool,
@@ -1270,6 +1598,7 @@ pub struct DeleteTemplateRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
@@ -1285,28 +1614,45 @@ pub struct DnsRecord {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "recordType"
     )]
     pub record_type: String,
     /// The fully qualified host.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub host: String,
     /// The value to publish.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub value: String,
     /// Whether the published value matches.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub verified: bool,
     /// The MX preference; zero for other record types.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub priority: i32,
 }
 
@@ -1317,7 +1663,11 @@ pub struct DownloadInboundMessageRequest {
     /// The message resource.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -1329,11 +1679,16 @@ pub struct DownloadInboundMessageResponse {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "mimeType"
     )]
     pub mime_type: String,
     /// Audio bytes, base64 in JSON.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub body: String,
 }
 
@@ -1347,18 +1702,24 @@ pub struct EmailContent {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "senderAddress"
     )]
     pub sender_address: String,
     /// The subject.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub subject: String,
     /// The HTML body.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "htmlBody"
     )]
     pub html_body: String,
@@ -1366,6 +1727,7 @@ pub struct EmailContent {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "textBody"
     )]
     pub text_body: String,
@@ -1373,6 +1735,7 @@ pub struct EmailContent {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "senderName"
     )]
     pub sender_name: String,
@@ -1389,12 +1752,20 @@ pub struct EmailDomain {
     /// `orgs/{org}/projects/{project}/envs/{env}/mail_domains/{mail_domain}`.
     ///
     /// Field behavior: `identifier`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// `edm_<cell><ulid>`; never reused.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub uid: String,
     /// Resource metadata.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -1416,7 +1787,11 @@ pub struct EmailDomain {
 #[non_exhaustive]
 pub struct EmailDomainReceiving {
     /// Receive mail for the domain; needs every MX record at the platform.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub enabled: bool,
     /// How the domain's mail reaches the platform; `ALL` when unset.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -1439,12 +1814,17 @@ pub struct EmailDomainSpec {
     /// The domain, for example `mail.example.com`.
     ///
     /// Field behavior: `required`, `immutable`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub domain: String,
     /// The return-path (bounce) subdomain label; default `bounces`.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "returnPathLabel"
     )]
     pub return_path_label: String,
@@ -1473,12 +1853,20 @@ pub struct EmailDomainStatus {
     /// Ready, Reconciling, Stalled.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub conditions: Vec<crate::common::Condition>,
     /// Whether every required record verified; only a verified domain sends.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub verified: bool,
     /// When the records last verified.
     ///
@@ -1486,13 +1874,19 @@ pub struct EmailDomainStatus {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "verifyTime"
     )]
     pub verify_time: String,
     /// The records to publish: DKIM, SPF, return path, DMARC.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty", alias = "dnsRecords")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "dnsRecords"
+    )]
     pub dns_records: Vec<DnsRecord>,
     /// The DKIM selector in use.
     ///
@@ -1500,6 +1894,7 @@ pub struct EmailDomainStatus {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "dkimSelector"
     )]
     pub dkim_selector: String,
@@ -1518,6 +1913,7 @@ pub struct EmailDomainStatus {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "receivingVerifyTime"
     )]
     pub receiving_verify_time: String,
@@ -1527,6 +1923,7 @@ pub struct EmailDomainStatus {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "outboundPaused"
     )]
     pub outbound_paused: bool,
@@ -1544,12 +1941,20 @@ pub struct EraseMailboxAddressRequest {
     /// The name of the mailbox.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// The email address whose data is removed.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub address: String,
 }
 
@@ -1574,7 +1979,11 @@ pub struct GetAppPasswordRequest {
     /// The name resource name.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -1585,7 +1994,11 @@ pub struct GetBroadcastRequest {
     /// The name of the broadcast to get.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -1596,7 +2009,11 @@ pub struct GetEmailDomainRequest {
     /// The name of the email domain to get.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -1607,7 +2024,11 @@ pub struct GetInboundEmailRawRequest {
     /// The inbound email resource name.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -1618,7 +2039,11 @@ pub struct GetInboundEmailRawResponse {
     /// The original MIME bytes. Clients should treat the contents as untrusted.
     ///
     /// Field behavior: `output_only`, `sensitive`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub raw: String,
 }
 
@@ -1629,7 +2054,11 @@ pub struct GetInboundEmailRequest {
     /// The name of the inbound email to get.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -1640,7 +2069,11 @@ pub struct GetInboundMessageRequest {
     /// The message resource.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -1651,7 +2084,11 @@ pub struct GetInboundSmsRequest {
     /// The name of the inbound SMS to get.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -1662,7 +2099,11 @@ pub struct GetInboxItemRequest {
     /// The name of the inbox item to get.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -1673,7 +2114,11 @@ pub struct GetMailboxConnectLinkRequest {
     /// The name of the mailbox connect link to get.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -1684,7 +2129,11 @@ pub struct GetMailboxOauthAppRequest {
     /// The name of the mailbox OAuth app to get.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -1695,7 +2144,11 @@ pub struct GetMailboxRequest {
     /// The name of the mailbox to get.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -1706,7 +2159,11 @@ pub struct GetMaskedAliasRequest {
     /// The name resource name.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -1717,7 +2174,11 @@ pub struct GetMessageRequest {
     /// The name of the message to get.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -1728,7 +2189,11 @@ pub struct GetMessageTopicRequest {
     /// The name of the message topic to get.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -1739,7 +2204,11 @@ pub struct GetPhoneNumberRequest {
     /// Resource to read.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -1750,7 +2219,11 @@ pub struct GetPreferenceRequest {
     /// The name of the preference to get.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -1761,7 +2234,11 @@ pub struct GetRecipientRequest {
     /// The name of the recipient to get.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -1772,7 +2249,11 @@ pub struct GetRouteRequest {
     /// The name of the route to get.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -1783,7 +2264,11 @@ pub struct GetSenderRequest {
     /// The name of the sender to get.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -1794,7 +2279,11 @@ pub struct GetSmsNumberRequest {
     /// The name of the binding to get.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -1805,7 +2294,11 @@ pub struct GetSuppressionRequest {
     /// The name of the suppression to get.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -1816,7 +2309,11 @@ pub struct GetTemplateRequest {
     /// The name of the template to get.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -1827,7 +2324,11 @@ pub struct InboundAttachment {
     /// The supplied filename, if any.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub filename: String,
     /// The attachment's media type.
     ///
@@ -1835,6 +2336,7 @@ pub struct InboundAttachment {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "mimeType"
     )]
     pub mime_type: String,
@@ -1854,13 +2356,18 @@ pub struct InboundAttachment {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "contentId"
     )]
     pub content_id: String,
     /// SHA-256 of the attachment bytes, hex.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub sha256: String,
     /// Stable per-attachment identifier within the inbound email.
     ///
@@ -1868,6 +2375,7 @@ pub struct InboundAttachment {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "attachmentId"
     )]
     pub attachment_id: String,
@@ -1882,12 +2390,20 @@ pub struct InboundEmail {
     /// `orgs/{org}/projects/{project}/envs/{env}/mailboxes/{mailbox}/inbound_emails/{inbound_email}`.
     ///
     /// Field behavior: `identifier`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// `ieml_<cell><ulid>`; never reused.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub uid: String,
     /// Resource metadata.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -1914,6 +2430,7 @@ pub struct InboundEmail {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "messageId"
     )]
     pub message_id: String,
@@ -1923,13 +2440,18 @@ pub struct InboundEmail {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "parentMessageId"
     )]
     pub parent_message_id: String,
     /// References, oldest first.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub references: Vec<String>,
     /// The From address, lower case.
     ///
@@ -1937,6 +2459,7 @@ pub struct InboundEmail {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "senderAddress"
     )]
     pub sender_address: String,
@@ -1946,6 +2469,7 @@ pub struct InboundEmail {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "senderName"
     )]
     pub sender_name: String,
@@ -1955,18 +2479,28 @@ pub struct InboundEmail {
     #[serde(
         default,
         skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
         alias = "recipientAddresses"
     )]
     pub recipient_addresses: Vec<String>,
     /// Cc addresses.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty", alias = "ccAddresses")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "ccAddresses"
+    )]
     pub cc_addresses: Vec<String>,
     /// The subject.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub subject: String,
     /// The plain-text body.
     ///
@@ -1974,6 +2508,7 @@ pub struct InboundEmail {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "textBody"
     )]
     pub text_body: String,
@@ -1983,6 +2518,7 @@ pub struct InboundEmail {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "htmlBody"
     )]
     pub html_body: String,
@@ -1992,6 +2528,7 @@ pub struct InboundEmail {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "receiveTime"
     )]
     pub receive_time: String,
@@ -1999,7 +2536,11 @@ pub struct InboundEmail {
     /// headers, or a delivery report.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub automated: bool,
     /// SHA-256 of the raw message, hex.
     ///
@@ -2007,6 +2548,7 @@ pub struct InboundEmail {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "rawSha256"
     )]
     pub raw_sha256: String,
@@ -2023,17 +2565,29 @@ pub struct InboundEmail {
     /// Personal data removed by erasure; the dedupe key stays.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub erased: bool,
     /// The Notify Message that sent it, for mail Notify sent as this mailbox.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub message: String,
     /// Attachment metadata. Bytes are available only as part of the retained raw message.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub attachments: Vec<InboundAttachment>,
     /// Stable RFC 5322 / JMAP thread correlation identifier derived from
     /// References, In-Reply-To, Message-ID, or provider metadata.
@@ -2042,6 +2596,7 @@ pub struct InboundEmail {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "providerThreadId"
     )]
     pub provider_thread_id: String,
@@ -2054,12 +2609,20 @@ pub struct InboundMessage {
     /// `orgs/{org}/projects/{project}/envs/{env}/sms_numbers/{sms_number}/inbound_messages/{inbound_message}`.
     ///
     /// Field behavior: `identifier`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// Stable identifier; existing SMS identifiers are preserved.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub uid: String,
     /// Resource metadata.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -2080,6 +2643,7 @@ pub struct InboundMessage {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "carrierMessageId"
     )]
     pub carrier_message_id: String,
@@ -2089,6 +2653,7 @@ pub struct InboundMessage {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "senderNumber"
     )]
     pub sender_number: String,
@@ -2098,18 +2663,27 @@ pub struct InboundMessage {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "recipientNumber"
     )]
     pub recipient_number: String,
     /// SMS text or the completed voicemail transcript. Empty after retention.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub text: String,
     /// SMS segments; not applicable to voice.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub segments: i32,
     /// When the carrier says it received the message.
     ///
@@ -2117,18 +2691,27 @@ pub struct InboundMessage {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "receiveTime"
     )]
     pub receive_time: String,
     /// The text has been cleared by retention; the dedupe key stays.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub cleared: bool,
     /// sms or voice.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub channel: String,
     /// Call and recording metadata; present only for voice.
     ///
@@ -2141,6 +2724,7 @@ pub struct InboundMessage {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "expireTime"
     )]
     pub expire_time: String,
@@ -2156,12 +2740,20 @@ pub struct InboundSms {
     /// `orgs/{org}/projects/{project}/envs/{env}/sms_numbers/{sms_number}/inbound_sms/{inbound_sms}`.
     ///
     /// Field behavior: `identifier`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// `isms_<cell><ulid>`; never reused.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub uid: String,
     /// Resource metadata.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -2182,6 +2774,7 @@ pub struct InboundSms {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "carrierMessageId"
     )]
     pub carrier_message_id: String,
@@ -2191,6 +2784,7 @@ pub struct InboundSms {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "senderNumber"
     )]
     pub sender_number: String,
@@ -2200,18 +2794,27 @@ pub struct InboundSms {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "recipientNumber"
     )]
     pub recipient_number: String,
     /// The text. Empty once retention has cleared it.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub text: String,
     /// How many segments the carrier counted.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub segments: i32,
     /// When the carrier says it received the message.
     ///
@@ -2219,13 +2822,18 @@ pub struct InboundSms {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "receiveTime"
     )]
     pub receive_time: String,
     /// The text has been cleared by retention; the dedupe key stays.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub cleared: bool,
 }
 
@@ -2236,15 +2844,24 @@ pub struct InboxContent {
     /// The title.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub title: String,
     /// The body.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub body: String,
     /// Where the item links.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "actionUri"
     )]
     pub action_uri: String,
@@ -2258,12 +2875,20 @@ pub struct InboxItem {
     /// `orgs/{org}/projects/{project}/envs/{env}/recipients/{recipient}/inbox_items/{inbox_item}`.
     ///
     /// Field behavior: `identifier`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// `ibx_<cell><ulid>`; never reused.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub uid: String,
     /// Resource metadata.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -2271,17 +2896,29 @@ pub struct InboxItem {
     /// The Message that produced it.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub message: String,
     /// The rendered title.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub title: String,
     /// The rendered body.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub body: String,
     /// Where the item links.
     ///
@@ -2289,6 +2926,7 @@ pub struct InboxItem {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "actionUri"
     )]
     pub action_uri: String,
@@ -2306,12 +2944,17 @@ pub struct ListAppPasswordsRequest {
     /// The parent resource name.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// The requested page size.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageSize"
     )]
     pub page_size: i32,
@@ -2319,6 +2962,7 @@ pub struct ListAppPasswordsRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageToken"
     )]
     pub page_token: String,
@@ -2329,12 +2973,18 @@ pub struct ListAppPasswordsRequest {
 #[non_exhaustive]
 pub struct ListAppPasswordsResponse {
     /// The resources.
-    #[serde(default, skip_serializing_if = "Vec::is_empty", alias = "appPasswords")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "appPasswords"
+    )]
     pub app_passwords: Vec<AppPassword>,
     /// Continuation token, if any.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "nextPageToken"
     )]
     pub next_page_token: String,
@@ -2347,12 +2997,17 @@ pub struct ListBroadcastsRequest {
     /// The parent to list in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// At most this many; default 50, clamped to 1000.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageSize"
     )]
     pub page_size: i32,
@@ -2360,16 +3015,22 @@ pub struct ListBroadcastsRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageToken"
     )]
     pub page_token: String,
     /// AIP-160 filter over labels and filterable fields.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub filter: String,
     /// AIP-132 ordering over filterable fields.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "orderBy"
     )]
     pub order_by: String,
@@ -2380,12 +3041,17 @@ pub struct ListBroadcastsRequest {
 #[non_exhaustive]
 pub struct ListBroadcastsResponse {
     /// The page.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub broadcasts: Vec<Broadcast>,
     /// The token of the next page; empty on the last page.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "nextPageToken"
     )]
     pub next_page_token: String,
@@ -2398,12 +3064,17 @@ pub struct ListEmailDomainsRequest {
     /// The parent to list in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// At most this many; default 50, clamped to 1000.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageSize"
     )]
     pub page_size: i32,
@@ -2411,16 +3082,22 @@ pub struct ListEmailDomainsRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageToken"
     )]
     pub page_token: String,
     /// AIP-160 filter over labels and filterable fields.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub filter: String,
     /// AIP-132 ordering over filterable fields.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "orderBy"
     )]
     pub order_by: String,
@@ -2431,12 +3108,18 @@ pub struct ListEmailDomainsRequest {
 #[non_exhaustive]
 pub struct ListEmailDomainsResponse {
     /// The page.
-    #[serde(default, skip_serializing_if = "Vec::is_empty", alias = "emailDomains")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "emailDomains"
+    )]
     pub email_domains: Vec<EmailDomain>,
     /// The token of the next page; empty on the last page.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "nextPageToken"
     )]
     pub next_page_token: String,
@@ -2449,12 +3132,17 @@ pub struct ListInboundEmailsRequest {
     /// The mailbox to list in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// At most this many; default 50, clamped to 1000.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageSize"
     )]
     pub page_size: i32,
@@ -2462,16 +3150,22 @@ pub struct ListInboundEmailsRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageToken"
     )]
     pub page_token: String,
     /// AIP-160 filter over labels and filterable fields.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub filter: String,
     /// AIP-132 ordering over filterable fields.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "orderBy"
     )]
     pub order_by: String,
@@ -2485,6 +3179,7 @@ pub struct ListInboundEmailsResponse {
     #[serde(
         default,
         skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
         alias = "inboundEmails"
     )]
     pub inbound_emails: Vec<InboundEmail>,
@@ -2492,6 +3187,7 @@ pub struct ListInboundEmailsResponse {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "nextPageToken"
     )]
     pub next_page_token: String,
@@ -2504,12 +3200,17 @@ pub struct ListInboundMessagesRequest {
     /// The number whose inbox to read.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// Default 50; at most 1000.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageSize"
     )]
     pub page_size: i32,
@@ -2517,16 +3218,22 @@ pub struct ListInboundMessagesRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageToken"
     )]
     pub page_token: String,
     /// sequence > N, optionally AND sender_number = "…".
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub filter: String,
     /// sequence, oldest first.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "orderBy"
     )]
     pub order_by: String,
@@ -2540,6 +3247,7 @@ pub struct ListInboundMessagesResponse {
     #[serde(
         default,
         skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
         alias = "inboundMessages"
     )]
     pub inbound_messages: Vec<InboundMessage>,
@@ -2547,6 +3255,7 @@ pub struct ListInboundMessagesResponse {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "nextPageToken"
     )]
     pub next_page_token: String,
@@ -2559,12 +3268,17 @@ pub struct ListInboundSmsRequest {
     /// The number binding to list in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// At most this many; default 50, clamped to 1000.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageSize"
     )]
     pub page_size: i32,
@@ -2572,16 +3286,22 @@ pub struct ListInboundSmsRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageToken"
     )]
     pub page_token: String,
     /// AIP-160 filter over filterable fields.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub filter: String,
     /// AIP-132 ordering over filterable fields.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "orderBy"
     )]
     pub order_by: String,
@@ -2592,12 +3312,18 @@ pub struct ListInboundSmsRequest {
 #[non_exhaustive]
 pub struct ListInboundSmsResponse {
     /// The page.
-    #[serde(default, skip_serializing_if = "Vec::is_empty", alias = "inboundSms")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "inboundSms"
+    )]
     pub inbound_sms: Vec<InboundSms>,
     /// The token of the next page; empty on the last page.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "nextPageToken"
     )]
     pub next_page_token: String,
@@ -2610,12 +3336,17 @@ pub struct ListInboxItemsRequest {
     /// The parent to list in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// At most this many; default 50, clamped to 1000.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageSize"
     )]
     pub page_size: i32,
@@ -2623,16 +3354,22 @@ pub struct ListInboxItemsRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageToken"
     )]
     pub page_token: String,
     /// AIP-160 filter over labels and filterable fields.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub filter: String,
     /// AIP-132 ordering over filterable fields.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "orderBy"
     )]
     pub order_by: String,
@@ -2643,12 +3380,18 @@ pub struct ListInboxItemsRequest {
 #[non_exhaustive]
 pub struct ListInboxItemsResponse {
     /// The page.
-    #[serde(default, skip_serializing_if = "Vec::is_empty", alias = "inboxItems")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "inboxItems"
+    )]
     pub inbox_items: Vec<InboxItem>,
     /// The token of the next page; empty on the last page.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "nextPageToken"
     )]
     pub next_page_token: String,
@@ -2661,12 +3404,17 @@ pub struct ListMailboxConnectLinksRequest {
     /// The parent to list in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// At most this many; default 50, clamped to 1000.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageSize"
     )]
     pub page_size: i32,
@@ -2674,16 +3422,22 @@ pub struct ListMailboxConnectLinksRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageToken"
     )]
     pub page_token: String,
     /// AIP-160 filter over labels and filterable fields.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub filter: String,
     /// AIP-132 ordering over filterable fields.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "orderBy"
     )]
     pub order_by: String,
@@ -2697,6 +3451,7 @@ pub struct ListMailboxConnectLinksResponse {
     #[serde(
         default,
         skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
         alias = "mailboxConnectLinks"
     )]
     pub mailbox_connect_links: Vec<MailboxConnectLink>,
@@ -2704,6 +3459,7 @@ pub struct ListMailboxConnectLinksResponse {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "nextPageToken"
     )]
     pub next_page_token: String,
@@ -2716,12 +3472,17 @@ pub struct ListMailboxOauthAppsRequest {
     /// The parent to list in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// At most this many; default 50, clamped to 1000.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageSize"
     )]
     pub page_size: i32,
@@ -2729,16 +3490,22 @@ pub struct ListMailboxOauthAppsRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageToken"
     )]
     pub page_token: String,
     /// AIP-160 filter over labels and filterable fields.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub filter: String,
     /// AIP-132 ordering over filterable fields.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "orderBy"
     )]
     pub order_by: String,
@@ -2752,6 +3519,7 @@ pub struct ListMailboxOauthAppsResponse {
     #[serde(
         default,
         skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
         alias = "mailboxOauthApps"
     )]
     pub mailbox_oauth_apps: Vec<MailboxOauthApp>,
@@ -2759,6 +3527,7 @@ pub struct ListMailboxOauthAppsResponse {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "nextPageToken"
     )]
     pub next_page_token: String,
@@ -2771,12 +3540,17 @@ pub struct ListMailboxesRequest {
     /// The parent to list in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// At most this many; default 50, clamped to 1000.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageSize"
     )]
     pub page_size: i32,
@@ -2784,16 +3558,22 @@ pub struct ListMailboxesRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageToken"
     )]
     pub page_token: String,
     /// AIP-160 filter over labels and filterable fields.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub filter: String,
     /// AIP-132 ordering over filterable fields.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "orderBy"
     )]
     pub order_by: String,
@@ -2804,12 +3584,17 @@ pub struct ListMailboxesRequest {
 #[non_exhaustive]
 pub struct ListMailboxesResponse {
     /// The page.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub mailboxes: Vec<Mailbox>,
     /// The token of the next page; empty on the last page.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "nextPageToken"
     )]
     pub next_page_token: String,
@@ -2822,12 +3607,17 @@ pub struct ListMaskedAliasesRequest {
     /// The parent resource name.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// The requested page size.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageSize"
     )]
     pub page_size: i32,
@@ -2835,6 +3625,7 @@ pub struct ListMaskedAliasesRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageToken"
     )]
     pub page_token: String,
@@ -2848,6 +3639,7 @@ pub struct ListMaskedAliasesResponse {
     #[serde(
         default,
         skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
         alias = "maskedAliases"
     )]
     pub masked_aliases: Vec<MaskedAlias>,
@@ -2855,6 +3647,7 @@ pub struct ListMaskedAliasesResponse {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "nextPageToken"
     )]
     pub next_page_token: String,
@@ -2867,12 +3660,17 @@ pub struct ListMessageTopicsRequest {
     /// The parent to list in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// At most this many; default 50, clamped to 1000.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageSize"
     )]
     pub page_size: i32,
@@ -2880,16 +3678,22 @@ pub struct ListMessageTopicsRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageToken"
     )]
     pub page_token: String,
     /// AIP-160 filter over labels and filterable fields.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub filter: String,
     /// AIP-132 ordering over filterable fields.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "orderBy"
     )]
     pub order_by: String,
@@ -2903,6 +3707,7 @@ pub struct ListMessageTopicsResponse {
     #[serde(
         default,
         skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
         alias = "messageTopics"
     )]
     pub message_topics: Vec<MessageTopic>,
@@ -2910,6 +3715,7 @@ pub struct ListMessageTopicsResponse {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "nextPageToken"
     )]
     pub next_page_token: String,
@@ -2922,12 +3728,17 @@ pub struct ListMessagesRequest {
     /// The parent to list in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// At most this many; default 50, clamped to 1000.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageSize"
     )]
     pub page_size: i32,
@@ -2935,16 +3746,22 @@ pub struct ListMessagesRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageToken"
     )]
     pub page_token: String,
     /// AIP-160 filter over labels and filterable fields.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub filter: String,
     /// AIP-132 ordering over filterable fields.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "orderBy"
     )]
     pub order_by: String,
@@ -2955,12 +3772,17 @@ pub struct ListMessagesRequest {
 #[non_exhaustive]
 pub struct ListMessagesResponse {
     /// The page.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub messages: Vec<Message>,
     /// The token of the next page; empty on the last page.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "nextPageToken"
     )]
     pub next_page_token: String,
@@ -2973,12 +3795,17 @@ pub struct ListPhoneNumbersRequest {
     /// Tenant environment.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// Page size, default 50, maximum 1000.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageSize"
     )]
     pub page_size: i32,
@@ -2986,6 +3813,7 @@ pub struct ListPhoneNumbersRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageToken"
     )]
     pub page_token: String,
@@ -2996,12 +3824,18 @@ pub struct ListPhoneNumbersRequest {
 #[non_exhaustive]
 pub struct ListPhoneNumbersResponse {
     /// Connected lines.
-    #[serde(default, skip_serializing_if = "Vec::is_empty", alias = "phoneNumbers")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "phoneNumbers"
+    )]
     pub phone_numbers: Vec<PhoneNumber>,
     /// Continuation token.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "nextPageToken"
     )]
     pub next_page_token: String,
@@ -3014,12 +3848,17 @@ pub struct ListPreferencesRequest {
     /// The parent to list in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// At most this many; default 50, clamped to 1000.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageSize"
     )]
     pub page_size: i32,
@@ -3027,16 +3866,22 @@ pub struct ListPreferencesRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageToken"
     )]
     pub page_token: String,
     /// AIP-160 filter over labels and filterable fields.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub filter: String,
     /// AIP-132 ordering over filterable fields.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "orderBy"
     )]
     pub order_by: String,
@@ -3047,12 +3892,17 @@ pub struct ListPreferencesRequest {
 #[non_exhaustive]
 pub struct ListPreferencesResponse {
     /// The page.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub preferences: Vec<Preference>,
     /// The token of the next page; empty on the last page.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "nextPageToken"
     )]
     pub next_page_token: String,
@@ -3065,12 +3915,17 @@ pub struct ListRecipientsRequest {
     /// The parent to list in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// At most this many; default 50, clamped to 1000.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageSize"
     )]
     pub page_size: i32,
@@ -3078,16 +3933,22 @@ pub struct ListRecipientsRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageToken"
     )]
     pub page_token: String,
     /// AIP-160 filter over labels and filterable fields.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub filter: String,
     /// AIP-132 ordering over filterable fields.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "orderBy"
     )]
     pub order_by: String,
@@ -3098,12 +3959,17 @@ pub struct ListRecipientsRequest {
 #[non_exhaustive]
 pub struct ListRecipientsResponse {
     /// The page.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub recipients: Vec<Recipient>,
     /// The token of the next page; empty on the last page.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "nextPageToken"
     )]
     pub next_page_token: String,
@@ -3116,12 +3982,17 @@ pub struct ListRoutesRequest {
     /// The email domain to list in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// At most this many; default 50, clamped to 1000.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageSize"
     )]
     pub page_size: i32,
@@ -3129,16 +4000,22 @@ pub struct ListRoutesRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageToken"
     )]
     pub page_token: String,
     /// AIP-160 filter over labels and filterable fields.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub filter: String,
     /// AIP-132 ordering over filterable fields.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "orderBy"
     )]
     pub order_by: String,
@@ -3149,12 +4026,17 @@ pub struct ListRoutesRequest {
 #[non_exhaustive]
 pub struct ListRoutesResponse {
     /// The page.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub routes: Vec<Route>,
     /// The token of the next page; empty on the last page.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "nextPageToken"
     )]
     pub next_page_token: String,
@@ -3167,12 +4049,17 @@ pub struct ListSendersRequest {
     /// The parent to list in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// At most this many; default 50, clamped to 1000.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageSize"
     )]
     pub page_size: i32,
@@ -3180,16 +4067,22 @@ pub struct ListSendersRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageToken"
     )]
     pub page_token: String,
     /// AIP-160 filter over labels and filterable fields.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub filter: String,
     /// AIP-132 ordering over filterable fields.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "orderBy"
     )]
     pub order_by: String,
@@ -3200,12 +4093,17 @@ pub struct ListSendersRequest {
 #[non_exhaustive]
 pub struct ListSendersResponse {
     /// The page.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub senders: Vec<Sender>,
     /// The token of the next page; empty on the last page.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "nextPageToken"
     )]
     pub next_page_token: String,
@@ -3218,12 +4116,17 @@ pub struct ListSmsNumbersRequest {
     /// The environment to list in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// At most this many; default 50, clamped to 1000.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageSize"
     )]
     pub page_size: i32,
@@ -3231,6 +4134,7 @@ pub struct ListSmsNumbersRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageToken"
     )]
     pub page_token: String,
@@ -3241,12 +4145,18 @@ pub struct ListSmsNumbersRequest {
 #[non_exhaustive]
 pub struct ListSmsNumbersResponse {
     /// The page.
-    #[serde(default, skip_serializing_if = "Vec::is_empty", alias = "smsNumbers")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "smsNumbers"
+    )]
     pub sms_numbers: Vec<SmsNumber>,
     /// The token of the next page; empty on the last page.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "nextPageToken"
     )]
     pub next_page_token: String,
@@ -3259,12 +4169,17 @@ pub struct ListSuppressionsRequest {
     /// The parent to list in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// At most this many; default 50, clamped to 1000.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageSize"
     )]
     pub page_size: i32,
@@ -3272,16 +4187,22 @@ pub struct ListSuppressionsRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageToken"
     )]
     pub page_token: String,
     /// AIP-160 filter over labels and filterable fields.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub filter: String,
     /// AIP-132 ordering over filterable fields.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "orderBy"
     )]
     pub order_by: String,
@@ -3292,12 +4213,17 @@ pub struct ListSuppressionsRequest {
 #[non_exhaustive]
 pub struct ListSuppressionsResponse {
     /// The page.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub suppressions: Vec<Suppression>,
     /// The token of the next page; empty on the last page.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "nextPageToken"
     )]
     pub next_page_token: String,
@@ -3310,12 +4236,17 @@ pub struct ListTemplatesRequest {
     /// The parent to list in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// At most this many; default 50, clamped to 1000.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageSize"
     )]
     pub page_size: i32,
@@ -3323,16 +4254,22 @@ pub struct ListTemplatesRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageToken"
     )]
     pub page_token: String,
     /// AIP-160 filter over labels and filterable fields.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub filter: String,
     /// AIP-132 ordering over filterable fields.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "orderBy"
     )]
     pub order_by: String,
@@ -3343,12 +4280,17 @@ pub struct ListTemplatesRequest {
 #[non_exhaustive]
 pub struct ListTemplatesResponse {
     /// The page.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub templates: Vec<Template>,
     /// The token of the next page; empty on the last page.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "nextPageToken"
     )]
     pub next_page_token: String,
@@ -3361,13 +4303,25 @@ pub struct MailServer {
     /// The host name.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub host: String,
     /// The port; IMAP 993 and SMTP 465 when unset.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub port: i32,
     /// The login user; the mailbox address when unset.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub username: String,
     /// How the connection is secured.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -3385,12 +4339,20 @@ pub struct Mailbox {
     /// `orgs/{org}/projects/{project}/envs/{env}/mailboxes/{mailbox}`.
     ///
     /// Field behavior: `identifier`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// `mbx_<cell><ulid>`; never reused.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub uid: String,
     /// Resource metadata.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -3421,12 +4383,20 @@ pub struct MailboxConnectLink {
     /// `orgs/{org}/projects/{project}/envs/{env}/mailbox_connect_links/{mailbox_connect_link}`.
     ///
     /// Field behavior: `identifier`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// `mcl_<cell><ulid>`; never reused.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub uid: String,
     /// Resource metadata; labels may carry the customer's own end-user id.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -3441,7 +4411,11 @@ pub struct MailboxConnectLink {
     /// as the same address. Empty creates a new connected mailbox.
     ///
     /// Field behavior: `immutable`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub mailbox: String,
     /// The id of the new mailbox; the server assigns one when empty.
     ///
@@ -3449,6 +4423,7 @@ pub struct MailboxConnectLink {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "mailboxId"
     )]
     pub mailbox_id: String,
@@ -3458,6 +4433,7 @@ pub struct MailboxConnectLink {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "displayName"
     )]
     pub display_name: String,
@@ -3468,6 +4444,7 @@ pub struct MailboxConnectLink {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "backfillStartTime"
     )]
     pub backfill_start_time: String,
@@ -3478,6 +4455,7 @@ pub struct MailboxConnectLink {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "loginHint"
     )]
     pub login_hint: String,
@@ -3489,6 +4467,7 @@ pub struct MailboxConnectLink {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "returnUrl"
     )]
     pub return_url: String,
@@ -3499,19 +4478,28 @@ pub struct MailboxConnectLink {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "refreshUrl"
     )]
     pub refresh_url: String,
     /// How long the link stays open; default 1 hour, at most 7 days.
     ///
     /// Field behavior: `input_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub ttl: String,
     /// The link to hand the end user. It is a bearer secret: only the create
     /// call returns it, and only its hash is stored.
     ///
     /// Field behavior: `output_only`, `sensitive`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub url: String,
     /// The lifecycle state.
     ///
@@ -3524,6 +4512,7 @@ pub struct MailboxConnectLink {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "expireTime"
     )]
     pub expire_time: String,
@@ -3533,6 +4522,7 @@ pub struct MailboxConnectLink {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "completeTime"
     )]
     pub complete_time: String,
@@ -3542,13 +4532,18 @@ pub struct MailboxConnectLink {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "connectedMailbox"
     )]
     pub connected_mailbox: String,
     /// The address the provider confirmed.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub address: String,
     /// Why it failed: `consent_denied`, `scope_missing` (the end user unticked a
     /// scope), `address_mismatch` (a reconnect signed in as another address),
@@ -3559,6 +4554,7 @@ pub struct MailboxConnectLink {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "errorCode"
     )]
     pub error_code: String,
@@ -3571,7 +4567,11 @@ pub struct MailboxJmap {
     /// Whether tenant JMAP gateway access is active for this mailbox.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub enabled: bool,
     /// Public JMAP session discovery URL (RFC 8620), empty when unavailable.
     ///
@@ -3579,6 +4579,7 @@ pub struct MailboxJmap {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "sessionUrl"
     )]
     pub session_url: String,
@@ -3588,18 +4589,28 @@ pub struct MailboxJmap {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "apiUrl"
     )]
     pub api_url: String,
     /// JMAP capability URNs advertised for this mailbox.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub capabilities: Vec<String>,
     /// Authentication schemes accepted at the JMAP gateway (for example `app_password`).
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty", alias = "authSchemes")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "authSchemes"
+    )]
     pub auth_schemes: Vec<String>,
 }
 
@@ -3614,12 +4625,20 @@ pub struct MailboxOauthApp {
     /// `orgs/{org}/projects/{project}/envs/{env}/mailbox_oauth_apps/{mailbox_oauth_app}`.
     ///
     /// Field behavior: `identifier`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// `moa_<cell><ulid>`; never reused.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub uid: String,
     /// Resource metadata.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -3651,6 +4670,7 @@ pub struct MailboxOauthAppSpec {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "clientId"
     )]
     pub client_id: String,
@@ -3660,12 +4680,17 @@ pub struct MailboxOauthAppSpec {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "clientSecret"
     )]
     pub client_secret: String,
     /// Microsoft only: who may consent, `common` (the default: any work, school
     /// or personal account), `organizations`, `consumers`, or one tenant id.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub tenant: String,
 }
 
@@ -3686,7 +4711,11 @@ pub struct MailboxOauthAppStatus {
     /// Ready, Reconciling, Stalled.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub conditions: Vec<crate::common::Condition>,
     /// Whether a client secret is stored.
     ///
@@ -3694,6 +4723,7 @@ pub struct MailboxOauthAppStatus {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "clientSecretSet"
     )]
     pub client_secret_set: bool,
@@ -3703,6 +4733,7 @@ pub struct MailboxOauthAppStatus {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "redirectUri"
     )]
     pub redirect_uri: String,
@@ -3712,7 +4743,11 @@ pub struct MailboxOauthAppStatus {
     /// with `openid email` to learn the address.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub scopes: Vec<String>,
 }
 
@@ -3724,6 +4759,7 @@ pub struct MailboxRetention {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "rawDays"
     )]
     pub raw_days: i32,
@@ -3731,6 +4767,7 @@ pub struct MailboxRetention {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "mailDays"
     )]
     pub mail_days: i32,
@@ -3748,12 +4785,17 @@ pub struct MailboxSpec {
     /// The address, for example `support@example.com`.
     ///
     /// Field behavior: `required`, `immutable`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub address: String,
     /// The From display name of mail sent as this mailbox.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "displayName"
     )]
     pub display_name: String,
@@ -3766,13 +4808,18 @@ pub struct MailboxSpec {
     /// The login password of both servers; write-only, sealed at rest.
     ///
     /// Field behavior: `input_only`, `sensitive`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub password: String,
     /// Save a copy of mail sent as this mailbox to its Sent folder (IMAP
     /// APPEND); off when the provider saves one itself.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "appendSent"
     )]
     pub append_sent: bool,
@@ -3780,11 +4827,16 @@ pub struct MailboxSpec {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "backfillStartTime"
     )]
     pub backfill_start_time: String,
     /// Poll and send; a disabled mailbox keeps its records.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub enabled: bool,
     /// How a connected mailbox logs in to both servers; unset means `PASSWORD`.
     #[serde(default, skip_serializing_if = "Option::is_none", alias = "authKind")]
@@ -3809,6 +4861,7 @@ pub struct MailboxSpec {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "oauthRefreshToken"
     )]
     pub oauth_refresh_token: String,
@@ -3816,7 +4869,11 @@ pub struct MailboxSpec {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub access: Option<MailboxAccess>,
     /// Additional receiving addresses, for a hosted mailbox.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub aliases: Vec<String>,
     /// The hosted mailbox storage limit, in bytes.
     #[serde(
@@ -3833,6 +4890,7 @@ pub struct MailboxSpec {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "spamFolder"
     )]
     pub spam_folder: String,
@@ -3840,11 +4898,16 @@ pub struct MailboxSpec {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "ownerCustomerOrgId"
     )]
     pub owner_customer_org_id: String,
     /// Whether a platform-owned hosted mailbox is marked as shared. Does not grant access.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub shared: bool,
 }
 
@@ -3865,7 +4928,11 @@ pub struct MailboxStatus {
     /// Ready, Reconciling, Stalled.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub conditions: Vec<crate::common::Condition>,
     /// Whether a password is stored.
     ///
@@ -3873,6 +4940,7 @@ pub struct MailboxStatus {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "passwordSet"
     )]
     pub password_set: bool,
@@ -3882,6 +4950,7 @@ pub struct MailboxStatus {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "lastPollTime"
     )]
     pub last_poll_time: String,
@@ -3891,6 +4960,7 @@ pub struct MailboxStatus {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "lastError"
     )]
     pub last_error: String,
@@ -3900,6 +4970,7 @@ pub struct MailboxStatus {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "sentFolder"
     )]
     pub sent_folder: String,
@@ -3909,13 +4980,19 @@ pub struct MailboxStatus {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "oauthRefreshTokenSet"
     )]
     pub oauth_refresh_token_set: bool,
     /// The scopes the provider granted.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty", alias = "oauthScopes")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "oauthScopes"
+    )]
     pub oauth_scopes: Vec<String>,
     /// The provider refused the refresh token (revoked, expired, or the
     /// account's password changed): the mailbox neither polls nor sends until a
@@ -3925,6 +5002,7 @@ pub struct MailboxStatus {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "reconnectRequired"
     )]
     pub reconnect_required: bool,
@@ -3935,6 +5013,7 @@ pub struct MailboxStatus {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "outboundPaused"
     )]
     pub outbound_paused: bool,
@@ -3959,6 +5038,7 @@ pub struct MailboxStatus {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "lastReceiveTime"
     )]
     pub last_receive_time: String,
@@ -3976,7 +5056,11 @@ pub struct MarkInboxItemReadRequest {
     /// The name of the inbox item.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -3987,7 +5071,11 @@ pub struct MarkInboxItemUnreadRequest {
     /// The name of the inbox item.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -3998,12 +5086,20 @@ pub struct MaskedAlias {
     /// The resource name.
     ///
     /// Field behavior: `identifier`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// The alias's immutable unique identifier.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub uid: String,
     /// Resource metadata, including the etag.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -4027,12 +5123,20 @@ pub struct MaskedAliasSpec {
     /// An unused address on a receiving domain in this environment.
     ///
     /// Field behavior: `required`, `immutable`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub address: String,
     /// The hosted mailbox that receives the alias's mail.
     ///
     /// Field behavior: `required`, `immutable`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub mailbox: String,
     /// Defaults to ACTIVE on creation. REVOKED never transitions again.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -4059,7 +5163,11 @@ pub struct MaskedAliasStatus {
     /// Resource conditions, if any.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub conditions: Vec<crate::common::Condition>,
     /// Number of recipient attempts refused while paused or revoked.
     ///
@@ -4077,6 +5185,7 @@ pub struct MaskedAliasStatus {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "lastBlockedTime"
     )]
     pub last_blocked_time: String,
@@ -4086,6 +5195,7 @@ pub struct MaskedAliasStatus {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "canSend"
     )]
     pub can_send: bool,
@@ -4101,12 +5211,20 @@ pub struct Message {
     /// `orgs/{org}/projects/{project}/envs/{env}/messages/{message}`.
     ///
     /// Field behavior: `identifier`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// `msg_<cell><ulid>`; never reused.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub uid: String,
     /// Resource metadata.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -4114,17 +5232,29 @@ pub struct Message {
     /// The recipient.
     ///
     /// Field behavior: `required`, `immutable`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub recipient: String,
     /// The topic preferences are checked against, for example `billing`.
     ///
     /// Field behavior: `required`, `immutable`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub topic: String,
     /// The template to render; required unless `mailbox` and `content` are set.
     ///
     /// Field behavior: `immutable`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub template: String,
     /// The template version rendered; pinned at admission.
     ///
@@ -4145,7 +5275,11 @@ pub struct Message {
     /// preferences.
     ///
     /// Field behavior: `immutable`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub channels: Vec<Channel>,
     /// Send no earlier than this.
     ///
@@ -4153,13 +5287,18 @@ pub struct Message {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "sendTime"
     )]
     pub send_time: String,
     /// The broadcast that created it, if any.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub broadcast: String,
     /// The admission and delivery state.
     ///
@@ -4169,7 +5308,11 @@ pub struct Message {
     /// Per-channel deliveries and their receipts.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub deliveries: Vec<ChannelDelivery>,
     /// Deliver no later than this; a delivery still open then fails with
     /// `expired`. Unset retries for up to a day. The message record is kept.
@@ -4178,6 +5321,7 @@ pub struct Message {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "deliveryDeadlineTime"
     )]
     pub delivery_deadline_time: String,
@@ -4188,6 +5332,7 @@ pub struct Message {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "stateReason"
     )]
     pub state_reason: String,
@@ -4200,7 +5345,11 @@ pub struct Message {
     /// mailbox, its own SMTP) instead of a verified Email Domain.
     ///
     /// Field behavior: `immutable`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub mailbox: String,
     /// Inline content, only with `mailbox`: the subject and bodies as written,
     /// not rendered from a template.
@@ -4214,13 +5363,18 @@ pub struct Message {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "parentMessageId"
     )]
     pub parent_message_id: String,
     /// The thread's Message-IDs, oldest first, without angle brackets.
     ///
     /// Field behavior: `immutable`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub references: Vec<String>,
     /// The Message-ID Notify gave the email, without angle brackets.
     ///
@@ -4228,6 +5382,7 @@ pub struct Message {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "emailMessageId"
     )]
     pub email_message_id: String,
@@ -4244,6 +5399,7 @@ pub struct Message {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "maskedAlias"
     )]
     pub masked_alias: String,
@@ -4256,7 +5412,11 @@ pub struct MessageCapture {
     /// The email subject.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub subject: String,
     /// The plain-text body.
     ///
@@ -4264,6 +5424,7 @@ pub struct MessageCapture {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "textBody"
     )]
     pub text_body: String,
@@ -4273,13 +5434,18 @@ pub struct MessageCapture {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "htmlBody"
     )]
     pub html_body: String,
     /// Every link in the bodies, in order.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub links: Vec<String>,
 }
 
@@ -4290,12 +5456,17 @@ pub struct MessageContent {
     /// The subject.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub subject: String,
     /// The plain-text body.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "textBody"
     )]
     pub text_body: String,
@@ -4303,6 +5474,7 @@ pub struct MessageContent {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "htmlBody"
     )]
     pub html_body: String,
@@ -4318,12 +5490,20 @@ pub struct MessageTopic {
     /// `orgs/{org}/projects/{project}/envs/{env}/message_topics/{message_topic}`.
     ///
     /// Field behavior: `identifier`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// `tpc_<cell><ulid>`; never reused.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub uid: String,
     /// Resource metadata.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -4337,6 +5517,7 @@ pub struct MessageTopic {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "requiredFeature"
     )]
     pub required_feature: String,
@@ -4347,6 +5528,7 @@ pub struct MessageTopic {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "sendLimitFeature"
     )]
     pub send_limit_feature: String,
@@ -4355,6 +5537,7 @@ pub struct MessageTopic {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "sendLimitWindow"
     )]
     pub send_limit_window: String,
@@ -4369,12 +5552,20 @@ pub struct PhoneNumber {
     /// The resource name.
     ///
     /// Field behavior: `identifier`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// Immutable pnum_ identifier.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub uid: String,
     /// Resource metadata.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -4399,6 +5590,7 @@ pub struct PhoneNumberReceipt {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "providerCallId"
     )]
     pub provider_call_id: String,
@@ -4406,6 +5598,7 @@ pub struct PhoneNumberReceipt {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "providerDate"
     )]
     pub provider_date: String,
@@ -4413,6 +5606,7 @@ pub struct PhoneNumberReceipt {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "receiveTime"
     )]
     pub receive_time: String,
@@ -4427,6 +5621,7 @@ pub struct PhoneNumberReceipt {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "audioSha256"
     )]
     pub audio_sha256: String,
@@ -4434,16 +5629,22 @@ pub struct PhoneNumberReceipt {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "inboundEmail"
     )]
     pub inbound_email: String,
     /// Incoming proof; never true from configuration alone.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub verified: bool,
     /// Safe hash of the actual call-path configuration at observation.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pathDigest"
     )]
     pub path_digest: String,
@@ -4459,13 +5660,18 @@ pub struct PhoneNumberSpec {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "phoneNumber"
     )]
     pub phone_number: String,
     /// Provider adapter; currently switchboard_free.
     ///
     /// Field behavior: `required`, `immutable`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub provider: String,
     /// Desired route, admitted only through applyRoute with a durable operation id.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -4489,7 +5695,11 @@ pub struct PhoneNumberStatus {
     /// Connected, RouteApplied and IncomingVerified are independent conditions.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub conditions: Vec<crate::common::Condition>,
     /// Opaque hash of the provider-accepted session principal; never its login name.
     ///
@@ -4497,6 +5707,7 @@ pub struct PhoneNumberStatus {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "providerPrincipal"
     )]
     pub provider_principal: String,
@@ -4506,6 +5717,7 @@ pub struct PhoneNumberStatus {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "providerLineId"
     )]
     pub provider_line_id: String,
@@ -4515,6 +5727,7 @@ pub struct PhoneNumberStatus {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "providerNumberId"
     )]
     pub provider_number_id: String,
@@ -4553,6 +5766,7 @@ pub struct PhoneNumberStatus {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "lastError"
     )]
     pub last_error: String,
@@ -4562,6 +5776,7 @@ pub struct PhoneNumberStatus {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "observedPathDigest"
     )]
     pub observed_path_digest: String,
@@ -4571,6 +5786,7 @@ pub struct PhoneNumberStatus {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "appliedPathDigest"
     )]
     pub applied_path_digest: String,
@@ -4583,7 +5799,11 @@ pub struct PhoneVoicemailRoute {
     /// Whether voicemail is enabled.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub enabled: bool,
     /// Provider wait before offering voicemail, in seconds; at most 600.
     /// Forced transfer is separate provider configuration and is preserved.
@@ -4592,6 +5812,7 @@ pub struct PhoneVoicemailRoute {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "delaySeconds"
     )]
     pub delay_seconds: i32,
@@ -4601,6 +5822,7 @@ pub struct PhoneVoicemailRoute {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "emailAddress"
     )]
     pub email_address: String,
@@ -4615,24 +5837,37 @@ pub struct Preference {
     /// `orgs/{org}/projects/{project}/envs/{env}/recipients/{recipient}/preferences/{preference}`.
     ///
     /// Field behavior: `identifier`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// `prf_<cell><ulid>`; never reused.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub uid: String,
     /// Resource metadata.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub meta: Option<crate::common::ResourceMeta>,
     /// Channels the topic may use; empty mutes the topic.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub channels: Vec<Channel>,
     /// Batch this topic into a digest at most this often; unset sends each
     /// message.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "digestInterval"
     )]
     pub digest_interval: String,
@@ -4645,7 +5880,11 @@ pub struct ProbePhoneNumberRequest {
     /// Connected line.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// First provider-local calendar day, YYYY-MM-DD.
     ///
@@ -4653,6 +5892,7 @@ pub struct ProbePhoneNumberRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "startDay"
     )]
     pub start_day: String,
@@ -4662,6 +5902,7 @@ pub struct ProbePhoneNumberRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "endDay"
     )]
     pub end_day: String,
@@ -4671,6 +5912,7 @@ pub struct ProbePhoneNumberRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "providerSessionToken"
     )]
     pub provider_session_token: String,
@@ -4689,7 +5931,11 @@ pub struct ProbePhoneNumberResponse {
     )]
     pub phone_number: Option<PhoneNumber>,
     /// Provider-backed voicemail receipts.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub receipts: Vec<PhoneNumberReceipt>,
 }
 
@@ -4700,10 +5946,18 @@ pub struct PushContent {
     /// The title.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub title: String,
     /// The body.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub body: String,
     /// Data delivered with the notification.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -4712,7 +5966,11 @@ pub struct PushContent {
     /// origins belonging to the same recipient.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub sender: String,
 }
 
@@ -4733,6 +5991,7 @@ pub struct PushDevice {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "deviceToken"
     )]
     pub device_token: String,
@@ -4742,13 +6001,18 @@ pub struct PushDevice {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "tokenLast4"
     )]
     pub token_last4: String,
     /// The push Sender the token belongs to.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub sender: String,
     /// Opaque registration receipt, stable across renewal at the same endpoint.
     /// RegisterPushDevice and UnregisterPushDevice preserve other devices.
@@ -4757,6 +6021,7 @@ pub struct PushDevice {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "registrationId"
     )]
     pub registration_id: String,
@@ -4767,6 +6032,7 @@ pub struct PushDevice {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "recipientUid"
     )]
     pub recipient_uid: String,
@@ -4795,7 +6061,11 @@ pub struct PushSender {
     /// The Connection holding the APNs, FCM, or VAPID credentials.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub connection: String,
     /// The bundle id, package name, or web origin.
     ///
@@ -4803,6 +6073,7 @@ pub struct PushSender {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "appKey"
     )]
     pub app_key: String,
@@ -4814,6 +6085,7 @@ pub struct PushSender {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "brokerCredential"
     )]
     pub broker_credential: String,
@@ -4827,7 +6099,11 @@ pub struct ReadPhoneNumberVoicemailRequest {
     /// Connected line.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// Stable provider receipt id already held by this line.
     ///
@@ -4835,6 +6111,7 @@ pub struct ReadPhoneNumberVoicemailRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "providerCallId"
     )]
     pub provider_call_id: String,
@@ -4844,6 +6121,7 @@ pub struct ReadPhoneNumberVoicemailRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "startDay"
     )]
     pub start_day: String,
@@ -4853,6 +6131,7 @@ pub struct ReadPhoneNumberVoicemailRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "endDay"
     )]
     pub end_day: String,
@@ -4862,6 +6141,7 @@ pub struct ReadPhoneNumberVoicemailRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "providerSessionToken"
     )]
     pub provider_session_token: String,
@@ -4874,12 +6154,17 @@ pub struct ReadPhoneNumberVoicemailResponse {
     /// Exact provider recording bytes, maximum 2 MiB.
     ///
     /// Field behavior: `sensitive`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub audio: String,
     /// SHA-256 of those bytes.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "audioSha256"
     )]
     pub audio_sha256: String,
@@ -4894,12 +6179,20 @@ pub struct Recipient {
     /// `orgs/{org}/projects/{project}/envs/{env}/recipients/{recipient}`.
     ///
     /// Field behavior: `identifier`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// `rcp_<cell><ulid>`; never reused.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub uid: String,
     /// Resource metadata.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -4908,6 +6201,7 @@ pub struct Recipient {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "externalKey"
     )]
     pub external_key: String,
@@ -4915,22 +6209,33 @@ pub struct Recipient {
     #[serde(
         default,
         skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
         alias = "emailAddresses"
     )]
     pub email_addresses: Vec<String>,
     /// E.164 phone numbers, first is preferred.
-    #[serde(default, skip_serializing_if = "Vec::is_empty", alias = "phoneNumbers")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "phoneNumbers"
+    )]
     pub phone_numbers: Vec<String>,
     /// Redacted push-device receipts. Use registerPushDevice and
     /// unregisterPushDevice; create/update never replace this array.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub devices: Vec<PushDevice>,
     /// BCP 47 language for templates; default the environment's.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "languageCode"
     )]
     pub language_code: String,
@@ -4938,13 +6243,18 @@ pub struct Recipient {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "timeZone"
     )]
     pub time_zone: String,
     /// A test recipient: its messages are rendered and captured on the Message,
     /// never delivered. An email address whose local part carries
     /// `+sylphx_test` is a test address whatever this says.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub test: bool,
 }
 
@@ -4955,7 +6265,11 @@ pub struct RegisterPushDeviceRequest {
     /// The recipient to register for.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// A browser subscription, with its configured sender.
     ///
@@ -4972,16 +6286,22 @@ pub struct RegisterPushDeviceResponse {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "registrationId"
     )]
     pub registration_id: String,
     /// The sender the registration was bound to.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub sender: String,
     /// Public applicationServerKey used by the browser subscription.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "applicationServerKey"
     )]
     pub application_server_key: String,
@@ -4992,6 +6312,7 @@ pub struct RegisterPushDeviceResponse {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "recipientUid"
     )]
     pub recipient_uid: String,
@@ -5017,12 +6338,20 @@ pub struct Route {
     /// `orgs/{org}/projects/{project}/envs/{env}/mail_domains/{mail_domain}/mail_routes/{mail_route}`.
     ///
     /// Field behavior: `identifier`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// `rte_<cell><ulid>`; never reused.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub uid: String,
     /// Resource metadata.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -5083,13 +6412,21 @@ pub struct RouteSpec {
     /// reject.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub actions: Vec<RouteAction>,
     /// What happens to mail the spam filter judges spam; `DELIVER` when unset.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub spam: Option<RouteSpamPolicy>,
     /// A disabled route matches nothing.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub enabled: bool,
 }
 
@@ -5110,7 +6447,11 @@ pub struct RouteStatus {
     /// Ready, Reconciling, Stalled.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub conditions: Vec<crate::common::Condition>,
 }
 
@@ -5121,15 +6462,24 @@ pub struct SendBroadcastRequest {
     /// The name of the broadcast.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// Act only if the current etag matches.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub etag: String,
     /// Validate without writing anything.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
@@ -5144,6 +6494,7 @@ pub struct SendLimit {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "minInterval"
     )]
     pub min_interval: String,
@@ -5151,6 +6502,7 @@ pub struct SendLimit {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "maxPerHour"
     )]
     pub max_per_hour: i32,
@@ -5165,12 +6517,20 @@ pub struct Sender {
     /// `orgs/{org}/projects/{project}/envs/{env}/senders/{sender}`.
     ///
     /// Field behavior: `identifier`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// `snd_<cell><ulid>`; never reused.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub uid: String,
     /// Resource metadata.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -5216,12 +6576,20 @@ pub struct SenderStatus {
     /// Ready, Reconciling, Stalled.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub conditions: Vec<crate::common::Condition>,
     /// Whether the sender is registered and usable.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub verified: bool,
     /// Why the sender is not verified, when it is not.
     ///
@@ -5229,6 +6597,7 @@ pub struct SenderStatus {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "verificationNote"
     )]
     pub verification_note: String,
@@ -5239,6 +6608,7 @@ pub struct SenderStatus {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "applicationServerKey"
     )]
     pub application_server_key: String,
@@ -5251,12 +6621,20 @@ pub struct SmsContent {
     /// The SMS Sender.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub sender: String,
     /// The body.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub body: String,
 }
 
@@ -5269,12 +6647,20 @@ pub struct SmsNumber {
     /// `orgs/{org}/projects/{project}/envs/{env}/sms_numbers/{sms_number}`.
     ///
     /// Field behavior: `identifier`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// `snum_<cell><ulid>`; never reused.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub uid: String,
     /// Resource metadata.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -5301,6 +6687,7 @@ pub struct SmsNumberSpec {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "regionCode"
     )]
     pub region_code: String,
@@ -5310,13 +6697,18 @@ pub struct SmsNumberSpec {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "numberType"
     )]
     pub number_type: String,
     /// The carrier; Telnyx is supported.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub provider: String,
     /// Maximum one-time USD price, as a decimal string. No quote over it is ordered.
     ///
@@ -5324,6 +6716,7 @@ pub struct SmsNumberSpec {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "upfrontCostLimit"
     )]
     pub upfront_cost_limit: String,
@@ -5333,6 +6726,7 @@ pub struct SmsNumberSpec {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "monthlyCostLimit"
     )]
     pub monthly_cost_limit: String,
@@ -5355,12 +6749,20 @@ pub struct SmsNumberStatus {
     /// Ready, Reconciling, Stalled.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub conditions: Vec<crate::common::Condition>,
     /// Receiving: an active binding whose number the carrier delivers to.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub receiving: bool,
     /// When the binding stopped receiving, if it has.
     ///
@@ -5368,6 +6770,7 @@ pub struct SmsNumberStatus {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "retiredTime"
     )]
     pub retired_time: String,
@@ -5377,6 +6780,7 @@ pub struct SmsNumberStatus {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "phoneNumber"
     )]
     pub phone_number: String,
@@ -5386,6 +6790,7 @@ pub struct SmsNumberStatus {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "carrierAccount"
     )]
     pub carrier_account: String,
@@ -5395,6 +6800,7 @@ pub struct SmsNumberStatus {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "providerNumberId"
     )]
     pub provider_number_id: String,
@@ -5404,6 +6810,7 @@ pub struct SmsNumberStatus {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "orderId"
     )]
     pub order_id: String,
@@ -5413,6 +6820,7 @@ pub struct SmsNumberStatus {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "messagingProfileId"
     )]
     pub messaging_profile_id: String,
@@ -5422,6 +6830,7 @@ pub struct SmsNumberStatus {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "stateReason"
     )]
     pub state_reason: String,
@@ -5431,6 +6840,7 @@ pub struct SmsNumberStatus {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "upfrontCost"
     )]
     pub upfront_cost: String,
@@ -5440,6 +6850,7 @@ pub struct SmsNumberStatus {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "monthlyCost"
     )]
     pub monthly_cost: String,
@@ -5455,6 +6866,7 @@ pub struct SmsNumberStatus {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "voiceApplicationId"
     )]
     pub voice_application_id: String,
@@ -5465,6 +6877,7 @@ pub struct SmsNumberStatus {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "voiceApplicationError"
     )]
     pub voice_application_error: String,
@@ -5485,7 +6898,12 @@ pub struct SmsSender {
     #[serde(default, skip_serializing_if = "Option::is_none", alias = "senderKey")]
     pub sender_key: Option<String>,
     /// CLDR region codes the origin is registered for.
-    #[serde(default, skip_serializing_if = "Vec::is_empty", alias = "regionCodes")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "regionCodes"
+    )]
     pub region_codes: Vec<String>,
 }
 
@@ -5498,12 +6916,20 @@ pub struct Suppression {
     /// `orgs/{org}/projects/{project}/envs/{env}/suppressions/{suppression}`.
     ///
     /// Field behavior: `identifier`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// `sup_<cell><ulid>`; never reused.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub uid: String,
     /// Resource metadata.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -5516,7 +6942,11 @@ pub struct Suppression {
     /// The suppressed address, number, or device token.
     ///
     /// Field behavior: `required`, `immutable`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub address: String,
     /// Why.
     ///
@@ -5526,7 +6956,11 @@ pub struct Suppression {
     /// Limit the suppression to one topic; unset suppresses every topic.
     ///
     /// Field behavior: `immutable`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub topic: String,
     /// The message whose feedback wrote it.
     ///
@@ -5534,6 +6968,7 @@ pub struct Suppression {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "sourceMessage"
     )]
     pub source_message: String,
@@ -5547,12 +6982,20 @@ pub struct Template {
     /// `orgs/{org}/projects/{project}/envs/{env}/templates/{template}`.
     ///
     /// Field behavior: `identifier`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// `tpl_<cell><ulid>`; never reused.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub uid: String,
     /// Resource metadata.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -5608,7 +7051,11 @@ pub struct TemplateStatus {
     /// Ready, Reconciling, Stalled.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub conditions: Vec<crate::common::Condition>,
     /// The version the current spec is; messages pin it.
     ///
@@ -5628,7 +7075,11 @@ pub struct UnregisterPushDeviceRequest {
     /// The recipient whose receipt is being unregistered.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// The receipt returned by RegisterPushDevice.
     ///
@@ -5636,6 +7087,7 @@ pub struct UnregisterPushDeviceRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "registrationId"
     )]
     pub registration_id: String,
@@ -5665,6 +7117,7 @@ pub struct UpdateBroadcastRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "updateMask"
     )]
     pub update_mask: String,
@@ -5672,6 +7125,7 @@ pub struct UpdateBroadcastRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "allowMissing"
     )]
     pub allow_missing: bool,
@@ -5679,6 +7133,7 @@ pub struct UpdateBroadcastRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
@@ -5701,6 +7156,7 @@ pub struct UpdateEmailDomainRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "updateMask"
     )]
     pub update_mask: String,
@@ -5708,6 +7164,7 @@ pub struct UpdateEmailDomainRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "allowMissing"
     )]
     pub allow_missing: bool,
@@ -5715,6 +7172,7 @@ pub struct UpdateEmailDomainRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
@@ -5737,6 +7195,7 @@ pub struct UpdateMailboxOauthAppRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "updateMask"
     )]
     pub update_mask: String,
@@ -5744,6 +7203,7 @@ pub struct UpdateMailboxOauthAppRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "allowMissing"
     )]
     pub allow_missing: bool,
@@ -5751,6 +7211,7 @@ pub struct UpdateMailboxOauthAppRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
@@ -5769,6 +7230,7 @@ pub struct UpdateMailboxRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "updateMask"
     )]
     pub update_mask: String,
@@ -5776,6 +7238,7 @@ pub struct UpdateMailboxRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "allowMissing"
     )]
     pub allow_missing: bool,
@@ -5783,6 +7246,7 @@ pub struct UpdateMailboxRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
@@ -5805,6 +7269,7 @@ pub struct UpdateMaskedAliasRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "updateMask"
     )]
     pub update_mask: String,
@@ -5812,6 +7277,7 @@ pub struct UpdateMaskedAliasRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
@@ -5834,6 +7300,7 @@ pub struct UpdateMessageTopicRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "updateMask"
     )]
     pub update_mask: String,
@@ -5841,6 +7308,7 @@ pub struct UpdateMessageTopicRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "allowMissing"
     )]
     pub allow_missing: bool,
@@ -5848,6 +7316,7 @@ pub struct UpdateMessageTopicRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
@@ -5866,6 +7335,7 @@ pub struct UpdatePreferenceRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "updateMask"
     )]
     pub update_mask: String,
@@ -5873,6 +7343,7 @@ pub struct UpdatePreferenceRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "allowMissing"
     )]
     pub allow_missing: bool,
@@ -5880,6 +7351,7 @@ pub struct UpdatePreferenceRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
@@ -5898,6 +7370,7 @@ pub struct UpdateRecipientRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "updateMask"
     )]
     pub update_mask: String,
@@ -5905,6 +7378,7 @@ pub struct UpdateRecipientRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "allowMissing"
     )]
     pub allow_missing: bool,
@@ -5912,6 +7386,7 @@ pub struct UpdateRecipientRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
@@ -5930,6 +7405,7 @@ pub struct UpdateRouteRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "updateMask"
     )]
     pub update_mask: String,
@@ -5937,6 +7413,7 @@ pub struct UpdateRouteRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "allowMissing"
     )]
     pub allow_missing: bool,
@@ -5944,6 +7421,7 @@ pub struct UpdateRouteRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
@@ -5962,6 +7440,7 @@ pub struct UpdateSenderRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "updateMask"
     )]
     pub update_mask: String,
@@ -5969,6 +7448,7 @@ pub struct UpdateSenderRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "allowMissing"
     )]
     pub allow_missing: bool,
@@ -5976,6 +7456,7 @@ pub struct UpdateSenderRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
@@ -5994,6 +7475,7 @@ pub struct UpdateTemplateRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "updateMask"
     )]
     pub update_mask: String,
@@ -6001,6 +7483,7 @@ pub struct UpdateTemplateRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "allowMissing"
     )]
     pub allow_missing: bool,
@@ -6008,6 +7491,7 @@ pub struct UpdateTemplateRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
@@ -6020,7 +7504,11 @@ pub struct VerifyEmailDomainRequest {
     /// The name of the email domain.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -6031,7 +7519,11 @@ pub struct VerifySenderRequest {
     /// The name of the sender.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -6045,13 +7537,18 @@ pub struct VoiceMessage {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "callSessionId"
     )]
     pub call_session_id: String,
     /// missed or recorded. A saved recording never regresses to missed.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub state: String,
     /// Tenant-scoped Storage key. Read bytes through DownloadInboundMessage.
     ///
@@ -6059,6 +7556,7 @@ pub struct VoiceMessage {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "recordingKey"
     )]
     pub recording_key: String,
@@ -6068,6 +7566,7 @@ pub struct VoiceMessage {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "recordingDuration"
     )]
     pub recording_duration: String,
@@ -6077,6 +7576,7 @@ pub struct VoiceMessage {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "transcriptionStatus"
     )]
     pub transcription_status: String,
@@ -6086,6 +7586,7 @@ pub struct VoiceMessage {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "recordingError"
     )]
     pub recording_error: bool,
@@ -6095,6 +7596,7 @@ pub struct VoiceMessage {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "hangupTime"
     )]
     pub hangup_time: String,
@@ -6104,6 +7606,7 @@ pub struct VoiceMessage {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "hangupCause"
     )]
     pub hangup_cause: String,
@@ -6116,7 +7619,11 @@ pub struct VoicemailConfig {
     /// Greeting spoken before recording. Plain text, not SSML.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub greeting: String,
     /// Delete both carrier and Storage audio, and the transcript, after 1–30 days.
     ///
@@ -6124,6 +7631,7 @@ pub struct VoicemailConfig {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "retentionDays"
     )]
     pub retention_days: i32,
@@ -6133,6 +7641,7 @@ pub struct VoicemailConfig {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "maxRecordingDuration"
     )]
     pub max_recording_duration: String,

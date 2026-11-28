@@ -10,10 +10,18 @@ pub struct AcknowledgeErrorGroupRequest {
     /// The name of the error group.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// Act only if the current etag matches.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub etag: String,
 }
 
@@ -27,14 +35,23 @@ pub struct Breadcrumb {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "eventTime"
     )]
     pub event_time: String,
     /// A category, for example `http` or `navigation`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub category: String,
     /// The message.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub message: String,
     /// The severity.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -48,7 +65,11 @@ pub struct CaptureErrorRequest {
     /// The parent the method acts in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// The occurrence; only record fields are read.
     ///
@@ -68,6 +89,7 @@ pub struct CaptureErrorResponse {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "sampleRate"
     )]
     pub sample_rate: f64,
@@ -80,7 +102,11 @@ pub struct CreateSourceMapRequest {
     /// The parent to upload in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// The source map to upload.
     ///
@@ -96,7 +122,11 @@ pub struct CreateUptimeCheckRequest {
     /// The authorized environment.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// Safe observation policy.
     ///
@@ -113,6 +143,7 @@ pub struct CreateUptimeCheckRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "uptimeCheckId"
     )]
     pub uptime_check_id: String,
@@ -125,10 +156,18 @@ pub struct DeleteUptimeCheckRequest {
     /// Exact resource name.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// Current resource etag.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub etag: String,
 }
 
@@ -140,12 +179,20 @@ pub struct ErrorEvent {
     /// `orgs/{org}/projects/{project}/envs/{env}/error_groups/{error_group}/error_events/{error_event}`.
     ///
     /// Field behavior: `identifier`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// `err_<cell><ulid>`; never reused.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub uid: String,
     /// Resource metadata.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -156,6 +203,7 @@ pub struct ErrorEvent {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "eventTime"
     )]
     pub event_time: String,
@@ -165,18 +213,28 @@ pub struct ErrorEvent {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "exceptionType"
     )]
     pub exception_type: String,
     /// The exception message.
     ///
     /// Field behavior: `immutable`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub message: String,
     /// Stack frames, innermost last.
     ///
     /// Field behavior: `immutable`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty", alias = "stackFrames")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "stackFrames"
+    )]
     pub stack_frames: Vec<StackFrame>,
     /// The emitting service.
     ///
@@ -184,28 +242,45 @@ pub struct ErrorEvent {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "serviceName"
     )]
     pub service_name: String,
     /// The release the emitter ran.
     ///
     /// Field behavior: `immutable`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub release: String,
     /// Breadcrumbs before the error, oldest first, at most 100.
     ///
     /// Field behavior: `immutable`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub breadcrumbs: Vec<Breadcrumb>,
     /// Typed tags, at most 64.
     ///
     /// Field behavior: `immutable`.
-    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "std::collections::BTreeMap::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub tags: std::collections::BTreeMap<String, String>,
     /// Override the grouping fingerprint.
     ///
     /// Field behavior: `immutable`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub fingerprint: String,
     /// W3C trace id (32 hex).
     ///
@@ -213,6 +288,7 @@ pub struct ErrorEvent {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "traceId"
     )]
     pub trace_id: String,
@@ -222,6 +298,7 @@ pub struct ErrorEvent {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "spanId"
     )]
     pub span_id: String,
@@ -233,7 +310,11 @@ pub struct ErrorEvent {
     /// uploaded for `release` before grouping. Scrubbed before storage.
     ///
     /// Field behavior: `immutable`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub stack: String,
 }
 
@@ -246,12 +327,20 @@ pub struct ErrorGroup {
     /// `orgs/{org}/projects/{project}/envs/{env}/error_groups/{error_group}`.
     ///
     /// Field behavior: `identifier`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// `erg_<cell><ulid>`; never reused.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub uid: String,
     /// Resource metadata.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -259,17 +348,29 @@ pub struct ErrorGroup {
     /// The grouping fingerprint.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub fingerprint: String,
     /// The exception type and message of the first occurrence.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub title: String,
     /// The top in-app frame.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub culprit: String,
     /// The emitting service.
     ///
@@ -277,6 +378,7 @@ pub struct ErrorGroup {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "serviceName"
     )]
     pub service_name: String,
@@ -291,6 +393,7 @@ pub struct ErrorGroup {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "firstSeenTime"
     )]
     pub first_seen_time: String,
@@ -300,6 +403,7 @@ pub struct ErrorGroup {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "lastSeenTime"
     )]
     pub last_seen_time: String,
@@ -321,6 +425,7 @@ pub struct ErrorGroup {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "lastRelease"
     )]
     pub last_release: String,
@@ -340,12 +445,20 @@ pub struct Generation {
     /// `orgs/{org}/projects/{project}/envs/{env}/generations/{generation}`.
     ///
     /// Field behavior: `identifier`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// `gen_<cell><ulid>`; never reused.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub uid: String,
     /// Resource metadata.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -356,6 +469,7 @@ pub struct Generation {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "traceId"
     )]
     pub trace_id: String,
@@ -365,6 +479,7 @@ pub struct Generation {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "spanId"
     )]
     pub span_id: String,
@@ -372,7 +487,11 @@ pub struct Generation {
     /// `generate_content`.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub operation: String,
     /// The wire the call used: `responses`, `messages`, `chat_completions`,
     /// `embeddings`, `images`, `audio` or `realtime_transcription`.
@@ -381,6 +500,7 @@ pub struct Generation {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "apiSurface"
     )]
     pub api_surface: String,
@@ -391,6 +511,7 @@ pub struct Generation {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "requestModel"
     )]
     pub request_model: String,
@@ -400,6 +521,7 @@ pub struct Generation {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "responseModel"
     )]
     pub response_model: String,
@@ -409,6 +531,7 @@ pub struct Generation {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "responseId"
     )]
     pub response_id: String,
@@ -418,6 +541,7 @@ pub struct Generation {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "apiKey"
     )]
     pub api_key: String,
@@ -432,6 +556,7 @@ pub struct Generation {
     #[serde(
         default,
         skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
         alias = "finishReasons"
     )]
     pub finish_reasons: Vec<String>,
@@ -442,6 +567,7 @@ pub struct Generation {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "errorType"
     )]
     pub error_type: String,
@@ -502,6 +628,7 @@ pub struct Generation {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "priceUsd"
     )]
     pub price_usd: String,
@@ -511,6 +638,7 @@ pub struct Generation {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "startTime"
     )]
     pub start_time: String,
@@ -520,6 +648,7 @@ pub struct Generation {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "endTime"
     )]
     pub end_time: String,
@@ -529,13 +658,18 @@ pub struct Generation {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "timeToFirstChunk"
     )]
     pub time_to_first_chunk: String,
     /// Whether the answer was streamed.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub streamed: bool,
     /// The data policy the call ran under: `standard`, `zdr` or `training`.
     ///
@@ -543,6 +677,7 @@ pub struct Generation {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "dataPolicy"
     )]
     pub data_policy: String,
@@ -550,7 +685,11 @@ pub struct Generation {
     /// 64; filter as `tags.<key> = "value"`.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "std::collections::BTreeMap::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub tags: std::collections::BTreeMap<String, String>,
     /// The caller's own end-user id (`user` or `safety_identifier`), as sent.
     ///
@@ -558,6 +697,7 @@ pub struct Generation {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "endUser"
     )]
     pub end_user: String,
@@ -570,7 +710,11 @@ pub struct GetErrorEventRequest {
     /// The name of the error event to get.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -581,7 +725,11 @@ pub struct GetErrorGroupRequest {
     /// The name of the error group to get.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -592,7 +740,11 @@ pub struct GetGenerationRequest {
     /// The name of the generation to get.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -603,7 +755,11 @@ pub struct GetLogEntryRequest {
     /// The name of the log entry to get.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -614,7 +770,11 @@ pub struct GetScrubbingPolicyRequest {
     /// The name of the scrubbing policy to get.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -625,7 +785,11 @@ pub struct GetSourceMapRequest {
     /// The name of the source map to get.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -636,7 +800,11 @@ pub struct GetTraceRequest {
     /// The name of the trace to get.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -647,12 +815,17 @@ pub struct GetUptimeCheckRequest {
     /// Exact check name.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// Continue the latest target population from status.next_target_page_token.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "targetPageToken"
     )]
     pub target_page_token: String,
@@ -665,7 +838,11 @@ pub struct GetUptimeSourceRequest {
     /// The singleton `uptime_sources/manifest` in an authorized environment.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -676,12 +853,17 @@ pub struct ListErrorEventsRequest {
     /// The parent to list in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// At most this many; default 50, clamped to 1000.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageSize"
     )]
     pub page_size: i32,
@@ -689,16 +871,22 @@ pub struct ListErrorEventsRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageToken"
     )]
     pub page_token: String,
     /// AIP-160 filter over labels and filterable fields.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub filter: String,
     /// AIP-132 ordering over filterable fields.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "orderBy"
     )]
     pub order_by: String,
@@ -709,12 +897,18 @@ pub struct ListErrorEventsRequest {
 #[non_exhaustive]
 pub struct ListErrorEventsResponse {
     /// The page.
-    #[serde(default, skip_serializing_if = "Vec::is_empty", alias = "errorEvents")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "errorEvents"
+    )]
     pub error_events: Vec<ErrorEvent>,
     /// The token of the next page; empty on the last page.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "nextPageToken"
     )]
     pub next_page_token: String,
@@ -727,12 +921,17 @@ pub struct ListErrorGroupsRequest {
     /// The parent to list in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// At most this many; default 50, clamped to 1000.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageSize"
     )]
     pub page_size: i32,
@@ -740,16 +939,22 @@ pub struct ListErrorGroupsRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageToken"
     )]
     pub page_token: String,
     /// AIP-160 filter over labels and filterable fields.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub filter: String,
     /// AIP-132 ordering over filterable fields.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "orderBy"
     )]
     pub order_by: String,
@@ -760,12 +965,18 @@ pub struct ListErrorGroupsRequest {
 #[non_exhaustive]
 pub struct ListErrorGroupsResponse {
     /// The page.
-    #[serde(default, skip_serializing_if = "Vec::is_empty", alias = "errorGroups")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "errorGroups"
+    )]
     pub error_groups: Vec<ErrorGroup>,
     /// The token of the next page; empty on the last page.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "nextPageToken"
     )]
     pub next_page_token: String,
@@ -778,12 +989,17 @@ pub struct ListGenerationsRequest {
     /// The parent to list in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// At most this many; default 50, clamped to 1000.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageSize"
     )]
     pub page_size: i32,
@@ -791,16 +1007,22 @@ pub struct ListGenerationsRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageToken"
     )]
     pub page_token: String,
     /// AIP-160 filter over labels, filterable fields and `tags.<key>`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub filter: String,
     /// AIP-132 ordering over filterable fields; default `start_time desc`.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "orderBy"
     )]
     pub order_by: String,
@@ -811,12 +1033,17 @@ pub struct ListGenerationsRequest {
 #[non_exhaustive]
 pub struct ListGenerationsResponse {
     /// The page.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub generations: Vec<Generation>,
     /// The token of the next page; empty on the last page.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "nextPageToken"
     )]
     pub next_page_token: String,
@@ -829,12 +1056,17 @@ pub struct ListSourceMapsRequest {
     /// The parent to list in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// At most this many, up to 100.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageSize"
     )]
     pub page_size: i32,
@@ -842,11 +1074,16 @@ pub struct ListSourceMapsRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageToken"
     )]
     pub page_token: String,
     /// AIP-160 filter; `release = "…"` only.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub filter: String,
 }
 
@@ -855,12 +1092,18 @@ pub struct ListSourceMapsRequest {
 #[non_exhaustive]
 pub struct ListSourceMapsResponse {
     /// The source maps, newest first.
-    #[serde(default, skip_serializing_if = "Vec::is_empty", alias = "sourceMaps")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "sourceMaps"
+    )]
     pub source_maps: Vec<SourceMap>,
     /// The token of the next page; empty on the last.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "nextPageToken"
     )]
     pub next_page_token: String,
@@ -873,12 +1116,17 @@ pub struct ListUptimeChecksRequest {
     /// The authorized environment.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// At most 100 checks per page.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageSize"
     )]
     pub page_size: i32,
@@ -886,6 +1134,7 @@ pub struct ListUptimeChecksRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageToken"
     )]
     pub page_token: String,
@@ -896,12 +1145,18 @@ pub struct ListUptimeChecksRequest {
 #[non_exhaustive]
 pub struct ListUptimeChecksResponse {
     /// Checks in this page.
-    #[serde(default, skip_serializing_if = "Vec::is_empty", alias = "uptimeChecks")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "uptimeChecks"
+    )]
     pub uptime_checks: Vec<UptimeCheck>,
     /// Empty on the last page.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "nextPageToken"
     )]
     pub next_page_token: String,
@@ -916,12 +1171,20 @@ pub struct LogEntry {
     /// `orgs/{org}/projects/{project}/envs/{env}/log_entries/{log_entry}`.
     ///
     /// Field behavior: `identifier`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// `log_<cell><ulid>`; never reused.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub uid: String,
     /// Resource metadata.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -932,6 +1195,7 @@ pub struct LogEntry {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "logTime"
     )]
     pub log_time: String,
@@ -943,7 +1207,11 @@ pub struct LogEntry {
     /// The message.
     ///
     /// Field behavior: `required`, `immutable`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub body: String,
     /// The emitting service, for example `checkout-api`.
     ///
@@ -951,13 +1219,18 @@ pub struct LogEntry {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "serviceName"
     )]
     pub service_name: String,
     /// Typed attributes, at most 64.
     ///
     /// Field behavior: `immutable`.
-    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "std::collections::BTreeMap::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub attributes: std::collections::BTreeMap<String, String>,
     /// W3C trace id (32 hex).
     ///
@@ -965,6 +1238,7 @@ pub struct LogEntry {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "traceId"
     )]
     pub trace_id: String,
@@ -974,6 +1248,7 @@ pub struct LogEntry {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "spanId"
     )]
     pub span_id: String,
@@ -986,10 +1261,18 @@ pub struct QueryLogEntriesRequest {
     /// The parent the method acts in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// AIP-160 filter over the typed, allowlisted fields.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub filter: String,
     /// The interval start; required, at most 31 days before `end_time`.
     ///
@@ -997,6 +1280,7 @@ pub struct QueryLogEntriesRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "startTime"
     )]
     pub start_time: String,
@@ -1004,6 +1288,7 @@ pub struct QueryLogEntriesRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "endTime"
     )]
     pub end_time: String,
@@ -1011,6 +1296,7 @@ pub struct QueryLogEntriesRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "orderBy"
     )]
     pub order_by: String,
@@ -1018,6 +1304,7 @@ pub struct QueryLogEntriesRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageSize"
     )]
     pub page_size: i32,
@@ -1026,6 +1313,7 @@ pub struct QueryLogEntriesRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageToken"
     )]
     pub page_token: String,
@@ -1036,12 +1324,18 @@ pub struct QueryLogEntriesRequest {
 #[non_exhaustive]
 pub struct QueryLogEntriesResponse {
     /// The page.
-    #[serde(default, skip_serializing_if = "Vec::is_empty", alias = "logEntries")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "logEntries"
+    )]
     pub log_entries: Vec<LogEntry>,
     /// The token of the next page; empty on the last page.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "nextPageToken"
     )]
     pub next_page_token: String,
@@ -1054,10 +1348,18 @@ pub struct QueryTracesRequest {
     /// The parent the method acts in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// AIP-160 filter over the typed, allowlisted fields.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub filter: String,
     /// The interval start; required, at most 31 days before `end_time`.
     ///
@@ -1065,6 +1367,7 @@ pub struct QueryTracesRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "startTime"
     )]
     pub start_time: String,
@@ -1072,6 +1375,7 @@ pub struct QueryTracesRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "endTime"
     )]
     pub end_time: String,
@@ -1079,6 +1383,7 @@ pub struct QueryTracesRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "orderBy"
     )]
     pub order_by: String,
@@ -1086,6 +1391,7 @@ pub struct QueryTracesRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageSize"
     )]
     pub page_size: i32,
@@ -1094,6 +1400,7 @@ pub struct QueryTracesRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageToken"
     )]
     pub page_token: String,
@@ -1104,12 +1411,17 @@ pub struct QueryTracesRequest {
 #[non_exhaustive]
 pub struct QueryTracesResponse {
     /// The page.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub traces: Vec<Trace>,
     /// The token of the next page; empty on the last page.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "nextPageToken"
     )]
     pub next_page_token: String,
@@ -1122,10 +1434,18 @@ pub struct ReopenErrorGroupRequest {
     /// The name of the error group.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// Act only if the current etag matches.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub etag: String,
 }
 
@@ -1136,10 +1456,18 @@ pub struct ResolveErrorGroupRequest {
     /// The name of the error group.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// Act only if the current etag matches.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub etag: String,
 }
 
@@ -1156,12 +1484,20 @@ pub struct ScrubbingPolicy {
     /// `orgs/{org}/projects/{project}/envs/{env}/scrubbing_policies/default`.
     ///
     /// Field behavior: `identifier`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// `scp_<env>`.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub uid: String,
     /// Resource metadata; `meta.etag` fences updates.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -1169,12 +1505,18 @@ pub struct ScrubbingPolicy {
     /// More field names to replace with `[Filtered]` wherever they appear in
     /// tags, extra data, request data, or breadcrumb data (case-insensitive,
     /// matched as a substring), at most 64.
-    #[serde(default, skip_serializing_if = "Vec::is_empty", alias = "deniedFields")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "deniedFields"
+    )]
     pub denied_fields: Vec<String>,
     /// Keep email addresses instead of replacing them with `[email]`.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "keepEmails"
     )]
     pub keep_emails: bool,
@@ -1190,12 +1532,20 @@ pub struct SourceMap {
     /// `orgs/{org}/projects/{project}/envs/{env}/source_maps/{source_map}`.
     ///
     /// Field behavior: `identifier`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// `smp_<digest>`; the same release and file always have the same id.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub uid: String,
     /// Resource metadata.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -1203,7 +1553,11 @@ pub struct SourceMap {
     /// The release the map belongs to, as sent in `ErrorEvent.release`.
     ///
     /// Field behavior: `required`, `immutable`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub release: String,
     /// The minified file the map describes: its URL
     /// (`https://app.example.com/assets/index-3f2a.js`) or its path
@@ -1213,6 +1567,7 @@ pub struct SourceMap {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "fileUrl"
     )]
     pub file_url: String,
@@ -1220,7 +1575,11 @@ pub struct SourceMap {
     /// back.
     ///
     /// Field behavior: `input_only`, `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub content: String,
     /// SHA-256 of `content`, hex.
     ///
@@ -1228,6 +1587,7 @@ pub struct SourceMap {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "contentSha256"
     )]
     pub content_sha256: String,
@@ -1247,6 +1607,7 @@ pub struct SourceMap {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "uploadTime"
     )]
     pub upload_time: String,
@@ -1262,6 +1623,7 @@ pub struct Span {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "traceId"
     )]
     pub trace_id: String,
@@ -1271,6 +1633,7 @@ pub struct Span {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "spanId"
     )]
     pub span_id: String,
@@ -1278,6 +1641,7 @@ pub struct Span {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "parentSpanId"
     )]
     pub parent_span_id: String,
@@ -1287,6 +1651,7 @@ pub struct Span {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "spanName"
     )]
     pub span_name: String,
@@ -1296,6 +1661,7 @@ pub struct Span {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "serviceName"
     )]
     pub service_name: String,
@@ -1308,6 +1674,7 @@ pub struct Span {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "startTime"
     )]
     pub start_time: String,
@@ -1317,21 +1684,31 @@ pub struct Span {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "endTime"
     )]
     pub end_time: String,
     /// Whether the span failed.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub error: bool,
     /// The error message, when `error`.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "errorMessage"
     )]
     pub error_message: String,
     /// Typed attributes, at most 64.
-    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "std::collections::BTreeMap::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub attributes: std::collections::BTreeMap<String, String>,
 }
 
@@ -1343,6 +1720,7 @@ pub struct StackFrame {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "functionName"
     )]
     pub function_name: String,
@@ -1350,19 +1728,29 @@ pub struct StackFrame {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "filePath"
     )]
     pub file_path: String,
     /// The line, from 1.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub line: i32,
     /// The column, from 1.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub column: i32,
     /// Whether the frame is the customer's own code.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "appFrame"
     )]
     pub app_frame: bool,
@@ -1376,12 +1764,20 @@ pub struct Trace {
     /// `orgs/{org}/projects/{project}/envs/{env}/traces/{trace}`.
     ///
     /// Field behavior: `identifier`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// `trc_<cell><ulid>`; never reused.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub uid: String,
     /// Resource metadata.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -1392,6 +1788,7 @@ pub struct Trace {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "traceId"
     )]
     pub trace_id: String,
@@ -1401,6 +1798,7 @@ pub struct Trace {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "rootSpanName"
     )]
     pub root_span_name: String,
@@ -1410,6 +1808,7 @@ pub struct Trace {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "rootServiceName"
     )]
     pub root_service_name: String,
@@ -1419,6 +1818,7 @@ pub struct Trace {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "startTime"
     )]
     pub start_time: String,
@@ -1428,6 +1828,7 @@ pub struct Trace {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "endTime"
     )]
     pub end_time: String,
@@ -1437,13 +1838,18 @@ pub struct Trace {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "hasError"
     )]
     pub has_error: bool,
     /// Every span, in start order; empty in query results.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub spans: Vec<Span>,
 }
 
@@ -1464,6 +1870,7 @@ pub struct UpdateScrubbingPolicyRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "updateMask"
     )]
     pub update_mask: String,
@@ -1487,6 +1894,7 @@ pub struct UpdateUptimeCheckRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "updateMask"
     )]
     pub update_mask: String,
@@ -1509,6 +1917,7 @@ pub struct UpdateUptimeSourceRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "updateMask"
     )]
     pub update_mask: String,
@@ -1522,12 +1931,20 @@ pub struct UptimeCheck {
     /// The tenant-scoped check name.
     ///
     /// Field behavior: `identifier`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// A new immutable identity on every creation, including name reuse.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub uid: String,
     /// Resource metadata, generation and etag.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -1565,29 +1982,55 @@ pub struct UptimeCheckSpec {
     pub bound_public_revisions: Option<bool>,
     /// HTTP, READY, JOURNEY or CONDITION. READY requires service, JOURNEY requires
     /// job, and CONDITION requires condition_source_uri and observes typed facts.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub instrument: String,
     /// GET or HEAD; defaults to HEAD (CONDITION uses GET). No credentials/body.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub method: String,
     /// Private HTTP path; defaults to /healthz. Not used by READY.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub path: String,
     /// 30, 60, 300 or 900 seconds; defaults to 60 seconds.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub interval: String,
     /// HTTP: 1, 2, 5 or 10 seconds. Journey: 10 through 900 seconds, including
     /// admission and execution. Defaults to 10 seconds.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub timeout: String,
     /// Transport successes; defaults to 200 through 299. Denial and rate limits
     /// always remain unknown, even when included here.
-    #[serde(default, skip_serializing_if = "Vec::is_empty", alias = "expectStatus")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "expectStatus"
+    )]
     pub expect_status: Vec<u32>,
     /// Bounded literal substring, only with GET.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "expectBody"
     )]
     pub expect_body: String,
@@ -1595,18 +2038,31 @@ pub struct UptimeCheckSpec {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "failuresBeforeAlert"
     )]
     pub failures_before_alert: u32,
     /// Paused checks dispatch nothing and accrue no expected slots.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub paused: bool,
     /// ticket or page; defaults to ticket.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub severity: String,
     /// Existing email: or registered webhook: targets. Events owns signing,
     /// delivery and replay. No unregistered callback is silently considered sent.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub notify: Vec<String>,
     /// Access delegation naming Observability's workload principal, confined to
     /// this environment and the needed read/invoke permissions. Every dispatch
@@ -1616,6 +2072,7 @@ pub struct UptimeCheckSpec {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "executionDelegation"
     )]
     pub execution_delegation: String,
@@ -1636,6 +2093,7 @@ pub struct UptimeCheckSpec {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "conditionMaxAge"
     )]
     pub condition_max_age: String,
@@ -1659,7 +2117,11 @@ pub struct UptimeCheckStatus {
     /// Ready, Reconciling, Stalled.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub conditions: Vec<crate::common::Condition>,
     /// Time of the last committed observation, absent before the first sample.
     ///
@@ -1667,6 +2129,7 @@ pub struct UptimeCheckStatus {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "lastSampleTime"
     )]
     pub last_sample_time: String,
@@ -1676,23 +2139,36 @@ pub struct UptimeCheckStatus {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "lastResult"
     )]
     pub last_result: String,
     /// Whether any target has an open firing episode.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub firing: bool,
     /// Exactly the 24-hour, 7-day and 30-day windows.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub coverage: Vec<UptimeCoverage>,
     /// Latest target population page (up to 100), including unknown targets.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub targets: Vec<UptimeTargetStatus>,
     /// Continue with GetUptimeCheck.target_page_token; aggregates cover all targets.
     ///
@@ -1700,6 +2176,7 @@ pub struct UptimeCheckStatus {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "nextTargetPageToken"
     )]
     pub next_target_page_token: String,
@@ -1773,12 +2250,20 @@ pub struct UptimeSource {
     /// Only `uptime_sources/manifest` is supported.
     ///
     /// Field behavior: `identifier`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// Never reused; ownership receipts survive an empty source set.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub uid: String,
     /// Lifecycle-bound etag and generation.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -1805,11 +2290,16 @@ pub struct UptimeSourceSpec {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "executionDelegation"
     )]
     pub execution_delegation: String,
     /// Stops source reconciliation; existing checks keep their own pause policy.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub paused: bool,
 }
 
@@ -1830,7 +2320,11 @@ pub struct UptimeSourceStatus {
     /// Reconciling or Ready, independently of probe health.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub conditions: Vec<crate::common::Condition>,
     /// Last fully converged source identity.
     ///
@@ -1838,6 +2332,7 @@ pub struct UptimeSourceStatus {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "sourceUid"
     )]
     pub source_uid: String,
@@ -1847,13 +2342,18 @@ pub struct UptimeSourceStatus {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "appliedRevision"
     )]
     pub applied_revision: String,
     /// Finite error code, empty after successful convergence.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub reason: String,
     /// Latest completed reconciliation attempt.
     ///
@@ -1861,6 +2361,7 @@ pub struct UptimeSourceStatus {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "lastAttemptTime"
     )]
     pub last_attempt_time: String,
@@ -1870,6 +2371,7 @@ pub struct UptimeSourceStatus {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "delegatePrincipal"
     )]
     pub delegate_principal: String,
@@ -1882,12 +2384,20 @@ pub struct UptimeTargetStatus {
     /// Stable target identity within this check lifecycle.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub target: String,
     /// Exact public URL or same-environment service name.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub uri: String,
     /// Current selected serving Release, never desired or merely latest source.
     ///
@@ -1895,6 +2405,7 @@ pub struct UptimeTargetStatus {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "expectedRelease"
     )]
     pub expected_release: String,
@@ -1904,6 +2415,7 @@ pub struct UptimeTargetStatus {
     #[serde(
         default,
         skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
         alias = "expectedSourceShas"
     )]
     pub expected_source_shas: Vec<String>,
@@ -1913,18 +2425,27 @@ pub struct UptimeTargetStatus {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "observedSourceSha"
     )]
     pub observed_source_sha: String,
     /// up, down, match, mismatch or unknown.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub result: String,
     /// Why evidence is unknown or failed, without losing the distinction.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub reason: String,
     /// Actual observation time.
     ///
@@ -1932,13 +2453,18 @@ pub struct UptimeTargetStatus {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "sampleTime"
     )]
     pub sample_time: String,
     /// Open episode latch; only proven equality or transport success resolves.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub firing: bool,
     /// Existing Events carrier receipts; receiver delivery is read from Events.
     ///
@@ -1946,6 +2472,7 @@ pub struct UptimeTargetStatus {
     #[serde(
         default,
         skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
         alias = "eventsDeliveries"
     )]
     pub events_deliveries: Vec<String>,
@@ -1958,12 +2485,21 @@ pub struct WriteLogEntriesRequest {
     /// The parent the method acts in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// The entries, at most 1000; only record fields are read.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty", alias = "logEntries")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "logEntries"
+    )]
     pub log_entries: Vec<LogEntry>,
 }
 
@@ -1975,6 +2511,7 @@ pub struct WriteLogEntriesResponse {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "admittedCount"
     )]
     pub admitted_count: i32,
@@ -1987,12 +2524,20 @@ pub struct WriteSpansRequest {
     /// The parent the method acts in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// The spans, at most 1000.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub spans: Vec<Span>,
 }
 
@@ -2004,6 +2549,7 @@ pub struct WriteSpansResponse {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "admittedCount"
     )]
     pub admitted_count: i32,

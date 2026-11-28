@@ -33,6 +33,7 @@ pub struct ActiveUsersQuery {
     #[serde(
         default,
         skip_serializing_if = "std::collections::BTreeMap::is_empty",
+        deserialize_with = "crate::runtime::null_default",
         alias = "propertyFilters"
     )]
     pub property_filters: std::collections::BTreeMap<String, String>,
@@ -40,7 +41,12 @@ pub struct ActiveUsersQuery {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub limit: Option<i32>,
     /// Up to 16 event names to include. Empty includes all names.
-    #[serde(default, skip_serializing_if = "Vec::is_empty", alias = "eventNames")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "eventNames"
+    )]
     pub event_names: Vec<String>,
 }
 
@@ -52,6 +58,7 @@ pub struct AnalyticsActiveUsersBucket {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "bucketStart"
     )]
     pub bucket_start: String,
@@ -59,6 +66,7 @@ pub struct AnalyticsActiveUsersBucket {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "breakdownValue"
     )]
     pub breakdown_value: String,
@@ -118,12 +126,20 @@ pub struct AnalyticsEvent {
     /// `orgs/{org}/projects/{project}/envs/{env}/analytics_events/{event_id}`.
     ///
     /// Field behavior: `identifier`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// The event id again, so a client can hold it without parsing the name.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub uid: String,
     /// Resource metadata.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -134,6 +150,7 @@ pub struct AnalyticsEvent {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "eventName"
     )]
     pub event_name: String,
@@ -143,6 +160,7 @@ pub struct AnalyticsEvent {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "eventTime"
     )]
     pub event_time: String,
@@ -152,6 +170,7 @@ pub struct AnalyticsEvent {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "receivedTime"
     )]
     pub received_time: String,
@@ -161,6 +180,7 @@ pub struct AnalyticsEvent {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "anonId"
     )]
     pub anon_id: String,
@@ -170,6 +190,7 @@ pub struct AnalyticsEvent {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "userId"
     )]
     pub user_id: String,
@@ -179,6 +200,7 @@ pub struct AnalyticsEvent {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "sessionId"
     )]
     pub session_id: String,
@@ -208,6 +230,7 @@ pub struct AnalyticsFunnelStep {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "stepIndex"
     )]
     pub step_index: i32,
@@ -216,6 +239,7 @@ pub struct AnalyticsFunnelStep {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "eventName"
     )]
     pub event_name: String,
@@ -223,6 +247,7 @@ pub struct AnalyticsFunnelStep {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "breakdownValue"
     )]
     pub breakdown_value: String,
@@ -238,6 +263,7 @@ pub struct AnalyticsFunnelStep {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "conversionFromStartPct"
     )]
     pub conversion_from_start_pct: f64,
@@ -246,6 +272,7 @@ pub struct AnalyticsFunnelStep {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "conversionFromPreviousPct"
     )]
     pub conversion_from_previous_pct: f64,
@@ -274,7 +301,11 @@ pub struct AnalyticsFunnelStep {
 #[non_exhaustive]
 pub struct AnalyticsPath {
     /// Event names in chronological order, starting or ending at the anchor.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub steps: Vec<String>,
     /// Exact count of sessions producing these steps.
     #[serde(
@@ -296,6 +327,7 @@ pub struct AnalyticsPath {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "breakdownValue"
     )]
     pub breakdown_value: String,
@@ -309,6 +341,7 @@ pub struct AnalyticsRetentionCohort {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "cohortStart"
     )]
     pub cohort_start: String,
@@ -316,6 +349,7 @@ pub struct AnalyticsRetentionCohort {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "breakdownValue"
     )]
     pub breakdown_value: String,
@@ -344,6 +378,7 @@ pub struct AnalyticsRetentionCohort {
     #[serde(
         default,
         skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
         alias = "retentionPcts"
     )]
     pub retention_pcts: Vec<f64>,
@@ -352,6 +387,7 @@ pub struct AnalyticsRetentionCohort {
     #[serde(
         default,
         skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
         alias = "periodOffsets"
     )]
     pub period_offsets: Vec<i32>,
@@ -365,6 +401,7 @@ pub struct AnalyticsRollupBucket {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "bucketStart"
     )]
     pub bucket_start: String,
@@ -372,11 +409,16 @@ pub struct AnalyticsRollupBucket {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "eventName"
     )]
     pub event_name: String,
     /// The values of the requested group-by keys.
-    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "std::collections::BTreeMap::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub dimensions: std::collections::BTreeMap<String, String>,
     /// Deduplicated event count.
     #[serde(
@@ -412,6 +454,7 @@ pub struct AnalyticsSessionBucket {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "bucketStart"
     )]
     pub bucket_start: String,
@@ -419,6 +462,7 @@ pub struct AnalyticsSessionBucket {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "breakdownValue"
     )]
     pub breakdown_value: String,
@@ -469,12 +513,20 @@ pub struct BatchEventsRequest {
     /// The parent the method acts in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// The events, 1 to 500.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub events: Vec<EventInput>,
     /// When the sender built the batch, on its clock. When it differs from the
     /// receive time by more than 10 minutes, every event time is shifted by the
@@ -482,6 +534,7 @@ pub struct BatchEventsRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "sentTime"
     )]
     pub sent_time: String,
@@ -499,12 +552,17 @@ pub struct BatchEventsRequest {
 #[non_exhaustive]
 pub struct BatchEventsResponse {
     /// One result per event, in the order sent.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub results: Vec<EventResult>,
     /// Events stored by this call.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "acceptedCount"
     )]
     pub accepted_count: i32,
@@ -512,6 +570,7 @@ pub struct BatchEventsResponse {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "duplicateCount"
     )]
     pub duplicate_count: i32,
@@ -519,6 +578,7 @@ pub struct BatchEventsResponse {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "rejectedCount"
     )]
     pub rejected_count: i32,
@@ -533,6 +593,7 @@ pub struct EventContext {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "sdkName"
     )]
     pub sdk_name: String,
@@ -540,36 +601,58 @@ pub struct EventContext {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "sdkVersion"
     )]
     pub sdk_version: String,
     /// `web`, `ios`, `android`, `unity`, `server`, ...
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub platform: String,
     /// The app's own version.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "appVersion"
     )]
     pub app_version: String,
     /// A BCP 47 locale, for example `zh-HK`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub locale: String,
     /// The browser family, for example `Chrome`; filled by the service from the
     /// request, and ignored when a client sends it.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub browser: String,
     /// The operating system family, for example `Windows`; filled by the service.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub os: String,
     /// The experiments the subject is in when the event happens: experiment key
     /// to variant key, at most 20 entries.
-    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "std::collections::BTreeMap::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub experiments: std::collections::BTreeMap<String, String>,
 }
 
@@ -584,6 +667,7 @@ pub struct EventInput {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "eventId"
     )]
     pub event_id: String,
@@ -591,13 +675,21 @@ pub struct EventInput {
     /// reserved for the platform.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// When it happened, on the sender's clock. Older than 31 days is refused
     /// `too_old`; more than 10 minutes ahead is stored as the receive time.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub timestamp: String,
     /// The device- or install-scoped id; required.
     ///
@@ -605,6 +697,7 @@ pub struct EventInput {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "anonId"
     )]
     pub anon_id: String,
@@ -613,6 +706,7 @@ pub struct EventInput {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "userId"
     )]
     pub user_id: String,
@@ -620,6 +714,7 @@ pub struct EventInput {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "sessionId"
     )]
     pub session_id: String,
@@ -639,6 +734,7 @@ pub struct EventResult {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "eventId"
     )]
     pub event_id: String,
@@ -648,7 +744,11 @@ pub struct EventResult {
     /// For a rejection: `invalid:<field>` (the JSON name of the field that is
     /// wrong, for example `invalid:anon_id`), `too_old`, `too_large`,
     /// `name_reserved`, or `consent_not_granted`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub reason: String,
 }
 
@@ -662,6 +762,7 @@ pub struct FunnelExclusion {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "eventName"
     )]
     pub event_name: String,
@@ -669,6 +770,7 @@ pub struct FunnelExclusion {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "fromStepIndex"
     )]
     pub from_step_index: i32,
@@ -683,6 +785,7 @@ pub struct FunnelExclusion {
     #[serde(
         default,
         skip_serializing_if = "std::collections::BTreeMap::is_empty",
+        deserialize_with = "crate::runtime::null_default",
         alias = "propertyFilters"
     )]
     pub property_filters: std::collections::BTreeMap<String, String>,
@@ -696,7 +799,11 @@ pub struct FunnelQuery {
     /// in this sequence. Any-order mode requires distinct step definitions.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub steps: Vec<String>,
     /// Seconds allowed from the first step, inclusive; 1 to 2592000 (30 days).
     ///
@@ -722,6 +829,7 @@ pub struct FunnelQuery {
     #[serde(
         default,
         skip_serializing_if = "std::collections::BTreeMap::is_empty",
+        deserialize_with = "crate::runtime::null_default",
         alias = "propertyFilters"
     )]
     pub property_filters: std::collections::BTreeMap<String, String>,
@@ -733,12 +841,21 @@ pub struct FunnelQuery {
     pub count_by: Option<FunnelCountBy>,
     /// Optional per-step property filters, at most one entry per step and at most
     /// 16 total key/value pairs across the funnel.
-    #[serde(default, skip_serializing_if = "Vec::is_empty", alias = "stepFilters")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "stepFilters"
+    )]
     pub step_filters: Vec<FunnelStepFilter>,
     /// Up to four events that cancel active attempts. Any-order mode only accepts
     /// whole-funnel exclusions (from index 0 through the last step).
     /// Exclusion events ignore breakdown and query-wide filters (16 filter pairs total).
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub exclusions: Vec<FunnelExclusion>,
     /// Step ordering. Omit to require strictly ordered steps.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -756,6 +873,7 @@ pub struct FunnelStepFilter {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "stepIndex"
     )]
     pub step_index: i32,
@@ -766,6 +884,7 @@ pub struct FunnelStepFilter {
     #[serde(
         default,
         skip_serializing_if = "std::collections::BTreeMap::is_empty",
+        deserialize_with = "crate::runtime::null_default",
         alias = "propertyFilters"
     )]
     pub property_filters: std::collections::BTreeMap<String, String>,
@@ -778,7 +897,11 @@ pub struct ListAnalyticsEventsRequest {
     /// The parent to list in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// The interval start; required, at most 31 days before `end_time`.
     ///
@@ -786,6 +909,7 @@ pub struct ListAnalyticsEventsRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "startTime"
     )]
     pub start_time: String,
@@ -793,6 +917,7 @@ pub struct ListAnalyticsEventsRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "endTime"
     )]
     pub end_time: String,
@@ -800,6 +925,7 @@ pub struct ListAnalyticsEventsRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "eventName"
     )]
     pub event_name: String,
@@ -807,6 +933,7 @@ pub struct ListAnalyticsEventsRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "subjectId"
     )]
     pub subject_id: String,
@@ -814,6 +941,7 @@ pub struct ListAnalyticsEventsRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageSize"
     )]
     pub page_size: i32,
@@ -822,6 +950,7 @@ pub struct ListAnalyticsEventsRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageToken"
     )]
     pub page_token: String,
@@ -835,6 +964,7 @@ pub struct ListAnalyticsEventsResponse {
     #[serde(
         default,
         skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
         alias = "analyticsEvents"
     )]
     pub analytics_events: Vec<AnalyticsEvent>,
@@ -842,6 +972,7 @@ pub struct ListAnalyticsEventsResponse {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "nextPageToken"
     )]
     pub next_page_token: String,
@@ -859,13 +990,19 @@ pub struct PathsQuery {
     pub end_event: Option<String>,
     /// Up to 16 step event names; empty includes all. The anchor name is always
     /// included. This filter does not change session boundaries.
-    #[serde(default, skip_serializing_if = "Vec::is_empty", alias = "eventNames")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "eventNames"
+    )]
     pub event_names: Vec<String>,
     /// Up to four exact string matches on the anchor only. Keys use the session
     /// breakdown-property grammar; values are at most 128 bytes.
     #[serde(
         default,
         skip_serializing_if = "std::collections::BTreeMap::is_empty",
+        deserialize_with = "crate::runtime::null_default",
         alias = "propertyFilters"
     )]
     pub property_filters: std::collections::BTreeMap<String, String>,
@@ -893,7 +1030,11 @@ pub struct QueryAnalyticsEventsRequest {
     /// The environment whose events to query.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// Inclusive start of the interval, at most 31 days before end_time.
     ///
@@ -901,6 +1042,7 @@ pub struct QueryAnalyticsEventsRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "startTime"
     )]
     pub start_time: String,
@@ -908,6 +1050,7 @@ pub struct QueryAnalyticsEventsRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "endTime"
     )]
     pub end_time: String,
@@ -936,6 +1079,7 @@ pub struct QueryAnalyticsEventsRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "timeZone"
     )]
     pub time_zone: String,
@@ -952,17 +1096,24 @@ pub struct QueryAnalyticsEventsResponse {
     #[serde(
         default,
         skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
         alias = "rollupBuckets"
     )]
     pub rollup_buckets: Vec<AnalyticsRollupBucket>,
     /// Steps in request order within each breakdown, ranked by starters descending
     /// then by breakdown value ascending.
-    #[serde(default, skip_serializing_if = "Vec::is_empty", alias = "funnelSteps")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "funnelSteps"
+    )]
     pub funnel_steps: Vec<AnalyticsFunnelStep>,
     /// Cohorts ordered by newest start, then size descending and breakdown value ascending.
     #[serde(
         default,
         skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
         alias = "retentionCohorts"
     )]
     pub retention_cohorts: Vec<AnalyticsRetentionCohort>,
@@ -971,6 +1122,7 @@ pub struct QueryAnalyticsEventsResponse {
     #[serde(
         default,
         skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
         alias = "activeUserBuckets"
     )]
     pub active_user_buckets: Vec<AnalyticsActiveUsersBucket>,
@@ -979,12 +1131,17 @@ pub struct QueryAnalyticsEventsResponse {
     #[serde(
         default,
         skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
         alias = "sessionBuckets"
     )]
     pub session_buckets: Vec<AnalyticsSessionBucket>,
     /// Nonempty paths ranked by session count, then subject count (both descending),
     /// then by breakdown value and step sequence (both ascending).
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub paths: Vec<AnalyticsPath>,
 }
 
@@ -1000,6 +1157,7 @@ pub struct RetentionQuery {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "cohortEvent"
     )]
     pub cohort_event: String,
@@ -1036,6 +1194,7 @@ pub struct RetentionQuery {
     #[serde(
         default,
         skip_serializing_if = "std::collections::BTreeMap::is_empty",
+        deserialize_with = "crate::runtime::null_default",
         alias = "propertyFilters"
     )]
     pub property_filters: std::collections::BTreeMap<String, String>,
@@ -1048,7 +1207,12 @@ pub struct RetentionQuery {
     pub mode: Option<RetentionMode>,
     /// Up to 16 event names that count as causal returns. A nonempty list is
     /// mutually exclusive with return_event and return_any_event = true.
-    #[serde(default, skip_serializing_if = "Vec::is_empty", alias = "returnEvents")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "returnEvents"
+    )]
     pub return_events: Vec<String>,
     /// When true, any in-window event in the environment, including cohort entry,
     /// can count as a causal return. Mutually exclusive with return_event and
@@ -1065,6 +1229,7 @@ pub struct RetentionQuery {
     #[serde(
         default,
         skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
         alias = "periodOffsets"
     )]
     pub period_offsets: Vec<i32>,
@@ -1080,7 +1245,12 @@ pub struct RollupQuery {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub interval: Option<RollupInterval>,
     /// Up to 16 event names to include. Empty includes all names.
-    #[serde(default, skip_serializing_if = "Vec::is_empty", alias = "eventNames")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "eventNames"
+    )]
     pub event_names: Vec<String>,
     /// Up to four distinct top-level string property keys to group by. Missing
     /// and non-string values are grouped with the empty string. A dot in a key
@@ -1088,6 +1258,7 @@ pub struct RollupQuery {
     #[serde(
         default,
         skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
         alias = "groupByProperties"
     )]
     pub group_by_properties: Vec<String>,
@@ -1104,6 +1275,7 @@ pub struct RollupQuery {
     #[serde(
         default,
         skip_serializing_if = "std::collections::BTreeMap::is_empty",
+        deserialize_with = "crate::runtime::null_default",
         alias = "propertyFilters"
     )]
     pub property_filters: std::collections::BTreeMap<String, String>,
@@ -1133,6 +1305,7 @@ pub struct SessionsQuery {
     #[serde(
         default,
         skip_serializing_if = "std::collections::BTreeMap::is_empty",
+        deserialize_with = "crate::runtime::null_default",
         alias = "propertyFilters"
     )]
     pub property_filters: std::collections::BTreeMap<String, String>,

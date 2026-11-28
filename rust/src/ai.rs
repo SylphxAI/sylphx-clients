@@ -19,12 +19,20 @@ pub struct AiModel {
     /// `ai_models/{ai_model}`.
     ///
     /// Field behavior: `identifier`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// `aim_<cell><ulid>`; never reused.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub uid: String,
     /// Resource metadata.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -33,18 +41,30 @@ pub struct AiModel {
     /// `anthropic/claude-opus-5`.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub model: String,
     /// The brand, for example `anthropic`.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub brand: String,
     /// Bare spellings that resolve to this model when unique, for example
     /// `claude-opus-5`.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub aliases: Vec<String>,
     /// What the model produces.
     ///
@@ -57,13 +77,19 @@ pub struct AiModel {
     #[serde(
         default,
         skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
         alias = "inputModalities"
     )]
     pub input_modalities: Vec<InputModality>,
     /// Inference encodings the model answers on.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty", alias = "apiSurfaces")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "apiSurfaces"
+    )]
     pub api_surfaces: Vec<ApiSurface>,
     /// Context window in tokens.
     ///
@@ -91,18 +117,27 @@ pub struct AiModel {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "releaseTime"
     )]
     pub release_time: String,
     /// Whether the model is a preview.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub preview: bool,
     /// Sell prices per meter and class; the only prices on an entry.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub prices: Vec<ModelPrice>,
     /// The price identity usage events carry, for example `spv3-...`.
     ///
@@ -110,6 +145,7 @@ pub struct AiModel {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "priceIdentity"
     )]
     pub price_identity: String,
@@ -136,6 +172,7 @@ pub struct DataPolicy {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "retainsPrompts"
     )]
     pub retains_prompts: bool,
@@ -145,6 +182,7 @@ pub struct DataPolicy {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "trainsOnPrompts"
     )]
     pub trains_on_prompts: bool,
@@ -154,6 +192,7 @@ pub struct DataPolicy {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "responseRetention"
     )]
     pub response_retention: String,
@@ -166,7 +205,11 @@ pub struct GetAiModelRequest {
     /// The name of the AI model to get.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -178,6 +221,7 @@ pub struct ListAiModelsRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageSize"
     )]
     pub page_size: i32,
@@ -185,16 +229,22 @@ pub struct ListAiModelsRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageToken"
     )]
     pub page_token: String,
     /// AIP-160 filter over labels and filterable fields.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub filter: String,
     /// AIP-132 ordering over filterable fields.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "orderBy"
     )]
     pub order_by: String,
@@ -205,12 +255,18 @@ pub struct ListAiModelsRequest {
 #[non_exhaustive]
 pub struct ListAiModelsResponse {
     /// The page.
-    #[serde(default, skip_serializing_if = "Vec::is_empty", alias = "aiModels")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "aiModels"
+    )]
     pub ai_models: Vec<AiModel>,
     /// The token of the next page; empty on the last page.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "nextPageToken"
     )]
     pub next_page_token: String,
@@ -224,7 +280,11 @@ pub struct ModelCaching {
     /// retention, for example 300 seconds.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub ttl: String,
     /// The longest retention a request may ask for with
     /// `prompt_cache_retention: "24h"`, for example one hour on a lane whose
@@ -236,6 +296,7 @@ pub struct ModelCaching {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "extendedTtl"
     )]
     pub extended_ttl: String,
@@ -248,7 +309,11 @@ pub struct ModelPrice {
     /// The meter, for example `ai.tokens`.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub meter: String,
     /// The meter dimension class, for example `input`, `cached_input`, `output`,
     /// `reasoning`, `cache_write` (writing a prompt-cache prefix at the default
@@ -258,13 +323,18 @@ pub struct ModelPrice {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "priceClass"
     )]
     pub price_class: String,
     /// The unit the price is per, for example `1M tokens` or `image`.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub unit: String,
     /// ISO 4217 currency.
     ///
@@ -272,6 +342,7 @@ pub struct ModelPrice {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "currencyCode"
     )]
     pub currency_code: String,
@@ -281,6 +352,7 @@ pub struct ModelPrice {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "unitPrice"
     )]
     pub unit_price: String,

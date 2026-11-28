@@ -545,6 +545,15 @@ pub fn is_default<V: Default + PartialEq>(v: &V) -> bool {
     *v == V::default()
 }
 
+/// A null ProtoJSON field is unset, just like a missing key.
+pub fn null_default<'de, D, T>(d: D) -> Result<T, D::Error>
+where
+    D: serde::Deserializer<'de>,
+    T: Deserialize<'de> + Default,
+{
+    Ok(Option::<T>::deserialize(d)?.unwrap_or_default())
+}
+
 /// `int64` and `uint64` travel as JSON strings (§3.1); a number is accepted
 /// on input.
 pub mod int64 {
@@ -557,19 +566,10 @@ pub mod int64 {
     pub fn deserialize<'de, D, T>(d: D) -> Result<T, D::Error>
     where
         D: Deserializer<'de>,
-        T: std::str::FromStr + Deserialize<'de>,
+        T: std::str::FromStr + Deserialize<'de> + Default,
         T::Err: std::fmt::Display,
     {
-        #[derive(Deserialize)]
-        #[serde(untagged)]
-        enum Raw<T> {
-            S(String),
-            N(T),
-        }
-        match Raw::<T>::deserialize(d)? {
-            Raw::S(s) => s.parse().map_err(serde::de::Error::custom),
-            Raw::N(n) => Ok(n),
-        }
+        Ok(super::opt_int64::deserialize(d)?.unwrap_or_default())
     }
 }
 
@@ -592,7 +592,9 @@ pub mod vec_int64 {
         T::Err: std::fmt::Display,
     {
         fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
-            super::int64::deserialize(d).map(Self)
+            super::opt_int64::deserialize(d)?
+                .map(Self)
+                .ok_or_else(|| serde::de::Error::custom("null repeated integer element"))
         }
     }
 
@@ -609,7 +611,7 @@ pub mod vec_int64 {
         T: std::str::FromStr + Deserialize<'de>,
         T::Err: std::fmt::Display,
     {
-        Ok(Vec::<Wire<T>>::deserialize(d)?
+        Ok(super::null_default::<D, Vec<Wire<T>>>(d)?
             .into_iter()
             .map(|v| v.0)
             .collect())

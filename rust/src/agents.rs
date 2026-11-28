@@ -10,7 +10,11 @@ pub struct AbortAgentSessionTransferRequest {
     /// Exact transfer name; cannot abort an adopted Session.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -21,7 +25,11 @@ pub struct AdoptAgentSessionTransferRequest {
     /// Exact verified transfer name.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// Exact read-back receipt durably recorded by the original source adapter.
     ///
@@ -29,6 +37,7 @@ pub struct AdoptAgentSessionTransferRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "receiptSha256"
     )]
     pub receipt_sha256: String,
@@ -38,6 +47,7 @@ pub struct AdoptAgentSessionTransferRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "sourceFenceSha256"
     )]
     pub source_fence_sha256: String,
@@ -54,12 +64,20 @@ pub struct Agent {
     /// `orgs/{org}/projects/{project}/envs/{env}/agents/{agent}`.
     ///
     /// Field behavior: `identifier`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// `agt_<cell><ulid>`; never reused.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub uid: String,
     /// Resource metadata.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -89,13 +107,21 @@ pub struct AgentModels {
     /// for the life of a session; the runtime never remaps it.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub primary: String,
     /// The exact catalog id of the cheap model used only for owner-briefed
     /// `subcall.*` tools and in-loop compaction; never an owner.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub light: String,
 }
 
@@ -106,7 +132,11 @@ pub struct AgentRun {
     /// Stable run identity, also the id of the output message.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub id: String,
     /// Workspace supplied by the Room authority.
     ///
@@ -114,6 +144,7 @@ pub struct AgentRun {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "workspaceId"
     )]
     pub workspace_id: String,
@@ -123,18 +154,27 @@ pub struct AgentRun {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "roomId"
     )]
     pub room_id: String,
     /// The pinned Agent name.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub agent: String,
     /// Session executing this attempt.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub session: String,
 }
 
@@ -149,12 +189,20 @@ pub struct AgentSession {
     /// `orgs/{org}/projects/{project}/envs/{env}/agent_sessions/{agent_session}`.
     ///
     /// Field behavior: `identifier`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// `ases_<cell><ulid>`; never reused.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub uid: String,
     /// Resource metadata.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -162,7 +210,11 @@ pub struct AgentSession {
     /// The Agent the session talks to.
     ///
     /// Field behavior: `required`, `immutable`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub agent: String,
     /// The AgentVersion the session pinned; the Agent's current version when
     /// unset at create.
@@ -171,6 +223,7 @@ pub struct AgentSession {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "agentVersion"
     )]
     pub agent_version: String,
@@ -182,11 +235,16 @@ pub struct AgentSession {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "endUser"
     )]
     pub end_user: String,
     /// A short title; set by the caller or summarised by the runtime.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub title: String,
     /// The session's state.
     ///
@@ -219,6 +277,7 @@ pub struct AgentSession {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "createTime"
     )]
     pub create_time: String,
@@ -228,6 +287,7 @@ pub struct AgentSession {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "updateTime"
     )]
     pub update_time: String,
@@ -242,6 +302,7 @@ pub struct AgentSession {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "environmentLease"
     )]
     pub environment_lease: String,
@@ -257,19 +318,31 @@ pub struct AgentSession {
     /// name. Values are references or opaque handles, never secret values.
     ///
     /// Field behavior: `immutable`.
-    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "std::collections::BTreeMap::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub credentials: std::collections::BTreeMap<String, CredentialBinding>,
     /// Granted platform Profiles to mount when the session starts, each by
     /// resource name and mode. The runtime never puts profile values in events.
     ///
     /// Field behavior: `immutable`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub profiles: Vec<ProfileMount>,
     /// The maker sessions this session verifies, as its `:run` named them;
     /// empty for any other session.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub verifies: Vec<String>,
     /// When the session was archived; unset while it is not archived.
     ///
@@ -277,6 +350,7 @@ pub struct AgentSession {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "archiveTime"
     )]
     pub archive_time: String,
@@ -313,12 +387,20 @@ pub struct AgentSessionGoal {
     /// The exact Session-owned Goal name.
     ///
     /// Field behavior: `identifier`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// The platform Resource UID; the conserved Goal UUID is its name's final id.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub uid: String,
     /// Standard resource metadata.
     ///
@@ -328,7 +410,11 @@ pub struct AgentSessionGoal {
     /// The objective, nonempty and at most 4,000 characters.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub objective: String,
     /// Omit unless the caller explicitly requests a positive token budget.
     #[serde(
@@ -346,7 +432,11 @@ pub struct AgentSessionGoal {
     /// Optimistic acceptance-contract version, starting at one.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub version: i32,
     /// Observed tokens charged exactly once per runtime step.
     ///
@@ -364,6 +454,7 @@ pub struct AgentSessionGoal {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "usageUnavailable"
     )]
     pub usage_unavailable: bool,
@@ -373,13 +464,18 @@ pub struct AgentSessionGoal {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "ownerPaused"
     )]
     pub owner_paused: bool,
     /// Execution held after the required repeated observation of an impasse.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub impasse: bool,
     /// The terminal observation, retained after another Goal becomes active.
     ///
@@ -392,6 +488,7 @@ pub struct AgentSessionGoal {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "createTime"
     )]
     pub create_time: String,
@@ -401,6 +498,7 @@ pub struct AgentSessionGoal {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "updateTime"
     )]
     pub update_time: String,
@@ -414,12 +512,20 @@ pub struct AgentSessionTransfer {
     /// Destination Session and immutable transfer identity.
     ///
     /// Field behavior: `identifier`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// Immutable Resource UID.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub uid: String,
     /// Standard metadata.
     ///
@@ -429,7 +535,11 @@ pub struct AgentSessionTransfer {
     /// staging, verified, adopted or aborted. Verified does not admit execution.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub state: String,
     /// Versioned source identity, transfer epoch and ordered byte/part digests.
     ///
@@ -442,6 +552,7 @@ pub struct AgentSessionTransfer {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "manifestSha256"
     )]
     pub manifest_sha256: String,
@@ -452,6 +563,7 @@ pub struct AgentSessionTransfer {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "sourceFenceSha256"
     )]
     pub source_fence_sha256: String,
@@ -461,6 +573,7 @@ pub struct AgentSessionTransfer {
     #[serde(
         default,
         skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
         alias = "receivedParts"
     )]
     pub received_parts: Vec<SessionTransferPart>,
@@ -475,6 +588,7 @@ pub struct AgentSessionTransfer {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "receiptSha256"
     )]
     pub receipt_sha256: String,
@@ -484,6 +598,7 @@ pub struct AgentSessionTransfer {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "createTime"
     )]
     pub create_time: String,
@@ -493,6 +608,7 @@ pub struct AgentSessionTransfer {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "updateTime"
     )]
     pub update_time: String,
@@ -506,12 +622,20 @@ pub struct AgentSessionWait {
     /// Exact name; the final segment is the conserved wait UUID.
     ///
     /// Field behavior: `identifier`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// Immutable platform Resource UID.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub uid: String,
     /// Standard metadata.
     ///
@@ -519,18 +643,34 @@ pub struct AgentSessionWait {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub meta: Option<crate::common::ResourceMeta>,
     /// Optional exact Goal in this Session, never a current-Goal selector.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub goal: String,
     /// time or signal. Other producer types require their own admitted adapter.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub r#type: String,
     /// Exact source reference for a signal; empty for a timer.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub reference: String,
     /// Actual future due time; required only for a timer.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub deadline: String,
     /// What to do after observing this wait's evidence, at most 16 KiB.
     ///
@@ -538,13 +678,18 @@ pub struct AgentSessionWait {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "resumePrompt"
     )]
     pub resume_prompt: String,
     /// active, ready, resolved or cancelled. Ready still requires turn admission.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub state: String,
     /// Original bounded observed evidence, retained through delivery and restart.
     ///
@@ -567,6 +712,7 @@ pub struct AgentSessionWait {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "createTime"
     )]
     pub create_time: String,
@@ -576,6 +722,7 @@ pub struct AgentSessionWait {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "updateTime"
     )]
     pub update_time: String,
@@ -587,20 +734,42 @@ pub struct AgentSessionWait {
 #[non_exhaustive]
 pub struct AgentSpec {
     /// The system instructions, at most 256 KiB.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub instructions: String,
     /// The tools the agent may call, at most 128, each `name` once.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub tools: Vec<Tool>,
     /// The MCP servers whose tools the agent may call, at most 32.
-    #[serde(default, skip_serializing_if = "Vec::is_empty", alias = "mcpServers")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "mcpServers"
+    )]
     pub mcp_servers: Vec<McpServer>,
     /// Skills: instruction packs the agent loads when relevant, at most 64.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub skills: Vec<Skill>,
     /// The memory stores the agent recalls from and writes to, as MemoryStore
     /// names; at most 8.
-    #[serde(default, skip_serializing_if = "Vec::is_empty", alias = "memoryStores")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "memoryStores"
+    )]
     pub memory_stores: Vec<String>,
     /// The policy every tool call passes before it runs.
     #[serde(default, skip_serializing_if = "Option::is_none", alias = "toolPolicy")]
@@ -614,6 +783,7 @@ pub struct AgentSpec {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "endUserAccess"
     )]
     pub end_user_access: bool,
@@ -646,6 +816,7 @@ pub struct AgentSpec {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "readOnly"
     )]
     pub read_only: bool,
@@ -673,7 +844,11 @@ pub struct AgentStatus {
     /// Ready, Reconciling, Stalled.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub conditions: Vec<crate::common::Condition>,
     /// The newest version, which new sessions pin unless they name another.
     ///
@@ -681,6 +856,7 @@ pub struct AgentStatus {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "currentVersion"
     )]
     pub current_version: String,
@@ -705,12 +881,20 @@ pub struct AgentVersion {
     /// `orgs/{org}/projects/{project}/envs/{env}/agents/{agent}/agent_versions/{agent_version}`.
     ///
     /// Field behavior: `identifier`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// `agv_<cell><ulid>`; never reused.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub uid: String,
     /// Resource metadata.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -746,6 +930,7 @@ pub struct AgentVersion {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "createTime"
     )]
     pub create_time: String,
@@ -761,6 +946,7 @@ pub struct Approval {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "callId"
     )]
     pub call_id: String,
@@ -773,17 +959,29 @@ pub struct Approval {
     /// ("always allow").
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub remember: bool,
     /// Who answered.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub principal: String,
     /// The reason given, if any.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub reason: String,
 }
 
@@ -794,7 +992,11 @@ pub struct ArchiveAgentSessionRequest {
     /// The name of the session to archive.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -805,7 +1007,11 @@ pub struct BeginAgentSessionTransferRequest {
     /// Empty idle destination Session, already created through the ordinary API.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// Permanent caller identity; exact retries return the original transfer.
     ///
@@ -813,6 +1019,7 @@ pub struct BeginAgentSessionTransferRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "operationId"
     )]
     pub operation_id: String,
@@ -828,6 +1035,7 @@ pub struct BeginAgentSessionTransferRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "sourceFenceSha256"
     )]
     pub source_fence_sha256: String,
@@ -840,7 +1048,11 @@ pub struct BuiltinTool {
     /// The built-in tool's id.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub id: String,
     /// Tool-specific settings, at most 16 KiB of JSON.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -854,7 +1066,11 @@ pub struct CancelAgentSessionWaitRequest {
     /// Exact wait name.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// Permanent caller mutation identity, at most 128 bytes.
     ///
@@ -862,6 +1078,7 @@ pub struct CancelAgentSessionWaitRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "operationId"
     )]
     pub operation_id: String,
@@ -874,7 +1091,11 @@ pub struct CancelQueuedSessionExecutionRequest {
     /// Exact reserved execution name.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// Permanent caller mutation identity, at most 128 bytes.
     ///
@@ -882,6 +1103,7 @@ pub struct CancelQueuedSessionExecutionRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "operationId"
     )]
     pub operation_id: String,
@@ -904,12 +1126,20 @@ pub struct CaptureCredentialRequest {
     /// The environment in which the caller holds the existing grant.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// The prospective or existing session to bind this handle to.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub session: String,
     /// The turn allowed to use the execution credential.
     ///
@@ -923,7 +1153,11 @@ pub struct CaptureCredentialRequest {
     /// The existing caller-owned credential, stored encrypted and never logged.
     ///
     /// Field behavior: `required`, `sensitive`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub credential: String,
     /// The issuer-provided expiry of the captured credential.
     ///
@@ -931,18 +1165,28 @@ pub struct CaptureCredentialRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "expiresAt"
     )]
     pub expires_at: String,
     /// Pinned tool names allowed to inject this credential.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty", alias = "allowedTools")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "allowedTools"
+    )]
     pub allowed_tools: Vec<String>,
     /// execution, completion, or runtime; runtime handles never enter the guest.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub purpose: String,
 }
 
@@ -951,10 +1195,18 @@ pub struct CaptureCredentialRequest {
 #[non_exhaustive]
 pub struct CatalogTool {
     /// The tool name in the pinned agent version.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// The tool description presented to the agent harness.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub description: String,
     /// The JSON Schema of the tool's validated input.
     #[serde(
@@ -972,7 +1224,11 @@ pub struct CatalogTool {
 pub struct ClientTool {
     /// How long the session waits for the result before the call fails, 1s to
     /// 24h; default 10m.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub timeout: String,
 }
 
@@ -983,7 +1239,11 @@ pub struct CompletionCall {
     /// The authorized tool name in the pinned agent version.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub tool: String,
     /// Immutable literal tool input, excluding credentials and mapped result fields.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -992,6 +1252,7 @@ pub struct CompletionCall {
     #[serde(
         default,
         skip_serializing_if = "std::collections::BTreeMap::is_empty",
+        deserialize_with = "crate::runtime::null_default",
         alias = "resultFields"
     )]
     pub result_fields: std::collections::BTreeMap<String, ResultField>,
@@ -1016,7 +1277,11 @@ pub struct ControlAgentSessionGoalRequest {
     /// The exact Goal name; never a lookup of a Session's newest Goal.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// The contract version observed by the owner.
     ///
@@ -1024,6 +1289,7 @@ pub struct ControlAgentSessionGoalRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "expectedVersion"
     )]
     pub expected_version: i32,
@@ -1038,6 +1304,7 @@ pub struct ControlAgentSessionGoalRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "operationId"
     )]
     pub operation_id: String,
@@ -1056,6 +1323,7 @@ pub struct ControlAgentSessionGoalRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "clearTokenBudget"
     )]
     pub clear_token_budget: bool,
@@ -1068,13 +1336,18 @@ pub struct CreateAgentRequest {
     /// The parent to create in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// The agent id, the final name segment; the server assigns one when
     /// empty.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "agentId"
     )]
     pub agent_id: String,
@@ -1087,6 +1360,7 @@ pub struct CreateAgentRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
@@ -1099,7 +1373,11 @@ pub struct CreateAgentSessionGoalRequest {
     /// The existing Session that owns this Goal.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// Only objective and optional token_budget are caller supplied.
     ///
@@ -1116,6 +1394,7 @@ pub struct CreateAgentSessionGoalRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "operationId"
     )]
     pub operation_id: String,
@@ -1128,13 +1407,18 @@ pub struct CreateAgentSessionRequest {
     /// The parent to create in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// The session id, the final name segment; the server assigns one when
     /// empty.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "agentSessionId"
     )]
     pub agent_session_id: String,
@@ -1151,6 +1435,7 @@ pub struct CreateAgentSessionRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
@@ -1163,7 +1448,11 @@ pub struct CreateAgentSessionWaitRequest {
     /// Existing owning Session.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// Only type, reference/deadline, resume_prompt and optional goal are writable.
     ///
@@ -1180,6 +1469,7 @@ pub struct CreateAgentSessionWaitRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "operationId"
     )]
     pub operation_id: String,
@@ -1187,6 +1477,7 @@ pub struct CreateAgentSessionWaitRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "expectedGoalVersion"
     )]
     pub expected_goal_version: i32,
@@ -1199,13 +1490,18 @@ pub struct CreateMemoryRequest {
     /// The memory store to create in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// The memory id, the final name segment; the server assigns one when
     /// empty.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "memoryId"
     )]
     pub memory_id: String,
@@ -1218,6 +1514,7 @@ pub struct CreateMemoryRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
@@ -1230,13 +1527,18 @@ pub struct CreateMemoryStoreRequest {
     /// The parent to create in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// The memory store id, the final name segment; the server assigns one when
     /// empty.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "memoryStoreId"
     )]
     pub memory_store_id: String,
@@ -1253,6 +1555,7 @@ pub struct CreateMemoryStoreRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
@@ -1265,7 +1568,11 @@ pub struct CreateOwnerPoolRequest {
     /// The parent to create in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// The owner pool id, the final name segment.
     ///
@@ -1273,6 +1580,7 @@ pub struct CreateOwnerPoolRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "ownerPoolId"
     )]
     pub owner_pool_id: String,
@@ -1305,7 +1613,11 @@ pub struct CredentialBinding {
     pub end_user_provider: Option<String>,
     /// How the value is sent: `bearer` (default), `header:<Name>` or
     /// `query:<name>`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub placement: String,
     /// An opaque credential handle issued for this session, resolved only at
     /// egress. This is never a credential value.
@@ -1322,7 +1634,11 @@ pub struct CredentialHandle {
     /// The opaque handle; it never reveals the captured credential.
     ///
     /// Field behavior: `output_only`, `sensitive`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub handle: String,
     /// The current fencing generation of the captured handle.
     ///
@@ -1339,6 +1655,7 @@ pub struct CredentialHandle {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "expiresAt"
     )]
     pub expires_at: String,
@@ -1351,7 +1668,11 @@ pub struct DecideAgentSessionApprovalRequest {
     /// The name of the session.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// The waiting ToolCall's `id`.
     ///
@@ -1359,6 +1680,7 @@ pub struct DecideAgentSessionApprovalRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "callId"
     )]
     pub call_id: String,
@@ -1369,10 +1691,18 @@ pub struct DecideAgentSessionApprovalRequest {
     pub decision: Option<ApprovalDecision>,
     /// Also allow later calls of the same tool in this session without asking
     /// ("always allow"); only with APPROVE.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub remember: bool,
     /// Why, at most 500 characters; the agent reads it with a rejection.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub reason: String,
 }
 
@@ -1383,15 +1713,24 @@ pub struct DeleteAgentRequest {
     /// The name of the agent to delete.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// Delete only if the current etag matches.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub etag: String,
     /// Succeed when the agent does not exist.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "allowMissing"
     )]
     pub allow_missing: bool,
@@ -1399,12 +1738,17 @@ pub struct DeleteAgentRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
     /// Also delete the agent's sessions; without it, an agent with sessions
     /// is refused with `INVALID_STATE`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub force: bool,
 }
 
@@ -1415,15 +1759,24 @@ pub struct DeleteAgentSessionRequest {
     /// The name of the session to delete.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// Delete only if the current etag matches.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub etag: String,
     /// Succeed when the session does not exist.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "allowMissing"
     )]
     pub allow_missing: bool,
@@ -1431,12 +1784,17 @@ pub struct DeleteAgentSessionRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
     /// Interrupt a running turn and delete; without it, a running session is
     /// refused with `INVALID_STATE`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub force: bool,
 }
 
@@ -1447,15 +1805,24 @@ pub struct DeleteMemoryRequest {
     /// The name of the memory to delete.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// Delete only if the current etag matches.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub etag: String,
     /// Succeed when the memory does not exist.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "allowMissing"
     )]
     pub allow_missing: bool,
@@ -1463,6 +1830,7 @@ pub struct DeleteMemoryRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
@@ -1475,15 +1843,24 @@ pub struct DeleteMemoryStoreRequest {
     /// The name of the memory store to delete.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// Delete only if the current etag matches.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub etag: String,
     /// Succeed when the memory store does not exist.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "allowMissing"
     )]
     pub allow_missing: bool,
@@ -1491,12 +1868,17 @@ pub struct DeleteMemoryStoreRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
     /// Also delete the store's memories; without it, a store with memories is
     /// refused with `INVALID_STATE`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub force: bool,
 }
 
@@ -1507,7 +1889,11 @@ pub struct DeleteOwnerPoolRequest {
     /// The name of the owner pool to delete.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -1519,19 +1905,28 @@ pub struct DeleteOwnerPoolRequest {
 #[non_exhaustive]
 pub struct EnvironmentSpec {
     /// A Sylphx Sandboxes shape; empty gives sessions no environment.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub shape: String,
     /// Put the environment in standby after this long idle, 1m to 24h; default
     /// 10m.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "idleStandby"
     )]
     pub idle_standby: String,
     /// The Sandboxes image: `template:<name>` or an artifact image by digest,
     /// passed unchanged to the lease's `image` field.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub template: String,
     /// The repository to prepare inside the fresh lease, if any.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -1544,7 +1939,11 @@ pub struct EnvironmentSpec {
     pub budget: Option<crate::sandboxes::LeaseBudget>,
     /// The lease's maximum wall time, passed to Sandboxes as `ttl`. The lease
     /// is released when the session ends even if this bound has not been reached.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub ttl: String,
 }
 
@@ -1555,12 +1954,20 @@ pub struct ErrorEvent {
     /// The registry error code or harness error kind.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub kind: String,
     /// A safe error description.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub message: String,
 }
 
@@ -1571,12 +1978,20 @@ pub struct FileChange {
     /// The path relative to the session's repository root.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub path: String,
     /// `added`, `modified`, `deleted`, `renamed` or `copied`.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub change: String,
     /// Lines added, when reported by the harness.
     ///
@@ -1602,13 +2017,18 @@ pub struct FileChange {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "oldPath"
     )]
     pub old_path: String,
     /// `edit` for an incremental edit or `final` for the turn's final diff.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub source: String,
 }
 
@@ -1619,17 +2039,26 @@ pub struct FileRef {
     /// Where the file is.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub uri: String,
     /// Its media type, for example `image/png`.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "mediaType"
     )]
     pub media_type: String,
     /// Its display name.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub filename: String,
 }
 
@@ -1640,7 +2069,11 @@ pub struct FinalizeAgentSessionTransferRequest {
     /// Exact transfer name. The immutable snapshot makes repetition idempotent.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -1652,10 +2085,18 @@ pub struct FunctionTool {
     /// Network Domain of this project.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub uri: String,
     /// One call's deadline, 1s to 15m; default 60s.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub timeout: String,
 }
 
@@ -1666,7 +2107,11 @@ pub struct GetAgentRequest {
     /// The name of the agent to get.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -1677,7 +2122,11 @@ pub struct GetAgentSessionGoalRequest {
     /// The exact Goal name.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -1688,7 +2137,11 @@ pub struct GetAgentSessionRequest {
     /// The name of the session to get.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -1699,7 +2152,11 @@ pub struct GetAgentSessionTransferRequest {
     /// Exact transfer name.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -1710,7 +2167,11 @@ pub struct GetAgentSessionWaitRequest {
     /// Exact wait name.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -1721,7 +2182,11 @@ pub struct GetAgentVersionRequest {
     /// The name of the agent version to get.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -1732,7 +2197,11 @@ pub struct GetMemoryRequest {
     /// The name of the memory to get.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -1743,7 +2212,11 @@ pub struct GetMemoryStoreRequest {
     /// The name of the memory store to get.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -1754,7 +2227,11 @@ pub struct GetOwnerPoolRequest {
     /// The name of the owner pool to get.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -1765,7 +2242,11 @@ pub struct GetQueuedSessionExecutionRequest {
     /// Exact reserved execution name.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -1776,7 +2257,11 @@ pub struct GetSessionEventRequest {
     /// The name of the session event to get.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -1795,6 +2280,7 @@ pub struct HttpTool {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "operationId"
     )]
     pub operation_id: String,
@@ -1810,10 +2296,18 @@ pub struct InterruptAgentSessionRequest {
     /// The name of the session.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// Why, recorded on the status event; at most 500 characters.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub reason: String,
 }
 
@@ -1824,7 +2318,11 @@ pub struct InvokeToolRequest {
     /// The name of the session whose pinned tools are used.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// The live turn whose execution capability authorizes the call.
     ///
@@ -1838,7 +2336,11 @@ pub struct InvokeToolRequest {
     /// The tool name in the session's pinned agent version.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub tool: String,
     /// The tool input, validated against its pinned input schema.
     ///
@@ -1851,6 +2353,7 @@ pub struct InvokeToolRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "opId"
     )]
     pub op_id: String,
@@ -1863,12 +2366,17 @@ pub struct ListAgentSessionWaitsRequest {
     /// Existing owning Session.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// Default 50, clamped to 1000.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageSize"
     )]
     pub page_size: i32,
@@ -1876,6 +2384,7 @@ pub struct ListAgentSessionWaitsRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageToken"
     )]
     pub page_token: String,
@@ -1889,6 +2398,7 @@ pub struct ListAgentSessionWaitsResponse {
     #[serde(
         default,
         skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
         alias = "agentSessionWaits"
     )]
     pub agent_session_waits: Vec<AgentSessionWait>,
@@ -1896,6 +2406,7 @@ pub struct ListAgentSessionWaitsResponse {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "nextPageToken"
     )]
     pub next_page_token: String,
@@ -1908,12 +2419,17 @@ pub struct ListAgentSessionsRequest {
     /// The parent to list in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// At most this many; default 50, clamped to 1000.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageSize"
     )]
     pub page_size: i32,
@@ -1921,11 +2437,16 @@ pub struct ListAgentSessionsRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageToken"
     )]
     pub page_token: String,
     /// AIP-160 filter, limited to `agent`, `end_user` and `state`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub filter: String,
 }
 
@@ -1937,6 +2458,7 @@ pub struct ListAgentSessionsResponse {
     #[serde(
         default,
         skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
         alias = "agentSessions"
     )]
     pub agent_sessions: Vec<AgentSession>,
@@ -1944,6 +2466,7 @@ pub struct ListAgentSessionsResponse {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "nextPageToken"
     )]
     pub next_page_token: String,
@@ -1956,12 +2479,17 @@ pub struct ListAgentVersionsRequest {
     /// The agent to list in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// At most this many; default 50, clamped to 1000.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageSize"
     )]
     pub page_size: i32,
@@ -1969,11 +2497,16 @@ pub struct ListAgentVersionsRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageToken"
     )]
     pub page_token: String,
     /// AIP-160 filter, limited to `version_number`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub filter: String,
 }
 
@@ -1985,6 +2518,7 @@ pub struct ListAgentVersionsResponse {
     #[serde(
         default,
         skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
         alias = "agentVersions"
     )]
     pub agent_versions: Vec<AgentVersion>,
@@ -1992,6 +2526,7 @@ pub struct ListAgentVersionsResponse {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "nextPageToken"
     )]
     pub next_page_token: String,
@@ -2004,12 +2539,17 @@ pub struct ListAgentsRequest {
     /// The parent to list in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// At most this many; default 50, clamped to 1000.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageSize"
     )]
     pub page_size: i32,
@@ -2017,16 +2557,22 @@ pub struct ListAgentsRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageToken"
     )]
     pub page_token: String,
     /// AIP-160 filter over labels and filterable fields.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub filter: String,
     /// AIP-132 ordering over filterable fields.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "orderBy"
     )]
     pub order_by: String,
@@ -2037,12 +2583,17 @@ pub struct ListAgentsRequest {
 #[non_exhaustive]
 pub struct ListAgentsResponse {
     /// The page.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub agents: Vec<Agent>,
     /// The token of the next page; empty on the last page.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "nextPageToken"
     )]
     pub next_page_token: String,
@@ -2055,12 +2606,17 @@ pub struct ListMemoriesRequest {
     /// The memory store to list in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// At most this many; default 50, clamped to 1000.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageSize"
     )]
     pub page_size: i32,
@@ -2068,11 +2624,16 @@ pub struct ListMemoriesRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageToken"
     )]
     pub page_token: String,
     /// AIP-160 filter, limited to `end_user` and `agent`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub filter: String,
 }
 
@@ -2081,12 +2642,17 @@ pub struct ListMemoriesRequest {
 #[non_exhaustive]
 pub struct ListMemoriesResponse {
     /// The page.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub memories: Vec<Memory>,
     /// The token of the next page; empty on the last page.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "nextPageToken"
     )]
     pub next_page_token: String,
@@ -2099,12 +2665,17 @@ pub struct ListMemoryStoresRequest {
     /// The parent to list in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// At most this many; default 50, clamped to 1000.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageSize"
     )]
     pub page_size: i32,
@@ -2112,16 +2683,22 @@ pub struct ListMemoryStoresRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageToken"
     )]
     pub page_token: String,
     /// AIP-160 filter over labels and filterable fields.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub filter: String,
     /// AIP-132 ordering over filterable fields.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "orderBy"
     )]
     pub order_by: String,
@@ -2132,12 +2709,18 @@ pub struct ListMemoryStoresRequest {
 #[non_exhaustive]
 pub struct ListMemoryStoresResponse {
     /// The page.
-    #[serde(default, skip_serializing_if = "Vec::is_empty", alias = "memoryStores")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "memoryStores"
+    )]
     pub memory_stores: Vec<MemoryStore>,
     /// The token of the next page; empty on the last page.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "nextPageToken"
     )]
     pub next_page_token: String,
@@ -2150,12 +2733,17 @@ pub struct ListOwnerPoolsRequest {
     /// The parent to list in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// At most this many; default 50, clamped to 1000.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageSize"
     )]
     pub page_size: i32,
@@ -2163,6 +2751,7 @@ pub struct ListOwnerPoolsRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageToken"
     )]
     pub page_token: String,
@@ -2173,12 +2762,18 @@ pub struct ListOwnerPoolsRequest {
 #[non_exhaustive]
 pub struct ListOwnerPoolsResponse {
     /// The page.
-    #[serde(default, skip_serializing_if = "Vec::is_empty", alias = "ownerPools")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "ownerPools"
+    )]
     pub owner_pools: Vec<OwnerPool>,
     /// The token of the next page; empty on the last page.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "nextPageToken"
     )]
     pub next_page_token: String,
@@ -2191,12 +2786,17 @@ pub struct ListSessionEventsRequest {
     /// The session to list in.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// At most this many; default 50, clamped to 1000.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageSize"
     )]
     pub page_size: i32,
@@ -2204,16 +2804,25 @@ pub struct ListSessionEventsRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageToken"
     )]
     pub page_token: String,
     /// AIP-160 filter, limited to `type` and `sequence`; for example
     /// `sequence > 42`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub filter: String,
     /// When no event matches the filter, wait up to this long for one, at most
     /// 60s; unset answers at once.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub wait: String,
 }
 
@@ -2225,6 +2834,7 @@ pub struct ListSessionEventsResponse {
     #[serde(
         default,
         skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
         alias = "sessionEvents"
     )]
     pub session_events: Vec<SessionEvent>,
@@ -2232,6 +2842,7 @@ pub struct ListSessionEventsResponse {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "nextPageToken"
     )]
     pub next_page_token: String,
@@ -2244,15 +2855,28 @@ pub struct McpServer {
     /// The label its tools are prefixed with, unique within the agent.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub label: String,
     /// The server's Streamable HTTP endpoint.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub uri: String,
     /// Only these of its tools; empty allows every tool it lists.
-    #[serde(default, skip_serializing_if = "Vec::is_empty", alias = "allowedTools")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "allowedTools"
+    )]
     pub allowed_tools: Vec<String>,
     /// The credential the gateway presents to the server.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -2262,6 +2886,7 @@ pub struct McpServer {
     #[serde(
         default,
         skip_serializing_if = "std::collections::BTreeMap::is_empty",
+        deserialize_with = "crate::runtime::null_default",
         alias = "requestHeaders"
     )]
     pub request_headers: std::collections::BTreeMap<String, String>,
@@ -2274,12 +2899,20 @@ pub struct Memory {
     /// `orgs/{org}/projects/{project}/envs/{env}/memory_stores/{memory_store}/memories/{memory}`.
     ///
     /// Field behavior: `identifier`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// `mem_<cell><ulid>`; never reused.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub uid: String,
     /// Resource metadata.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -2287,7 +2920,11 @@ pub struct Memory {
     /// The memory, at most 16 KiB of text.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub content: String,
     /// The end user it is about, for a store scoped to end users.
     ///
@@ -2295,13 +2932,18 @@ pub struct Memory {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "endUser"
     )]
     pub end_user: String,
     /// The agent it belongs to, for a store scoped to agents.
     ///
     /// Field behavior: `immutable`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub agent: String,
     /// Where it came from.
     ///
@@ -2314,6 +2956,7 @@ pub struct Memory {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "createTime"
     )]
     pub create_time: String,
@@ -2323,6 +2966,7 @@ pub struct Memory {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "updateTime"
     )]
     pub update_time: String,
@@ -2336,7 +2980,11 @@ pub struct MemoryMatch {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub memory: Option<Memory>,
     /// The relevance, 0 to 1.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub score: f64,
 }
 
@@ -2352,17 +3000,29 @@ pub struct MemoryProvenance {
     /// The session it was learned in, when an agent wrote it.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub session: String,
     /// The event it was learned from, when an agent wrote it.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub event: String,
     /// The principal that wrote it, when a caller did.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub principal: String,
 }
 
@@ -2376,12 +3036,20 @@ pub struct MemoryStore {
     /// `orgs/{org}/projects/{project}/envs/{env}/memory_stores/{memory_store}`.
     ///
     /// Field behavior: `identifier`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// `mst_<cell><ulid>`; never reused.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub uid: String,
     /// Resource metadata.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -2403,7 +3071,11 @@ pub struct MemoryStore {
 #[non_exhaustive]
 pub struct MemoryStoreSpec {
     /// What the store is for, shown to agents; at most 1024 characters.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub description: String,
     /// Whose memories are kept apart.
     ///
@@ -2414,7 +3086,11 @@ pub struct MemoryStoreSpec {
     /// 3650d; unset keeps them until deleted. Not accepted yet: memories are
     /// Knowledge episodes and Knowledge has no time-based deletion, so a set
     /// value is refused with `INVALID_FIELD`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub retention: String,
     /// Whether agents write memories themselves after each turn; otherwise
     /// only callers write them. Not accepted yet: the turn runtime has no
@@ -2422,6 +3098,7 @@ pub struct MemoryStoreSpec {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "agentWrites"
     )]
     pub agent_writes: bool,
@@ -2444,7 +3121,11 @@ pub struct MemoryStoreStatus {
     /// Ready, Reconciling, Stalled.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub conditions: Vec<crate::common::Condition>,
     /// The number of memories.
     ///
@@ -2475,7 +3156,11 @@ pub struct Message {
     /// The content, in order; 1 to 64 parts.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parts: Vec<ContentPart>,
 }
 
@@ -2486,7 +3171,11 @@ pub struct ObserveOwnerPoolMemberRequest {
     /// The owner pool.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// The member version.
     ///
@@ -2494,6 +3183,7 @@ pub struct ObserveOwnerPoolMemberRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "agentVersion"
     )]
     pub agent_version: String,
@@ -2501,7 +3191,11 @@ pub struct ObserveOwnerPoolMemberRequest {
     /// 1 to 64. A demotion rule's metric is never negative.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "std::collections::BTreeMap::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub metrics: std::collections::BTreeMap<String, f64>,
     /// The number of outcomes the values summarize.
     ///
@@ -2524,10 +3218,18 @@ pub struct ObserveOwnerPoolMemberRequest {
 #[non_exhaustive]
 pub struct OrganizationLayer {
     /// Always loaded organization instructions, at most 256 KiB.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub instructions: String,
     /// Up to 256 skills with unique names; the layer is at most 1 MiB in total.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub skills: Vec<OrganizationSkill>,
 }
 
@@ -2538,17 +3240,29 @@ pub struct OrganizationSkill {
     /// The model-facing name, [a-z0-9][a-z0-9_-]{0,62}.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// Discovery description, nonempty and at most 4 KiB.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub description: String,
     /// Instructions loaded by organization.skill.get, nonempty and at most 256 KiB.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub body: String,
 }
 
@@ -2564,12 +3278,20 @@ pub struct OwnerPool {
     /// `orgs/{org}/projects/{project}/envs/{env}/owner_pools/{owner_pool}`.
     ///
     /// Field behavior: `identifier`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// `aop_<cell><ulid>`; never reused.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub uid: String,
     /// Resource metadata.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -2593,7 +3315,11 @@ pub struct OwnerPoolAdmission {
     /// The suite's id, matched exactly by `:qualify`; at most 200 characters.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub suite: String,
     /// Minimum score per suite metric, higher is better; 1 to 64 metrics. A
     /// member qualifies only when every metric is reported at or above its
@@ -2603,6 +3329,7 @@ pub struct OwnerPoolAdmission {
     #[serde(
         default,
         skip_serializing_if = "std::collections::BTreeMap::is_empty",
+        deserialize_with = "crate::runtime::null_default",
         alias = "minScores"
     )]
     pub min_scores: std::collections::BTreeMap<String, f64>,
@@ -2613,6 +3340,7 @@ pub struct OwnerPoolAdmission {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "suiteVersion"
     )]
     pub suite_version: String,
@@ -2627,7 +3355,11 @@ pub struct OwnerPoolDemotionRule {
     /// The live metric's name, as `:observe` reports it.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub metric: String,
     /// The tolerated regression as a fraction of the baseline: a member is
     /// demoted when the observed value exceeds `baseline * (1 + max_regression)`.
@@ -2636,6 +3368,7 @@ pub struct OwnerPoolDemotionRule {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "maxRegression"
     )]
     pub max_regression: f64,
@@ -2670,13 +3403,18 @@ pub struct OwnerPoolMember {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "agentVersion"
     )]
     pub agent_version: String,
     /// The model the version pins.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub model: String,
     /// Qualified, refused or demoted.
     ///
@@ -2686,23 +3424,39 @@ pub struct OwnerPoolMember {
     /// The suite of the latest `:qualify`.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub suite: String,
     /// The scores of the latest `:qualify`.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "std::collections::BTreeMap::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub scores: std::collections::BTreeMap<String, f64>,
     /// The baseline per demotion metric, computed by the platform from counted
     /// observations; a re-qualify keeps it.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "std::collections::BTreeMap::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub baseline: std::collections::BTreeMap<String, f64>,
     /// The latest observation per metric.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "std::collections::BTreeMap::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub observed: std::collections::BTreeMap<String, f64>,
     /// When it last qualified.
     ///
@@ -2710,6 +3464,7 @@ pub struct OwnerPoolMember {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "qualifyTime"
     )]
     pub qualify_time: String,
@@ -2719,13 +3474,18 @@ pub struct OwnerPoolMember {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "demoteTime"
     )]
     pub demote_time: String,
     /// Why it was refused or demoted.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub reason: String,
     /// When the state last changed.
     ///
@@ -2733,6 +3493,7 @@ pub struct OwnerPoolMember {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "updateTime"
     )]
     pub update_time: String,
@@ -2742,18 +3503,27 @@ pub struct OwnerPoolMember {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "suiteVersion"
     )]
     pub suite_version: String,
     /// The suite result of the latest `:qualify`.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub result: String,
     /// The principal that recorded the latest `:qualify`.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub qualifier: String,
 }
 
@@ -2767,7 +3537,11 @@ pub struct OwnerPoolSpec {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub admission: Option<OwnerPoolAdmission>,
     /// Live-metric rules that demote a member; at most 16, each metric once.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub demotion: Vec<OwnerPoolDemotionRule>,
 }
 
@@ -2788,12 +3562,20 @@ pub struct OwnerPoolStatus {
     /// Ready.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub conditions: Vec<crate::common::Condition>,
     /// Every version ever submitted to `:qualify`, most recently changed first.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub members: Vec<OwnerPoolMember>,
 }
 
@@ -2804,11 +3586,19 @@ pub struct ProfileMount {
     /// `orgs/{org}/projects/{project}/envs/{env}/profiles/{profile}`.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// `read_only` (default) or `write_back`. Only a write_back grant saves
     /// changes at session end while its lease still answers; empty is read_only.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub mode: String,
 }
 
@@ -2819,7 +3609,11 @@ pub struct QualifyOwnerPoolMemberRequest {
     /// The owner pool.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// The Agent version that ran the suite, in the pool's environment.
     ///
@@ -2827,18 +3621,27 @@ pub struct QualifyOwnerPoolMemberRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "agentVersion"
     )]
     pub agent_version: String,
     /// The suite that ran; must equal the pool's `admission.suite`.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub suite: String,
     /// The score per suite metric; at most 64.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "std::collections::BTreeMap::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub scores: std::collections::BTreeMap<String, f64>,
     /// The suite version that ran; must equal the pool's
     /// `admission.suite_version`.
@@ -2847,6 +3650,7 @@ pub struct QualifyOwnerPoolMemberRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "suiteVersion"
     )]
     pub suite_version: String,
@@ -2854,7 +3658,11 @@ pub struct QualifyOwnerPoolMemberRequest {
     /// 200 characters. Each result is recorded once per member.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub result: String,
 }
 
@@ -2865,7 +3673,11 @@ pub struct QueueAgentSessionExecutionRequest {
     /// Existing owning Session.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// Existing handles captured by this caller for this exact future turn.
     ///
@@ -2873,12 +3685,17 @@ pub struct QueueAgentSessionExecutionRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub execution: Option<SessionTurnExecution>,
     /// Exact current Goal, or empty only when the Session has no Goal.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub goal: String,
     /// Required for a Goal; its observed contract version when granting authority.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "expectedGoalVersion"
     )]
     pub expected_goal_version: i32,
@@ -2888,6 +3705,7 @@ pub struct QueueAgentSessionExecutionRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "operationId"
     )]
     pub operation_id: String,
@@ -2902,7 +3720,11 @@ pub struct QueueAgentSessionExecutionRequest {
     /// Explicitly authorize automatic ready-wait resume with these exact captures.
     /// Default false only reserves them. Requires captured agents:sessions as
     /// well as runtime permissions; owner holds and ordinary admission still apply.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub automatic: bool,
 }
 
@@ -2914,12 +3736,20 @@ pub struct QueuedSessionExecution {
     /// Exact Session and reserved public turn number.
     ///
     /// Field behavior: `identifier`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// Immutable platform Resource UID.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub uid: String,
     /// Standard metadata.
     ///
@@ -2938,12 +3768,20 @@ pub struct QueuedSessionExecution {
     /// queued, consumed, superseded or cancelled. Queued does not run inference.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub state: String,
     /// Optional exact Goal whose objective and budget this authority covers.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub goal: String,
     /// Earliest captured handle expiry; ordinary admission revalidates all grants.
     ///
@@ -2951,6 +3789,7 @@ pub struct QueuedSessionExecution {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "expireTime"
     )]
     pub expire_time: String,
@@ -2960,6 +3799,7 @@ pub struct QueuedSessionExecution {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "createTime"
     )]
     pub create_time: String,
@@ -2969,6 +3809,7 @@ pub struct QueuedSessionExecution {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "updateTime"
     )]
     pub update_time: String,
@@ -2984,7 +3825,11 @@ pub struct QueuedSessionExecution {
     /// Whether the caller explicitly authorized automatic wait readmission.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub automatic: bool,
     /// disabled, unscheduled, pending, waiting or finished; no inference implied.
     ///
@@ -2992,6 +3837,7 @@ pub struct QueuedSessionExecution {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "continuationState"
     )]
     pub continuation_state: String,
@@ -3001,6 +3847,7 @@ pub struct QueuedSessionExecution {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "blockedReason"
     )]
     pub blocked_reason: String,
@@ -3013,7 +3860,11 @@ pub struct RenewalCall {
     /// The authorized renewal tool name in the pinned agent version.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub tool: String,
     /// Immutable literal renewal-tool input, with credential injection by the gateway.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -3021,12 +3872,17 @@ pub struct RenewalCall {
     /// Positive interval, from five seconds to five minutes.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub interval: String,
     /// JSON pointers into the tool response; no domain-specific field names.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "cancelField"
     )]
     pub cancel_field: String,
@@ -3034,6 +3890,7 @@ pub struct RenewalCall {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "reasonField"
     )]
     pub reason_field: String,
@@ -3041,6 +3898,7 @@ pub struct RenewalCall {
     #[serde(
         default,
         skip_serializing_if = "std::collections::BTreeMap::is_empty",
+        deserialize_with = "crate::runtime::null_default",
         alias = "credentialUpdates"
     )]
     pub credential_updates: std::collections::BTreeMap<String, String>,
@@ -3048,6 +3906,7 @@ pub struct RenewalCall {
     #[serde(
         default,
         skip_serializing_if = "std::collections::BTreeMap::is_empty",
+        deserialize_with = "crate::runtime::null_default",
         alias = "credentialExpiries"
     )]
     pub credential_expiries: std::collections::BTreeMap<String, String>,
@@ -3056,6 +3915,7 @@ pub struct RenewalCall {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "idempotencyArgument"
     )]
     pub idempotency_argument: String,
@@ -3068,10 +3928,18 @@ pub struct RepositorySpec {
     /// The repository URI. Access uses the session's bound credential handles.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub uri: String,
     /// The commit or ref to check out; empty uses the repository's default branch.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub revision: String,
 }
 
@@ -3082,7 +3950,11 @@ pub struct ResolveAgentSessionWaitRequest {
     /// Exact wait name.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// Permanent caller mutation identity, at most 128 bytes.
     ///
@@ -3090,11 +3962,16 @@ pub struct ResolveAgentSessionWaitRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "operationId"
     )]
     pub operation_id: String,
     /// Exact recorded signal source; omitted for a timer.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub reference: String,
     /// Nonempty observed signal evidence; omitted for a timer.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -3108,7 +3985,11 @@ pub struct ResumeAgentSessionRequest {
     /// Existing owning Session, which must be idle or failed.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// Permanent caller mutation identity, at most 128 bytes.
     ///
@@ -3116,13 +3997,18 @@ pub struct ResumeAgentSessionRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "operationId"
     )]
     pub operation_id: String,
     /// Exact ready owners, 1 to 16; must include all outstanding Session waits.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub waits: Vec<String>,
     /// Fresh handles captured for this exact next turn; no Task is required.
     ///
@@ -3148,12 +4034,20 @@ pub struct RevokeCredentialRequest {
     /// The environment that owns the captured handle.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// The opaque handle to revoke; repeated revocation is harmless.
     ///
     /// Field behavior: `required`, `sensitive`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub handle: String,
 }
 
@@ -3164,12 +4058,20 @@ pub struct RotateCredentialRequest {
     /// The environment that owns the captured handle.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// The opaque handle whose captured credential is being replaced.
     ///
     /// Field behavior: `required`, `sensitive`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub handle: String,
     /// The current handle generation; stale rotations are refused.
     ///
@@ -3183,7 +4085,11 @@ pub struct RotateCredentialRequest {
     /// The replacement issuer-provided credential, stored encrypted.
     ///
     /// Field behavior: `required`, `sensitive`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub credential: String,
     /// The issuer-provided expiry of the replacement credential.
     ///
@@ -3191,6 +4097,7 @@ pub struct RotateCredentialRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "expiresAt"
     )]
     pub expires_at: String,
@@ -3203,7 +4110,11 @@ pub struct RunAgentRequest {
     /// The name of the agent to run under the caller's environment grant.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// The immutable agent version pinned for this task attempt.
     ///
@@ -3211,6 +4122,7 @@ pub struct RunAgentRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "agentVersion"
     )]
     pub agent_version: String,
@@ -3220,6 +4132,7 @@ pub struct RunAgentRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "agentSessionId"
     )]
     pub agent_session_id: String,
@@ -3236,10 +4149,18 @@ pub struct RunAgentRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub environment: Option<EnvironmentSpec>,
     /// Captured credential bindings by alias; credentials never enter context.
-    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "std::collections::BTreeMap::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub credentials: std::collections::BTreeMap<String, CredentialBinding>,
     /// Granted profile mounts for the fresh session lease.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub profiles: Vec<ProfileMount>,
     /// The pinned tool call used by the runtime to deliver the terminal result.
     ///
@@ -3257,6 +4178,7 @@ pub struct RunAgentRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "taskRef"
     )]
     pub task_ref: String,
@@ -3270,6 +4192,7 @@ pub struct RunAgentRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "runtimeCredentialHandle"
     )]
     pub runtime_credential_handle: String,
@@ -3288,6 +4211,7 @@ pub struct RunAgentRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "environmentMask"
     )]
     pub environment_mask: String,
@@ -3298,6 +4222,7 @@ pub struct RunAgentRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "itemKey"
     )]
     pub item_key: String,
@@ -3307,6 +4232,7 @@ pub struct RunAgentRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "ownerPool"
     )]
     pub owner_pool: String,
@@ -3315,7 +4241,11 @@ pub struct RunAgentRequest {
     /// read-only and its Agent differs from every maker session's Agent. The
     /// verifier session never receives a maker transcript. Set at most one of
     /// `owner_pool` and `verifies`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub verifies: Vec<String>,
     /// The organization layer the caller binds at assignment, read from its own
     /// versioned store. The session pins it; see AgentSession.organization_layer.
@@ -3330,11 +4260,20 @@ pub struct RunAgentRequest {
     /// Immutable Room of this attempt, workspaces/{workspace}/rooms/{room}.
     /// A Room-bound call requires an environment grant restricted to both
     /// this exact Room and the addressed Agent. Omit for non-Room tasks.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub room: String,
     /// Opaque, already-authorized references to artifacts for the Room output.
     /// The workspace engine owns artifact authorization and publication.
-    #[serde(default, skip_serializing_if = "Vec::is_empty", alias = "artifactRefs")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "artifactRefs"
+    )]
     pub artifact_refs: Vec<String>,
 }
 
@@ -3359,12 +4298,20 @@ pub struct RunAgentResponse {
     /// Result-delivery progress, independent of lease cleanup.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub delivery: String,
     /// Lease-cleanup progress; released requires terminal lease evidence.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub cleanup: String,
     /// The immutable AgentRun binding, present only on a Room-bound attempt.
     ///
@@ -3380,12 +4327,20 @@ pub struct SandboxActivity {
     /// The lease's resource name.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub lease: String,
     /// `allocated` or `released` (the release was read back as ENDED).
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub state: String,
     /// On `released`: exact decimal seconds from allocation to release.
     ///
@@ -3405,27 +4360,41 @@ pub struct SearchMemoriesRequest {
     /// The memory store to search.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub parent: String,
     /// What to recall, 1 to 2000 characters.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub query: String,
     /// Only memories about this end user.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "endUser"
     )]
     pub end_user: String,
     /// Only memories of this agent.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub agent: String,
     /// At most this many; default 10, clamped to 100.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageSize"
     )]
     pub page_size: i32,
@@ -3433,6 +4402,7 @@ pub struct SearchMemoriesRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "pageToken"
     )]
     pub page_token: String,
@@ -3443,12 +4413,17 @@ pub struct SearchMemoriesRequest {
 #[non_exhaustive]
 pub struct SearchMemoriesResponse {
     /// The matches, best first.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub matches: Vec<MemoryMatch>,
     /// The token of the next page; empty on the last page.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "nextPageToken"
     )]
     pub next_page_token: String,
@@ -3461,7 +4436,11 @@ pub struct SendAgentSessionMessageRequest {
     /// The name of the session.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// The message, 1 to 64 parts.
     ///
@@ -3484,12 +4463,20 @@ pub struct SessionEvent {
     /// `orgs/{org}/projects/{project}/envs/{env}/agent_sessions/{agent_session}/session_events/{session_event}`.
     ///
     /// Field behavior: `identifier`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// `sevt_<cell><ulid>`; never reused.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub uid: String,
     /// Resource metadata.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -3533,6 +4520,7 @@ pub struct SessionEvent {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "createTime"
     )]
     pub create_time: String,
@@ -3547,6 +4535,7 @@ pub struct SessionEvent {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "stepKey"
     )]
     pub step_key: String,
@@ -3603,12 +4592,20 @@ pub struct SessionGoalReceipt {
     /// The observed delivery stage.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub stage: String,
     /// The concrete surface or artifact observed.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub target: String,
     /// Nonempty structured evidence from that surface.
     ///
@@ -3636,7 +4633,11 @@ pub struct SessionTransferPart {
     )]
     pub bytes: i64,
     /// SHA-256 of the exact binary body.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub sha256: String,
 }
 
@@ -3662,12 +4663,17 @@ pub struct SessionTurnExecution {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "runtimeCredentialHandle"
     )]
     pub runtime_credential_handle: String,
     /// Same-turn execution handles by alias, including inference and any pinned
     /// tool or repository capabilities. Each retains its existing permission gate.
-    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "std::collections::BTreeMap::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub credentials: std::collections::BTreeMap<String, CredentialBinding>,
 }
 
@@ -3682,6 +4688,7 @@ pub struct SessionUsage {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "activeTurnDuration"
     )]
     pub active_turn_duration: String,
@@ -3714,7 +4721,11 @@ pub struct SessionWaitContinuation {
     /// Conserved wait snapshots and observed evidence for this exact turn.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub waits: Vec<AgentSessionWait>,
 }
 
@@ -3725,7 +4736,11 @@ pub struct SettleAgentSessionGoalRequest {
     /// The exact Goal name.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// The acceptance-contract version observed by the caller.
     ///
@@ -3733,6 +4748,7 @@ pub struct SettleAgentSessionGoalRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "expectedVersion"
     )]
     pub expected_version: i32,
@@ -3752,6 +4768,7 @@ pub struct SettleAgentSessionGoalRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "operationId"
     )]
     pub operation_id: String,
@@ -3765,17 +4782,29 @@ pub struct Skill {
     /// The skill's name, unique within the agent.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// When to use it, shown to the model; at most 1024 characters.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub description: String,
     /// The instructions it loads, at most 256 KiB.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub instructions: String,
 }
 
@@ -3791,7 +4820,11 @@ pub struct StatusChange {
     /// Why, for FAILED and INTERRUPTED: a registry error code and message.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub reason: String,
 }
 
@@ -3802,7 +4835,11 @@ pub struct SteerAgentSessionRequest {
     /// The name of the session.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// The message, 1 to 64 parts.
     ///
@@ -3858,12 +4895,20 @@ pub struct StepUsage {
     /// The catalog id the step ran on; empty for a step with no inference.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub model: String,
     /// `model`, `tool`, `compaction` or `subcall`.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub kind: String,
     /// For a model step: when the runtime received the stream's first non-empty
     /// assistant text or tool-call delta (not a role-only or empty chunk), on
@@ -3873,6 +4918,7 @@ pub struct StepUsage {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "firstDeltaTime"
     )]
     pub first_delta_time: String,
@@ -3885,7 +4931,11 @@ pub struct SubmitAgentSessionToolResultRequest {
     /// The name of the session.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// The waiting client ToolCall's `id`.
     ///
@@ -3893,6 +4943,7 @@ pub struct SubmitAgentSessionToolResultRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "callId"
     )]
     pub call_id: String,
@@ -3902,7 +4953,11 @@ pub struct SubmitAgentSessionToolResultRequest {
     #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
     pub output: serde_json::Value,
     /// Whether the call failed; `output` then holds the error.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub error: bool,
 }
 
@@ -3916,10 +4971,18 @@ pub struct Tool {
     /// The name the model calls, unique within the agent.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// What the tool does, shown to the model; at most 4096 characters.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub description: String,
     /// The JSON Schema of the tool's input. Built-in tools carry their own.
     #[serde(
@@ -3952,6 +5015,7 @@ pub struct Tool {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "runtimeOnly"
     )]
     pub runtime_only: bool,
@@ -3966,12 +5030,20 @@ pub struct ToolCall {
     /// The call's id within the session, `(turn, step)` based.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub id: String,
     /// The tool name.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub tool: String,
     /// The input, as the model sent it.
     ///
@@ -3984,6 +5056,7 @@ pub struct ToolCall {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "modelCallId"
     )]
     pub model_call_id: String,
@@ -3991,13 +5064,21 @@ pub struct ToolCall {
     /// dispatch remain in history with this false and a corresponding ToolResult.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub client: bool,
     /// The client call's fixed deadline. A reconnecting client never starts a
     /// call after this time; retries retain the original deadline and call id.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub deadline: String,
 }
 
@@ -4008,7 +5089,11 @@ pub struct ToolCatalogRequest {
     /// The name of the session whose pinned tool catalog is requested.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
 }
 
@@ -4017,7 +5102,11 @@ pub struct ToolCatalogRequest {
 #[non_exhaustive]
 pub struct ToolCatalogResponse {
     /// The tools in the session's pinned version, with no credential values.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub tools: Vec<CatalogTool>,
 }
 
@@ -4036,13 +5125,18 @@ pub struct ToolPolicy {
     )]
     pub default_decision: Option<PolicyDecision>,
     /// Rules in order; the first match decides. At most 256.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub rules: Vec<ToolPolicyRule>,
     /// How long a call waits for a person's answer before it is denied, 1m to
     /// 7d; default 24h.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "approvalTimeout"
     )]
     pub approval_timeout: String,
@@ -4052,6 +5146,7 @@ pub struct ToolPolicy {
     #[serde(
         default,
         skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
         alias = "egressAllowHosts"
     )]
     pub egress_allow_hosts: Vec<String>,
@@ -4065,7 +5160,11 @@ pub struct ToolPolicyRule {
     /// characters.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub tool: String,
     /// The decision.
     ///
@@ -4074,7 +5173,11 @@ pub struct ToolPolicyRule {
     pub decision: Option<PolicyDecision>,
     /// A CEL condition over the call's `input`, the session's `end_user` and
     /// `labels`; the rule matches only when it is true. Empty always matches.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub condition: String,
 }
 
@@ -4088,6 +5191,7 @@ pub struct ToolResult {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "callId"
     )]
     pub call_id: String,
@@ -4099,12 +5203,20 @@ pub struct ToolResult {
     /// Whether the call failed; `output` then holds the error.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub error: bool,
     /// How long the call took.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub duration: String,
 }
 
@@ -4115,7 +5227,11 @@ pub struct TurnResult {
     /// The final response's text.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub text: String,
     /// Whether the turn ended with an error.
     ///
@@ -4123,6 +5239,7 @@ pub struct TurnResult {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "isError"
     )]
     pub is_error: bool,
@@ -4144,7 +5261,11 @@ pub struct TurnResult {
     /// How long the turn ran.
     ///
     /// Field behavior: `output_only`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub duration: String,
     /// The first non-empty assistant text or tool-call delta of the turn: the
     /// earliest `first_delta_time` of its recorded model steps.
@@ -4153,6 +5274,7 @@ pub struct TurnResult {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "firstDeltaTime"
     )]
     pub first_delta_time: String,
@@ -4217,6 +5339,7 @@ pub struct UpdateAgentRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "updateMask"
     )]
     pub update_mask: String,
@@ -4224,6 +5347,7 @@ pub struct UpdateAgentRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "allowMissing"
     )]
     pub allow_missing: bool,
@@ -4231,6 +5355,7 @@ pub struct UpdateAgentRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
@@ -4249,6 +5374,7 @@ pub struct UpdateMemoryRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "updateMask"
     )]
     pub update_mask: String,
@@ -4256,6 +5382,7 @@ pub struct UpdateMemoryRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
@@ -4278,6 +5405,7 @@ pub struct UpdateMemoryStoreRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "updateMask"
     )]
     pub update_mask: String,
@@ -4285,6 +5413,7 @@ pub struct UpdateMemoryStoreRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "allowMissing"
     )]
     pub allow_missing: bool,
@@ -4292,6 +5421,7 @@ pub struct UpdateMemoryStoreRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "validateOnly"
     )]
     pub validate_only: bool,
@@ -4310,6 +5440,7 @@ pub struct UpdateOwnerPoolRequest {
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
         alias = "updateMask"
     )]
     pub update_mask: String,
@@ -4322,7 +5453,11 @@ pub struct WriteAgentSessionTransferPartRequest {
     /// Exact transfer name.
     ///
     /// Field behavior: `required`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub name: String,
     /// Zero-based declared part index.
     ///
@@ -4336,7 +5471,11 @@ pub struct WriteAgentSessionTransferPartRequest {
     /// Base64 on the JSON wire; exact binary bytes, at most 256 KiB decoded.
     ///
     /// Field behavior: `required`, `sensitive`.
-    #[serde(default, skip_serializing_if = "crate::runtime::is_default")]
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
     pub data: String,
 }
 
