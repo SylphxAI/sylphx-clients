@@ -7,7 +7,7 @@ import {
 	signalAdFields,
 	signalPageLocation,
 } from './attribution.js'
-import { resolveEffectiveConsent, type SignalConsent, type SignalPrivacy } from './consent.js'
+import { resolveSignalPrivacy, type SignalConsent, type SignalPrivacy } from './consent.js'
 
 export type CheckoutIdentifiers = (
 	| { checkoutSessionId: string; processorSessionId?: string }
@@ -20,6 +20,7 @@ export type AttributionBindingRequest = (
 ) & {
 	subscription_id?: string
 	consent: SignalConsent
+	gpc?: boolean
 	ga_client_id?: string
 	ga_session_id?: string
 	gclid?: string
@@ -102,13 +103,17 @@ export async function bindCheckoutAttribution(
 	}
 	endpoint.pathname = '/v1/events/attribution_bindings'
 
-	const consent = resolveEffectiveConsent(options.privacy, options.headers)
+	const privacy = { ...options.privacy }
+	const { consent, gpc } = resolveSignalPrivacy(privacy, options.headers)
+	// Clear any prior destination grant explicitly on withdrawal or GPC.
+	const metaDenied = gpc || privacy.storedChoice === 'denied'
 	const payload: AttributionBindingRequest = {
 		...(checkoutSessionId
 			? { checkout_session_id: checkoutSessionId, processor_session_id: processorSessionId }
 			: { processor_session_id: processorSessionId as string }),
 		subscription_id: subscriptionId,
-		consent,
+		consent: metaDenied ? { ...consent, meta_capi: 'denied' } : consent,
+		...(gpc && { gpc }),
 	}
 	const analytics = consent.analytics_storage === 'granted'
 	const ads = consent.ad_storage === 'granted' && consent.ad_user_data === 'granted'

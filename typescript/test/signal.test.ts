@@ -301,12 +301,69 @@ for (const region of ['US', 'CA', 'AU']) {
 	)
 }
 
+test.each([
+	'granted',
+	'denied',
+	undefined,
+] as const)('Meta CAPI choice %s is forwarded without changing the four consent flags', async (meta_capi) => {
+	const { options, requests } = transport()
+	const privacy = { region: 'EU', storedChoice: 'granted' as const, meta_capi, gpc: false }
+	const consent = meta_capi === undefined ? granted : { ...granted, meta_capi }
+	expect(resolveEffectiveConsent(privacy)).toEqual(consent)
+	await bindCheckoutAttribution(ids, { ...options, privacy })
+	expect(requests[0]?.method).toBe('POST')
+	expect(requests[0]?.url).toBe('https://api.sylphx.com/v1/events/attribution_bindings')
+	expect(await requests[0]?.json()).toEqual({ checkout_session_id: 'checkout_123', consent })
+})
+
+test.each([
+	'EU',
+	'EEA',
+	'UK',
+	'CH',
+	'KR',
+	'ZZ',
+	undefined,
+])('Meta grant cannot bypass opt-in in %s', async (region) => {
+	const { options, requests } = transport()
+	await bindCheckoutAttribution(ids, { ...options, privacy: { region, meta_capi: 'granted' } })
+	expect(await requests[0]?.json()).toEqual({
+		checkout_session_id: 'checkout_123',
+		consent: denied,
+	})
+	await bindCheckoutAttribution(ids, {
+		...options,
+		privacy: { region, storedChoice: 'granted', meta_capi: 'granted' },
+	})
+	expect(await requests[1]?.json()).toEqual({
+		checkout_session_id: 'checkout_123',
+		consent: { ...granted, meta_capi: 'granted' },
+	})
+})
+
+test('privacy GPC overrides an explicit Meta grant and leaves no tracking fields', async () => {
+	const { options, requests } = transport()
+	await bindCheckoutAttribution(ids, {
+		...options,
+		privacy: { region: 'US', storedChoice: 'granted', meta_capi: 'granted', gpc: true },
+		readCookies: () => {
+			throw new Error('must not read cookies')
+		},
+	})
+	expect(await requests[0]?.json()).toEqual({
+		checkout_session_id: 'checkout_123',
+		consent: { ...denied, meta_capi: 'denied' },
+		gpc: true,
+	})
+})
+
 for (const [region, storedChoice, gpc] of [
 	['EU', undefined, '0'],
 	['UK', undefined, '0'],
 	['CA', 'denied', '0'],
 	['US', 'granted', '1'],
 	['US', 'analytics_only', '1'],
+	['US', 'granted', 'unexpected'],
 ] as const) {
 	test(`denied checkout upserts only identity: ${region}, choice ${storedChoice}, GPC ${gpc}`, async () => {
 		const { options, requests } = transport()
@@ -324,7 +381,9 @@ for (const [region, storedChoice, gpc] of [
 		})
 		expect(await requests[0]?.json()).toEqual({
 			checkout_session_id: 'checkout_123',
-			consent: denied,
+			consent:
+				storedChoice === 'denied' || gpc !== '0' ? { ...denied, meta_capi: 'denied' } : denied,
+			...(gpc !== '0' && { gpc: true }),
 		})
 	})
 }
@@ -388,7 +447,7 @@ test('analytics-only checkout sends GA4 and a sanitized page URL, never ads', as
 	expect(resolveEffectiveConsent({ region: 'US', storedChoice })).toEqual(analyticsOnly)
 	await bindCheckoutAttribution(ids, {
 		...options,
-		privacy: { region: 'EU', storedChoice },
+		privacy: { region: 'EU', storedChoice, meta_capi: 'granted' },
 		gaMeasurementId: 'G-TEST123',
 		headers: new Headers({ cookie: [cookie, gaCookie].join('; '), 'User-Agent': 'Buyer/1.0' }),
 		attribution: {
@@ -413,7 +472,7 @@ test('analytics-only checkout sends GA4 and a sanitized page URL, never ads', as
 	const [first, second] = await Promise.all(requests.map((request) => request.json()))
 	expect(first).toEqual({
 		checkout_session_id: 'checkout_123',
-		consent: analyticsOnly,
+		consent: { ...analyticsOnly, meta_capi: 'denied' },
 		ga_client_id: '12345.67890',
 		ga_session_id: '1700000000',
 		page_location: 'https://example.com/landing?utm_campaign=Summer+Launch',
@@ -548,6 +607,30 @@ for (const region of ['EU', 'UK']) {
 	})
 }
 
+test('browser sends a destination grant, destination withdrawal, GPC, and stored withdrawal', async () => {
+	const { nav } = browser()
+	const signal = createSignalBrowser({ region: 'EU', gpc: false })
+	const { options, requests } = transport()
+	signal.setConsent('granted')
+	await signal.bindCheckoutAttribution(ids, { ...options, meta_capi: 'granted' })
+	await signal.bindCheckoutAttribution(ids, { ...options, meta_capi: 'denied' })
+	nav.globalPrivacyControl = true
+	await signal.bindCheckoutAttribution(ids, { ...options, meta_capi: 'granted' })
+	nav.globalPrivacyControl = false
+	signal.setConsent('denied')
+	await signal.bindCheckoutAttribution(ids, options)
+	signal.dispose()
+	const bodies = await Promise.all(requests.map((request) => request.json()))
+	expect(bodies[0]?.consent).toEqual({ ...granted, meta_capi: 'granted' })
+	expect(bodies[1]?.consent).toEqual({ ...granted, meta_capi: 'denied' })
+	const withdrawal = {
+		checkout_session_id: 'checkout_123',
+		consent: { ...denied, meta_capi: 'denied' },
+	}
+	expect(bodies[2]).toEqual({ ...withdrawal, gpc: true })
+	expect(bodies[3]).toEqual(withdrawal)
+})
+
 test('browser persists analytics-only, retains UTMs but not ad IDs, and honors navigator GPC', async () => {
 	const { values, nav, location, cookieReads } = browser()
 	const calls: unknown[] = []
@@ -571,7 +654,8 @@ test('browser persists analytics-only, retains UTMs but not ad IDs, and honors n
 	await reopened.bindCheckoutAttribution(ids, options)
 	expect(await requests[0]?.json()).toEqual({
 		checkout_session_id: 'checkout_123',
-		consent: denied,
+		consent: { ...denied, meta_capi: 'denied' },
+		gpc: true,
 	})
 	expect(cookieReads()).toBe(0)
 	reopened.dispose()
@@ -604,7 +688,8 @@ test('Basic does not load before grant, and GPC blocks even an explicit choice i
 	expect(calls).toEqual([['default', denied]])
 	expect(await requests[0]?.json()).toEqual({
 		checkout_session_id: 'checkout_123',
-		consent: denied,
+		consent: { ...denied, meta_capi: 'denied' },
+		gpc: true,
 	})
 	expect(cookieReads()).toBe(0)
 	gpc.dispose()
