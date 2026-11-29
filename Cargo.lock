@@ -2955,7 +2955,7 @@ dependencies = [
 
 [[package]]
 name = "sylphx-cli"
-version = "0.29.90"
+version = "0.29.91"
 dependencies = [
  "base64 0.23.1",
  "clap",
@@ -2990,7 +2990,7 @@ dependencies = [
 
 [[package]]
 name = "sylphx-mcp"
-version = "0.29.90"
+version = "0.29.91"
 dependencies = [
  "rmcp",
  "serde",
