@@ -657,6 +657,21 @@ pub struct CancelCustomerSubscriptionRequest {
     pub refund_last_payment: bool,
 }
 
+/// The request of CancelScheduledCustomerSubscriptionPlanChange.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct CancelScheduledCustomerSubscriptionPlanChangeRequest {
+    /// The subscription whose scheduled change to cancel.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub name: String,
+}
+
 /// Request to settle the hold against a terminal receipt.
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]
@@ -1170,6 +1185,16 @@ pub struct ChangeCustomerSubscriptionPlanRequest {
         alias = "validateOnly"
     )]
     pub validate_only: bool,
+    /// Apply now (default) or at the end of the current billing period.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub effective: Option<PlanChangeEffective>,
+    /// Payment behavior for an immediate change.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        alias = "paymentBehavior"
+    )]
+    pub payment_behavior: Option<SubscriptionPaymentBehavior>,
 }
 
 /// The request of CheckEntitlement.
@@ -2842,6 +2867,15 @@ pub struct CustomerSubscription {
         alias = "availablePortalSwitchPrice"
     )]
     pub available_portal_switch_price: String,
+    /// A plan switch scheduled for the end of the current billing period.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        alias = "scheduledPlanChange"
+    )]
+    pub scheduled_plan_change: Option<ScheduledPlanChange>,
 }
 
 /// The request of DeleteRevenueSource.
@@ -5966,6 +6000,104 @@ pub struct PortalSession {
     pub url: String,
 }
 
+/// The request of PreviewCustomerSubscriptionPlanChange.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct PreviewCustomerSubscriptionPlanChangeRequest {
+    /// The subscription to quote.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub name: String,
+    /// The target catalog product key.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub product: String,
+    /// The target recurring price key; optional if there is only one.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub price: String,
+    /// How the immediate change is billed.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        alias = "prorationBehavior"
+    )]
+    pub proration_behavior: Option<ProrationBehavior>,
+    /// Apply now (default) or at the end of the current billing period.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub effective: Option<PlanChangeEffective>,
+}
+
+/// The amounts and dates quoted for the change, before any write.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct PreviewCustomerSubscriptionPlanChangeResponse {
+    /// Upper-case ISO 4217 currency code.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "currencyCode"
+    )]
+    pub currency_code: String,
+    /// Credit from proration lines, as a nonnegative minor-unit amount.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        with = "crate::runtime::int64",
+        alias = "creditMinor"
+    )]
+    pub credit_minor: i64,
+    /// Charge from proration lines, or the next renewal charge for a scheduled change.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        with = "crate::runtime::int64",
+        alias = "chargeMinor"
+    )]
+    pub charge_minor: i64,
+    /// Amount payable now, in minor units.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        with = "crate::runtime::int64",
+        alias = "amountDueNowMinor"
+    )]
+    pub amount_due_now_minor: i64,
+    /// The quoted renewal time.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "nextRenewalTime"
+    )]
+    pub next_renewal_time: String,
+    /// When the plan change takes effect.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub effective: Option<PlanChangeEffective>,
+    /// The quoted effective time.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "effectiveTime"
+    )]
+    pub effective_time: String,
+}
+
 /// A Price is one way to pay for a product, named by its lookup key.
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]
@@ -7739,6 +7871,50 @@ pub struct RunRevenueSourceResponse {
         alias = "revenueSource"
     )]
     pub revenue_source: Option<RevenueSource>,
+}
+
+/// A subscription's next scheduled plan switch.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct ScheduledPlanChange {
+    /// Target catalog product key.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub product: String,
+    /// Target catalog price key.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub price: String,
+    /// When the new plan takes effect.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "effectiveTime"
+    )]
+    pub effective_time: String,
+    /// Processor schedule identifier.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "processorScheduleId"
+    )]
+    pub processor_schedule_id: String,
 }
 
 /// The request of SettleUsageReservation.
@@ -10406,6 +10582,57 @@ impl crate::runtime::QueryValue for LicenceTermUnit {
     }
 }
 
+/// When a plan change takes effect.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[non_exhaustive]
+pub enum PlanChangeEffective {
+    /// Change the subscription now.
+    Immediate,
+    /// Change at the end of the current period.
+    PeriodEnd,
+    /// A value this SDK version does not know.
+    Unknown(String),
+}
+
+impl PlanChangeEffective {
+    /// The wire string.
+    pub fn as_str(&self) -> &str {
+        match self {
+            Self::Immediate => "immediate",
+            Self::PeriodEnd => "period_end",
+            Self::Unknown(s) => s.as_str(),
+        }
+    }
+
+    /// Parses a wire string; unknown values are kept.
+    pub fn from_wire(s: &str) -> Self {
+        match s {
+            "immediate" => Self::Immediate,
+            "period_end" => Self::PeriodEnd,
+            other => Self::Unknown(other.to_string()),
+        }
+    }
+}
+
+impl serde::Serialize for PlanChangeEffective {
+    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        s.serialize_str(self.as_str())
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for PlanChangeEffective {
+    fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        let s = <String as serde::Deserialize>::deserialize(d)?;
+        Ok(Self::from_wire(&s))
+    }
+}
+
+impl crate::runtime::QueryValue for PlanChangeEffective {
+    fn query_value(&self) -> Option<String> {
+        Some(self.as_str().to_string())
+    }
+}
+
 /// ProrationBehavior is how a subscription change is billed for the rest of
 /// the current period.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -10458,6 +10685,61 @@ impl<'de> serde::Deserialize<'de> for ProrationBehavior {
 }
 
 impl crate::runtime::QueryValue for ProrationBehavior {
+    fn query_value(&self) -> Option<String> {
+        Some(self.as_str().to_string())
+    }
+}
+
+/// What to do if the invoice for an immediate change cannot be paid.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[non_exhaustive]
+pub enum SubscriptionPaymentBehavior {
+    /// Apply the change only after the new invoice is paid.
+    PendingIfIncomplete,
+    /// Reject the change when payment cannot complete immediately.
+    ErrorIfIncomplete,
+    /// Apply the change even if the new invoice is not paid yet.
+    AllowIncomplete,
+    /// A value this SDK version does not know.
+    Unknown(String),
+}
+
+impl SubscriptionPaymentBehavior {
+    /// The wire string.
+    pub fn as_str(&self) -> &str {
+        match self {
+            Self::PendingIfIncomplete => "pending_if_incomplete",
+            Self::ErrorIfIncomplete => "error_if_incomplete",
+            Self::AllowIncomplete => "allow_incomplete",
+            Self::Unknown(s) => s.as_str(),
+        }
+    }
+
+    /// Parses a wire string; unknown values are kept.
+    pub fn from_wire(s: &str) -> Self {
+        match s {
+            "pending_if_incomplete" => Self::PendingIfIncomplete,
+            "error_if_incomplete" => Self::ErrorIfIncomplete,
+            "allow_incomplete" => Self::AllowIncomplete,
+            other => Self::Unknown(other.to_string()),
+        }
+    }
+}
+
+impl serde::Serialize for SubscriptionPaymentBehavior {
+    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        s.serialize_str(self.as_str())
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for SubscriptionPaymentBehavior {
+    fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        let s = <String as serde::Deserialize>::deserialize(d)?;
+        Ok(Self::from_wire(&s))
+    }
+}
+
+impl crate::runtime::QueryValue for SubscriptionPaymentBehavior {
     fn query_value(&self) -> Option<String> {
         Some(self.as_str().to_string())
     }
@@ -12268,6 +12550,66 @@ impl<'a, T: crate::runtime::Transport> CustomerSubscriptionsCollection<'a, T> {
     ) -> Result<CustomerSubscription, crate::runtime::Error> {
         let path = format!(
             "/v1/{}:changePlan",
+            crate::runtime::path_param(
+                &request.name,
+                "orgs/*/projects/*/envs/*/customer_subscriptions/*",
+                "name"
+            )?
+        );
+        let query = crate::runtime::Query::default();
+        let http = crate::runtime::HttpRequest {
+            method: "POST",
+            path,
+            query: query.0,
+            body: Some(crate::runtime::body_without(&request, &["name"])?),
+            mutation: true,
+            origin: None,
+            effect_ids: false,
+        };
+        self.client.call(http).await
+    }
+
+    /// Quote a plan change without modifying the subscription.
+    ///
+    /// `POST /v1/{name=orgs/*/projects/*/envs/*/customer_subscriptions/*}:previewPlanChange` · permission `billing:read` · effect `read`
+    ///
+    /// Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `UNAVAILABLE`.
+    pub async fn preview_plan_change(
+        &self,
+        request: PreviewCustomerSubscriptionPlanChangeRequest,
+    ) -> Result<PreviewCustomerSubscriptionPlanChangeResponse, crate::runtime::Error> {
+        let path = format!(
+            "/v1/{}:previewPlanChange",
+            crate::runtime::path_param(
+                &request.name,
+                "orgs/*/projects/*/envs/*/customer_subscriptions/*",
+                "name"
+            )?
+        );
+        let query = crate::runtime::Query::default();
+        let http = crate::runtime::HttpRequest {
+            method: "POST",
+            path,
+            query: query.0,
+            body: Some(crate::runtime::body_without(&request, &["name"])?),
+            mutation: true,
+            origin: None,
+            effect_ids: false,
+        };
+        self.client.call(http).await
+    }
+
+    /// Undo a scheduled plan change without changing the current plan. Requires an Idempotency-Key.
+    ///
+    /// `POST /v1/{name=orgs/*/projects/*/envs/*/customer_subscriptions/*}:cancelScheduledPlanChange` · permission `billing:write` · effect `write`
+    ///
+    /// Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `UNAVAILABLE`.
+    pub async fn cancel_scheduled_plan_change(
+        &self,
+        request: CancelScheduledCustomerSubscriptionPlanChangeRequest,
+    ) -> Result<CustomerSubscription, crate::runtime::Error> {
+        let path = format!(
+            "/v1/{}:cancelScheduledPlanChange",
             crate::runtime::path_param(
                 &request.name,
                 "orgs/*/projects/*/envs/*/customer_subscriptions/*",

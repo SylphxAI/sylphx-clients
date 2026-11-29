@@ -30174,6 +30174,20 @@
         ],
         "type": "object"
       },
+      "sylphx.money.v1.CancelScheduledCustomerSubscriptionPlanChangeRequest": {
+        "description": "The request of CancelScheduledCustomerSubscriptionPlanChange.",
+        "properties": {
+          "name": {
+            "description": "The subscription whose scheduled change to cancel.",
+            "type": "string",
+            "x-sylphx-resource-reference": "money.sylphx.com/CustomerSubscription"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
       "sylphx.money.v1.CapturePlatformUsageHoldRequest": {
         "description": "Request to settle the hold against a terminal receipt.",
         "properties": {
@@ -30500,10 +30514,18 @@
       "sylphx.money.v1.ChangeCustomerSubscriptionPlanRequest": {
         "description": "The request of ChangeCustomerSubscriptionPlan.",
         "properties": {
+          "effective": {
+            "$ref": "#/components/schemas/sylphx.money.v1.PlanChangeEffective",
+            "description": "Apply now (default) or at the end of the current billing period."
+          },
           "name": {
             "description": "The subscription to change.",
             "type": "string",
             "x-sylphx-resource-reference": "money.sylphx.com/CustomerSubscription"
+          },
+          "payment_behavior": {
+            "$ref": "#/components/schemas/sylphx.money.v1.SubscriptionPaymentBehavior",
+            "description": "Payment behavior for an immediate change."
           },
           "price": {
             "description": "The key of the product's recurring price (for example monthly or yearly).\nOptional when the product has one recurring price.",
@@ -31585,6 +31607,11 @@
             "description": "The processor's subscription id.",
             "readOnly": true,
             "type": "string"
+          },
+          "scheduled_plan_change": {
+            "$ref": "#/components/schemas/sylphx.money.v1.ScheduledPlanChange",
+            "description": "A plan switch scheduled for the end of the current billing period.",
+            "readOnly": true
           },
           "source": {
             "description": "`stripe`, `app_store`, or `google_play`.",
@@ -33712,6 +33739,14 @@
         },
         "type": "object"
       },
+      "sylphx.money.v1.PlanChangeEffective": {
+        "description": "When a plan change takes effect.",
+        "enum": [
+          "immediate",
+          "period_end"
+        ],
+        "type": "string"
+      },
       "sylphx.money.v1.PlatformUsageHoldClaimPreconditions": {
         "description": "Preconditions for claiming an exact hold before dispatch.",
         "properties": {
@@ -33860,6 +33895,76 @@
           "subject",
           "return_url"
         ],
+        "type": "object"
+      },
+      "sylphx.money.v1.PreviewCustomerSubscriptionPlanChangeRequest": {
+        "description": "The request of PreviewCustomerSubscriptionPlanChange.",
+        "properties": {
+          "effective": {
+            "$ref": "#/components/schemas/sylphx.money.v1.PlanChangeEffective",
+            "description": "Apply now (default) or at the end of the current billing period."
+          },
+          "name": {
+            "description": "The subscription to quote.",
+            "type": "string",
+            "x-sylphx-resource-reference": "money.sylphx.com/CustomerSubscription"
+          },
+          "price": {
+            "description": "The target recurring price key; optional if there is only one.",
+            "type": "string"
+          },
+          "product": {
+            "description": "The target catalog product key.",
+            "type": "string"
+          },
+          "proration_behavior": {
+            "$ref": "#/components/schemas/sylphx.money.v1.ProrationBehavior",
+            "description": "How the immediate change is billed."
+          }
+        },
+        "required": [
+          "name",
+          "product"
+        ],
+        "type": "object"
+      },
+      "sylphx.money.v1.PreviewCustomerSubscriptionPlanChangeResponse": {
+        "description": "The amounts and dates quoted for the change, before any write.",
+        "properties": {
+          "amount_due_now_minor": {
+            "description": "Amount payable now, in minor units.",
+            "format": "int64",
+            "type": "string"
+          },
+          "charge_minor": {
+            "description": "Charge from proration lines, or the next renewal charge for a scheduled change.",
+            "format": "int64",
+            "type": "string"
+          },
+          "credit_minor": {
+            "description": "Credit from proration lines, as a nonnegative minor-unit amount.",
+            "format": "int64",
+            "type": "string"
+          },
+          "currency_code": {
+            "description": "Upper-case ISO 4217 currency code.",
+            "type": "string"
+          },
+          "effective": {
+            "$ref": "#/components/schemas/sylphx.money.v1.PlanChangeEffective",
+            "description": "When the plan change takes effect."
+          },
+          "effective_time": {
+            "description": "The quoted effective time.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "next_renewal_time": {
+            "description": "The quoted renewal time.",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
         "type": "object"
       },
       "sylphx.money.v1.Price": {
@@ -35003,6 +35108,33 @@
         },
         "type": "object"
       },
+      "sylphx.money.v1.ScheduledPlanChange": {
+        "description": "A subscription's next scheduled plan switch.",
+        "properties": {
+          "effective_time": {
+            "description": "When the new plan takes effect.",
+            "format": "date-time",
+            "readOnly": true,
+            "type": "string"
+          },
+          "price": {
+            "description": "Target catalog price key.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "processor_schedule_id": {
+            "description": "Processor schedule identifier.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "product": {
+            "description": "Target catalog product key.",
+            "readOnly": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "sylphx.money.v1.SettleUsageReservationRequest": {
         "description": "The request of SettleUsageReservation.",
         "properties": {
@@ -35541,6 +35673,15 @@
           }
         },
         "type": "object"
+      },
+      "sylphx.money.v1.SubscriptionPaymentBehavior": {
+        "description": "What to do if the invoice for an immediate change cannot be paid.",
+        "enum": [
+          "pending_if_incomplete",
+          "error_if_incomplete",
+          "allow_incomplete"
+        ],
+        "type": "string"
       },
       "sylphx.money.v1.SyncCatalogRequest": {
         "description": "The request of SyncCatalog.",
@@ -85974,6 +86115,117 @@
         "x-sylphx-stage": "preview"
       }
     },
+    "/v1/orgs/{org}/projects/{project}/envs/{env}/customer_subscriptions/{customer_subscription}:cancelScheduledPlanChange": {
+      "post": {
+        "description": "Undo a scheduled plan change without changing the current plan. Requires an Idempotency-Key.",
+        "operationId": "money_customer_subscriptions_cancel_scheduled_plan_change",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "env",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "customer_subscription",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/SylphxVersion"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {},
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/sylphx.money.v1.CustomerSubscription"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "summary": "Undo a scheduled plan change without changing the current plan. Requires an Idempotency-Key.",
+        "tags": [
+          "money"
+        ],
+        "x-sylphx-effect": "write",
+        "x-sylphx-errors": [
+          "UNAUTHENTICATED",
+          "PERMISSION_DENIED",
+          "RESOURCE_NOT_FOUND",
+          "INVALID_FIELD",
+          "INVALID_STATE",
+          "IDEMPOTENCY_KEY_REUSED",
+          "IDEMPOTENCY_IN_PROGRESS",
+          "UNAVAILABLE"
+        ],
+        "x-sylphx-method": "money.customer_subscriptions.cancel_scheduled_plan_change",
+        "x-sylphx-permission": "billing:write",
+        "x-sylphx-stage": "preview"
+      }
+    },
     "/v1/orgs/{org}/projects/{project}/envs/{env}/customer_subscriptions/{customer_subscription}:changePlan": {
       "post": {
         "description": "Move a web subscription onto another recurring catalog plan.\n\nStripe changes the subscription's one item and bills the difference as\n`proration_behavior` says; Money reads the subscription back and replaces\nits entitlements from it. Needs an `Idempotency-Key` unless `validate_only`.\nA store subscription is refused (`store_managed`): the store owns it.",
@@ -86023,6 +86275,14 @@
             "application/json": {
               "schema": {
                 "properties": {
+                  "effective": {
+                    "$ref": "#/components/schemas/sylphx.money.v1.PlanChangeEffective",
+                    "description": "Apply now (default) or at the end of the current billing period."
+                  },
+                  "payment_behavior": {
+                    "$ref": "#/components/schemas/sylphx.money.v1.SubscriptionPaymentBehavior",
+                    "description": "Payment behavior for an immediate change."
+                  },
                   "price": {
                     "description": "The key of the product's recurring price (for example monthly or yearly).\nOptional when the product has one recurring price.",
                     "type": "string"
@@ -86102,6 +86362,129 @@
         ],
         "x-sylphx-method": "money.customer_subscriptions.change_plan",
         "x-sylphx-permission": "billing:write",
+        "x-sylphx-stage": "preview"
+      }
+    },
+    "/v1/orgs/{org}/projects/{project}/envs/{env}/customer_subscriptions/{customer_subscription}:previewPlanChange": {
+      "post": {
+        "description": "Quote a plan change without modifying the subscription.",
+        "operationId": "money_customer_subscriptions_preview_plan_change",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "env",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "customer_subscription",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/SylphxVersion"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "effective": {
+                    "$ref": "#/components/schemas/sylphx.money.v1.PlanChangeEffective",
+                    "description": "Apply now (default) or at the end of the current billing period."
+                  },
+                  "price": {
+                    "description": "The target recurring price key; optional if there is only one.",
+                    "type": "string"
+                  },
+                  "product": {
+                    "description": "The target catalog product key.",
+                    "type": "string"
+                  },
+                  "proration_behavior": {
+                    "$ref": "#/components/schemas/sylphx.money.v1.ProrationBehavior",
+                    "description": "How the immediate change is billed."
+                  }
+                },
+                "required": [
+                  "product"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/sylphx.money.v1.PreviewCustomerSubscriptionPlanChangeResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "summary": "Quote a plan change without modifying the subscription.",
+        "tags": [
+          "money"
+        ],
+        "x-sylphx-effect": "read",
+        "x-sylphx-errors": [
+          "UNAUTHENTICATED",
+          "PERMISSION_DENIED",
+          "RESOURCE_NOT_FOUND",
+          "INVALID_FIELD",
+          "INVALID_STATE",
+          "UNAVAILABLE"
+        ],
+        "x-sylphx-method": "money.customer_subscriptions.preview_plan_change",
+        "x-sylphx-permission": "billing:read",
         "x-sylphx-stage": "preview"
       }
     },

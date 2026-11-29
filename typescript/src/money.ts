@@ -210,6 +210,12 @@ export interface CancelCustomerSubscriptionRequest {
 	refundLastPayment?: boolean
 }
 
+/** The request of CancelScheduledCustomerSubscriptionPlanChange. */
+export interface CancelScheduledCustomerSubscriptionPlanChangeRequest {
+	/** The subscription whose scheduled change to cancel. */
+	name: string
+}
+
 /** Request to settle the hold against a terminal receipt. */
 export interface CapturePlatformUsageHoldRequest {
 	/** Organization whose balance backs the hold. */
@@ -391,6 +397,10 @@ export interface ChangeCustomerSubscriptionPlanRequest {
 	 * changing anything.
 	 */
 	validateOnly?: boolean
+	/** Apply now (default) or at the end of the current billing period. */
+	effective?: PlanChangeEffective
+	/** Payment behavior for an immediate change. */
+	paymentBehavior?: SubscriptionPaymentBehavior
 }
 
 /** The request of CheckEntitlement. */
@@ -1017,6 +1027,8 @@ export interface CustomerSubscription {
 	 * checks eligibility again when creating the hosted confirmation session.
 	 */
 	readonly availablePortalSwitchPrice?: string
+	/** A plan switch scheduled for the end of the current billing period. */
+	readonly scheduledPlanChange?: ScheduledPlanChange
 }
 
 /** The request of DeleteRevenueSource. */
@@ -2160,6 +2172,38 @@ export interface PortalSession {
 	readonly url?: string
 }
 
+/** The request of PreviewCustomerSubscriptionPlanChange. */
+export interface PreviewCustomerSubscriptionPlanChangeRequest {
+	/** The subscription to quote. */
+	name: string
+	/** The target catalog product key. */
+	product: string
+	/** The target recurring price key; optional if there is only one. */
+	price?: string
+	/** How the immediate change is billed. */
+	prorationBehavior?: ProrationBehavior
+	/** Apply now (default) or at the end of the current billing period. */
+	effective?: PlanChangeEffective
+}
+
+/** The amounts and dates quoted for the change, before any write. */
+export interface PreviewCustomerSubscriptionPlanChangeResponse {
+	/** Upper-case ISO 4217 currency code. */
+	currencyCode?: string
+	/** Credit from proration lines, as a nonnegative minor-unit amount. */
+	creditMinor?: string
+	/** Charge from proration lines, or the next renewal charge for a scheduled change. */
+	chargeMinor?: string
+	/** Amount payable now, in minor units. */
+	amountDueNowMinor?: string
+	/** The quoted renewal time. */
+	nextRenewalTime?: string
+	/** When the plan change takes effect. */
+	effective?: PlanChangeEffective
+	/** The quoted effective time. */
+	effectiveTime?: string
+}
+
 /** A Price is one way to pay for a product, named by its lookup key. */
 export interface Price {
 	/**
@@ -2779,6 +2823,18 @@ export interface RunRevenueSourceResponse {
 	facts?: string
 	/** The source after the run. */
 	revenueSource?: RevenueSource
+}
+
+/** A subscription's next scheduled plan switch. */
+export interface ScheduledPlanChange {
+	/** Target catalog product key. */
+	readonly product?: string
+	/** Target catalog price key. */
+	readonly price?: string
+	/** When the new plan takes effect. */
+	readonly effectiveTime?: string
+	/** Processor schedule identifier. */
+	readonly processorScheduleId?: string
 }
 
 /** The request of SettleUsageReservation. */
@@ -3661,11 +3717,17 @@ export type FeatureKind = 'boolean' | 'limit' | (string & {})
 /** LicenceTermUnit is the unit of a licence term. */
 export type LicenceTermUnit = 'calendar_years' | 'calendar_months' | 'days' | (string & {})
 
+/** When a plan change takes effect. */
+export type PlanChangeEffective = 'immediate' | 'period_end' | (string & {})
+
 /**
  * ProrationBehavior is how a subscription change is billed for the rest of
  * the current period.
  */
 export type ProrationBehavior = 'create_prorations' | 'none' | 'always_invoice' | (string & {})
+
+/** What to do if the invoice for an immediate change cannot be paid. */
+export type SubscriptionPaymentBehavior = 'pending_if_incomplete' | 'error_if_incomplete' | 'allow_incomplete' | (string & {})
 
 runtime.registerSchemas({
 	'sylphx.money.v1.AdvanceTestClockRequest': [
@@ -3732,6 +3794,7 @@ runtime.registerSchemas({
 		['atPeriodEnd', 'at_period_end'],
 		['refundLastPayment', 'refund_last_payment'],
 	],
+	'sylphx.money.v1.CancelScheduledCustomerSubscriptionPlanChangeRequest': [],
 	'sylphx.money.v1.CapturePlatformUsageHoldRequest': [
 		['payerOrg', 'payer_org'],
 		['executionKey', 'execution_key'],
@@ -3792,6 +3855,7 @@ runtime.registerSchemas({
 	'sylphx.money.v1.ChangeCustomerSubscriptionPlanRequest': [
 		['prorationBehavior', 'proration_behavior'],
 		['validateOnly', 'validate_only'],
+		['paymentBehavior', 'payment_behavior'],
 	],
 	'sylphx.money.v1.CheckEntitlementRequest': [
 		['subject', 'subject', 'sylphx.money.v1.Subject'],
@@ -3969,6 +4033,7 @@ runtime.registerSchemas({
 		['latestPaymentId', 'latest_payment_id'],
 		['lastPaidTime', 'last_paid_time'],
 		['availablePortalSwitchPrice', 'available_portal_switch_price'],
+		['scheduledPlanChange', 'scheduled_plan_change', 'sylphx.money.v1.ScheduledPlanChange'],
 	],
 	'sylphx.money.v1.DeleteRevenueSourceRequest': [
 		['validateOnly', 'validate_only'],
@@ -4297,6 +4362,17 @@ runtime.registerSchemas({
 		['customerSubscription', 'customer_subscription'],
 		['switchPrice', 'switch_price'],
 	],
+	'sylphx.money.v1.PreviewCustomerSubscriptionPlanChangeRequest': [
+		['prorationBehavior', 'proration_behavior'],
+	],
+	'sylphx.money.v1.PreviewCustomerSubscriptionPlanChangeResponse': [
+		['currencyCode', 'currency_code'],
+		['creditMinor', 'credit_minor'],
+		['chargeMinor', 'charge_minor'],
+		['amountDueNowMinor', 'amount_due_now_minor'],
+		['nextRenewalTime', 'next_renewal_time'],
+		['effectiveTime', 'effective_time'],
+	],
 	'sylphx.money.v1.Price': [
 		['recurringInterval', 'recurring_interval'],
 		['recurringIntervalCount', 'recurring_interval_count'],
@@ -4447,6 +4523,10 @@ runtime.registerSchemas({
 	],
 	'sylphx.money.v1.RunRevenueSourceResponse': [
 		['revenueSource', 'revenue_source', 'sylphx.money.v1.RevenueSource'],
+	],
+	'sylphx.money.v1.ScheduledPlanChange': [
+		['effectiveTime', 'effective_time'],
+		['processorScheduleId', 'processor_schedule_id'],
 	],
 	'sylphx.money.v1.SettleUsageReservationRequest': [
 		['quantityUsed', 'quantity_used'],
@@ -5820,6 +5900,42 @@ export class CustomerSubscriptionsCollection {
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/customer_subscriptions/*', 'name')}:changePlan`,
 			body: runtime.omit(request, ['name']),
 			bodyType: 'sylphx.money.v1.ChangeCustomerSubscriptionPlanRequest',
+			responseType: 'sylphx.money.v1.CustomerSubscription',
+			mutation: true,
+		})
+	}
+
+	/**
+	 * Quote a plan change without modifying the subscription.
+	 *
+	 * `POST /v1/{name=orgs/*\/projects/*\/envs/*\/customer_subscriptions/*}:previewPlanChange` · permission `billing:read` · effect `read`
+	 *
+	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `UNAVAILABLE`.
+	 */
+	async previewPlanChange(request: PreviewCustomerSubscriptionPlanChangeRequest): Promise<PreviewCustomerSubscriptionPlanChangeResponse> {
+		return this.client.call<PreviewCustomerSubscriptionPlanChangeResponse>({
+			method: 'POST',
+			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/customer_subscriptions/*', 'name')}:previewPlanChange`,
+			body: runtime.omit(request, ['name']),
+			bodyType: 'sylphx.money.v1.PreviewCustomerSubscriptionPlanChangeRequest',
+			responseType: 'sylphx.money.v1.PreviewCustomerSubscriptionPlanChangeResponse',
+			mutation: true,
+		})
+	}
+
+	/**
+	 * Undo a scheduled plan change without changing the current plan. Requires an Idempotency-Key.
+	 *
+	 * `POST /v1/{name=orgs/*\/projects/*\/envs/*\/customer_subscriptions/*}:cancelScheduledPlanChange` · permission `billing:write` · effect `write`
+	 *
+	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `UNAVAILABLE`.
+	 */
+	async cancelScheduledPlanChange(request: CancelScheduledCustomerSubscriptionPlanChangeRequest): Promise<CustomerSubscription> {
+		return this.client.call<CustomerSubscription>({
+			method: 'POST',
+			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/customer_subscriptions/*', 'name')}:cancelScheduledPlanChange`,
+			body: runtime.omit(request, ['name']),
+			bodyType: 'sylphx.money.v1.CancelScheduledCustomerSubscriptionPlanChangeRequest',
 			responseType: 'sylphx.money.v1.CustomerSubscription',
 			mutation: true,
 		})

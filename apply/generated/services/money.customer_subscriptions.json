@@ -47,6 +47,20 @@
           },
           "id": "money.customer_subscriptions.change_plan",
           "kind": "custom"
+        },
+        {
+          "http": {
+            "query_params": []
+          },
+          "id": "money.customer_subscriptions.preview_plan_change",
+          "kind": "custom"
+        },
+        {
+          "http": {
+            "query_params": []
+          },
+          "id": "money.customer_subscriptions.cancel_scheduled_plan_change",
+          "kind": "custom"
         }
       ],
       "resource_type": "money.sylphx.com/CustomerSubscription"

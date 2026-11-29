@@ -4021,6 +4021,25 @@
       ]
     },
     {
+      "doc": "When a plan change takes effect.",
+      "name": "sylphx.money.v1.PlanChangeEffective",
+      "package": "sylphx.money.v1",
+      "values": [
+        {
+          "doc": "Change the subscription now.",
+          "number": 1,
+          "proto_name": "PLAN_CHANGE_EFFECTIVE_IMMEDIATE",
+          "wire": "immediate"
+        },
+        {
+          "doc": "Change at the end of the current period.",
+          "number": 2,
+          "proto_name": "PLAN_CHANGE_EFFECTIVE_PERIOD_END",
+          "wire": "period_end"
+        }
+      ]
+    },
+    {
       "doc": "ProrationBehavior is how a subscription change is billed for the rest of\nthe current period.",
       "name": "sylphx.money.v1.ProrationBehavior",
       "package": "sylphx.money.v1",
@@ -4042,6 +4061,31 @@
           "number": 3,
           "proto_name": "PRORATION_BEHAVIOR_ALWAYS_INVOICE",
           "wire": "always_invoice"
+        }
+      ]
+    },
+    {
+      "doc": "What to do if the invoice for an immediate change cannot be paid.",
+      "name": "sylphx.money.v1.SubscriptionPaymentBehavior",
+      "package": "sylphx.money.v1",
+      "values": [
+        {
+          "doc": "Apply the change only after the new invoice is paid.",
+          "number": 1,
+          "proto_name": "SUBSCRIPTION_PAYMENT_BEHAVIOR_PENDING_IF_INCOMPLETE",
+          "wire": "pending_if_incomplete"
+        },
+        {
+          "doc": "Reject the change when payment cannot complete immediately.",
+          "number": 2,
+          "proto_name": "SUBSCRIPTION_PAYMENT_BEHAVIOR_ERROR_IF_INCOMPLETE",
+          "wire": "error_if_incomplete"
+        },
+        {
+          "doc": "Apply the change even if the new invoice is not paid yet.",
+          "number": 3,
+          "proto_name": "SUBSCRIPTION_PAYMENT_BEHAVIOR_ALLOW_INCOMPLETE",
+          "wire": "allow_incomplete"
         }
       ]
     },
@@ -92137,6 +92181,32 @@
       "package": "sylphx.money.v1"
     },
     {
+      "doc": "The request of CancelScheduledCustomerSubscriptionPlanChange.",
+      "fields": [
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "The subscription whose scheduled change to cancel.",
+          "filterable": false,
+          "name": "name",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": "money.sylphx.com/CustomerSubscription",
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        }
+      ],
+      "name": "sylphx.money.v1.CancelScheduledCustomerSubscriptionPlanChangeRequest",
+      "package": "sylphx.money.v1"
+    },
+    {
       "doc": "Request to settle the hold against a terminal receipt.",
       "fields": [
         {
@@ -93187,6 +93257,44 @@
           "type": {
             "kind": "scalar",
             "scalar": "bool"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Apply now (default) or at the end of the current billing period.",
+          "filterable": false,
+          "name": "effective",
+          "number": 6,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "enum",
+            "name": "sylphx.money.v1.PlanChangeEffective"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Payment behavior for an immediate change.",
+          "filterable": false,
+          "name": "payment_behavior",
+          "number": 7,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "enum",
+            "name": "sylphx.money.v1.SubscriptionPaymentBehavior"
           }
         }
       ],
@@ -96641,6 +96749,25 @@
           "type": {
             "kind": "scalar",
             "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "A plan switch scheduled for the end of the current billing period.",
+          "filterable": false,
+          "name": "scheduled_plan_change",
+          "number": 26,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "message",
+            "name": "sylphx.money.v1.ScheduledPlanChange"
           }
         }
       ],
@@ -102969,6 +103096,234 @@
       "package": "sylphx.money.v1"
     },
     {
+      "doc": "The request of PreviewCustomerSubscriptionPlanChange.",
+      "fields": [
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "The subscription to quote.",
+          "filterable": false,
+          "name": "name",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": "money.sylphx.com/CustomerSubscription",
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "The target catalog product key.",
+          "filterable": false,
+          "name": "product",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "The target recurring price key; optional if there is only one.",
+          "filterable": false,
+          "name": "price",
+          "number": 3,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "How the immediate change is billed.",
+          "filterable": false,
+          "name": "proration_behavior",
+          "number": 4,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "enum",
+            "name": "sylphx.money.v1.ProrationBehavior"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Apply now (default) or at the end of the current billing period.",
+          "filterable": false,
+          "name": "effective",
+          "number": 5,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "enum",
+            "name": "sylphx.money.v1.PlanChangeEffective"
+          }
+        }
+      ],
+      "name": "sylphx.money.v1.PreviewCustomerSubscriptionPlanChangeRequest",
+      "package": "sylphx.money.v1"
+    },
+    {
+      "doc": "The amounts and dates quoted for the change, before any write.",
+      "fields": [
+        {
+          "behaviors": [],
+          "cli_flag": "",
+          "doc": "Upper-case ISO 4217 currency code.",
+          "filterable": false,
+          "name": "currency_code",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [],
+          "cli_flag": "",
+          "doc": "Credit from proration lines, as a nonnegative minor-unit amount.",
+          "filterable": false,
+          "name": "credit_minor",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "int64"
+          }
+        },
+        {
+          "behaviors": [],
+          "cli_flag": "",
+          "doc": "Charge from proration lines, or the next renewal charge for a scheduled change.",
+          "filterable": false,
+          "name": "charge_minor",
+          "number": 3,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "int64"
+          }
+        },
+        {
+          "behaviors": [],
+          "cli_flag": "",
+          "doc": "Amount payable now, in minor units.",
+          "filterable": false,
+          "name": "amount_due_now_minor",
+          "number": 4,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "int64"
+          }
+        },
+        {
+          "behaviors": [],
+          "cli_flag": "",
+          "doc": "The quoted renewal time.",
+          "filterable": false,
+          "name": "next_renewal_time",
+          "number": 5,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "well_known",
+            "wkt": "timestamp"
+          }
+        },
+        {
+          "behaviors": [],
+          "cli_flag": "",
+          "doc": "When the plan change takes effect.",
+          "filterable": false,
+          "name": "effective",
+          "number": 6,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "enum",
+            "name": "sylphx.money.v1.PlanChangeEffective"
+          }
+        },
+        {
+          "behaviors": [],
+          "cli_flag": "",
+          "doc": "The quoted effective time.",
+          "filterable": false,
+          "name": "effective_time",
+          "number": 7,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "well_known",
+            "wkt": "timestamp"
+          }
+        }
+      ],
+      "name": "sylphx.money.v1.PreviewCustomerSubscriptionPlanChangeResponse",
+      "package": "sylphx.money.v1"
+    },
+    {
       "doc": "A Price is one way to pay for a product, named by its lookup key.",
       "fields": [
         {
@@ -106566,6 +106921,89 @@
         }
       ],
       "name": "sylphx.money.v1.RunRevenueSourceResponse",
+      "package": "sylphx.money.v1"
+    },
+    {
+      "doc": "A subscription's next scheduled plan switch.",
+      "fields": [
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Target catalog product key.",
+          "filterable": false,
+          "name": "product",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Target catalog price key.",
+          "filterable": false,
+          "name": "price",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "When the new plan takes effect.",
+          "filterable": false,
+          "name": "effective_time",
+          "number": 3,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "well_known",
+            "wkt": "timestamp"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Processor schedule identifier.",
+          "filterable": false,
+          "name": "processor_schedule_id",
+          "number": 4,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        }
+      ],
+      "name": "sylphx.money.v1.ScheduledPlanChange",
       "package": "sylphx.money.v1"
     },
     {
@@ -188986,6 +189424,92 @@
               "supports_validate_only": false,
               "validate_only_unsupported": false,
               "verb": "change_plan"
+            },
+            {
+              "cancellable": false,
+              "cli_verb": "",
+              "doc": "Quote a plan change without modifying the subscription.",
+              "effect": "read",
+              "errors": [
+                "UNAUTHENTICATED",
+                "PERMISSION_DENIED",
+                "RESOURCE_NOT_FOUND",
+                "INVALID_FIELD",
+                "INVALID_STATE",
+                "UNAVAILABLE"
+              ],
+              "http": {
+                "body": "*",
+                "method": "POST",
+                "path_params": [
+                  {
+                    "field": "name",
+                    "named_pattern": "orgs/{org}/projects/{project}/envs/{env}/customer_subscriptions/{customer_subscription}",
+                    "pattern": "orgs/*/projects/*/envs/*/customer_subscriptions/*"
+                  }
+                ],
+                "query_params": [],
+                "template": "/v1/{name=orgs/*/projects/*/envs/*/customer_subscriptions/*}:previewPlanChange"
+              },
+              "id": "money.customer_subscriptions.preview_plan_change",
+              "kind": "custom",
+              "lro": null,
+              "mcp": "default",
+              "page": null,
+              "permission": "billing:read",
+              "proto": "sylphx.money.v1.MoneyService.PreviewCustomerSubscriptionPlanChange",
+              "publishable_ok": false,
+              "rate_class": "default",
+              "request": "sylphx.money.v1.PreviewCustomerSubscriptionPlanChangeRequest",
+              "resource_field": null,
+              "response": "sylphx.money.v1.PreviewCustomerSubscriptionPlanChangeResponse",
+              "supports_validate_only": false,
+              "validate_only_unsupported": false,
+              "verb": "preview_plan_change"
+            },
+            {
+              "cancellable": false,
+              "cli_verb": "",
+              "doc": "Undo a scheduled plan change without changing the current plan. Requires an Idempotency-Key.",
+              "effect": "write",
+              "errors": [
+                "UNAUTHENTICATED",
+                "PERMISSION_DENIED",
+                "RESOURCE_NOT_FOUND",
+                "INVALID_FIELD",
+                "INVALID_STATE",
+                "IDEMPOTENCY_KEY_REUSED",
+                "IDEMPOTENCY_IN_PROGRESS",
+                "UNAVAILABLE"
+              ],
+              "http": {
+                "body": "*",
+                "method": "POST",
+                "path_params": [
+                  {
+                    "field": "name",
+                    "named_pattern": "orgs/{org}/projects/{project}/envs/{env}/customer_subscriptions/{customer_subscription}",
+                    "pattern": "orgs/*/projects/*/envs/*/customer_subscriptions/*"
+                  }
+                ],
+                "query_params": [],
+                "template": "/v1/{name=orgs/*/projects/*/envs/*/customer_subscriptions/*}:cancelScheduledPlanChange"
+              },
+              "id": "money.customer_subscriptions.cancel_scheduled_plan_change",
+              "kind": "custom",
+              "lro": null,
+              "mcp": "default",
+              "page": null,
+              "permission": "billing:write",
+              "proto": "sylphx.money.v1.MoneyService.CancelScheduledCustomerSubscriptionPlanChange",
+              "publishable_ok": false,
+              "rate_class": "default",
+              "request": "sylphx.money.v1.CancelScheduledCustomerSubscriptionPlanChangeRequest",
+              "resource_field": null,
+              "response": "sylphx.money.v1.CustomerSubscription",
+              "supports_validate_only": false,
+              "validate_only_unsupported": false,
+              "verb": "cancel_scheduled_plan_change"
             }
           ],
           "name": "customer_subscriptions",

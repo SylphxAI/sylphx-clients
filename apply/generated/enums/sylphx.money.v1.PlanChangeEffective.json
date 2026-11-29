@@ -1,0 +1,16 @@
+{
+  "name": "sylphx.money.v1.PlanChangeEffective",
+  "package": "sylphx.money.v1",
+  "values": [
+    {
+      "number": 1,
+      "proto_name": "PLAN_CHANGE_EFFECTIVE_IMMEDIATE",
+      "wire": "immediate"
+    },
+    {
+      "number": 2,
+      "proto_name": "PLAN_CHANGE_EFFECTIVE_PERIOD_END",
+      "wire": "period_end"
+    }
+  ]
+}
