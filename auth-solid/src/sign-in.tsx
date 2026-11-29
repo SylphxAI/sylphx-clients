@@ -127,6 +127,7 @@ export function SylphxSignIn(props: SylphxSignInProps) {
 		continueWithEmail,
 		social,
 		sendCode,
+		canRecover,
 		sendRecovery,
 		verifyCode,
 		passkey,
@@ -435,7 +436,7 @@ export function SylphxSignIn(props: SylphxSignInProps) {
 											: text().signIn}
 							</button>
 						</form>
-						<Show when={step() === 'password' && config()?.recovery}>
+						<Show when={step() === 'password' && canRecover()}>
 							<button
 								type="button"
 								class={className('link')}

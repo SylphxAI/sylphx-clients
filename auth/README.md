@@ -161,11 +161,13 @@ session. The normal `session.issue` callback is never invoked in this case.
   session store can provide an async resolver for an Identity credential after
   authenticating the app session. Identity checks the tenant, verified email,
   recent session and WebAuthn proof. Use `SylphxPasskeyEnroll` in a signed-in view.
-- `recoverPassword({ email, returnTo }, request)` enables the recovery-start
-  action. Handle the send without disclosing account existence, enforce rate
-  limits, and validate the mailed proof in your reset page. Identity's recovery
-  operations require their own authorization; this hook does not proxy them
-  using a publishable key or issue a session.
+- With a publishable key and password sign-in enabled, `recovery_start` on
+  POST `/auth/email` requests a reset email. This does not require password
+  registration. The service chooses the hosted reset link, and the hosted
+  portal completes the reset. The handler does not issue a session.
+  `recoverPassword({ email, returnTo }, request)` overrides native recovery.
+  If you provide it, send the message without disclosing account existence,
+  enforce rate limits, and validate the mailed proof on your reset page.
 - `directOAuth: true` enables GET `/auth/:provider?returnTo=/account` from a
   same-origin top-level browser navigation. External requests, background
   fetches and requests without browser navigation headers cannot start it.

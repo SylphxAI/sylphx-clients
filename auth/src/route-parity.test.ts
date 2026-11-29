@@ -71,6 +71,7 @@ test('publishable-key-only discovery and passkey assertion use Identity bearer a
 	expect(discovery.status).toBe(200)
 	expect(await discovery.json()).toEqual({
 		password: true,
+		recovery: true,
 		signup: true,
 		otp: true,
 		passkey: true,
@@ -327,9 +328,91 @@ test('passkey enrollment requires a live, verified, correctly scoped session and
 	).toEqual({ enrolled: true })
 })
 
-test('recovery is opt-in, shares the password policy, and returns a generic accepted step', async () => {
+test('native recovery uses the publishable key and lets the service choose the reset link', async () => {
+	const fetch = mock<AuthFetch>(async (url, init) => {
+		const headers = new Headers(init.headers)
+		expect(headers.get('authorization')).toBe(['Bearer', publishableKey].join(' '))
+		if (url.pathname === '/v1/client/config') {
+			expect(init.method).toBe('GET')
+			return Response.json({ ...config, methods: { ...config.methods, sign_up: false } })
+		}
+		expect(url.href).toBe(`${api}/v1/client/recovery/start`)
+		expect(init.method).toBe('POST')
+		expect(headers.get('content-type')).toBe('application/json')
+		expect(JSON.parse(String(init.body))).toEqual({ email: 'member@example.test' })
+		return Response.json({ accepted: true, ignored: 'upstream-only' }, { status: 202 })
+	})
+	const auth = createSylphxAuthHandler({ origin, authApiOrigin: api, publishableKey, fetch })
+	expect(await (await auth(configRequest())).json()).toMatchObject({
+		password: true,
+		recovery: true,
+		signup: false,
+	})
+	const res = await auth(
+		post({
+			action: 'recovery_start',
+			email: ' member@example.test ',
+			next,
+			redirect_url: 'https://untrusted.example.test',
+		}),
+	)
+	expect(res.status).toBe(202)
+	expect(res.headers.getSetCookie()).toEqual([])
+	expect(await res.json()).toEqual({ step: 'recovery_sent' })
+	expect(fetch.mock.calls.map(([url]) => url.pathname)).toEqual([
+		'/v1/client/config',
+		'/v1/client/config',
+		'/v1/client/recovery/start',
+	])
+})
+
+test('recovery fails closed when password is disabled upstream or the handler lacks a key', async () => {
+	const fetch = mock<AuthFetch>(async (url) => {
+		expect(url.pathname).toBe('/v1/client/config')
+		return Response.json({ ...config, methods: { ...config.methods, password: false } })
+	})
+	const action = { action: 'recovery_start', email: 'member@example.test' }
+	const auth = create(fetch, { publishableKey })
+	expect(await (await auth(configRequest())).json()).toMatchObject({
+		password: false,
+		recovery: false,
+	})
+	for (const handle of [auth, create(fetch)]) {
+		const res = await handle(post(action))
+		expect(res.status).toBe(403)
+		expect(await res.json()).toEqual({ error: 'method_unavailable' })
+	}
+	expect(fetch).toHaveBeenCalledTimes(2)
+})
+
+test.each([
+	['delta seconds', '73'],
+	['HTTP date', 'Wed, 21 Oct 2037 07:28:00 GMT'],
+	['absent', null],
+] as const)('recovery preserves upstream Retry-After (%s)', async (_format, retryAfter) => {
+	const fetch = mock<AuthFetch>(async (url) => {
+		if (url.pathname === '/v1/client/config') return Response.json(config)
+		expect(url.pathname).toBe('/v1/client/recovery/start')
+		return new Response('upstream-only', {
+			status: 429,
+			headers: retryAfter === null ? {} : { 'Retry-After': retryAfter },
+		})
+	})
+	const auth = create(fetch, { publishableKey })
+	const res = await auth(post({ action: 'recovery_start', email: 'member@example.test' }))
+	expect(res.status).toBe(429)
+	expect(res.headers.get('retry-after')).toBe(retryAfter)
+	expect(await res.json()).toEqual({ error: 'try_later' })
+	expect(fetch).toHaveBeenCalledTimes(2)
+})
+
+test('the recovery callback overrides native recovery and shares the password policy', async () => {
 	const recoverPassword = mock(async () => {})
-	const auth = create(async () => Response.json(config), { recoverPassword })
+	const fetch = mock<AuthFetch>(async (url) => {
+		expect(url.pathname).toBe('/v1/client/config')
+		return Response.json(config)
+	})
+	const auth = create(fetch, { publishableKey, recoverPassword })
 	const action = { action: 'recovery_start', email: ' member@example.test ', next: '//bad.example' }
 	expect((await (await auth(configRequest())).json()).recovery).toBe(true)
 	expect((await auth(post({ ...action, email: 'missing-at' }))).status).toBe(400)
@@ -343,6 +426,7 @@ test('recovery is opt-in, shares the password policy, and returns a generic acce
 	const res = await auth(post(action))
 	expect(res.status).toBe(202)
 	expect(await res.json()).toEqual({ step: 'recovery_sent' })
+	expect(fetch).toHaveBeenCalledTimes(3)
 	expect(recoverPassword).toHaveBeenCalledTimes(1)
 	expect(recoverPassword).toHaveBeenCalledWith(
 		{ email: 'member@example.test', returnTo: '/' },

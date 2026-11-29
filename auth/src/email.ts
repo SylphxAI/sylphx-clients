@@ -1,6 +1,7 @@
 import type { AuthMethod } from './client.js'
 import {
 	type Data,
+	discard,
 	field,
 	type Identity,
 	json,
@@ -14,12 +15,27 @@ import {
 const CODE = /^[0-9]{6}$/
 
 export function refused(res: Response, error: string) {
-	return res.status === 429
-		? problem('try_later', 429)
-		: res.status >= 500
-			? problem('unavailable', 503)
-			: problem(error, 400)
+	if (res.status === 429) {
+		const response = problem('try_later', 429)
+		const retryAfter = res.headers.get('retry-after')
+		if (retryAfter !== null) response.headers.set('Retry-After', retryAfter)
+		return response
+	}
+	return res.status >= 500 ? problem('unavailable', 503) : problem(error, 400)
 }
+
+export async function startRecovery(identity: Identity, bearer: string, email: string) {
+	const res = await identity('/v1/client/recovery/start', { bearer, body: { email } })
+	if (res.status === 202) {
+		return (await json(res)).accepted === true
+			? reply({ step: 'recovery_sent' }, 202)
+			: problem('unavailable', 502)
+	}
+	discard(res)
+	if (res.status === 403) return problem('method_unavailable', 403)
+	return refused(res, 'invalid_input')
+}
+
 export async function emailEntry(
 	identity: Identity,
 	input: Data,
