@@ -2642,6 +2642,32 @@
         ],
         "type": "object"
       },
+      "sylphx.agents.v1.DownloadAgentSessionWorkspaceDiffRequest": {
+        "description": "Reads the optional attachment committed by handback.",
+        "properties": {
+          "name": {
+            "description": "Canonical source Session resource name.",
+            "type": "string",
+            "x-sylphx-resource-reference": "agents.sylphx.com/AgentSession"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "sylphx.agents.v1.DownloadAgentSessionWorkspaceDiffResponse": {
+        "description": "Verified attachment bytes. No bucket credentials are returned.",
+        "properties": {
+          "patch": {
+            "contentEncoding": "base64",
+            "description": "Exact UTF-8 Git patch bytes, base64 on HTTP, at most 64 KiB.",
+            "type": "string",
+            "x-sylphx-sensitive": true
+          }
+        },
+        "type": "object"
+      },
       "sylphx.agents.v1.EnvironmentSpec": {
         "description": "EnvironmentSpec describes a session's Sandboxes environment. The pinned\nAgentVersion may provide a default. RunAgent overlays selected fields using\nRunAgentRequest.environment_mask; an explicit environment on\nCreateAgentSession replaces the default instead.",
         "properties": {
@@ -3014,6 +3040,41 @@
           "failed"
         ],
         "type": "string"
+      },
+      "sylphx.agents.v1.HandbackAgentSessionRequest": {
+        "description": "The source and selected destination of a one-way writer handback.",
+        "properties": {
+          "destination_id": {
+            "description": "Stable opaque destination identity (1–128 bytes). Persist it before calling\nand reuse it after a lost response. A different ID cannot take over.\nTo return to Cloud, adopt into a new Session; this source stays fenced.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Canonical source Session resource name.",
+            "type": "string",
+            "x-sylphx-resource-reference": "agents.sylphx.com/AgentSession"
+          }
+        },
+        "required": [
+          "name",
+          "destination_id"
+        ],
+        "type": "object"
+      },
+      "sylphx.agents.v1.HandbackAgentSessionResponse": {
+        "description": "The committed handback receipt, with the same wire fields as read-only export.",
+        "properties": {
+          "snapshot": {
+            "contentEncoding": "base64",
+            "description": "UTF-8 public continuity snapshot (base64 on HTTP).",
+            "type": "string",
+            "x-sylphx-sensitive": true
+          },
+          "snapshot_sha256": {
+            "description": "Lowercase SHA-256 hex of the exact decoded snapshot bytes.",
+            "type": "string"
+          }
+        },
+        "type": "object"
       },
       "sylphx.agents.v1.HttpTool": {
         "description": "An HttpTool is an HTTP API the gateway calls on the agent's behalf.",
@@ -5397,6 +5458,38 @@
         "required": [
           "owner_pool"
         ],
+        "type": "object"
+      },
+      "sylphx.agents.v1.UploadAgentSessionWorkspaceDiffRequest": {
+        "description": "Stages exact UTF-8 Git patch bytes for a subsequent transfer into this Session.",
+        "properties": {
+          "name": {
+            "description": "Canonical destination Session resource name.",
+            "type": "string",
+            "x-sylphx-resource-reference": "agents.sylphx.com/AgentSession"
+          },
+          "patch": {
+            "contentEncoding": "base64",
+            "description": "Exact nonempty patch bytes, base64 on HTTP, at most 64 KiB.",
+            "type": "string",
+            "x-sylphx-sensitive": true
+          },
+          "workspace_diff": {
+            "additionalProperties": true,
+            "description": "git_unified_diff_v1 descriptor. bucket_file_key must be transfer/<sha256>.patch.",
+            "type": "object"
+          }
+        },
+        "required": [
+          "name",
+          "workspace_diff",
+          "patch"
+        ],
+        "type": "object"
+      },
+      "sylphx.agents.v1.UploadAgentSessionWorkspaceDiffResponse": {
+        "description": "Acknowledges a stored and digest-verified patch; returns no credentials.",
+        "properties": {},
         "type": "object"
       },
       "sylphx.agents.v1.WriteAgentSessionTransferPartRequest": {
@@ -69386,6 +69479,91 @@
         "x-sylphx-stage": "preview"
       }
     },
+    "/v1/orgs/{org}/projects/{project}/envs/{env}/agent_sessions/{agent_session}:downloadWorkspaceDiff": {
+      "get": {
+        "description": "Downloads the exact patch referenced by the committed handback.",
+        "operationId": "agents_agent_sessions_download_workspace_diff",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "env",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "agent_session",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/SylphxVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/sylphx.agents.v1.DownloadAgentSessionWorkspaceDiffResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "summary": "Downloads the exact patch referenced by the committed handback.",
+        "tags": [
+          "agents"
+        ],
+        "x-sylphx-effect": "read",
+        "x-sylphx-errors": [
+          "UNAUTHENTICATED",
+          "PERMISSION_DENIED",
+          "RESOURCE_NOT_FOUND",
+          "INVALID_FIELD",
+          "INVALID_STATE"
+        ],
+        "x-sylphx-method": "agents.agent_sessions.download_workspace_diff",
+        "x-sylphx-permission": "agents:sessions",
+        "x-sylphx-stage": "preview"
+      }
+    },
     "/v1/orgs/{org}/projects/{project}/envs/{env}/agent_sessions/{agent_session}:export": {
       "get": {
         "description": "Exports a redacted transcript at the current idle Session frontier. This\nis read-only; it neither exports private replay state nor fences the writer.",
@@ -69593,6 +69771,113 @@
           "SPEND_LIMIT_REACHED"
         ],
         "x-sylphx-method": "agents.agent_sessions.fork",
+        "x-sylphx-permission": "agents:sessions",
+        "x-sylphx-stage": "preview"
+      }
+    },
+    "/v1/orgs/{org}/projects/{project}/envs/{env}/agent_sessions/{agent_session}:handback": {
+      "post": {
+        "description": "Fences an idle Session before returning its public continuity snapshot.",
+        "operationId": "agents_agent_sessions_handback",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "env",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "agent_session",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/SylphxVersion"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "destination_id": {
+                    "description": "Stable opaque destination identity (1–128 bytes). Persist it before calling\nand reuse it after a lost response. A different ID cannot take over.\nTo return to Cloud, adopt into a new Session; this source stays fenced.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "destination_id"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/sylphx.agents.v1.HandbackAgentSessionResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "summary": "Fences an idle Session before returning its public continuity snapshot.",
+        "tags": [
+          "agents"
+        ],
+        "x-sylphx-effect": "write",
+        "x-sylphx-errors": [
+          "UNAUTHENTICATED",
+          "PERMISSION_DENIED",
+          "RESOURCE_NOT_FOUND",
+          "INVALID_FIELD",
+          "INVALID_STATE"
+        ],
+        "x-sylphx-method": "agents.agent_sessions.handback",
         "x-sylphx-permission": "agents:sessions",
         "x-sylphx-stage": "preview"
       }
@@ -70542,6 +70827,121 @@
           "INVALID_FIELD"
         ],
         "x-sylphx-method": "agents.agent_sessions.tool_catalog",
+        "x-sylphx-permission": "agents:sessions",
+        "x-sylphx-stage": "preview"
+      }
+    },
+    "/v1/orgs/{org}/projects/{project}/envs/{env}/agent_sessions/{agent_session}:uploadWorkspaceDiff": {
+      "post": {
+        "description": "Uploads a digest-verified patch to the pinned workspace bucket.",
+        "operationId": "agents_agent_sessions_upload_workspace_diff",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "env",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "agent_session",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/SylphxVersion"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "patch": {
+                    "contentEncoding": "base64",
+                    "description": "Exact nonempty patch bytes, base64 on HTTP, at most 64 KiB.",
+                    "type": "string",
+                    "x-sylphx-sensitive": true
+                  },
+                  "workspace_diff": {
+                    "additionalProperties": true,
+                    "description": "git_unified_diff_v1 descriptor. bucket_file_key must be transfer/<sha256>.patch.",
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "workspace_diff",
+                  "patch"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/sylphx.agents.v1.UploadAgentSessionWorkspaceDiffResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "summary": "Uploads a digest-verified patch to the pinned workspace bucket.",
+        "tags": [
+          "agents"
+        ],
+        "x-sylphx-effect": "write",
+        "x-sylphx-errors": [
+          "UNAUTHENTICATED",
+          "PERMISSION_DENIED",
+          "RESOURCE_NOT_FOUND",
+          "INVALID_FIELD",
+          "INVALID_STATE"
+        ],
+        "x-sylphx-method": "agents.agent_sessions.upload_workspace_diff",
         "x-sylphx-permission": "agents:sessions",
         "x-sylphx-stage": "preview"
       }

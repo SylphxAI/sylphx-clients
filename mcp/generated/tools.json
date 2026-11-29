@@ -4224,6 +4224,117 @@
     {
       "annotations": {
         "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Fences an idle Session before returning its public continuity snapshot."
+      },
+      "description": "Fences an idle Session before returning its public continuity snapshot.",
+      "effect": "write",
+      "http": "POST /v1/{name=orgs/*/projects/*/envs/*/agent_sessions/*}:handback",
+      "input_schema": {
+        "additionalProperties": false,
+        "description": "The source and selected destination of a one-way writer handback.",
+        "properties": {
+          "destination_id": {
+            "description": "Stable opaque destination identity (1–128 bytes). Persist it before calling\nand reuse it after a lost response. A different ID cannot take over.\nTo return to Cloud, adopt into a new Session; this source stays fenced.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Canonical source Session resource name.",
+            "type": "string",
+            "x-sylphx-resource-reference": "agents.sylphx.com/AgentSession"
+          }
+        },
+        "required": [
+          "name",
+          "destination_id"
+        ],
+        "type": "object"
+      },
+      "long_running": false,
+      "method_id": "agents.agent_sessions.handback",
+      "permission": "agents:sessions",
+      "tool": "agents_agent_sessions_handback"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Uploads a digest-verified patch to the pinned workspace bucket."
+      },
+      "description": "Uploads a digest-verified patch to the pinned workspace bucket.",
+      "effect": "write",
+      "http": "POST /v1/{name=orgs/*/projects/*/envs/*/agent_sessions/*}:uploadWorkspaceDiff",
+      "input_schema": {
+        "additionalProperties": false,
+        "description": "Stages exact UTF-8 Git patch bytes for a subsequent transfer into this Session.",
+        "properties": {
+          "name": {
+            "description": "Canonical destination Session resource name.",
+            "type": "string",
+            "x-sylphx-resource-reference": "agents.sylphx.com/AgentSession"
+          },
+          "patch": {
+            "contentEncoding": "base64",
+            "description": "Exact nonempty patch bytes, base64 on HTTP, at most 64 KiB.",
+            "type": "string",
+            "x-sylphx-sensitive": true
+          },
+          "workspace_diff": {
+            "additionalProperties": true,
+            "description": "git_unified_diff_v1 descriptor. bucket_file_key must be transfer/<sha256>.patch.",
+            "type": "object"
+          }
+        },
+        "required": [
+          "name",
+          "workspace_diff",
+          "patch"
+        ],
+        "type": "object"
+      },
+      "long_running": false,
+      "method_id": "agents.agent_sessions.upload_workspace_diff",
+      "permission": "agents:sessions",
+      "tool": "agents_agent_sessions_upload_workspace_diff"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Downloads the exact patch referenced by the committed handback."
+      },
+      "description": "Downloads the exact patch referenced by the committed handback.",
+      "effect": "read",
+      "http": "GET /v1/{name=orgs/*/projects/*/envs/*/agent_sessions/*}:downloadWorkspaceDiff",
+      "input_schema": {
+        "additionalProperties": false,
+        "description": "Reads the optional attachment committed by handback.",
+        "properties": {
+          "name": {
+            "description": "Canonical source Session resource name.",
+            "type": "string",
+            "x-sylphx-resource-reference": "agents.sylphx.com/AgentSession"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "long_running": false,
+      "method_id": "agents.agent_sessions.download_workspace_diff",
+      "permission": "agents:sessions",
+      "tool": "agents_agent_sessions_download_workspace_diff"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": false,
         "readOnlyHint": true,

@@ -1933,6 +1933,36 @@ pub struct DeleteOwnerPoolRequest {
     pub name: String,
 }
 
+/// Reads the optional attachment committed by handback.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct DownloadAgentSessionWorkspaceDiffRequest {
+    /// Canonical source Session resource name.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub name: String,
+}
+
+/// Verified attachment bytes. No bucket credentials are returned.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct DownloadAgentSessionWorkspaceDiffResponse {
+    /// Exact UTF-8 Git patch bytes, base64 on HTTP, at most 64 KiB.
+    ///
+    /// Field behavior: `sensitive`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub patch: String,
+}
+
 /// EnvironmentSpec describes a session's Sandboxes environment. The pinned
 /// AgentVersion may provide a default. RunAgent overlays selected fields using
 /// RunAgentRequest.environment_mask; an explicit environment on
@@ -2372,6 +2402,56 @@ pub struct GetSessionEventRequest {
         deserialize_with = "crate::runtime::null_default"
     )]
     pub name: String,
+}
+
+/// The source and selected destination of a one-way writer handback.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct HandbackAgentSessionRequest {
+    /// Canonical source Session resource name.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub name: String,
+    /// Stable opaque destination identity (1–128 bytes). Persist it before calling
+    /// and reuse it after a lost response. A different ID cannot take over.
+    /// To return to Cloud, adopt into a new Session; this source stays fenced.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "destinationId"
+    )]
+    pub destination_id: String,
+}
+
+/// The committed handback receipt, with the same wire fields as read-only export.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct HandbackAgentSessionResponse {
+    /// UTF-8 public continuity snapshot (base64 on HTTP).
+    ///
+    /// Field behavior: `sensitive`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub snapshot: String,
+    /// Lowercase SHA-256 hex of the exact decoded snapshot bytes.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "snapshotSha256"
+    )]
+    pub snapshot_sha256: String,
 }
 
 /// An HttpTool is an HTTP API the gateway calls on the agent's behalf.
@@ -5555,6 +5635,44 @@ pub struct UpdateOwnerPoolRequest {
     pub update_mask: String,
 }
 
+/// Stages exact UTF-8 Git patch bytes for a subsequent transfer into this Session.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct UploadAgentSessionWorkspaceDiffRequest {
+    /// Canonical destination Session resource name.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub name: String,
+    /// git_unified_diff_v1 descriptor. bucket_file_key must be transfer/<sha256>.patch.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        alias = "workspaceDiff"
+    )]
+    pub workspace_diff: Option<serde_json::Value>,
+    /// Exact nonempty patch bytes, base64 on HTTP, at most 64 KiB.
+    ///
+    /// Field behavior: `required`, `sensitive`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub patch: String,
+}
+
+/// Acknowledges a stored and digest-verified patch; returns no credentials.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct UploadAgentSessionWorkspaceDiffResponse {}
+
 /// The request of WriteAgentSessionTransferPart.
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]
@@ -7067,6 +7185,96 @@ impl<'a, T: crate::runtime::Transport> AgentSessionsCollection<'a, T> {
     ) -> Result<ExportAgentSessionResponse, crate::runtime::Error> {
         let path = format!(
             "/v1/{}:export",
+            crate::runtime::path_param(
+                &request.name,
+                "orgs/*/projects/*/envs/*/agent_sessions/*",
+                "name"
+            )?
+        );
+        let query = crate::runtime::Query::default();
+        let http = crate::runtime::HttpRequest {
+            method: "GET",
+            path,
+            query: query.0,
+            body: None,
+            mutation: false,
+            origin: None,
+            effect_ids: false,
+        };
+        self.client.call(http).await
+    }
+
+    /// Fences an idle Session before returning its public continuity snapshot.
+    ///
+    /// `POST /v1/{name=orgs/*/projects/*/envs/*/agent_sessions/*}:handback` · permission `agents:sessions` · effect `write`
+    ///
+    /// Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`.
+    pub async fn handback(
+        &self,
+        request: HandbackAgentSessionRequest,
+    ) -> Result<HandbackAgentSessionResponse, crate::runtime::Error> {
+        let path = format!(
+            "/v1/{}:handback",
+            crate::runtime::path_param(
+                &request.name,
+                "orgs/*/projects/*/envs/*/agent_sessions/*",
+                "name"
+            )?
+        );
+        let query = crate::runtime::Query::default();
+        let http = crate::runtime::HttpRequest {
+            method: "POST",
+            path,
+            query: query.0,
+            body: Some(crate::runtime::body_without(&request, &["name"])?),
+            mutation: true,
+            origin: None,
+            effect_ids: false,
+        };
+        self.client.call(http).await
+    }
+
+    /// Uploads a digest-verified patch to the pinned workspace bucket.
+    ///
+    /// `POST /v1/{name=orgs/*/projects/*/envs/*/agent_sessions/*}:uploadWorkspaceDiff` · permission `agents:sessions` · effect `write`
+    ///
+    /// Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`.
+    pub async fn upload_workspace_diff(
+        &self,
+        request: UploadAgentSessionWorkspaceDiffRequest,
+    ) -> Result<UploadAgentSessionWorkspaceDiffResponse, crate::runtime::Error> {
+        let path = format!(
+            "/v1/{}:uploadWorkspaceDiff",
+            crate::runtime::path_param(
+                &request.name,
+                "orgs/*/projects/*/envs/*/agent_sessions/*",
+                "name"
+            )?
+        );
+        let query = crate::runtime::Query::default();
+        let http = crate::runtime::HttpRequest {
+            method: "POST",
+            path,
+            query: query.0,
+            body: Some(crate::runtime::body_without(&request, &["name"])?),
+            mutation: true,
+            origin: None,
+            effect_ids: false,
+        };
+        self.client.call(http).await
+    }
+
+    /// Downloads the exact patch referenced by the committed handback.
+    ///
+    /// `GET /v1/{name=orgs/*/projects/*/envs/*/agent_sessions/*}:downloadWorkspaceDiff` · permission `agents:sessions` · effect `read`
+    ///
+    /// Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`.
+    pub async fn download_workspace_diff(
+        &self,
+        request: DownloadAgentSessionWorkspaceDiffRequest,
+    ) -> Result<DownloadAgentSessionWorkspaceDiffResponse, crate::runtime::Error> {
+        let path = format!(
+            "/v1/{}:downloadWorkspaceDiff",
             crate::runtime::path_param(
                 &request.name,
                 "orgs/*/projects/*/envs/*/agent_sessions/*",

@@ -731,6 +731,18 @@ export interface DeleteOwnerPoolRequest {
 	name: string
 }
 
+/** Reads the optional attachment committed by handback. */
+export interface DownloadAgentSessionWorkspaceDiffRequest {
+	/** Canonical source Session resource name. */
+	name: string
+}
+
+/** Verified attachment bytes. No bucket credentials are returned. */
+export interface DownloadAgentSessionWorkspaceDiffResponse {
+	/** Exact UTF-8 Git patch bytes, base64 on HTTP, at most 64 KiB. */
+	patch?: string
+}
+
 /**
  * EnvironmentSpec describes a session's Sandboxes environment. The pinned
  * AgentVersion may provide a default. RunAgent overlays selected fields using
@@ -908,6 +920,26 @@ export interface GetQueuedSessionExecutionRequest {
 export interface GetSessionEventRequest {
 	/** The name of the session event to get. */
 	name: string
+}
+
+/** The source and selected destination of a one-way writer handback. */
+export interface HandbackAgentSessionRequest {
+	/** Canonical source Session resource name. */
+	name: string
+	/**
+	 * Stable opaque destination identity (1–128 bytes). Persist it before calling
+	 * and reuse it after a lost response. A different ID cannot take over.
+	 * To return to Cloud, adopt into a new Session; this source stays fenced.
+	 */
+	destinationId: string
+}
+
+/** The committed handback receipt, with the same wire fields as read-only export. */
+export interface HandbackAgentSessionResponse {
+	/** UTF-8 public continuity snapshot (base64 on HTTP). */
+	snapshot?: string
+	/** Lowercase SHA-256 hex of the exact decoded snapshot bytes. */
+	snapshotSha256?: string
 }
 
 /** An HttpTool is an HTTP API the gateway calls on the agent's behalf. */
@@ -2106,6 +2138,20 @@ export interface UpdateOwnerPoolRequest {
 	updateMask?: string
 }
 
+/** Stages exact UTF-8 Git patch bytes for a subsequent transfer into this Session. */
+export interface UploadAgentSessionWorkspaceDiffRequest {
+	/** Canonical destination Session resource name. */
+	name: string
+	/** git_unified_diff_v1 descriptor. bucket_file_key must be transfer/<sha256>.patch. */
+	workspaceDiff: Record<string, unknown>
+	/** Exact nonempty patch bytes, base64 on HTTP, at most 64 KiB. */
+	patch: string
+}
+
+/** Acknowledges a stored and digest-verified patch; returns no credentials. */
+export interface UploadAgentSessionWorkspaceDiffResponse {
+}
+
 /** The request of WriteAgentSessionTransferPart. */
 export interface WriteAgentSessionTransferPartRequest {
 	/** Exact transfer name. */
@@ -2336,6 +2382,8 @@ runtime.registerSchemas({
 		['validateOnly', 'validate_only'],
 	],
 	'sylphx.agents.v1.DeleteOwnerPoolRequest': [],
+	'sylphx.agents.v1.DownloadAgentSessionWorkspaceDiffRequest': [],
+	'sylphx.agents.v1.DownloadAgentSessionWorkspaceDiffResponse': [],
 	'sylphx.agents.v1.EnvironmentSpec': [
 		['idleStandby', 'idle_standby'],
 		['repo', 'repo', 'sylphx.agents.v1.RepositorySpec'],
@@ -2370,6 +2418,12 @@ runtime.registerSchemas({
 	'sylphx.agents.v1.GetOwnerPoolRequest': [],
 	'sylphx.agents.v1.GetQueuedSessionExecutionRequest': [],
 	'sylphx.agents.v1.GetSessionEventRequest': [],
+	'sylphx.agents.v1.HandbackAgentSessionRequest': [
+		['destinationId', 'destination_id'],
+	],
+	'sylphx.agents.v1.HandbackAgentSessionResponse': [
+		['snapshotSha256', 'snapshot_sha256'],
+	],
 	'sylphx.agents.v1.HttpTool': [
 		['openapiUri', 'openapi_uri'],
 		['openapi', 'openapi', undefined, 'json'],
@@ -2718,6 +2772,10 @@ runtime.registerSchemas({
 		['ownerPool', 'owner_pool', 'sylphx.agents.v1.OwnerPool'],
 		['updateMask', 'update_mask'],
 	],
+	'sylphx.agents.v1.UploadAgentSessionWorkspaceDiffRequest': [
+		['workspaceDiff', 'workspace_diff', undefined, 'json'],
+	],
+	'sylphx.agents.v1.UploadAgentSessionWorkspaceDiffResponse': [],
 	'sylphx.agents.v1.WriteAgentSessionTransferPartRequest': [],
 })
 
@@ -3245,6 +3303,58 @@ export class AgentSessionsCollection {
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/agent_sessions/*', 'name')}:export`,
 			responseType: 'sylphx.agents.v1.ExportAgentSessionResponse',
+			mutation: false,
+		})
+	}
+
+	/**
+	 * Fences an idle Session before returning its public continuity snapshot.
+	 *
+	 * `POST /v1/{name=orgs/*\/projects/*\/envs/*\/agent_sessions/*}:handback` · permission `agents:sessions` · effect `write`
+	 *
+	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`.
+	 */
+	async handback(request: HandbackAgentSessionRequest): Promise<HandbackAgentSessionResponse> {
+		return this.client.call<HandbackAgentSessionResponse>({
+			method: 'POST',
+			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/agent_sessions/*', 'name')}:handback`,
+			body: runtime.omit(request, ['name']),
+			bodyType: 'sylphx.agents.v1.HandbackAgentSessionRequest',
+			responseType: 'sylphx.agents.v1.HandbackAgentSessionResponse',
+			mutation: true,
+		})
+	}
+
+	/**
+	 * Uploads a digest-verified patch to the pinned workspace bucket.
+	 *
+	 * `POST /v1/{name=orgs/*\/projects/*\/envs/*\/agent_sessions/*}:uploadWorkspaceDiff` · permission `agents:sessions` · effect `write`
+	 *
+	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`.
+	 */
+	async uploadWorkspaceDiff(request: UploadAgentSessionWorkspaceDiffRequest): Promise<UploadAgentSessionWorkspaceDiffResponse> {
+		return this.client.call<UploadAgentSessionWorkspaceDiffResponse>({
+			method: 'POST',
+			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/agent_sessions/*', 'name')}:uploadWorkspaceDiff`,
+			body: runtime.omit(request, ['name']),
+			bodyType: 'sylphx.agents.v1.UploadAgentSessionWorkspaceDiffRequest',
+			responseType: 'sylphx.agents.v1.UploadAgentSessionWorkspaceDiffResponse',
+			mutation: true,
+		})
+	}
+
+	/**
+	 * Downloads the exact patch referenced by the committed handback.
+	 *
+	 * `GET /v1/{name=orgs/*\/projects/*\/envs/*\/agent_sessions/*}:downloadWorkspaceDiff` · permission `agents:sessions` · effect `read`
+	 *
+	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`.
+	 */
+	async downloadWorkspaceDiff(request: DownloadAgentSessionWorkspaceDiffRequest): Promise<DownloadAgentSessionWorkspaceDiffResponse> {
+		return this.client.call<DownloadAgentSessionWorkspaceDiffResponse>({
+			method: 'GET',
+			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/agent_sessions/*', 'name')}:downloadWorkspaceDiff`,
+			responseType: 'sylphx.agents.v1.DownloadAgentSessionWorkspaceDiffResponse',
 			mutation: false,
 		})
 	}

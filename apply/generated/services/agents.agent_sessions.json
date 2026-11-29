@@ -49,6 +49,27 @@
         },
         {
           "http": {
+            "query_params": []
+          },
+          "id": "agents.agent_sessions.handback",
+          "kind": "custom"
+        },
+        {
+          "http": {
+            "query_params": []
+          },
+          "id": "agents.agent_sessions.upload_workspace_diff",
+          "kind": "custom"
+        },
+        {
+          "http": {
+            "query_params": []
+          },
+          "id": "agents.agent_sessions.download_workspace_diff",
+          "kind": "custom"
+        },
+        {
+          "http": {
             "query_params": [
               "page_size",
               "page_token",
