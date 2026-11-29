@@ -112,8 +112,8 @@ export function bindCheckoutAttribution(
 	return postCheckoutAttribution(checkout, options)
 }
 
-/** @internal Browser checkout only: the SDK observed this session on a successful scoped beacon. */
-export function bindManagedCheckoutAttribution(
+/** @internal Browser checkout guards the account boundary, including bindings without a managed session. */
+export function bindBrowserCheckoutAttribution(
 	checkout: CheckoutIdentifiers,
 	options: BindCheckoutOptions,
 	provenance: { memberSessionId?: string; isCurrent: () => boolean },

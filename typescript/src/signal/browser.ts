@@ -16,8 +16,7 @@ import {
 } from './attribution.js'
 import {
 	type BindCheckoutOptions,
-	bindCheckoutAttribution,
-	bindManagedCheckoutAttribution,
+	bindBrowserCheckoutAttribution,
 	type CheckoutIdentifiers,
 } from './binding.js'
 import {
@@ -136,7 +135,7 @@ const gzipMinBytes = 1024
 const maxBatchEvents = 500
 
 // timestamp is creation time for the anonymous record, last activity for the session record.
-type StoredIdentity = { id: string; timestamp: number }
+type StoredIdentity = { id: string; timestamp: number; generation?: string }
 
 type SessionPolicy = { timeoutMs: number; dayFormatter?: Intl.DateTimeFormat }
 
@@ -177,6 +176,7 @@ function beforeAnonymousExpiry(createdAt: number, now: number): boolean {
 function identitySlot(
 	storage: 'localStorage' | 'sessionStorage',
 	key: string,
+	generation: () => string | undefined,
 	{ timeoutMs, dayFormatter }: SessionPolicy = { timeoutMs: sessionGap },
 ) {
 	let memory: StoredIdentity | undefined
@@ -193,6 +193,7 @@ function identitySlot(
 		return (
 			value !== null &&
 			typeof value === 'object' &&
+			('generation' in value ? value.generation : undefined) === generation() &&
 			'id' in value &&
 			isEventIdentifier(value.id) &&
 			'timestamp' in value &&
@@ -259,6 +260,7 @@ function identitySlot(
 			}
 			memory = {
 				id: current?.id ?? crypto.randomUUID(),
+				generation: generation(),
 				timestamp: storage === 'localStorage' ? (current?.timestamp ?? now) : now,
 			}
 			saved = false
@@ -385,9 +387,13 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 	const storageKey = options.storageKey ?? 'sylphx.signal.v1'
 	const choiceKey = `${storageKey}.consent`
 	const touchKey = `${storageKey}.touch`
-	const anonymous = identitySlot('localStorage', `${storageKey}.anonymous`)
+	const resetKey = storageKey + '.account-reset'
+	let generation = readGeneration()
+	let unpublishedReset = false
+	const account = () => generation
+	const anonymous = identitySlot('localStorage', `${storageKey}.anonymous`, account)
 	const sessionPolicy = resolveSessionPolicy(options.session)
-	const session = identitySlot('sessionStorage', `${storageKey}.session`, sessionPolicy)
+	const session = identitySlot('sessionStorage', `${storageKey}.session`, account, sessionPolicy)
 	const google = options.google
 	const clickIdMaxAgeMs = options.clickIdMaxAgeMs
 	const projectAttribution = options.projectAttribution
@@ -406,7 +412,8 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 	let pendingPath: string | undefined
 	let viewed: { path: string; locationPath: string } | undefined
 	let choiceOverride: SignalConsentChoice | undefined
-	let current: { expiresAt: number; touch: SignalAttribution } | undefined
+	let current: { expiresAt: number; touch: SignalAttribution; generation?: string } | undefined
+	let preResetQuery: URLSearchParams | undefined
 	let regionPending = !requireExplicitConsent && options.region === undefined && !hasGpc(privacy)
 	let loaded = false
 	let disposed = false
@@ -432,6 +439,53 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 			}
 			pendingRetries.add(cancel)
 		})
+	}
+
+	function readGeneration(): string | undefined {
+		try {
+			return window.localStorage.getItem(resetKey) ?? undefined
+		} catch {
+			return undefined
+		}
+	}
+
+	function clearConfiguredIdentity() {
+		if (ingest) {
+			ingest.distinctId = undefined
+			ingest.sessionId = undefined
+		}
+		distinctId = undefined
+	}
+
+	if (generation !== undefined) clearConfiguredIdentity()
+
+	function applyTransition(next: string) {
+		generation = next
+		const query = new URL(window.location.href).searchParams
+		preResetQuery = new URLSearchParams()
+		for (const field of signalQueryFields) {
+			for (const value of query.getAll(field)) preResetQuery.append(field, value)
+		}
+		clearConfiguredIdentity()
+	}
+
+	function syncTransition() {
+		const next = readGeneration()
+		// Keep a local reset sticky even if storage is missing or its write failed.
+		if (!unpublishedReset && next !== undefined && next !== generation) {
+			applyTransition(next)
+			// Shared records may already belong to the new account. Their generation fences reads.
+			forgetCollection()
+		}
+	}
+
+	function excludePreResetQuery(url: URL) {
+		if (!preResetQuery) return
+		for (const field of signalQueryFields) {
+			const before = preResetQuery.getAll(field)
+			if (before.length && url.searchParams.getAll(field).some((value) => before.includes(value)))
+				url.searchParams.delete(field)
+		}
 	}
 
 	function storedChoice(): SignalConsentChoice | undefined {
@@ -468,8 +522,8 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 		try {
 			const raw = window.sessionStorage.getItem(proofKey)
 			if (raw === null) return undefined
-			const { scope, id, proof, acknowledged, createdAt } = JSON.parse(raw)
-			if (scope === proofScope && isEventIdentifier(id) && isSignalProof(proof) &&
+			const { scope, id, proof, acknowledged, createdAt, generation: savedGeneration } = JSON.parse(raw)
+			if (savedGeneration === generation && scope === proofScope && isEventIdentifier(id) && isSignalProof(proof) &&
 				typeof acknowledged === 'boolean' && freshMark(createdAt, now) &&
 				anonymous.matchesStored(id, now)) {
 				return anonymousMark({ id, proof, acknowledged, createdAt }, true)
@@ -487,7 +541,7 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 		try {
 			// A late beacon cannot restore a consumed proof or overwrite a different scope.
 			if (acknowledged && (!value.persisted || !storedMarkIsCurrent(value))) return
-			window.sessionStorage.setItem(proofKey, JSON.stringify({ scope: proofScope, id, proof, acknowledged, createdAt }))
+			window.sessionStorage.setItem(proofKey, JSON.stringify({ scope: proofScope, id, proof, acknowledged, createdAt, generation }))
 			value.persisted = true
 			proofReadBlocked = false
 		} catch {
@@ -505,6 +559,7 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 	}
 
 	function updateChoice() {
+		syncTransition()
 		const before = privacy.storedChoice
 		privacy.meta_capi = readMeta()
 		privacy.storedChoice = storedChoice()
@@ -521,15 +576,21 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 		}
 	}
 
-	function clearCollection() {
+	function forgetCollection() {
 		engagement?.reset()
 		heartbeat?.reset()
 		collectionEpoch++
-		clearMark()
+		mark = undefined
+		checkoutSessionBeacon = undefined
 		cancelRetries()
 		pendingPath = undefined
 		viewed = undefined
 		current = undefined
+	}
+
+	function clearCollection() {
+		forgetCollection()
+		clearMark()
 		distinctId = ingest?.distinctId
 		anonymous.clear()
 		session.clear()
@@ -605,11 +666,17 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 			else viewed = undefined
 		}
 		const now = Date.now()
+		const capturedGeneration = generation
 		const ads = allowsAds(consent)
 		const meta = consent.meta_capi === 'granted'
 		const clean = (touch: unknown) => cleanAttribution(touch, ads, clickIdMaxAgeMs, now, meta)
 		if (current && current.expiresAt <= now) current = undefined
-		if (current) current.touch = project(clean(current.touch))
+		if (current) {
+			const touch = project(clean(current.touch))
+			syncTransition()
+			if (capturedGeneration !== generation) return {}
+			current.touch = touch
+		}
 		try {
 			const saved: unknown = JSON.parse(window.localStorage.getItem(touchKey) ?? 'null')
 			if (
@@ -619,9 +686,13 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 				typeof saved.expiresAt === 'number' &&
 				saved.expiresAt > now &&
 				saved.expiresAt <= now + touchLifetime &&
-				'touch' in saved
+				'touch' in saved &&
+				('generation' in saved ? saved.generation : undefined) === generation
 			) {
-				current = { expiresAt: saved.expiresAt, touch: project(clean(saved.touch)) }
+				const touch = project(clean(saved.touch))
+				syncTransition()
+				if (capturedGeneration !== generation) return {}
+				current = { expiresAt: saved.expiresAt, touch, generation }
 				// Prune in place: restoring a touch must not extend its lifetime.
 				if (projectAttribution && !Object.keys(current.touch).length)
 					window.localStorage.removeItem(touchKey)
@@ -631,12 +702,15 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 		} catch {
 			/* Stay usable in memory if storage is unavailable. */
 		}
+		excludePreResetQuery(url)
 		const latest = parseSignalAttribution(url, now, ads, meta)
 		if (Object.keys(latest).length) {
 			// A newer touch replaces the stored one; an unchanged click ID keeps its first sighting.
 			const touch = project(clean(mergeSignalAttribution(current?.touch, latest, true)))
+			syncTransition()
+			if (capturedGeneration !== generation) return {}
 			if ((!projectAttribution || Object.keys(touch).length) && JSON.stringify(touch) !== JSON.stringify(current?.touch)) {
-				current = { expiresAt: now + touchLifetime, touch }
+				current = { expiresAt: now + touchLifetime, touch, generation }
 				try {
 					window.localStorage.setItem(touchKey, JSON.stringify(current))
 				} catch {
@@ -680,7 +754,7 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 		if (!value.persisted) return true
 		try {
 			const stored = JSON.parse(window.sessionStorage.getItem(proofKey) ?? 'null')
-			return stored?.scope === proofScope && stored.proof === value.proof
+			return stored?.scope === proofScope && stored.proof === value.proof && stored.generation === generation
 		} catch {
 			return false
 		}
@@ -719,6 +793,7 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 		const beacon = checkoutSessionBeacon
 		const hasAnalytics = () => {
 			if (!strict) return canSend(false)
+			syncTransition()
 			const choice = storedChoice()
 			return !disposed && !(privacy.storedChoice !== undefined && choice === undefined) &&
 				resolveEffectiveConsent({ ...privacy, storedChoice: choice }).analytics_storage === 'granted'
@@ -737,7 +812,7 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 			distinctId === undefined && mark === currentMark && freshMark(currentMark.createdAt, time) &&
 			storedMarkIsCurrent(currentMark) && anonymous.current(time) === currentMark.id &&
 			managedSession(time) === sessionId &&
-			(!strict || (beacon?.guest === currentMark && Boolean(hasReceipt(time))))
+			((!strict && generation === undefined) || (beacon?.guest === currentMark && Boolean(hasReceipt(time))))
 		if (!isCurrent(now)) return undefined
 		return {
 			kind: 'guest' as const,
@@ -774,6 +849,8 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 			if (!Array.isArray(events)) return false
 			const count = events.length
 			if (count === 0 || count > maxBatchEvents) return false
+			syncTransition()
+			const accountAtStart = generation
 			attribution ??= capture()
 			if (!attribution || !canIngest()) return false
 			const consent = resolveEffectiveConsent(privacy)
@@ -781,7 +858,8 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 			const meta = consent.meta_capi === 'granted'
 			const { firstSeenAt: _, ...campaign } = project(cleanAttribution(attribution, ads, clickIdMaxAgeMs, Date.now(), meta))
 			const epoch = collectionEpoch
-			const stillAllowed = () => canSend(ads) && (!meta || privacy.meta_capi === 'granted') && epoch === collectionEpoch
+			const stillAllowed = () => canSend(ads) && (!meta || privacy.meta_capi === 'granted') && epoch === collectionEpoch &&
+				generation === accountAtStart
 			// Snapshot and validate the entire batch before assigning IDs or building a payload.
 			const inputs: SignalEventInput[] = []
 			for (let i = 0; i < count; i++) {
@@ -912,6 +990,8 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 			return Promise.resolve(false)
 		// Mark before starting fetch, including concurrent calls and ambiguous network failures.
 		viewed = { path, locationPath: route(new URL(window.location.href)) }
+		const accountAtStart = generation
+		excludePreResetQuery(url)
 		const consent = resolveEffectiveConsent(privacy)
 		const ads = allowsAds(consent)
 		const meta = consent.meta_capi === 'granted'
@@ -921,7 +1001,7 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 				if (url.searchParams.has(field) && !Object.hasOwn(kept, field)) url.searchParams.delete(field)
 			}
 		}
-		if (!canSend(ads) || (meta && privacy.meta_capi !== 'granted')) return Promise.resolve(false)
+		if (!canSend(ads) || accountAtStart !== generation || (meta && privacy.meta_capi !== 'granted')) return Promise.resolve(false)
 		stripSignalClickIds(url, ads, meta)
 		return emitEvents([{ eventName: 'page_view', properties, eventId }], attribution, route(url))
 	}
@@ -961,6 +1041,7 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 			})
 		: Promise.resolve()
 	function onStorage(event: StorageEvent) {
+		if (event.key === resetKey) syncTransition()
 		if (event.key === choiceKey || event.key === null) {
 			choiceOverride = undefined
 			refresh()
@@ -1001,21 +1082,22 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 			if (link && link.id !== id && (!link.persisted || consumed)) void sendIdentify(link, id)
 			return true
 		},
-		/** Clear stored and in-memory identity and page-view dedupe on logout, without changing consent. */
+		/**
+		 * End the account's collection without changing consent. Browser checkout no longer reads
+		 * GA/Meta cookies for this origin and storageKey while the reset marker survives, including
+		 * on reload. Cookie contents do not prove account ownership; fresh URL touches still qualify.
+		 * Navigate to a clean URL on account change: a new document cannot date incoming URL params.
+		 * Without writable shared storage the boundary is local to this SDK instance.
+		 */
 		reset(): void {
-			engagement?.reset()
-			heartbeat?.reset()
-			collectionEpoch++
-			clearMark()
-			cancelRetries()
-			distinctId = undefined
-			anonymous.clear()
-			session.clear()
-			viewed = undefined
-			// Do not revive configured IDs if consent is later withdrawn and granted again.
-			if (ingest) {
-				ingest.distinctId = undefined
-				ingest.sessionId = undefined
+			const next = crypto.randomUUID()
+			applyTransition(next)
+			clearCollection()
+			try {
+				window.localStorage.setItem(resetKey, next)
+				unpublishedReset = false
+			} catch {
+				unpublishedReset = true
 			}
 		},
 		/** Best-effort authenticated keepalive fetch. Caller properties take precedence over attribution. */
@@ -1055,6 +1137,8 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 			checkout: CheckoutIdentifiers,
 			{ meta_capi, bindingMode, ...binding }: BrowserBindOptions,
 		) {
+			syncTransition()
+			const accountAtStart = generation
 			const strict = bindingMode === 'managed-only'
 			if (bindingMode !== undefined && bindingMode !== 'ordinary' && !strict)
 				throw new TypeError('Invalid checkout bindingMode')
@@ -1062,24 +1146,33 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 				ingest?.distinctId !== undefined || ingest?.sessionId !== undefined))
 				throw new TypeError('Managed-only checkout binding does not accept caller-supplied Signal identifiers')
 			const unavailable = () => new DOMException('Managed checkout provenance is unavailable', 'AbortError')
+			const accountChanged = () => new DOMException('Account changed before checkout binding', 'AbortError')
 			const epoch = collectionEpoch
 			const subject = identifyEpoch
 			await ready
-			const sameSubject = () => epoch === collectionEpoch && subject === identifyEpoch
+			const sameAccount = () => {
+				syncTransition()
+				return generation === accountAtStart
+			}
+			const sameSubject = () => sameAccount() && epoch === collectionEpoch && subject === identifyEpoch
+			if (!sameAccount()) throw accountChanged()
 			const snapshot = checkoutIdentity(checkout, binding, strict)
 			if (strict && (!snapshot || !sameSubject())) throw unavailable()
 			const identity = snapshot?.kind === 'guest' ? snapshot : undefined
 			const commitment = identity && await identity.commitment
 			if (strict && identity && (!commitment || !sameSubject() || !identity.isCurrent(Date.now())))
 				throw unavailable()
+			if (!sameAccount()) throw accountChanged()
 			const attribution = binding.gpc === true ? undefined : capture(meta_capi)
 			const guest = commitment && identity?.isCurrent(Date.now()) ? identity : undefined
 			const member = snapshot?.kind === 'member' && sameSubject() && snapshot.isCurrent(Date.now())
 				? snapshot : undefined
-			const managed = member ?? (strict ? guest : undefined)
+			const managed = member ?? ((strict || accountAtStart !== undefined) ? guest : undefined)
 			if (strict && (!managed || !sameSubject())) throw unavailable()
 			const request: BindCheckoutOptions = {
 				...binding,
+				headers: undefined,
+				...(accountAtStart !== undefined && { signalDistinctId: undefined, signalSessionId: undefined }),
 				signalAnonymousCommitment: guest ? commitment : undefined,
 				...(guest && { signalDistinctId: guest.signalDistinctId, signalSessionId: guest.signalSessionId }),
 				get privacy() {
@@ -1087,14 +1180,13 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 				},
 				attribution,
 				clickIdMaxAgeMs,
-				readCookies: () => document.cookie,
+				readCookies: () => accountAtStart === undefined && sameAccount() ? document.cookie : '',
 			}
-			return managed
-				? bindManagedCheckoutAttribution(checkout, request, {
-					memberSessionId: member?.signalSessionId,
-					isCurrent: () => (!strict || sameSubject()) && managed.isCurrent(Date.now()),
-				})
-				: bindCheckoutAttribution(checkout, request)
+			return bindBrowserCheckoutAttribution(checkout, request, {
+				memberSessionId: member?.signalSessionId,
+				isCurrent: () => sameAccount() && (!strict || sameSubject()) &&
+					(!managed || managed.isCurrent(Date.now())),
+			})
 		},
 		dispose() {
 			engagement?.dispose()

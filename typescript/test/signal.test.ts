@@ -730,6 +730,7 @@ test('late geo detection cannot override an explicit opt-out', async () => {
 })
 
 const consentStorageSlot = 'sylphx.signal.v1.consent'
+const resetStorageSlot = 'sylphx.signal.v1.account-reset'
 const touchStorageSlot = 'sylphx.signal.v1.touch'
 const anonymousStorageSlot = 'sylphx.signal.v1.anonymous'
 const sessionStorageSlot = 'sylphx.signal.v1.session'
@@ -1324,7 +1325,10 @@ test.each([
 	expect(await signal.track({ eventName: 'visit' })).toBe(false)
 	expect(calls).toHaveLength(0)
 	expect(reads).not.toContain(anonymousStorageSlot)
-	if (!options.gpc) expect(reads.every((slot) => slot === consentStorageSlot)).toBe(true)
+	if (!options.gpc)
+		expect(reads.every((slot) => slot === consentStorageSlot || slot === resetStorageSlot)).toBe(
+			true,
+		)
 	expect(readSession).not.toHaveBeenCalled()
 	expect(writeSession).not.toHaveBeenCalled()
 	expect(writes).toEqual([])
@@ -1626,7 +1630,7 @@ test('identify validates opaque IDs and uses them only in future consented event
 	expect(signal.identify('new-user')).toBe(false)
 })
 
-test('reset rotates both IDs and allows the same page view without touching consent or attribution', async () => {
+test('reset drops configured identity, campaign and dedupe without altering consent', async () => {
 	const { values, writes, removals, cookieWrites, sessions } = browser()
 	values.set(consentStorageSlot, 'analytics_only')
 	const { ingest, batches } = ingestTransport()
@@ -1640,6 +1644,8 @@ test('reset rotates both IDs and allows the same page view without touching cons
 	const touch = values.get(touchStorageSlot)
 	expect(touch).toBeDefined()
 	signal.reset()
+	expect(values.has(touchStorageSlot)).toBe(false)
+	expect(signal.capture()).toEqual({})
 	expect(signal.getConsent()).toEqual(analyticsOnly)
 	expect(await signal.pageView()).toBe(true)
 	expect(await signal.track({ eventName: 'visit' })).toBe(true)
@@ -1649,15 +1655,17 @@ test('reset rotates both IDs and allows the same page view without touching cons
 	expect(after.session_id).toMatch(/^[a-f0-9-]{36}$/)
 	expect(after.distinct_id).not.toBe(before.distinct_id)
 	expect(after.session_id).not.toBe(before.session_id)
-	expect(after.properties).toEqual(before.properties)
+	expect(before.properties).toMatchObject({ utm_source: 'source' })
+	expect(after.properties).toEqual({ path: '/landing' })
 	expect(next).toMatchObject({ distinct_id: after.distinct_id, session_id: after.session_id })
 	expect(values.get(consentStorageSlot)).toBe('analytics_only')
-	expect(values.get(touchStorageSlot)).toBe(touch)
+	expect(values.has(touchStorageSlot)).toBe(false)
 	expect(writes).toEqual([
 		[touchStorageSlot, expect.any(String)],
+		[resetStorageSlot, expect.any(String)],
 		[anonymousStorageSlot, expect.any(String)],
 	])
-	expect(removals).toEqual([])
+	expect(removals).toEqual([touchStorageSlot])
 	expect(cookieWrites()).toBe(0)
 	// Withdrawal and a new grant must not restore the identity configured before reset.
 	signal.setConsent('denied')
@@ -1668,6 +1676,44 @@ test('reset rotates both IDs and allows the same page view without touching cons
 	expect(renewed.distinct_id).not.toBe('configured-user')
 	expect(renewed.session_id).not.toBe('configured-session')
 	signal.dispose()
+})
+
+test('reset fails closed in this instance when the browser denies storage writes and removal', async () => {
+	const { win, values, location, cookieReads, cookieWrites } = browser()
+	values.set(consentStorageSlot, 'granted')
+	const signal = createSignalBrowser({
+		requireExplicitConsent: true,
+		getMetaConsent: () => 'granted',
+	})
+	const { options, requests } = transport()
+	await signal.bindCheckoutAttribution(ids, options)
+	expect(await requests[0]?.json()).toHaveProperty('ga_client_id')
+	expect(values.has(touchStorageSlot)).toBe(true)
+	jest.spyOn(win.localStorage, 'setItem').mockImplementation(() => {
+		throw new Error('read-only')
+	})
+	jest.spyOn(win.localStorage, 'removeItem').mockImplementation(() => {
+		throw new Error('read-only')
+	})
+	try {
+		const before = cookieReads()
+		signal.reset()
+		expect(values.has(resetStorageSlot)).toBe(false)
+		expect(values.has(touchStorageSlot)).toBe(true)
+		location.href = 'https://example.com/clean'
+		expect(signal.capture()).toEqual({})
+		await signal.bindCheckoutAttribution(ids, options)
+		const binding = await requests[1]?.json()
+		expect(binding).not.toHaveProperty('ga_client_id')
+		expect(binding).not.toHaveProperty('fbc')
+		expect(binding.consent.analytics_storage).toBe('granted')
+		expect(values.get(consentStorageSlot)).toBe('granted')
+		expect(cookieReads()).toBe(before)
+		expect(cookieWrites()).toBe(0)
+	} finally {
+		jest.restoreAllMocks()
+		signal.dispose()
+	}
 })
 
 test('pageView sends the caller event ID and rejects invalid IDs without marking the route viewed', async () => {
@@ -2377,14 +2423,16 @@ test('opt-in identify sends one proof of an acknowledged anonymous lifecycle', a
 	expect(await signal.track({ eventName: 'after_logout' })).toBe(true)
 	expect(batches()[4].events[0].distinct_id).not.toBe(first.distinct_id)
 	expect(batches()[4].events[0].anonymous_commitment).not.toBe(first.anonymous_commitment)
-	expect([...values.keys()]).toEqual([consentStorageSlot, anonymousStorageSlot])
+	expect([...values.keys()]).toEqual([consentStorageSlot, resetStorageSlot, anonymousStorageSlot])
 	expect(JSON.parse(values.get(anonymousStorageSlot) ?? 'null')).toEqual({
 		id: batches()[4].events[0].distinct_id,
 		timestamp: expect.any(Number),
+		generation: values.get(resetStorageSlot),
 	})
 	expect(JSON.parse(sessions.get(sessionStorageSlot) ?? 'null')).toEqual({
 		id: batches()[4].events[0].session_id,
 		timestamp: expect.any(Number),
+		generation: values.get(resetStorageSlot),
 	})
 	expect(cookieWrites()).toBe(0)
 	signal.dispose()
@@ -2738,6 +2786,11 @@ test.each([
 				break
 		}
 		release()
+		if (transition === 'reset') {
+			await expect(bind).rejects.toMatchObject({ name: 'AbortError' })
+			expect(requests).toHaveLength(0)
+			return
+		}
 		await bind
 		const body = await requests[0]!.json()
 		for (const field of [
