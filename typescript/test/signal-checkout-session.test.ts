@@ -1,5 +1,9 @@
 import { afterEach, expect, jest, test } from 'bun:test'
-import { createSignalBrowser } from '../src/signal.js'
+import {
+	bindCheckoutAttribution,
+	createSignalBrowser,
+	type SignalBrowserOptions,
+} from '../src/signal.js'
 
 const key = ['sylphx', 'pk', 'test'].join('_')
 const checkout = { checkoutSessionId: 'checkout_fixture' }
@@ -23,7 +27,11 @@ afterEach(() => {
 	jest.restoreAllMocks()
 })
 
-function setup(sessionId?: string, getMetaConsent?: () => 'granted' | 'denied') {
+function setup(
+	sessionId?: string,
+	getMetaConsent?: () => 'granted' | 'denied',
+	options?: Pick<SignalBrowserOptions, 'session'> & { guest?: boolean },
+) {
 	function memoryStorage(entries?: [string, string][]) {
 		const data = new Map(entries)
 		return {
@@ -74,7 +82,8 @@ function setup(sessionId?: string, getMetaConsent?: () => 'granted' | 'denied') 
 	const signal = createSignalBrowser({
 		requireExplicitConsent: true,
 		getMetaConsent,
-		ingest: { ...binding, sessionId },
+		session: options?.session,
+		ingest: { ...binding, sessionId, linkAnonymousForErasure: options?.guest },
 	})
 	return {
 		signal,
@@ -299,6 +308,168 @@ test.each([
 			name: 'AbortError',
 		})
 		expect(requests).toHaveLength(1)
+	} finally {
+		signal.dispose()
+	}
+})
+
+const managedOnly = { bindingMode: 'managed-only' } as const
+
+// Compile-only: managed checkout does not accept caller-supplied Signal IDs.
+function checkManagedTypes(browser: ReturnType<typeof createSignalBrowser>) {
+	const options = { apiKey: key, ...managedOnly }
+	// @ts-expect-error Caller user identifiers are not managed provenance.
+	void browser.bindCheckoutAttribution(checkout, { ...options, signalDistinctId: 'caller' })
+	// @ts-expect-error Caller session identifiers are not managed provenance.
+	void browser.bindCheckoutAttribution(checkout, { ...options, signalSessionId: 'caller' })
+}
+void checkManagedTypes
+
+test('a guest must ACK the exact current reporting-day session before managed checkout', async () => {
+	const { signal, binding, setBeaconReply } = setup(undefined, undefined, {
+		guest: true,
+		session: { resetAtMidnightTimeZone: 'UTC' },
+	})
+	const now = jest.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-11-29T23:59:00Z'))
+	const options = { ...binding, ...managedOnly }
+	try {
+		await expect(signal.bindCheckoutAttribution(checkout, options)).rejects.toThrow('provenance')
+		await signal.track({ eventName: 'visit' })
+		const first = (await requests[0]?.json())?.events[0]
+		await signal.bindCheckoutAttribution(checkout, options)
+		expect(await requests[1]?.json()).toMatchObject({ signal_session_id: first.session_id })
+
+		now.mockReturnValue(Date.parse('2026-11-30T00:01:00Z'))
+		setBeaconReply(() => Response.json({ accepted_events: 0 }, { status: 202 }))
+		await signal.track({ eventName: 'visit' })
+		const rotated = (await requests[2]?.json())?.events[0]
+		expect(rotated.session_id).not.toBe(first.session_id)
+		expect(rotated.anonymous_commitment).toBe(first.anonymous_commitment)
+		await expect(signal.bindCheckoutAttribution(checkout, options)).rejects.toThrow('provenance')
+		expect(requests).toHaveLength(3)
+
+		setBeaconReply(() => Response.json({ accepted_events: 1 }, { status: 202 }))
+		await signal.track({ eventName: 'visit' })
+		await signal.bindCheckoutAttribution(checkout, options)
+		expect(await requests[4]?.json()).toMatchObject({
+			signal_session_id: rotated.session_id,
+			signal_distinct_id: first.distinct_id,
+			signal_anonymous_commitment: first.anonymous_commitment,
+		})
+	} finally {
+		signal.dispose()
+	}
+})
+
+test('managed checkout rejects raw overrides and a receipt for a different subject', async () => {
+	const { signal, binding } = setup()
+	const options = { ...binding, ...managedOnly }
+	try {
+		signal.identify('first_member')
+		await signal.track({ eventName: 'visit' })
+		for (const override of [
+			{ signalDistinctId: 'caller' },
+			{ signalSessionId: 'caller' },
+			{ signalAnonymousCommitment: 'caller' },
+			{ gpc: false },
+			{ adPersonalization: 'granted' },
+		]) {
+			await expect(
+				signal.bindCheckoutAttribution(checkout, { ...options, ...override } as never),
+			).rejects.toBeInstanceOf(TypeError)
+		}
+		await expect(bindCheckoutAttribution(checkout, options as never)).rejects.toThrow(
+			'createSignalBrowser',
+		)
+		signal.identify('second_member')
+		await expect(signal.bindCheckoutAttribution(checkout, options)).rejects.toThrow('provenance')
+		expect(requests).toHaveLength(1)
+	} finally {
+		signal.dispose()
+	}
+})
+
+test('managed ad personalization denial preserves measurement and the consented click timestamp', async () => {
+	const { signal, binding } = setup(undefined, () => 'granted')
+	const now = jest.spyOn(Date, 'now')
+	const firstSeenAt = Date.parse('2026-11-29T11:00:00Z')
+	const options = {
+		...binding,
+		...managedOnly,
+		adPersonalization: 'denied',
+		pageLocation: new URL('https://store.example/landing'),
+	} as const
+	try {
+		now.mockReturnValue(firstSeenAt - 1000)
+		signal.capture() // analytics-only: not eligible to collect the click.
+		now.mockReturnValue(firstSeenAt)
+		signal.setConsent('granted')
+		signal.identify('member')
+		await signal.track({ eventName: 'visit' })
+		const beacon = (await requests[0]?.json())?.events[0]
+		now.mockReturnValue(firstSeenAt + 1000)
+		await signal.bindCheckoutAttribution(checkout, options)
+		const body = await requests[1]?.json()
+		expect(body).toMatchObject({
+			consent: {
+				analytics_storage: 'granted',
+				ad_storage: 'granted',
+				ad_user_data: 'granted',
+				ad_personalization: 'denied',
+				meta_capi: 'granted',
+			},
+			signal_session_id: beacon.session_id,
+			gclid: 'adClick',
+			gclid_first_seen_at: firstSeenAt,
+		})
+		expect(body).not.toHaveProperty('signal_distinct_id')
+	} finally {
+		signal.dispose()
+	}
+})
+
+test.each([
+	'per-bind GPC',
+	'browser GPC',
+	'trusted refusal',
+] as const)('managed checkout does not grant on %s', async (reason) => {
+	const { signal, navigator, binding } = setup(undefined, () => 'granted', { guest: true })
+	const options = {
+		...binding,
+		...managedOnly,
+		pageLocation: new URL('https://store.example/landing'),
+	}
+	try {
+		signal.setConsent('granted')
+		await expect(
+			signal.bindCheckoutAttribution(checkout, { ...options, gpc: true }),
+		).rejects.toThrow('provenance')
+		expect(requests).toHaveLength(0)
+		await signal.track({ eventName: 'visit' })
+		if (reason === 'per-bind GPC') {
+			Object.defineProperty(document, 'cookie', {
+				get: () => {
+					throw new Error('read denied cookie')
+				},
+			})
+			await signal.bindCheckoutAttribution(checkout, { ...options, gpc: true })
+			expect(await requests[1]?.json()).toEqual({
+				checkout_session_id: checkout.checkoutSessionId,
+				consent: {
+					analytics_storage: 'denied',
+					ad_storage: 'denied',
+					ad_user_data: 'denied',
+					ad_personalization: 'denied',
+					meta_capi: 'denied',
+				},
+				gpc: true,
+			})
+		} else {
+			if (reason === 'browser GPC') navigator.globalPrivacyControl = true
+			else signal.setConsent('denied')
+			await expect(signal.bindCheckoutAttribution(checkout, options)).rejects.toThrow('provenance')
+			expect(requests).toHaveLength(1)
+		}
 	} finally {
 		signal.dispose()
 	}
