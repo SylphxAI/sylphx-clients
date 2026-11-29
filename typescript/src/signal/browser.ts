@@ -20,6 +20,7 @@ import {
 	type CheckoutIdentifiers,
 } from './binding.js'
 import {
+	allowsSignalAds as allowsAds,
 	detectSignalRegion,
 	type ConsentChoice,
 	hasGpc,
@@ -44,7 +45,9 @@ export interface SignalGoogleConsent {
 export interface SignalBrowserOptions {
 	/** An explicit region overrides the same-origin trace lookup. */
 	region?: string
-	/** Require an explicit stored or set choice in every region. Skips /cdn-cgi/trace and pre-grant buffering. Default: false. */
+	/** Current Meta CAPI choice from the consent manager. Undefined or errors never grant. */
+	getMetaConsent?: () => ConsentChoice | undefined
+	/** Require an explicit stored or set choice in every region. Skips /cdn-cgi/trace and pre-grant page-view buffering. Default: false. */
 	requireExplicitConsent?: boolean
 	/** True if the server received Sec-GPC: 1. A false value never overrides navigator GPC. */
 	gpc?: boolean
@@ -318,12 +321,14 @@ function anonymousMark(record: StoredMark, persisted = false): AnonymousMark {
 	}
 }
 
-function allowsAds(consent: SignalConsent): boolean {
-	return consent.ad_storage === 'granted' && consent.ad_user_data === 'granted'
-}
-
 function route(url: URL): string {
 	return url.pathname + url.search
+}
+
+function pendingRoute(url: URL): string {
+	const safe = new URL(url)
+	for (const field of signalQueryFields) safe.searchParams.delete(field)
+	return route(safe)
 }
 
 /** Call once per page, before configuring any Google tags. Does not inject any scripts itself. */
@@ -356,10 +361,8 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 	let mark: AnonymousMark | undefined
 	let identifyEpoch = 0
 	let distinctId = ingest?.distinctId
-	let pendingTouch: SignalAttribution | undefined
 	let pendingPath: string | undefined
 	let viewed: { path: string; locationPath: string } | undefined
-	let promotedRoute: string | undefined
 	let choiceOverride: SignalConsentChoice | undefined
 	let current: { expiresAt: number; touch: SignalAttribution } | undefined
 	let regionPending = !requireExplicitConsent && options.region === undefined && !hasGpc(privacy)
@@ -449,8 +452,18 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 		}
 	}
 
+	function readMeta(fallback?: ConsentChoice): ConsentChoice | undefined {
+		try {
+			const value = options.getMetaConsent ? options.getMetaConsent() : fallback
+			return value === 'granted' || value === 'denied' ? value : undefined
+		} catch {
+			return undefined
+		}
+	}
+
 	function updateChoice() {
 		const before = privacy.storedChoice
+		privacy.meta_capi = readMeta()
 		privacy.storedChoice = storedChoice()
 		if ((before === 'granted' || before === 'analytics_only') && privacy.storedChoice === undefined) {
 			engagement?.reset()
@@ -471,16 +484,14 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 		collectionEpoch++
 		clearMark()
 		cancelRetries()
-		pendingTouch = undefined
 		pendingPath = undefined
 		viewed = undefined
-		promotedRoute = undefined
 		current = undefined
 		distinctId = ingest?.distinctId
 		anonymous.clear()
 		session.clear()
 		try {
-			if (window.localStorage.getItem(touchKey) !== null) window.localStorage.removeItem(touchKey)
+			window.localStorage.removeItem(touchKey)
 		} catch {
 			/* Private mode or disabled storage. */
 		}
@@ -514,6 +525,7 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 			}
 		}
 		// A tag callback can change consent synchronously; don't collect from a stale snapshot.
+		updateChoice()
 		if (!gpc && hasGpc(privacy)) clearCollection()
 		return resolveEffectiveConsent(privacy)
 	}
@@ -536,31 +548,25 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 		}
 	}
 
-	function capture(): SignalAttribution | undefined {
-		const consent = sync()
+	function capture(metaChoice?: ConsentChoice): SignalAttribution | undefined {
+		let consent = sync()
+		if (metaChoice !== undefined && !options.getMetaConsent)
+			consent = resolveEffectiveConsent({ ...privacy, meta_capi: metaChoice })
 		if (requireExplicitConsent && consent.analytics_storage !== 'granted') return undefined
-		const pending = privacy.storedChoice === undefined && !hasGpc(privacy)
-		if (consent.analytics_storage !== 'granted' && !pending) return {}
+		if (disposed || consent.analytics_storage !== 'granted') return {}
 		const url = new URL(window.location.href)
 		const path = route(url)
-		if (pendingPath !== path) pendingPath = undefined
+		if (pendingPath !== pendingRoute(url)) pendingPath = undefined
 		if (viewed && viewed.locationPath !== path) {
 			if (viewed.path === path) viewed.locationPath = path
 			else viewed = undefined
 		}
-		if (promotedRoute !== path) promotedRoute = undefined
 		const now = Date.now()
-		const clean = (touch: unknown, ads: boolean) =>
-			cleanAttribution(touch, ads, clickIdMaxAgeMs, now)
-		if (consent.analytics_storage !== 'granted') {
-			const latest = parseSignalAttribution(url, now)
-			if (Object.keys(latest).length)
-				pendingTouch = project(clean(mergeSignalAttribution(pendingTouch, latest), true))
-			return {}
-		}
 		const ads = allowsAds(consent)
+		const meta = consent.meta_capi === 'granted'
+		const clean = (touch: unknown) => cleanAttribution(touch, ads, clickIdMaxAgeMs, now, meta)
 		if (current && current.expiresAt <= now) current = undefined
-		if (current) current.touch = project(clean(current.touch, ads))
+		if (current) current.touch = project(clean(current.touch))
 		try {
 			const saved: unknown = JSON.parse(window.localStorage.getItem(touchKey) ?? 'null')
 			if (
@@ -572,7 +578,7 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 				saved.expiresAt <= now + touchLifetime &&
 				'touch' in saved
 			) {
-				current = { expiresAt: saved.expiresAt, touch: project(clean(saved.touch, ads)) }
+				current = { expiresAt: saved.expiresAt, touch: project(clean(saved.touch)) }
 				// Prune in place: restoring a touch must not extend its lifetime.
 				if (projectAttribution && !Object.keys(current.touch).length)
 					window.localStorage.removeItem(touchKey)
@@ -582,15 +588,10 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 		} catch {
 			/* Stay usable in memory if storage is unavailable. */
 		}
-		const observed = parseSignalAttribution(url, now, ads)
-		// Repeated capture of a sparse opt-in URL must not replace the promoted touch.
-		const retained = pendingTouch ?? (promotedRoute ? current?.touch : undefined)
-		const latest = retained ? clean(mergeSignalAttribution(retained, observed), ads) : observed
-		if (pendingTouch) promotedRoute = path
-		pendingTouch = undefined
+		const latest = parseSignalAttribution(url, now, ads, meta)
 		if (Object.keys(latest).length) {
 			// A newer touch replaces the stored one; an unchanged click ID keeps its first sighting.
-			const touch = project(clean(mergeSignalAttribution(current?.touch, latest, true), ads))
+			const touch = project(clean(mergeSignalAttribution(current?.touch, latest, true)))
 			if ((!projectAttribution || Object.keys(touch).length) && JSON.stringify(touch) !== JSON.stringify(current?.touch)) {
 				current = { expiresAt: now + touchLifetime, touch }
 				try {
@@ -600,7 +601,7 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 				}
 			}
 		}
-		return clean(current?.touch, ads)
+		return clean(current?.touch)
 	}
 
 	function canIngest(): boolean {
@@ -714,10 +715,12 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 			if (count === 0 || count > maxBatchEvents) return false
 			attribution ??= capture()
 			if (!attribution || !canIngest()) return false
-			const ads = allowsAds(resolveEffectiveConsent(privacy))
-			const { firstSeenAt: _, ...campaign } = project(cleanAttribution(attribution, ads, clickIdMaxAgeMs))
+			const consent = resolveEffectiveConsent(privacy)
+			const ads = allowsAds(consent)
+			const meta = consent.meta_capi === 'granted'
+			const { firstSeenAt: _, ...campaign } = project(cleanAttribution(attribution, ads, clickIdMaxAgeMs, Date.now(), meta))
 			const epoch = collectionEpoch
-			const stillAllowed = () => canSend(ads) && epoch === collectionEpoch
+			const stillAllowed = () => canSend(ads) && (!meta || privacy.meta_capi === 'granted') && epoch === collectionEpoch
 			// Snapshot and validate the entire batch before assigning IDs or building a payload.
 			const inputs: SignalEventInput[] = []
 			for (let i = 0; i < count; i++) {
@@ -834,14 +837,17 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 			return Promise.resolve(false)
 		// Mark before starting fetch, including concurrent calls and ambiguous network failures.
 		viewed = { path, locationPath: route(new URL(window.location.href)) }
+		const consent = resolveEffectiveConsent(privacy)
+		const ads = allowsAds(consent)
+		const meta = consent.meta_capi === 'granted'
 		if (projectAttribution) {
-			const ads = allowsAds(resolveEffectiveConsent(privacy))
-			const kept = project(parseSignalAttribution(url, Date.now(), ads))
+			const kept = project(parseSignalAttribution(url, Date.now(), ads, meta))
 			for (const field of signalQueryFields) {
 				if (url.searchParams.has(field) && !Object.hasOwn(kept, field)) url.searchParams.delete(field)
 			}
 		}
-		if (!allowsAds(resolveEffectiveConsent(privacy))) stripSignalClickIds(url)
+		if (!canSend(ads) || (meta && privacy.meta_capi !== 'granted')) return Promise.resolve(false)
+		stripSignalClickIds(url, ads, meta)
 		return emitEvents([{ eventName: 'page_view', properties, eventId }], attribution, route(url))
 	}
 
@@ -905,7 +911,7 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 			refresh()
 		},
 		/** Call on SPA navigation. In explicit-consent mode, returns undefined before grant. */
-		capture: capture as () => (
+		capture: (() => capture()) as () => (
 			true extends Explicit ? SignalAttribution | undefined : SignalAttribution
 		),
 		/** Set an opaque, non-PII ID for future consented events. Never persisted. */
@@ -963,7 +969,7 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 			}
 			if (url.origin !== location.origin) return false
 			if (!canIngest()) {
-				if (!hasGpc(privacy) && privacy.storedChoice === undefined) pendingPath = route(url)
+				if (!hasGpc(privacy) && privacy.storedChoice === undefined) pendingPath = pendingRoute(url)
 				return false
 			}
 			pendingPath = undefined
@@ -976,13 +982,15 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 			await ready
 			const identity = checkoutIdentity(binding)
 			const commitment = identity && await identity.commitment
-			const attribution = capture()
+			const attribution = capture(meta_capi)
 			const managed = identity && commitment && identity.isCurrent(Date.now()) ? identity : undefined
 			return bindCheckoutAttribution(checkout, {
 				...binding,
 				signalAnonymousCommitment: managed ? commitment : undefined,
 				...(managed && { signalDistinctId: managed.signalDistinctId, signalSessionId: managed.signalSessionId }),
-				privacy: { ...privacy, meta_capi },
+				get privacy() {
+					return { ...privacy, meta_capi: readMeta(meta_capi), storedChoice: disposed ? 'denied' : storedChoice() }
+				},
 				attribution,
 				clickIdMaxAgeMs,
 				readCookies: () => document.cookie,
@@ -994,7 +1002,6 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 			disposed = true
 			clearMark()
 			cancelRetries()
-			pendingTouch = undefined
 			pendingPath = undefined
 			window.removeEventListener('storage', onStorage)
 		},

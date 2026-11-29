@@ -86,6 +86,7 @@ const signal = createSignalBrowser({
   region: country,
   // Pass true if the original document request carried Sec-GPC: 1.
   gpc: serverSawGpc,
+  getMetaConsent: () => consentManager.currentMetaChoice(), // optional current opt-in/refusal
 })
 await signal.ready
 // Use signal.getConsent() in your UI. Only call setConsent from a real choice.
@@ -98,6 +99,9 @@ await signal.bindCheckoutAttribution({ checkoutSessionId }, {
 
 EU/EEA/UK/CH/KR and unknown regions deny collection by default. Known opt-out
 regions grant all four Consent Mode flags unless the user chooses otherwise.
+Capture starts only once the region or stored choice authorizes it. Regional
+defaults can allow the Google click IDs `gclid`, `gbraid`, and `wbraid`, but
+Meta identifiers require an affirmative current Meta choice.
 Choose `analytics_only` to grant analytics storage while denying all three
 ad flags. Checkout can send GA4 identifiers and an optional public page URL
 with allowlisted UTMs, but no ad click or browser identifiers.

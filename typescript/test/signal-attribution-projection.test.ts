@@ -42,6 +42,7 @@ function setup(projectAttribution?: Project, path = landing, saved?: object, reg
 	}) as typeof fetch
 	signal = createSignalBrowser({
 		region,
+		getMetaConsent: () => 'granted',
 		projectAttribution,
 		ingest: {
 			apiKey: ['sylphx', 'pk', 'test'].join('_'),
@@ -81,7 +82,7 @@ test('queryless restore prunes the saved record without changing its expiry or o
 	expect(sent).toEqual([kept, { ...kept, path: '/landing' }])
 })
 
-test('projects both pre-grant buffering and queryless promotion under the new policy', () => {
+test('does not pass pre-grant campaign values to the projection', () => {
 	let granted = false
 	const policy: Project = ({ utm_campaign, fbclid, ...keep }) =>
 		granted ? { ...keep, utm_campaign } : { ...keep, fbclid }
@@ -91,8 +92,8 @@ test('projects both pre-grant buffering and queryless promotion under the new po
 	granted = true
 	signal.setConsent('granted')
 	const { firstSeenAt, ...fields } = signal.capture()
-	expect(fields).toEqual({ ...google, utm_source: 'search' })
-	expect(Object.keys(firstSeenAt ?? {})).toEqual(Object.keys(google))
+	expect(fields).toEqual({})
+	expect(firstSeenAt).toBeUndefined()
 })
 
 test('runtime changes narrow track, batch and page-view URLs without dropping unrelated query parameters', async () => {

@@ -45,6 +45,7 @@ export function cleanAttribution(
 	includeAds = true,
 	maxAgeMs = signalClickIdMaxAgeMs,
 	now = Date.now(),
+	includeMeta = includeAds,
 ): SignalAttribution {
 	const result: SignalAttribution = {}
 	if (!value || typeof value !== 'object') return result
@@ -53,6 +54,7 @@ export function cleanAttribution(
 		raw.firstSeenAt && typeof raw.firstSeenAt === 'object' ? { ...raw.firstSeenAt } : {}
 	const firstSeenAt: Partial<Record<ClickField, number>> = {}
 	for (const field of includeAds ? clickFields : []) {
+		if (field === 'fbclid' && !includeMeta) continue
 		const clean = clickId(raw[field])
 		const at = seen[field]
 		if (
@@ -91,8 +93,8 @@ export function mergeSignalAttribution(
 }
 
 /** Remove known ad IDs from an analytics-only page view URL. */
-export function stripSignalClickIds(url: URL) {
-	for (const field of clickFields) if (url.searchParams.has(field)) url.searchParams.delete(field)
+export function stripSignalClickIds(url: URL, ads: boolean, meta: boolean) {
+	for (const field of clickFields) if (!ads || (field === 'fbclid' && !meta)) url.searchParams.delete(field)
 }
 
 /**
@@ -103,16 +105,18 @@ export function parseSignalAttribution(
 	url: URL,
 	observedAt = Date.now(),
 	includeAds = true,
+	includeMeta = includeAds,
 ): SignalAttribution {
 	// cleanAttribution keeps a time only beside a click ID present in this URL.
 	const entries: Record<string, unknown> = {
 		firstSeenAt: Object.fromEntries(clickFields.map((field) => [field, observedAt])),
 	}
 	for (const field of includeAds ? [...clickFields, ...utmFields] : utmFields) {
+		if (field === 'fbclid' && !includeMeta) continue
 		const values = url.searchParams.getAll(field)
 		if (values.length === 1) entries[field] = values[0]
 	}
-	return cleanAttribution(entries, includeAds, signalClickIdMaxAgeMs, observedAt)
+	return cleanAttribution(entries, includeAds, signalClickIdMaxAgeMs, observedAt, includeMeta)
 }
 
 export interface AttributionCookies {
