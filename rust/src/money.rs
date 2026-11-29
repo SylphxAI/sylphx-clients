@@ -4003,6 +4003,27 @@ pub struct InvoiceSettlementMovement {
         alias = "principalMinor"
     )]
     pub principal_minor: Option<u32>,
+    /// Effective time of the committed journal entry (wire JSON: occurred_time).
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "occurredTime"
+    )]
+    pub occurred_time: String,
+    /// Tax-exclusive, pre-discount reversal principal in this movement's currency.
+    /// Omitted without explicit journal evidence; not derived from cash. Do not
+    /// net movements in a different currency against the original invoice.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        alias = "listPrincipalMinor"
+    )]
+    pub list_principal_minor: Option<u32>,
 }
 
 /// A Licence Key is one Ed25519 signing key Money holds for an environment. The

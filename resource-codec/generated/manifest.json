@@ -98968,6 +98968,44 @@
             "kind": "scalar",
             "scalar": "uint32"
           }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Effective time of the committed journal entry (wire JSON: occurred_time).",
+          "filterable": false,
+          "name": "occurred_time",
+          "number": 5,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "well_known",
+            "wkt": "timestamp"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Tax-exclusive, pre-discount reversal principal in this movement's currency.\nOmitted without explicit journal evidence; not derived from cash. Do not\nnet movements in a different currency against the original invoice.",
+          "filterable": false,
+          "name": "list_principal_minor",
+          "number": 6,
+          "oneof": null,
+          "optional": true,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "uint32"
+          }
         }
       ],
       "name": "sylphx.money.v1.InvoiceSettlementMovement",

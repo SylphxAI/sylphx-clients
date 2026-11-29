@@ -32488,8 +32488,21 @@
             "readOnly": true,
             "type": "string"
           },
+          "list_principal_minor": {
+            "description": "Tax-exclusive, pre-discount reversal principal in this movement's currency.\nOmitted without explicit journal evidence; not derived from cash. Do not\nnet movements in a different currency against the original invoice.",
+            "format": "int32",
+            "minimum": 0,
+            "readOnly": true,
+            "type": "integer"
+          },
           "movement_id": {
             "description": "Stable movement identity within the invoice.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "occurred_time": {
+            "description": "Effective time of the committed journal entry (wire JSON: occurred_time).",
+            "format": "date-time",
             "readOnly": true,
             "type": "string"
           },
