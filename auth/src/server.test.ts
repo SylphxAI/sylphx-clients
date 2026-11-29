@@ -1,6 +1,6 @@
-import { expect, test } from 'bun:test'
-import { safeReturnTo } from './client.js'
-import { type AuthFetch, createSylphxAuthHandler } from './server.js'
+import { expect, mock, test } from 'bun:test'
+import { isProvider, providers, safeReturnTo } from './client.js'
+import { type AuthFetch, type AuthInstancePin, createSylphxAuthHandler } from './server.js'
 
 const origin = 'https://app.example.test'
 const api = 'https://identity.example.test'
@@ -155,6 +155,135 @@ test('a pinned provider response with another callback is refused', async () => 
 	const res = await auth(post('/auth/start/apple'))
 	expect(res.status).toBe(503)
 	expect(res.headers.getSetCookie()).toEqual([])
+})
+
+test('publishable key with an ID pin discovers the tenant before capabilities and auth actions', async () => {
+	const publishableKey = 'sylphx_pk_fixture'
+	const provider = config.social[0]!.provider
+	if (!isProvider(provider)) throw new Error('Invalid provider fixture')
+	const calls: string[] = []
+	let callback!: URL
+	const fetch: AuthFetch = async (url, init) => {
+		calls.push(url.pathname)
+		expect(url.origin).toBe(api)
+		expect(url.searchParams.has('instance')).toBe(false)
+		expect(new Headers(init.headers).get('authorization')).toBe(`Bearer ${publishableKey}`)
+		switch (url.pathname) {
+			case '/v1/client/config':
+				return Response.json({
+					instance,
+					methods: { email_otp: true, passkey: true },
+					social: [{ provider, credentials: 'shared' }],
+				})
+			case `/v1/client/oauth/${provider}/start`:
+				callback = new URL(url.searchParams.get('redirect_url')!)
+				callback.searchParams.set('auth_ticket', 'fixture-ticket')
+				return Response.redirect(providers[provider][1], 303)
+			case '/v1/client/tickets:redeem':
+				return Response.json({
+					user: { id: 'principal-fixture', email_verified: true },
+					session: { token: 'fixture-session', expires_at: new Date(Date.now() + 60_000) },
+				})
+			case '/v1/client/continue':
+				return Response.json({ step: 'email_otp', flow: 'a'.repeat(43) })
+			default:
+				throw new Error('Unexpected request')
+		}
+	}
+	const auth = (pin: AuthInstancePin) =>
+		createSylphxAuthHandler({
+			origin,
+			authApiOrigin: api,
+			instance: pin,
+			publishableKey,
+			fetch,
+			directOAuth: true,
+			passkeyEnrollment: async () => 'fixture-session',
+		})
+	const getConfig = () => new Request(`${origin}/auth/config`)
+	const start = () => post(`/auth/start/${provider}`, { next: '/account' })
+	const email = () => post('/auth/email', { action: 'otp_start', email: 'person@example.test' })
+	const matching = auth({ id: instance.id })
+	const cfg = await matching(getConfig())
+	expect(cfg.status).toBe(200)
+	expect(await cfg.json()).toMatchObject({
+		providers: [provider],
+		otp: true,
+		passkeyEnrollment: true,
+	})
+	const begun = await matching(start())
+	expect(begun.status).toBe(200)
+	const cookie = begun.headers.getSetCookie()[0]!.split(';')[0]!
+	const finish = () => new Request(callback, { headers: { cookie } })
+	const completed = await matching(finish())
+	expect(completed.headers.get('location')).toBe('/account')
+	expect(completed.headers.getSetCookie()[1]).toStartWith('__Host-auth_session=fixture-session;')
+	const sent = await matching(email())
+	expect(sent.status).toBe(200)
+	expect(await sent.json()).toEqual({ flow: 'a'.repeat(43) })
+	expect(calls.splice(0)).toEqual([
+		'/v1/client/config',
+		'/v1/client/config',
+		`/v1/client/oauth/${provider}/start`,
+		'/v1/client/config',
+		'/v1/client/tickets:redeem',
+		'/v1/client/config',
+		'/v1/client/continue',
+	])
+
+	const wrong = auth({ id: 'wrong-org' })
+	const direct = new Request(`${origin}/auth/${provider}`, {
+		headers: {
+			'sec-fetch-site': 'same-origin',
+			'sec-fetch-mode': 'navigate',
+			'sec-fetch-dest': 'document',
+		},
+	})
+	for (const request of [
+		getConfig(),
+		start(),
+		direct,
+		email(),
+		post('/auth/passkey/enroll', { action: 'begin' }),
+	]) {
+		const res = await wrong(request)
+		expect(res.status).toBe(503)
+		expect(await res.json()).toEqual({ error: 'unavailable' })
+		expect(res.headers.getSetCookie()).toEqual([])
+		expect(calls.splice(0)).toEqual(['/v1/client/config'])
+	}
+	const refused = await wrong(finish())
+	expect(refused.status).toBe(303)
+	expect(refused.headers.get('location')).toStartWith('/login?error=signin')
+	expect(refused.headers.getSetCookie()).toHaveLength(1)
+	expect(calls.splice(0)).toEqual(['/v1/client/config'])
+
+	expect((await auth(instance)(getConfig())).status).toBe(200)
+	for (const pin of [
+		{ ...instance, slug: 'wrong-slug' },
+		{ ...instance, environment: 'wrong-env' },
+	]) {
+		expect((await auth(pin)(getConfig())).status).toBe(503)
+	}
+})
+
+test('malformed pins and key-less ID-only bindings are rejected before fetch', () => {
+	const fetch = mock(async () => Response.json({}))
+	const options = { origin, authApiOrigin: api, fetch }
+	for (const pin of [
+		{ id: '' },
+		{ id: instance.id, slug: '' },
+		{ id: instance.id, environment: '' },
+	]) {
+		expect(() =>
+			createSylphxAuthHandler({ ...options, publishableKey: 'sylphx_pk_fixture', instance: pin }),
+		).toThrow(new TypeError('Expected an Auth instance'))
+	}
+	expect(() => {
+		// @ts-expect-error An ID-only pin requires a publishable key; untyped callers are checked too.
+		createSylphxAuthHandler({ ...options, instance: { id: instance.id } })
+	}).toThrow(new TypeError('Expected an Auth instance'))
+	expect(fetch).not.toHaveBeenCalled()
 })
 
 test('logout requires the application origin and confirms revocation before clearing cookies', async () => {

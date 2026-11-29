@@ -2,29 +2,34 @@ import type { AuthMethod, EntryConfig, Provider } from './client.js'
 import { type Data, type Identity, json, obj, token } from './http.js'
 
 export type AuthInstance = { slug: string; id: string; environment: string }
+export type AuthInstancePin = { id: string; slug?: string; environment?: string }
 export type InstanceBinding =
 	| { instance: AuthInstance; publishableKey?: string }
-	| { instance?: undefined; publishableKey: string }
+	| { instance?: AuthInstancePin; publishableKey: string }
 
 const SLUG = /^[a-z0-9][a-z0-9-]{0,62}$/
 
 export function bindInstance({ instance, publishableKey }: InstanceBinding) {
+	const slug = instance?.slug
+	const environment = instance?.environment
 	if (
-		instance &&
-		(!SLUG.test(instance.slug) || !token(instance.id) || !token(instance.environment))
+		instance !== undefined &&
+		(!instance ||
+			!token(instance.id) ||
+			((publishableKey === undefined || slug !== undefined) &&
+				(typeof slug !== 'string' || !SLUG.test(slug))) ||
+			((publishableKey === undefined || environment !== undefined) && !token(environment)))
 	)
 		throw new TypeError('Expected an Auth instance')
-	if (
-		publishableKey !== undefined &&
-		(!token(publishableKey) || !publishableKey.startsWith('sylphx_pk_'))
-	)
-		throw new TypeError('Expected an Identity publishable key')
-	if (!instance && !publishableKey)
-		throw new TypeError('Expected an Auth instance or publishable key')
-	// Identity accepts the Access publishable key as Authorization: Bearer.
-	const scope = publishableKey
-		? { bearer: publishableKey }
-		: { query: { instance: instance!.slug } }
+	let scope: { query: { instance: string }; bearer?: never } | { bearer: string; query?: never }
+	if (publishableKey === undefined) {
+		if (slug === undefined) throw new TypeError('Expected an Auth instance or publishable key')
+		scope = { query: { instance: slug } }
+	} else {
+		if (!token(publishableKey) || !publishableKey.startsWith('sylphx_pk_'))
+			throw new TypeError('Expected an Identity publishable key')
+		scope = { bearer: publishableKey }
+	}
 	return {
 		scope,
 		async discover(identity: Identity) {
@@ -38,7 +43,9 @@ export function bindInstance({ instance, publishableKey }: InstanceBinding) {
 				!SLUG.test(slug) ||
 				!token(environment) ||
 				(instance &&
-					(id !== instance.id || slug !== instance.slug || environment !== instance.environment))
+					(id !== instance.id ||
+						(instance.slug !== undefined && slug !== instance.slug) ||
+						(instance.environment !== undefined && environment !== instance.environment)))
 			)
 				throw new Error('Unexpected authentication instance')
 			return { data, instance: { id, slug, environment } }
