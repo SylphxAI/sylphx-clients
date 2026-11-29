@@ -1,0 +1,22 @@
+{
+  "collection": "invoice_settlements",
+  "controller": "",
+  "deletion_protection": false,
+  "fail_mode": "",
+  "in_snapshot": false,
+  "kind": "InvoiceSettlement",
+  "message": "sylphx.money.v1.InvoiceSettlement",
+  "meters": [],
+  "parent_pattern": "orgs/{org}/projects/{project}/envs/{env}",
+  "pattern": "orgs/{org}/projects/{project}/envs/{env}/invoice_settlements/{invoice_settlement}",
+  "plural": "invoiceSettlements",
+  "priority_chunk": false,
+  "reconciled": false,
+  "service": "money",
+  "shape": "record",
+  "singular": "invoiceSettlement",
+  "stale_bound": null,
+  "storage": "service",
+  "terraform": false,
+  "type": "money.sylphx.com/InvoiceSettlement"
+}

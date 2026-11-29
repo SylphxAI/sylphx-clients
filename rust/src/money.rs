@@ -3370,6 +3370,21 @@ pub struct GetEntitlementGrantRequest {
     pub name: String,
 }
 
+/// Request for GetInvoiceSettlement.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct GetInvoiceSettlementRequest {
+    /// Settlement resource name, ending in the processor invoice ID.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub name: String,
+}
+
 /// The request of GetLicenceKey.
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]
@@ -3834,6 +3849,160 @@ pub struct IngestedUsageEventResult {
         alias = "usageEvent"
     )]
     pub usage_event: String,
+}
+
+/// Journal-backed snapshot. Amounts are integral minor units, excluding fees.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct InvoiceSettlement {
+    /// Canonical settlement resource name.
+    ///
+    /// Field behavior: `identifier`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub name: String,
+    /// Stable identifier of the settlement's original journal entry.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub uid: String,
+    /// Resource metadata.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub meta: Option<crate::common::ResourceMeta>,
+    /// Stable processor invoice identifier.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "processorInvoiceId"
+    )]
+    pub processor_invoice_id: String,
+    /// Production when true, sandbox when false.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub livemode: Option<bool>,
+    /// The billed customer subject.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub subject: Option<Subject>,
+    /// Currency of the original invoice.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "currencyCode"
+    )]
+    pub currency_code: String,
+    /// Original processor collection time.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "paidTime"
+    )]
+    pub paid_time: String,
+    /// Original cash collected, including tax.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        alias = "grossCollectedMinor"
+    )]
+    pub gross_collected_minor: Option<u32>,
+    /// Tax included in the original collection.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(default, skip_serializing_if = "Option::is_none", alias = "taxMinor")]
+    pub tax_minor: Option<u32>,
+    /// Original cash collected less tax, before reversals.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        alias = "netPrincipalMinor"
+    )]
+    pub net_principal_minor: Option<u32>,
+    /// Pre-discount, tax-exclusive subtotal, only when proven.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        alias = "listPrincipalMinor"
+    )]
+    pub list_principal_minor: Option<u32>,
+    /// Apply each movement ID once for this invoice. Order is not significant.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub movements: Vec<InvoiceSettlementMovement>,
+}
+
+/// One posted financial movement, independent of webhook or document identity.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct InvoiceSettlementMovement {
+    /// Stable movement identity within the invoice.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "movementId"
+    )]
+    pub movement_id: String,
+    /// refund, dispute_withdrawn, or dispute_reinstated. Actual debits and
+    /// credits are recognized independently of dispute lifecycle status.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub kind: String,
+    /// Currency of this movement, which may differ from invoice currency.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "currencyCode"
+    )]
+    pub currency_code: String,
+    /// Positive magnitude. Refunds exclude returned tax. Dispute debits and
+    /// credits exclude fees and do not reverse the original tax liability.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        alias = "principalMinor"
+    )]
+    pub principal_minor: Option<u32>,
 }
 
 /// A Licence Key is one Ed25519 signing key Money holds for an environment. The
@@ -10312,6 +10481,13 @@ impl<'a, T: crate::runtime::Transport> MoneyApi<'a, T> {
         }
     }
 
+    /// The `invoice_settlements` collection.
+    pub fn invoice_settlements(&self) -> InvoiceSettlementsCollection<'a, T> {
+        InvoiceSettlementsCollection {
+            client: self.client,
+        }
+    }
+
     /// The `processor_events` collection.
     pub fn processor_events(&self) -> ProcessorEventsCollection<'a, T> {
         ProcessorEventsCollection {
@@ -10847,6 +11023,43 @@ impl<'a, T: crate::runtime::Transport> BankReceiptsCollection<'a, T> {
             query: query.0,
             body: Some(crate::runtime::body_without(&request, &["name"])?),
             mutation: true,
+            origin: None,
+            effect_ids: false,
+        };
+        self.client.call(http).await
+    }
+}
+
+/// `invoice_settlements` of Sylphx Money: Resource type `money.sylphx.com/InvoiceSettlement`.
+pub struct InvoiceSettlementsCollection<'a, T> {
+    client: &'a crate::runtime::Client<T>,
+}
+
+impl<'a, T: crate::runtime::Transport> InvoiceSettlementsCollection<'a, T> {
+    /// Reads collected invoice principal and its committed reversal movements.
+    ///
+    /// `GET /v1/{name=orgs/*/projects/*/envs/*/invoice_settlements/*}` · permission `billing:read` · effect `read`
+    ///
+    /// Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `UNAVAILABLE`.
+    pub async fn get(
+        &self,
+        request: GetInvoiceSettlementRequest,
+    ) -> Result<InvoiceSettlement, crate::runtime::Error> {
+        let path = format!(
+            "/v1/{}",
+            crate::runtime::path_param(
+                &request.name,
+                "orgs/*/projects/*/envs/*/invoice_settlements/*",
+                "name"
+            )?
+        );
+        let query = crate::runtime::Query::default();
+        let http = crate::runtime::HttpRequest {
+            method: "GET",
+            path,
+            query: query.0,
+            body: None,
+            mutation: false,
             origin: None,
             effect_ids: false,
         };

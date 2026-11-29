@@ -28935,6 +28935,37 @@
         "idempotentHint": true,
         "openWorldHint": false,
         "readOnlyHint": true,
+        "title": "Reads collected invoice principal and its committed reversal movements."
+      },
+      "description": "Reads collected invoice principal and its committed reversal movements.",
+      "effect": "read",
+      "http": "GET /v1/{name=orgs/*/projects/*/envs/*/invoice_settlements/*}",
+      "input_schema": {
+        "additionalProperties": false,
+        "description": "Request for GetInvoiceSettlement.",
+        "properties": {
+          "name": {
+            "description": "Settlement resource name, ending in the processor invoice ID.",
+            "type": "string",
+            "x-sylphx-resource-reference": "money.sylphx.com/InvoiceSettlement"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "long_running": false,
+      "method_id": "money.invoice_settlements.get",
+      "permission": "billing:read",
+      "tool": "money_invoice_settlements_get"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
         "title": "Gets one stored processor hint, with its safe hold reason."
       },
       "description": "Gets one stored processor hint, with its safe hold reason.",
