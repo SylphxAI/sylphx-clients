@@ -44682,6 +44682,37 @@
     {
       "annotations": {
         "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Cancels a Release before it exposes traffic, provided no release step or static publication is in flight. Use RollbackRelease after exposure."
+      },
+      "description": "Cancels a Release before it exposes traffic, provided no release step\nor static publication is in flight. Use RollbackRelease after exposure.",
+      "effect": "write",
+      "http": "POST /v1/{name=orgs/*/projects/*/envs/*/releases/*}:cancel",
+      "input_schema": {
+        "additionalProperties": false,
+        "description": "The request of CancelRelease.",
+        "properties": {
+          "name": {
+            "description": "The exact Release to cancel.",
+            "type": "string",
+            "x-sylphx-resource-reference": "release.sylphx.com/Release"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "long_running": true,
+      "method_id": "release.releases.cancel",
+      "permission": "release:write",
+      "tool": "release_releases_cancel"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": false,
         "readOnlyHint": true,
