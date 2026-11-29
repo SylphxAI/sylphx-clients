@@ -19603,6 +19603,12 @@
                     "error_if_incomplete",
                     "allow_incomplete"
                   ]
+                },
+                {
+                  "field": "quote_token",
+                  "flag": "--quote-token",
+                  "summary": "Opaque precondition returned by PreviewPlanChange. For immediate always_invoice / pending_if_incomplete changes only. Money checks it against a fresh processor quote before writing; it is not a price lock.",
+                  "type": "string"
                 }
               ],
               "http": "POST /v1/{name=orgs/*/projects/*/envs/*/customer_subscriptions/*}:changePlan",

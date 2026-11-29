@@ -1195,6 +1195,16 @@ pub struct ChangeCustomerSubscriptionPlanRequest {
         alias = "paymentBehavior"
     )]
     pub payment_behavior: Option<SubscriptionPaymentBehavior>,
+    /// Opaque precondition returned by PreviewPlanChange. For immediate
+    /// always_invoice / pending_if_incomplete changes only. Money checks it
+    /// against a fresh processor quote before writing; it is not a price lock.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "quoteToken"
+    )]
+    pub quote_token: String,
 }
 
 /// The request of CheckEntitlement.
@@ -2876,6 +2886,17 @@ pub struct CustomerSubscription {
         alias = "scheduledPlanChange"
     )]
     pub scheduled_plan_change: Option<ScheduledPlanChange>,
+    /// An immediate plan switch awaiting or failing payment. Items remain on the
+    /// old plan while this change is pending. After application, items show the
+    /// new plan and this field is cleared.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        alias = "pendingPlanChange"
+    )]
+    pub pending_plan_change: Option<PendingPlanChange>,
 }
 
 /// The request of DeleteRevenueSource.
@@ -5745,6 +5766,60 @@ pub struct MerchantAccount {
     pub processor_warnings: Vec<String>,
 }
 
+/// An immediate plan change that has not yet taken effect.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct PendingPlanChange {
+    /// Target catalog product key.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub product: String,
+    /// Target catalog price key.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub price: String,
+    /// Payment state as verified by Money.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        alias = "paymentState"
+    )]
+    pub payment_state: Option<PlanChangePaymentState>,
+    /// Invoice identifier, when verified for this change.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "invoiceId"
+    )]
+    pub invoice_id: String,
+    /// Processor-hosted payment page, returned only when customer action is
+    /// verified. Treat this URL as private to the subscriber.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "recoveryUrl"
+    )]
+    pub recovery_url: String,
+}
+
 /// Preconditions for claiming an exact hold before dispatch.
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]
@@ -6059,7 +6134,8 @@ pub struct PreviewCustomerSubscriptionPlanChangeResponse {
         alias = "creditMinor"
     )]
     pub credit_minor: i64,
-    /// Charge from proration lines, or the next renewal charge for a scheduled change.
+    /// Charge from proration lines, or catalog unit price times quantity for a
+    /// scheduled change (before processor discounts and tax).
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
@@ -6094,6 +6170,16 @@ pub struct PreviewCustomerSubscriptionPlanChangeResponse {
         alias = "effectiveTime"
     )]
     pub effective_time: String,
+    /// Pass unchanged to ChangePlan to require the same amount, currency and
+    /// subscription state. Available for immediate always_invoice changes with
+    /// no attached schedule. Short-lived; re-preview if the quote no longer matches.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "quoteToken"
+    )]
+    pub quote_token: String,
 }
 
 /// A Price is one way to pay for a product, named by its lookup key.
@@ -10631,6 +10717,61 @@ impl crate::runtime::QueryValue for PlanChangeEffective {
     }
 }
 
+/// Payment state of an immediate plan change that has not been applied.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[non_exhaustive]
+pub enum PlanChangePaymentState {
+    /// Payment has not settled; no customer recovery action has been verified.
+    Pending,
+    /// The customer must act to authorize or recover the payment.
+    ActionRequired,
+    /// Payment failed or the unpaid change expired.
+    Failed,
+    /// A value this SDK version does not know.
+    Unknown(String),
+}
+
+impl PlanChangePaymentState {
+    /// The wire string.
+    pub fn as_str(&self) -> &str {
+        match self {
+            Self::Pending => "pending",
+            Self::ActionRequired => "action_required",
+            Self::Failed => "failed",
+            Self::Unknown(s) => s.as_str(),
+        }
+    }
+
+    /// Parses a wire string; unknown values are kept.
+    pub fn from_wire(s: &str) -> Self {
+        match s {
+            "pending" => Self::Pending,
+            "action_required" => Self::ActionRequired,
+            "failed" => Self::Failed,
+            other => Self::Unknown(other.to_string()),
+        }
+    }
+}
+
+impl serde::Serialize for PlanChangePaymentState {
+    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        s.serialize_str(self.as_str())
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for PlanChangePaymentState {
+    fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        let s = <String as serde::Deserialize>::deserialize(d)?;
+        Ok(Self::from_wire(&s))
+    }
+}
+
+impl crate::runtime::QueryValue for PlanChangePaymentState {
+    fn query_value(&self) -> Option<String> {
+        Some(self.as_str().to_string())
+    }
+}
+
 /// ProrationBehavior is how a subscription change is billed for the rest of
 /// the current period.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -12541,7 +12682,7 @@ impl<'a, T: crate::runtime::Transport> CustomerSubscriptionsCollection<'a, T> {
     ///
     /// `POST /v1/{name=orgs/*/projects/*/envs/*/customer_subscriptions/*}:changePlan` · permission `billing:write` · effect `write`
     ///
-    /// Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `UNAVAILABLE`.
+    /// Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `FAILED_PRECONDITION`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `UNAVAILABLE`.
     pub async fn change_plan(
         &self,
         request: ChangeCustomerSubscriptionPlanRequest,
@@ -12571,7 +12712,7 @@ impl<'a, T: crate::runtime::Transport> CustomerSubscriptionsCollection<'a, T> {
     ///
     /// `POST /v1/{name=orgs/*/projects/*/envs/*/customer_subscriptions/*}:previewPlanChange` · permission `billing:read` · effect `read`
     ///
-    /// Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `UNAVAILABLE`.
+    /// Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `FAILED_PRECONDITION`, `UNAVAILABLE`.
     pub async fn preview_plan_change(
         &self,
         request: PreviewCustomerSubscriptionPlanChangeRequest,

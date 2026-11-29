@@ -31680,6 +31680,10 @@
             ],
             "type": "string"
           },
+          "quote_token": {
+            "description": "Opaque precondition returned by PreviewPlanChange. For immediate\nalways_invoice / pending_if_incomplete changes only. Money checks it\nagainst a fresh processor quote before writing; it is not a price lock.",
+            "type": "string"
+          },
           "validate_only": {
             "description": "Run every check and answer the subscription as it would read, without\nchanging anything.",
             "type": "boolean"

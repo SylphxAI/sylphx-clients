@@ -401,6 +401,12 @@ export interface ChangeCustomerSubscriptionPlanRequest {
 	effective?: PlanChangeEffective
 	/** Payment behavior for an immediate change. */
 	paymentBehavior?: SubscriptionPaymentBehavior
+	/**
+	 * Opaque precondition returned by PreviewPlanChange. For immediate
+	 * always_invoice / pending_if_incomplete changes only. Money checks it
+	 * against a fresh processor quote before writing; it is not a price lock.
+	 */
+	quoteToken?: string
 }
 
 /** The request of CheckEntitlement. */
@@ -1029,6 +1035,12 @@ export interface CustomerSubscription {
 	readonly availablePortalSwitchPrice?: string
 	/** A plan switch scheduled for the end of the current billing period. */
 	readonly scheduledPlanChange?: ScheduledPlanChange
+	/**
+	 * An immediate plan switch awaiting or failing payment. Items remain on the
+	 * old plan while this change is pending. After application, items show the
+	 * new plan and this field is cleared.
+	 */
+	readonly pendingPlanChange?: PendingPlanChange
 }
 
 /** The request of DeleteRevenueSource. */
@@ -2088,6 +2100,23 @@ export interface MerchantAccount {
 	readonly processorWarnings?: string[]
 }
 
+/** An immediate plan change that has not yet taken effect. */
+export interface PendingPlanChange {
+	/** Target catalog product key. */
+	readonly product?: string
+	/** Target catalog price key. */
+	readonly price?: string
+	/** Payment state as verified by Money. */
+	readonly paymentState?: PlanChangePaymentState
+	/** Invoice identifier, when verified for this change. */
+	readonly invoiceId?: string
+	/**
+	 * Processor-hosted payment page, returned only when customer action is
+	 * verified. Treat this URL as private to the subscriber.
+	 */
+	readonly recoveryUrl?: string
+}
+
 /** Preconditions for claiming an exact hold before dispatch. */
 export interface PlatformUsageHoldClaimPreconditions {
 	/** The uid returned by ReservePlatformUsageHold. */
@@ -2196,7 +2225,10 @@ export interface PreviewCustomerSubscriptionPlanChangeResponse {
 	currencyCode?: string
 	/** Credit from proration lines, as a nonnegative minor-unit amount. */
 	creditMinor?: string
-	/** Charge from proration lines, or the next renewal charge for a scheduled change. */
+	/**
+	 * Charge from proration lines, or catalog unit price times quantity for a
+	 * scheduled change (before processor discounts and tax).
+	 */
 	chargeMinor?: string
 	/** Amount payable now, in minor units. */
 	amountDueNowMinor?: string
@@ -2206,6 +2238,12 @@ export interface PreviewCustomerSubscriptionPlanChangeResponse {
 	effective?: PlanChangeEffective
 	/** The quoted effective time. */
 	effectiveTime?: string
+	/**
+	 * Pass unchanged to ChangePlan to require the same amount, currency and
+	 * subscription state. Available for immediate always_invoice changes with
+	 * no attached schedule. Short-lived; re-preview if the quote no longer matches.
+	 */
+	quoteToken?: string
 }
 
 /** A Price is one way to pay for a product, named by its lookup key. */
@@ -3724,6 +3762,9 @@ export type LicenceTermUnit = 'calendar_years' | 'calendar_months' | 'days' | (s
 /** When a plan change takes effect. */
 export type PlanChangeEffective = 'immediate' | 'period_end' | (string & {})
 
+/** Payment state of an immediate plan change that has not been applied. */
+export type PlanChangePaymentState = 'pending' | 'action_required' | 'failed' | (string & {})
+
 /**
  * ProrationBehavior is how a subscription change is billed for the rest of
  * the current period.
@@ -3860,6 +3901,7 @@ runtime.registerSchemas({
 		['prorationBehavior', 'proration_behavior'],
 		['validateOnly', 'validate_only'],
 		['paymentBehavior', 'payment_behavior'],
+		['quoteToken', 'quote_token'],
 	],
 	'sylphx.money.v1.CheckEntitlementRequest': [
 		['subject', 'subject', 'sylphx.money.v1.Subject'],
@@ -4038,6 +4080,7 @@ runtime.registerSchemas({
 		['lastPaidTime', 'last_paid_time'],
 		['availablePortalSwitchPrice', 'available_portal_switch_price'],
 		['scheduledPlanChange', 'scheduled_plan_change', 'sylphx.money.v1.ScheduledPlanChange'],
+		['pendingPlanChange', 'pending_plan_change', 'sylphx.money.v1.PendingPlanChange'],
 	],
 	'sylphx.money.v1.DeleteRevenueSourceRequest': [
 		['validateOnly', 'validate_only'],
@@ -4340,6 +4383,11 @@ runtime.registerSchemas({
 		['processorPermissionsCheckTime', 'processor_permissions_check_time'],
 		['processorWarnings', 'processor_warnings'],
 	],
+	'sylphx.money.v1.PendingPlanChange': [
+		['paymentState', 'payment_state'],
+		['invoiceId', 'invoice_id'],
+		['recoveryUrl', 'recovery_url'],
+	],
 	'sylphx.money.v1.PlatformUsageHoldClaimPreconditions': [
 		['holdUid', 'hold_uid'],
 		['upperBoundPicousd', 'upper_bound_picousd'],
@@ -4376,6 +4424,7 @@ runtime.registerSchemas({
 		['amountDueNowMinor', 'amount_due_now_minor'],
 		['nextRenewalTime', 'next_renewal_time'],
 		['effectiveTime', 'effective_time'],
+		['quoteToken', 'quote_token'],
 	],
 	'sylphx.money.v1.Price': [
 		['recurringInterval', 'recurring_interval'],
@@ -5896,7 +5945,7 @@ export class CustomerSubscriptionsCollection {
 	 *
 	 * `POST /v1/{name=orgs/*\/projects/*\/envs/*\/customer_subscriptions/*}:changePlan` · permission `billing:write` · effect `write`
 	 *
-	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `UNAVAILABLE`.
+	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `FAILED_PRECONDITION`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `UNAVAILABLE`.
 	 */
 	async changePlan(request: ChangeCustomerSubscriptionPlanRequest): Promise<CustomerSubscription> {
 		return this.client.call<CustomerSubscription>({
@@ -5914,7 +5963,7 @@ export class CustomerSubscriptionsCollection {
 	 *
 	 * `POST /v1/{name=orgs/*\/projects/*\/envs/*\/customer_subscriptions/*}:previewPlanChange` · permission `billing:read` · effect `read`
 	 *
-	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `UNAVAILABLE`.
+	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `FAILED_PRECONDITION`, `UNAVAILABLE`.
 	 */
 	async previewPlanChange(request: PreviewCustomerSubscriptionPlanChangeRequest): Promise<PreviewCustomerSubscriptionPlanChangeResponse> {
 		return this.client.call<PreviewCustomerSubscriptionPlanChangeResponse>({
