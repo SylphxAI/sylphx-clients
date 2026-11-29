@@ -2,6 +2,8 @@ import { afterEach, describe, expect, jest, mock, test } from 'bun:test'
 import { gunzipSync } from 'node:zlib'
 import {
 	bindCheckoutAttribution,
+	captureSignalAlias,
+	computeSignalAnonymousCommitment,
 	createSignalBrowser,
 	detectSignalRegion,
 	parseAttributionCookies,
@@ -2478,3 +2480,172 @@ test.each([
 	expect(batches()).toHaveLength(2)
 	reloaded.dispose()
 })
+
+test('checkout only sends Signal identity with analytics consent and QA with a secret key', async () => {
+	const { requests, options } = transport()
+	const identity = {
+		signalDistinctId: 'visitor:123',
+		signalSessionId: 'tab_456',
+		isInternalQa: true,
+	}
+	for (const [storedChoice, gpc] of [
+		['analytics_only', false],
+		['denied', false],
+		['granted', true],
+	] as const) {
+		await bindCheckoutAttribution(ids, { ...options, ...identity, privacy: { storedChoice, gpc } })
+	}
+	await bindCheckoutAttribution(ids, { ...options, apiKey: secretKey, isInternalQa: false })
+	const [allowed, refused, gpc, qa] = await Promise.all(requests.map((request) => request.json()))
+	expect(allowed).toMatchObject({ signal_distinct_id: 'visitor:123', signal_session_id: 'tab_456' })
+	expect(allowed).not.toHaveProperty('is_internal_qa')
+	for (const body of [refused, gpc]) {
+		expect(body).not.toHaveProperty('signal_distinct_id')
+		expect(body).not.toHaveProperty('signal_session_id')
+	}
+	expect(qa).toHaveProperty('is_internal_qa', false)
+})
+
+const secretKey = ['sylphx', 'sk', 'test'].join('_')
+
+test('checkout rejects orphan Signal sessions and non-opaque IDs without sending a request', async () => {
+	const { requests, options } = transport()
+	const grant = { ...options, privacy: { storedChoice: 'granted' as const } }
+	await expect(bindCheckoutAttribution(ids, { ...grant, signalSessionId: 'tab' })).rejects.toThrow(
+		new TypeError('signal_distinct_id_required'),
+	)
+	for (const signalDistinctId of ['192.0.2.1', '2001:db8::1', 'visitor\n', 'x'.repeat(129)]) {
+		await expect(bindCheckoutAttribution(ids, { ...grant, signalDistinctId })).rejects.toThrow(
+			new TypeError('signal_distinct_id'),
+		)
+	}
+	expect(requests).toHaveLength(0)
+})
+
+test('BFF hashes decoded proof bytes and submits the verified alias envelope with either key kind', async () => {
+	const proof = '00'.repeat(32)
+	expect(await computeSignalAnonymousCommitment(proof)).toBe(
+		'66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925',
+	)
+	const { ingest, calls, batches } = ingestTransport()
+	const options = {
+		...ingest,
+		consent: 'granted' as const,
+		anonymousId: 'visitor',
+		userId: 'account',
+		proof,
+	}
+	for (const apiKey of [key, secretKey]) await captureSignalAlias({ ...options, apiKey })
+	for (const body of batches()) {
+		expect(body).toEqual({
+			consent: 'granted',
+			identify: { anonymous_id: 'visitor', user_id: 'account', proof },
+		})
+	}
+	expect(calls[0]?.url).toBe('https://api.sylphx.com/v1/analytics/events:batch')
+	expect(new Headers(calls[0]?.init?.headers).get('X-Sylphx-Key')).toBe(key)
+	expect(new Headers(calls[1]?.init?.headers).get('Authorization')).toBe('Bearer ' + secretKey)
+	expect(new Headers(calls[1]?.init?.headers).has('X-Sylphx-Key')).toBe(false)
+	expect(calls[1]?.init).toMatchObject({ redirect: 'error', credentials: 'omit' })
+
+	for (const invalid of [
+		{ userId: 'visitor' },
+		{ anonymousId: 'visitor\n' },
+		{ baseUrl: 'http://example.com' },
+		{ baseUrl: 'https://example.com/path' },
+		{ proof: 'AA'.repeat(32) },
+		{ consent: 'denied' as 'granted' },
+		{ headers: new Headers({ 'Sec-GPC': '1' }) },
+	]) {
+		await expect(captureSignalAlias({ ...options, ...invalid })).rejects.toBeInstanceOf(TypeError)
+	}
+	await expect(computeSignalAnonymousCommitment(proof + '\n')).rejects.toBeInstanceOf(TypeError)
+	expect(calls).toHaveLength(2)
+})
+
+const proofStorageSlot = 'sylphx.signal.v1.anonymous-proof'
+
+async function redirectFixture(aliasStatus = 202) {
+	const before = browser()
+	before.values.set(consentStorageSlot, 'analytics_only')
+	const { ingest, batches } = ingestTransport(
+		(attempt) => new Response(null, { status: attempt === 1 ? 202 : aliasStatus }),
+	)
+	const options = {
+		requireExplicitConsent: true,
+		ingest: { ...ingest, linkAnonymousForErasure: true },
+	} as const
+	const first = createSignalBrowser(options)
+	expect(await first.track({ eventName: 'visit' })).toBe(true)
+	const stored = JSON.parse(before.sessions.get(proofStorageSlot) ?? 'null')
+	expect(stored.acknowledged).toBe(true)
+	expect(JSON.stringify([...before.values])).not.toContain(stored.proof)
+	// Replace the document and its JS state, retaining this tab's storage. No SPA dispose on navigation.
+	const after = browser()
+	for (const item of before.values) after.values.set(...item)
+	for (const item of before.sessions) after.sessions.set(...item)
+	return { ...after, batches, options, stored }
+}
+
+for (const status of [202, 409]) {
+	test(
+		'same-tab redirect restores an acknowledged proof and consumes it once on HTTP ' + status,
+		async () => {
+			const { sessions, batches, options, stored } = await redirectFixture(status)
+			const signal = createSignalBrowser(options)
+			expect(signal.identify('user_a')).toBe(true)
+			expect(sessions.has(proofStorageSlot)).toBe(false)
+			expect(batches()[1]).toEqual({
+				consent: 'granted',
+				identify: { anonymous_id: stored.id, user_id: 'user_a', proof: stored.proof },
+			})
+			const reload = createSignalBrowser(options)
+			reload.identify('user_a')
+			expect(batches()).toHaveLength(2)
+			signal.dispose()
+			reload.dispose()
+		},
+	)
+}
+
+for (const reason of [
+	'endpoint',
+	'key',
+	'expiry',
+	'denial',
+	'reset',
+	'dispose',
+	'sec-gpc',
+	'navigator-gpc',
+] as const) {
+	test('redirect proof is discarded without an alias after ' + reason, async () => {
+		const { nav, sessions, batches, options, stored } = await redirectFixture()
+		if (reason === 'expiry') {
+			sessions.set(
+				proofStorageSlot,
+				JSON.stringify({ ...stored, createdAt: Date.now() - 30 * 60_000 }),
+			)
+		}
+		const signal = createSignalBrowser({
+			...options,
+			gpc: reason === 'sec-gpc',
+			ingest: {
+				...options.ingest,
+				...(reason === 'endpoint' && { baseUrl: 'https://example.org' }),
+				...(reason === 'key' && { apiKey: key + '_other' }),
+			},
+		})
+		if (reason === 'denial') signal.setConsent('denied')
+		if (reason === 'reset') signal.reset()
+		if (reason === 'dispose') signal.dispose()
+		if (reason === 'navigator-gpc') {
+			nav.globalPrivacyControl = true
+			signal.getConsent()
+		}
+		if (reason === 'endpoint' || reason === 'expiry' || reason === 'key') signal.identify('user_a')
+		expect(sessions.has(proofStorageSlot)).toBe(false)
+		signal.identify('user_a')
+		expect(batches()).toHaveLength(1)
+		signal.dispose()
+	})
+}
