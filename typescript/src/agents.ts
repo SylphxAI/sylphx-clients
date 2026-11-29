@@ -821,6 +821,18 @@ export interface FinalizeAgentSessionTransferRequest {
 	name: string
 }
 
+/** The request of ForkAgentSession. */
+export interface ForkAgentSessionRequest {
+	/** The source session, whose history is not modified. */
+	name: string
+	/** Inclusive history cutoff, between zero and the source head. Omit for the head. */
+	throughEventSequence?: string
+	/** The new session title. Omit to retain the source title. */
+	title?: string
+	/** The new session ID. Omit to let the service assign it. */
+	agentSessionId?: string
+}
+
 /** A FunctionTool is a tool whose logic is the app's own server code. */
 export interface FunctionTool {
 	/**
@@ -2342,6 +2354,10 @@ runtime.registerSchemas({
 		['mediaType', 'media_type'],
 	],
 	'sylphx.agents.v1.FinalizeAgentSessionTransferRequest': [],
+	'sylphx.agents.v1.ForkAgentSessionRequest': [
+		['throughEventSequence', 'through_event_sequence'],
+		['agentSessionId', 'agent_session_id'],
+	],
 	'sylphx.agents.v1.FunctionTool': [],
 	'sylphx.agents.v1.GetAgentRequest': [],
 	'sylphx.agents.v1.GetAgentSessionGoalRequest': [],
@@ -3177,6 +3193,24 @@ export class AgentSessionsCollection {
 			query: { agent_session_id: request.agentSessionId, validate_only: request.validateOnly },
 			body: request.agentSession ?? {},
 			bodyType: 'sylphx.agents.v1.AgentSession',
+			responseType: 'sylphx.agents.v1.AgentSession',
+			mutation: true,
+		})
+	}
+
+	/**
+	 * Forks the durable history into a newly idle session with the same pinned version.
+	 *
+	 * `POST /v1/{name=orgs/*\/projects/*\/envs/*\/agent_sessions/*}:fork` · permission `agents:sessions` · effect `write`
+	 *
+	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `PLAN_LIMIT_REACHED`, `SPEND_LIMIT_REACHED`.
+	 */
+	async fork(request: ForkAgentSessionRequest): Promise<AgentSession> {
+		return this.client.call<AgentSession>({
+			method: 'POST',
+			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/agent_sessions/*', 'name')}:fork`,
+			body: runtime.omit(request, ['name']),
+			bodyType: 'sylphx.agents.v1.ForkAgentSessionRequest',
 			responseType: 'sylphx.agents.v1.AgentSession',
 			mutation: true,
 		})

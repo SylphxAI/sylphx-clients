@@ -14545,6 +14545,89 @@
       "package": "sylphx.agents.v1"
     },
     {
+      "doc": "The request of ForkAgentSession.",
+      "fields": [
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "The source session, whose history is not modified.",
+          "filterable": false,
+          "name": "name",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": "agents.sylphx.com/AgentSession",
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Inclusive history cutoff, between zero and the source head. Omit for the head.",
+          "filterable": false,
+          "name": "through_event_sequence",
+          "number": 2,
+          "oneof": null,
+          "optional": true,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "int64"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "The new session title. Omit to retain the source title.",
+          "filterable": false,
+          "name": "title",
+          "number": 3,
+          "oneof": null,
+          "optional": true,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "The new session ID. Omit to let the service assign it.",
+          "filterable": false,
+          "name": "agent_session_id",
+          "number": 4,
+          "oneof": null,
+          "optional": true,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        }
+      ],
+      "name": "sylphx.agents.v1.ForkAgentSessionRequest",
+      "package": "sylphx.agents.v1"
+    },
+    {
       "doc": "A FunctionTool is a tool whose logic is the app's own server code.",
       "fields": [
         {
@@ -166646,6 +166729,52 @@
               "supports_validate_only": false,
               "validate_only_unsupported": false,
               "verb": "create"
+            },
+            {
+              "cancellable": false,
+              "cli_verb": "",
+              "doc": "Forks the durable history into a newly idle session with the same pinned version.",
+              "effect": "write",
+              "errors": [
+                "UNAUTHENTICATED",
+                "PERMISSION_DENIED",
+                "RESOURCE_NOT_FOUND",
+                "UNKNOWN_FIELD",
+                "INVALID_FIELD",
+                "RESOURCE_ALREADY_EXISTS",
+                "IDEMPOTENCY_KEY_REUSED",
+                "IDEMPOTENCY_IN_PROGRESS",
+                "PLAN_LIMIT_REACHED",
+                "SPEND_LIMIT_REACHED"
+              ],
+              "http": {
+                "body": "*",
+                "method": "POST",
+                "path_params": [
+                  {
+                    "field": "name",
+                    "named_pattern": "orgs/{org}/projects/{project}/envs/{env}/agent_sessions/{agent_session}",
+                    "pattern": "orgs/*/projects/*/envs/*/agent_sessions/*"
+                  }
+                ],
+                "query_params": [],
+                "template": "/v1/{name=orgs/*/projects/*/envs/*/agent_sessions/*}:fork"
+              },
+              "id": "agents.agent_sessions.fork",
+              "kind": "custom",
+              "lro": null,
+              "mcp": "default",
+              "page": null,
+              "permission": "agents:sessions",
+              "proto": "sylphx.agents.v1.AgentsService.ForkAgentSession",
+              "publishable_ok": false,
+              "rate_class": "default",
+              "request": "sylphx.agents.v1.ForkAgentSessionRequest",
+              "resource_field": null,
+              "response": "sylphx.agents.v1.AgentSession",
+              "supports_validate_only": false,
+              "validate_only_unsupported": false,
+              "verb": "fork"
             },
             {
               "cancellable": false,
