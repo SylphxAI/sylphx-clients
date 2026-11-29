@@ -1,0 +1,22 @@
+{
+  "fields": [
+    {
+      "behaviors": [],
+      "cli_flag": "",
+      "filterable": false,
+      "name": "patch",
+      "number": 1,
+      "oneof": null,
+      "optional": false,
+      "repeated": false,
+      "resource_reference": null,
+      "sensitive": true,
+      "type": {
+        "kind": "scalar",
+        "scalar": "bytes"
+      }
+    }
+  ],
+  "name": "sylphx.agents.v1.DownloadAgentSessionWorkspaceDiffResponse",
+  "package": "sylphx.agents.v1"
+}

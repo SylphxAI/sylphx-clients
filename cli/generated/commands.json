@@ -2504,6 +2504,75 @@
               "verb": "export"
             },
             {
+              "effect": "write",
+              "flags": [
+                {
+                  "field": "destination_id",
+                  "flag": "--destination-id",
+                  "required": true,
+                  "summary": "Stable opaque destination identity (1–128 bytes). Persist it before calling and reuse it after a lost response. A different ID cannot take over. To return to Cloud, adopt into a new Session; this source stays fenced.",
+                  "type": "string"
+                }
+              ],
+              "http": "POST /v1/{name=orgs/*/projects/*/envs/*/agent_sessions/*}:handback",
+              "method": "agents.agent_sessions.handback",
+              "permission": "agents:sessions",
+              "positional": {
+                "arg": "NAME",
+                "default_from_context": false,
+                "field": "name",
+                "pattern": "orgs/{org}/projects/{project}/envs/{env}/agent_sessions/{agent_session}"
+              },
+              "summary": "Fences an idle Session before returning its public continuity snapshot.",
+              "verb": "handback"
+            },
+            {
+              "effect": "write",
+              "flags": [
+                {
+                  "field": "workspace_diff",
+                  "flag": "--workspace-diff",
+                  "required": true,
+                  "summary": "git_unified_diff_v1 descriptor. bucket_file_key must be transfer/<sha256>.patch.",
+                  "type": "json"
+                },
+                {
+                  "field": "patch",
+                  "flag": "--patch",
+                  "required": true,
+                  "sensitive": true,
+                  "summary": "Exact nonempty patch bytes, base64 on HTTP, at most 64 KiB.",
+                  "type": "string"
+                }
+              ],
+              "http": "POST /v1/{name=orgs/*/projects/*/envs/*/agent_sessions/*}:uploadWorkspaceDiff",
+              "method": "agents.agent_sessions.upload_workspace_diff",
+              "permission": "agents:sessions",
+              "positional": {
+                "arg": "NAME",
+                "default_from_context": false,
+                "field": "name",
+                "pattern": "orgs/{org}/projects/{project}/envs/{env}/agent_sessions/{agent_session}"
+              },
+              "summary": "Uploads a digest-verified patch to the pinned workspace bucket.",
+              "verb": "upload-workspace-diff"
+            },
+            {
+              "effect": "read",
+              "flags": [],
+              "http": "GET /v1/{name=orgs/*/projects/*/envs/*/agent_sessions/*}:downloadWorkspaceDiff",
+              "method": "agents.agent_sessions.download_workspace_diff",
+              "permission": "agents:sessions",
+              "positional": {
+                "arg": "NAME",
+                "default_from_context": false,
+                "field": "name",
+                "pattern": "orgs/{org}/projects/{project}/envs/{env}/agent_sessions/{agent_session}"
+              },
+              "summary": "Downloads the exact patch referenced by the committed handback.",
+              "verb": "download-workspace-diff"
+            },
+            {
               "effect": "read",
               "flags": [
                 {
