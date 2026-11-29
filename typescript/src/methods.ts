@@ -328,6 +328,17 @@ export const METHODS: Readonly<Record<string, MethodSpec>> = {
 		effect: 'read',
 		permission: 'agents:sessions',
 	},
+	'agents.agent_sessions.fork': {
+		id: 'agents.agent_sessions.fork',
+		httpMethod: 'POST',
+		template: '/v1/{name=orgs/*/projects/*/envs/*/agent_sessions/*}:fork',
+		pathParams: [['name', 'orgs/*/projects/*/envs/*/agent_sessions/*']],
+		queryParams: [],
+		body: '*',
+		longRunning: false,
+		effect: 'write',
+		permission: 'agents:sessions',
+	},
 	'agents.agent_sessions.get': {
 		id: 'agents.agent_sessions.get',
 		httpMethod: 'GET',

@@ -2797,6 +2797,33 @@
         ],
         "type": "object"
       },
+      "sylphx.agents.v1.ForkAgentSessionRequest": {
+        "description": "The request of ForkAgentSession.",
+        "properties": {
+          "agent_session_id": {
+            "description": "The new session ID. Omit to let the service assign it.",
+            "type": "string"
+          },
+          "name": {
+            "description": "The source session, whose history is not modified.",
+            "type": "string",
+            "x-sylphx-resource-reference": "agents.sylphx.com/AgentSession"
+          },
+          "through_event_sequence": {
+            "description": "Inclusive history cutoff, between zero and the source head. Omit for the head.",
+            "format": "int64",
+            "type": "string"
+          },
+          "title": {
+            "description": "The new session title. Omit to retain the source title.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
       "sylphx.agents.v1.FunctionTool": {
         "description": "A FunctionTool is a tool whose logic is the app's own server code.",
         "properties": {
@@ -69439,6 +69466,133 @@
           "INVALID_STATE"
         ],
         "x-sylphx-method": "agents.agent_sessions.export",
+        "x-sylphx-permission": "agents:sessions",
+        "x-sylphx-stage": "preview"
+      }
+    },
+    "/v1/orgs/{org}/projects/{project}/envs/{env}/agent_sessions/{agent_session}:fork": {
+      "post": {
+        "description": "Forks the durable history into a newly idle session with the same pinned version.",
+        "operationId": "agents_agent_sessions_fork",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "env",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "agent_session",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/SylphxVersion"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "agent_session_id": {
+                    "description": "The new session ID. Omit to let the service assign it.",
+                    "type": "string"
+                  },
+                  "through_event_sequence": {
+                    "description": "Inclusive history cutoff, between zero and the source head. Omit for the head.",
+                    "format": "int64",
+                    "type": "string"
+                  },
+                  "title": {
+                    "description": "The new session title. Omit to retain the source title.",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/sylphx.agents.v1.AgentSession"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "402": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "summary": "Forks the durable history into a newly idle session with the same pinned version.",
+        "tags": [
+          "agents"
+        ],
+        "x-sylphx-effect": "write",
+        "x-sylphx-errors": [
+          "UNAUTHENTICATED",
+          "PERMISSION_DENIED",
+          "RESOURCE_NOT_FOUND",
+          "UNKNOWN_FIELD",
+          "INVALID_FIELD",
+          "RESOURCE_ALREADY_EXISTS",
+          "IDEMPOTENCY_KEY_REUSED",
+          "IDEMPOTENCY_IN_PROGRESS",
+          "PLAN_LIMIT_REACHED",
+          "SPEND_LIMIT_REACHED"
+        ],
+        "x-sylphx-method": "agents.agent_sessions.fork",
         "x-sylphx-permission": "agents:sessions",
         "x-sylphx-stage": "preview"
       }

@@ -28,6 +28,10 @@
 			"types": "./dist/*.d.ts",
 			"default": "./dist/*.js"
 		},
+		"./agents-run": {
+			"types": "./dist/agents-run.d.ts",
+			"default": "./dist/agents-run.js"
+		},
 		"./sign-in": {
 			"types": "./dist/sign-in.d.ts",
 			"default": "./dist/sign-in.js"

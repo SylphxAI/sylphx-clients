@@ -30,6 +30,13 @@
           "http": {
             "query_params": []
           },
+          "id": "agents.agent_sessions.fork",
+          "kind": "custom"
+        },
+        {
+          "http": {
+            "query_params": []
+          },
           "id": "agents.agent_sessions.get",
           "kind": "get"
         },

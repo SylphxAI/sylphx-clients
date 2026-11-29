@@ -4118,6 +4118,50 @@
     {
       "annotations": {
         "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Forks the durable history into a newly idle session with the same pinned version."
+      },
+      "description": "Forks the durable history into a newly idle session with the same pinned version.",
+      "effect": "write",
+      "http": "POST /v1/{name=orgs/*/projects/*/envs/*/agent_sessions/*}:fork",
+      "input_schema": {
+        "additionalProperties": false,
+        "description": "The request of ForkAgentSession.",
+        "properties": {
+          "agent_session_id": {
+            "description": "The new session ID. Omit to let the service assign it.",
+            "type": "string"
+          },
+          "name": {
+            "description": "The source session, whose history is not modified.",
+            "type": "string",
+            "x-sylphx-resource-reference": "agents.sylphx.com/AgentSession"
+          },
+          "through_event_sequence": {
+            "description": "Inclusive history cutoff, between zero and the source head. Omit for the head.",
+            "format": "int64",
+            "type": "string"
+          },
+          "title": {
+            "description": "The new session title. Omit to retain the source title.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "long_running": false,
+      "method_id": "agents.agent_sessions.fork",
+      "permission": "agents:sessions",
+      "tool": "agents_agent_sessions_fork"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": false,
         "readOnlyHint": true,

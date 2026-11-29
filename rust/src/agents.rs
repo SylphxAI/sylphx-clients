@@ -2153,6 +2153,39 @@ pub struct FinalizeAgentSessionTransferRequest {
     pub name: String,
 }
 
+/// The request of ForkAgentSession.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct ForkAgentSessionRequest {
+    /// The source session, whose history is not modified.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub name: String,
+    /// Inclusive history cutoff, between zero and the source head. Omit for the head.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        with = "crate::runtime::opt_int64",
+        alias = "throughEventSequence"
+    )]
+    pub through_event_sequence: Option<i64>,
+    /// The new session title. Omit to retain the source title.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub title: Option<String>,
+    /// The new session ID. Omit to let the service assign it.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        alias = "agentSessionId"
+    )]
+    pub agent_session_id: Option<String>,
+}
+
 /// A FunctionTool is a tool whose logic is the app's own server code.
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]
@@ -6955,6 +6988,36 @@ impl<'a, T: crate::runtime::Transport> AgentSessionsCollection<'a, T> {
             path,
             query: query.0,
             body: Some(crate::runtime::body(&request.agent_session)?),
+            mutation: true,
+            origin: None,
+            effect_ids: false,
+        };
+        self.client.call(http).await
+    }
+
+    /// Forks the durable history into a newly idle session with the same pinned version.
+    ///
+    /// `POST /v1/{name=orgs/*/projects/*/envs/*/agent_sessions/*}:fork` · permission `agents:sessions` · effect `write`
+    ///
+    /// Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `PLAN_LIMIT_REACHED`, `SPEND_LIMIT_REACHED`.
+    pub async fn fork(
+        &self,
+        request: ForkAgentSessionRequest,
+    ) -> Result<AgentSession, crate::runtime::Error> {
+        let path = format!(
+            "/v1/{}:fork",
+            crate::runtime::path_param(
+                &request.name,
+                "orgs/*/projects/*/envs/*/agent_sessions/*",
+                "name"
+            )?
+        );
+        let query = crate::runtime::Query::default();
+        let http = crate::runtime::HttpRequest {
+            method: "POST",
+            path,
+            query: query.0,
+            body: Some(crate::runtime::body_without(&request, &["name"])?),
             mutation: true,
             origin: None,
             effect_ids: false,

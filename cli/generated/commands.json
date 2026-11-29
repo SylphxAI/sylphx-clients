@@ -2440,6 +2440,40 @@
               "verb": "create"
             },
             {
+              "effect": "write",
+              "flags": [
+                {
+                  "field": "through_event_sequence",
+                  "flag": "--through-event-sequence",
+                  "summary": "Inclusive history cutoff, between zero and the source head. Omit for the head.",
+                  "type": "int"
+                },
+                {
+                  "field": "title",
+                  "flag": "--title",
+                  "summary": "The new session title. Omit to retain the source title.",
+                  "type": "string"
+                },
+                {
+                  "field": "agent_session_id",
+                  "flag": "--agent-session-id",
+                  "summary": "The new session ID. Omit to let the service assign it.",
+                  "type": "string"
+                }
+              ],
+              "http": "POST /v1/{name=orgs/*/projects/*/envs/*/agent_sessions/*}:fork",
+              "method": "agents.agent_sessions.fork",
+              "permission": "agents:sessions",
+              "positional": {
+                "arg": "NAME",
+                "default_from_context": false,
+                "field": "name",
+                "pattern": "orgs/{org}/projects/{project}/envs/{env}/agent_sessions/{agent_session}"
+              },
+              "summary": "Forks the durable history into a newly idle session with the same pinned version.",
+              "verb": "fork"
+            },
+            {
               "effect": "read",
               "flags": [],
               "http": "GET /v1/{name=orgs/*/projects/*/envs/*/agent_sessions/*}",
