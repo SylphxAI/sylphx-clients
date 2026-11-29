@@ -23,6 +23,16 @@ export type SignalAttribution = Partial<Record<ClickField | UtmField, string>> &
 export const signalClickIdMaxAgeMs = 90 * 24 * 60 * 60 * 1000
 const clockSkewMs = 5 * 60 * 1000
 
+function freshAt(at: unknown, now: number, maxAgeMs = signalClickIdMaxAgeMs): at is number {
+	return (
+		typeof at === 'number' &&
+		Number.isSafeInteger(at) &&
+		at > 0 &&
+		at <= now + clockSkewMs &&
+		now - at <= maxAgeMs
+	)
+}
+
 export function cleanValue(value: unknown, maxBytes: number, spaces = false): string | undefined {
 	if (
 		typeof value !== 'string' ||
@@ -57,14 +67,7 @@ export function cleanAttribution(
 		if (field === 'fbclid' && !includeMeta) continue
 		const clean = clickId(raw[field])
 		const at = seen[field]
-		if (
-			clean &&
-			typeof at === 'number' &&
-			Number.isSafeInteger(at) &&
-			at > 0 &&
-			at <= now + clockSkewMs &&
-			now - at <= maxAgeMs
-		) {
+		if (clean && freshAt(at, now, maxAgeMs)) {
 			result[field] = clean
 			firstSeenAt[field] = at
 		}
@@ -126,6 +129,9 @@ export interface AttributionCookies {
 	fbp?: string
 }
 
+const fbcPattern = /^fb\.\d+\.(\d+)\.([A-Za-z0-9_.~-]+)$/
+const fbpPattern = /^fb\.\d+\.(\d+)\.\d+$/
+
 /** Accept a Cookie header or document.cookie. Select only the configured GA4 property's session cookie. */
 export function parseAttributionCookies(
 	header: string,
@@ -178,28 +184,34 @@ export function parseAttributionCookies(
 		if (id && Number.isSafeInteger(Number(id))) result.gaSessionId = id
 	}
 	const fbc = values.get('_fbc')
-	if (fbc && /^fb\.\d+\.\d+\.[A-Za-z0-9_.~-]+$/.test(fbc)) result.fbc = fbc
+	if (fbc && fbcPattern.test(fbc)) result.fbc = fbc
 	const fbp = values.get('_fbp')
-	if (fbp && /^fb\.\d+\.\d+\.\d+$/.test(fbp)) result.fbp = fbp
+	if (fbp && freshAt(Number(fbpPattern.exec(fbp)?.[1]), Date.now())) result.fbp = fbp
 	return result
 }
 
-/** Expects a cleaned touch: every click ID has its observed first-seen time. */
+/** SDK-only: uses the consent-filtered touch locally, without a new Events wire field. */
 export function signalAdFields(
 	touch: SignalAttribution,
 	cookies: AttributionCookies,
 	suppliedFbclid?: unknown,
 ) {
 	const seen = touch.firstSeenAt ?? {}
-	const derivedFbc =
-		touch.fbclid && seen.fbclid && cleanValue(`fb.1.${seen.fbclid}.${touch.fbclid}`, 256)
-	const cookieClick = cookies.fbc?.split('.').slice(3).join('.')
-	// A cookie can back up a supplied click only when it identifies that same click.
-	let fbc = cookies.fbc
-	if (touch.fbclid) {
-		if (cookieClick !== touch.fbclid) fbc = derivedFbc || undefined
-	} else if (suppliedFbclid !== undefined && suppliedFbclid !== '') {
-		if (typeof suppliedFbclid !== 'string' || cookieClick !== suppliedFbclid) fbc = undefined
+	const now = Date.now()
+	const observedClick = clickId(touch.fbclid)
+	const observedAt = seen.fbclid
+	const cookie = fbcPattern.exec(cookies.fbc ?? '')
+	const cookieAt = Number(cookie?.[1])
+	const freshFbc = freshAt(cookieAt, now) ? cookies.fbc : undefined
+	let fbc: string | undefined
+	if (observedClick && freshAt(observedAt, now)) {
+		fbc =
+			freshFbc && cookie?.[2] === observedClick && cookieAt >= observedAt
+				? freshFbc
+				: cleanValue(`fb.1.${observedAt}.${observedClick}`, 256)
+	} else if (touch.fbclid === undefined && (suppliedFbclid === undefined || suppliedFbclid === '')) {
+		// Cookie-only attribution cannot rescue a supplied click rejected by policy.
+		fbc = freshFbc
 	}
 	return {
 		gclid: touch.gclid,

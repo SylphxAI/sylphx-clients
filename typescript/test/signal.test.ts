@@ -34,8 +34,12 @@ const granted: SignalConsent = {
 }
 const analyticsOnly: SignalConsent = { ...denied, analytics_storage: 'granted' }
 const gaCookie = '_ga_TEST123=GS2.1.o4%24s1700000000%24g1; _ga_OTHER=GS1.1.1700000001.2'
-const cookie =
-	'_ga=GA1.2.12345.67890; _fbc=fb.1.1700000000000.OriginalClick; _fbp=fb.1.1700000000000.56789'
+const metaNow = Date.parse('2026-11-27T00:00:00Z')
+const originalMetaCookie = (at: number) => `fb.1.${at}.OriginalClick`
+const browserMetaCookie = (at: number) => `fb.1.${at}.56789`
+const cookiesAt = (at: number) =>
+	`_ga=GA1.2.12345.67890; _fbc=${originalMetaCookie(at)}; _fbp=${browserMetaCookie(at)}`
+const cookie = cookiesAt(metaNow)
 const ids = { checkoutSessionId: 'checkout_123' }
 const receipt = {
 	binding_id: 'binding_123',
@@ -120,11 +124,16 @@ describe('Signal consent policy', () => {
 })
 
 test('decodes only the named cookies, preserves case, rejects duplicates and malformed values', () => {
-	expect(parseAttributionCookies(cookie.replace('GA1.2', 'GA1%2E2'))).toEqual({
-		gaClientId: '12345.67890',
-		fbc: 'fb.1.1700000000000.OriginalClick',
-		fbp: 'fb.1.1700000000000.56789',
-	})
+	const clock = jest.spyOn(Date, 'now').mockReturnValue(metaNow)
+	try {
+		expect(parseAttributionCookies(cookie.replace('GA1.2', 'GA1%2E2'))).toEqual({
+			gaClientId: '12345.67890',
+			fbc: originalMetaCookie(metaNow),
+			fbp: browserMetaCookie(metaNow),
+		})
+	} finally {
+		clock.mockRestore()
+	}
 	expect(
 		parseAttributionCookies(
 			'_ga=GA1.2.3.4; _ga=GA1.2.5.6; _fbc=%E0%A4; _fbp=fb.1.123.%0A12; _ga_extras=GA1.2.5.6',
@@ -183,12 +192,11 @@ test('click IDs need an observed, unexpired first-seen time before binding', asy
 	}
 })
 
-const metaNow = Date.parse('2026-11-27T00:00:00Z')
 const metaMaxAge = 60 * 60 * 1000
 const metaFresh = metaNow - 1000
 const metaClick = 'Current.Click'
-const sameCookie = `fb.2.${metaNow - metaMaxAge - 1}.${metaClick}`
-const otherCookie = 'fb.1.1700000000000.OriginalClick'
+const sameCookie = `fb.2.${metaFresh}.${metaClick}`
+const otherCookie = originalMetaCookie(metaNow)
 
 async function bindMeta(attribution: SignalAttribution | undefined, fbc: string) {
 	const clock = jest.spyOn(Date, 'now').mockReturnValue(metaNow)
@@ -248,16 +256,21 @@ test.each([
 		gbraid_first_seen_at: metaFresh,
 		wbraid: 'WebBraid',
 		wbraid_first_seen_at: metaFresh,
-		fbp: 'fb.1.1700000000000.56789',
+		fbp: browserMetaCookie(metaNow),
 		page_location: 'https://example.com/landing?utm_campaign=Summer+Launch',
 	})
 })
 
-test.each([
-	...metaCases,
-	['fresh', { fbclid: metaClick, firstSeenAt: { fbclid: metaFresh } }],
-] as const)('keeps the exact same-click Meta cookie for %s attribution', async (_mode, attribution) => {
-	expect((await bindMeta(attribution, sameCookie)).fbc).toBe(sameCookie)
+test.each(
+	metaCases,
+)('does not rescue %s attribution with a same-click cookie', async (_mode, attribution) => {
+	expect(await bindMeta(attribution, sameCookie)).not.toHaveProperty('fbc')
+})
+
+test('keeps the exact same-click cookie for an eligible observation', async () => {
+	expect(
+		(await bindMeta({ fbclid: metaClick, firstSeenAt: { fbclid: metaFresh } }, sameCookie)).fbc,
+	).toBe(sameCookie)
 })
 
 test('derives a fresh Meta click and never substitutes an unrelated cookie if it is oversized', async () => {
@@ -398,7 +411,10 @@ test('posts the exact canonical binding payload and transport after opt-in', asy
 			...options,
 			privacy: { region: 'UK', storedChoice: 'granted', meta_capi: 'granted' },
 			gaMeasurementId: 'G-TEST123',
-			headers: new Headers({ cookie: [cookie, gaCookie].join('; '), 'User-Agent': 'Buyer/1.0' }),
+			headers: new Headers({
+				cookie: [cookiesAt(seen), gaCookie].join('; '),
+				'User-Agent': 'Buyer/1.0',
+			}),
 			attribution: {
 				gclid: 'GoogleClick',
 				gbraid: 'Braid',
@@ -436,7 +452,7 @@ test('posts the exact canonical binding payload and transport after opt-in', asy
 		wbraid: 'WebBraid',
 		wbraid_first_seen_at: seen,
 		fbc: `fb.1.${seen + 1}.New.Click`,
-		fbp: 'fb.1.1700000000000.56789',
+		fbp: browserMetaCookie(seen),
 		page_location: 'https://example.com/landing?utm_campaign=Summer+Launch',
 		user_agent: 'Buyer/1.0',
 	})
