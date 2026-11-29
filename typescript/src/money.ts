@@ -1236,6 +1236,12 @@ export interface GetEntitlementGrantRequest {
 	name: string
 }
 
+/** Request for GetInvoiceSettlement. */
+export interface GetInvoiceSettlementRequest {
+	/** Settlement resource name, ending in the processor invoice ID. */
+	name: string
+}
+
 /** The request of GetLicenceKey. */
 export interface GetLicenceKeyRequest {
 	/** The name of the licence key to get. */
@@ -1415,6 +1421,54 @@ export interface IngestedUsageEventResult {
 	reason?: string
 	/** The UsageEvent that counts this usage, for `accepted` and `duplicate`. */
 	usageEvent?: string
+}
+
+/** Journal-backed snapshot. Amounts are integral minor units, excluding fees. */
+export interface InvoiceSettlement {
+	/** Canonical settlement resource name. */
+	name?: string
+	/** Stable identifier of the settlement's original journal entry. */
+	readonly uid?: string
+	/** Resource metadata. */
+	meta?: common.ResourceMeta
+	/** Stable processor invoice identifier. */
+	readonly processorInvoiceId?: string
+	/** Production when true, sandbox when false. */
+	readonly livemode?: boolean
+	/** The billed customer subject. */
+	readonly subject?: Subject
+	/** Currency of the original invoice. */
+	readonly currencyCode?: string
+	/** Original processor collection time. */
+	readonly paidTime?: string
+	/** Original cash collected, including tax. */
+	readonly grossCollectedMinor?: number
+	/** Tax included in the original collection. */
+	readonly taxMinor?: number
+	/** Original cash collected less tax, before reversals. */
+	readonly netPrincipalMinor?: number
+	/** Pre-discount, tax-exclusive subtotal, only when proven. */
+	readonly listPrincipalMinor?: number
+	/** Apply each movement ID once for this invoice. Order is not significant. */
+	readonly movements?: InvoiceSettlementMovement[]
+}
+
+/** One posted financial movement, independent of webhook or document identity. */
+export interface InvoiceSettlementMovement {
+	/** Stable movement identity within the invoice. */
+	readonly movementId?: string
+	/**
+	 * refund, dispute_withdrawn, or dispute_reinstated. Actual debits and
+	 * credits are recognized independently of dispute lifecycle status.
+	 */
+	readonly kind?: string
+	/** Currency of this movement, which may differ from invoice currency. */
+	readonly currencyCode?: string
+	/**
+	 * Positive magnitude. Refunds exclude returned tax. Dispute debits and
+	 * credits exclude fees and do not reverse the original tax liability.
+	 */
+	readonly principalMinor?: number
 }
 
 /**
@@ -3948,6 +4002,7 @@ runtime.registerSchemas({
 	'sylphx.money.v1.GetCreditGrantRequest': [],
 	'sylphx.money.v1.GetCustomerSubscriptionRequest': [],
 	'sylphx.money.v1.GetEntitlementGrantRequest': [],
+	'sylphx.money.v1.GetInvoiceSettlementRequest': [],
 	'sylphx.money.v1.GetLicenceKeyRequest': [],
 	'sylphx.money.v1.GetMerchantAccountRequest': [],
 	'sylphx.money.v1.GetPortalSessionRequest': [],
@@ -3988,6 +4043,23 @@ runtime.registerSchemas({
 	'sylphx.money.v1.IngestedUsageEventResult': [
 		['eventId', 'event_id'],
 		['usageEvent', 'usage_event'],
+	],
+	'sylphx.money.v1.InvoiceSettlement': [
+		['meta', 'meta', 'sylphx.common.v1.ResourceMeta'],
+		['processorInvoiceId', 'processor_invoice_id'],
+		['subject', 'subject', 'sylphx.money.v1.Subject'],
+		['currencyCode', 'currency_code'],
+		['paidTime', 'paid_time'],
+		['grossCollectedMinor', 'gross_collected_minor'],
+		['taxMinor', 'tax_minor'],
+		['netPrincipalMinor', 'net_principal_minor'],
+		['listPrincipalMinor', 'list_principal_minor'],
+		['movements', 'movements', 'sylphx.money.v1.InvoiceSettlementMovement'],
+	],
+	'sylphx.money.v1.InvoiceSettlementMovement': [
+		['movementId', 'movement_id'],
+		['currencyCode', 'currency_code'],
+		['principalMinor', 'principal_minor'],
 	],
 	'sylphx.money.v1.LicenceKey': [
 		['meta', 'meta', 'sylphx.common.v1.ResourceMeta'],
@@ -4641,6 +4713,8 @@ export class MoneyApi {
 	readonly bankTransferAccounts: BankTransferAccountsCollection
 	/** The `bank_receipts` collection. */
 	readonly bankReceipts: BankReceiptsCollection
+	/** The `invoice_settlements` collection. */
+	readonly invoiceSettlements: InvoiceSettlementsCollection
 	/** The `processor_events` collection. */
 	readonly processorEvents: ProcessorEventsCollection
 	/** The `merchant_accounts` collection. */
@@ -4700,6 +4774,7 @@ export class MoneyApi {
 		this.platformUsageHolds = new PlatformUsageHoldsCollection(client)
 		this.bankTransferAccounts = new BankTransferAccountsCollection(client)
 		this.bankReceipts = new BankReceiptsCollection(client)
+		this.invoiceSettlements = new InvoiceSettlementsCollection(client)
 		this.processorEvents = new ProcessorEventsCollection(client)
 		this.merchantAccounts = new MerchantAccountsCollection(client)
 		this.priceCatalogs = new PriceCatalogsCollection(client)
@@ -4958,6 +5033,31 @@ export class BankReceiptsCollection {
 			bodyType: 'sylphx.money.v1.ReverseBankReceiptRequest',
 			responseType: 'sylphx.money.v1.BankReceipt',
 			mutation: true,
+		})
+	}
+}
+
+/** `invoice_settlements` of Sylphx Money: Resource type `money.sylphx.com/InvoiceSettlement`. */
+export class InvoiceSettlementsCollection {
+	private readonly client: runtime.Client
+
+	constructor(client: runtime.Client) {
+		this.client = client
+	}
+
+	/**
+	 * Reads collected invoice principal and its committed reversal movements.
+	 *
+	 * `GET /v1/{name=orgs/*\/projects/*\/envs/*\/invoice_settlements/*}` · permission `billing:read` · effect `read`
+	 *
+	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `UNAVAILABLE`.
+	 */
+	async get(request: GetInvoiceSettlementRequest): Promise<InvoiceSettlement> {
+		return this.client.call<InvoiceSettlement>({
+			method: 'GET',
+			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/invoice_settlements/*', 'name')}`,
+			responseType: 'sylphx.money.v1.InvoiceSettlement',
+			mutation: false,
 		})
 	}
 }

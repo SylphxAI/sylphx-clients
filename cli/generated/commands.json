@@ -17997,6 +17997,28 @@
           "resource_type": "money.sylphx.com/BankReceipt"
         },
         {
+          "collection": "invoice_settlements",
+          "commands": [
+            {
+              "effect": "read",
+              "flags": [],
+              "http": "GET /v1/{name=orgs/*/projects/*/envs/*/invoice_settlements/*}",
+              "method": "money.invoice_settlements.get",
+              "permission": "billing:read",
+              "positional": {
+                "arg": "NAME",
+                "default_from_context": false,
+                "field": "name",
+                "pattern": "orgs/{org}/projects/{project}/envs/{env}/invoice_settlements/{invoice_settlement}"
+              },
+              "summary": "Reads collected invoice principal and its committed reversal movements.",
+              "verb": "get"
+            }
+          ],
+          "noun": "invoice-settlements",
+          "resource_type": "money.sylphx.com/InvoiceSettlement"
+        },
+        {
           "collection": "processor_events",
           "commands": [
             {

@@ -5370,6 +5370,16 @@ export const METHODS: Readonly<Record<string, MethodSpec>> = {
 		effect: 'read',
 		permission: 'revenue:read',
 	},
+	'money.invoice_settlements.get': {
+		id: 'money.invoice_settlements.get',
+		httpMethod: 'GET',
+		template: '/v1/{name=orgs/*/projects/*/envs/*/invoice_settlements/*}',
+		pathParams: [['name', 'orgs/*/projects/*/envs/*/invoice_settlements/*']],
+		queryParams: [],
+		longRunning: false,
+		effect: 'read',
+		permission: 'billing:read',
+	},
 	'money.licence_keys.generate': {
 		id: 'money.licence_keys.generate',
 		httpMethod: 'POST',
