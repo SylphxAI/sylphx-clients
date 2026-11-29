@@ -51,6 +51,12 @@ export interface AttributionBinding {
 }
 
 export interface BindCheckoutOptions {
+	/** Managed-only binding is available through createSignalBrowser, not the standalone binder. */
+	bindingMode?: 'ordinary'
+	/** Independently deny ad personalization without granting or withdrawing other consent flags. */
+	adPersonalization?: 'denied'
+	/** Additional checkout-only opt-out. Cannot override trusted GPC. */
+	gpc?: true
 	/** Browser callers must use an environment-scoped publishable key. */
 	apiKey: string
 	/** HTTPS API origin; defaults to https://api.sylphx.com. */
@@ -110,17 +116,27 @@ export function bindCheckoutAttribution(
 export function bindManagedCheckoutAttribution(
 	checkout: CheckoutIdentifiers,
 	options: BindCheckoutOptions,
-	id: string,
-	isCurrent: () => boolean,
+	provenance: { memberSessionId?: string; isCurrent: () => boolean },
 ): Promise<AttributionBinding> {
-	return postCheckoutAttribution(checkout, options, { id, isCurrent })
+	return postCheckoutAttribution(checkout, options, provenance)
 }
 
 async function postCheckoutAttribution(
 	checkout: CheckoutIdentifiers,
 	options: BindCheckoutOptions,
-	managedSession?: { id: string; isCurrent: () => boolean },
+	provenance?: { memberSessionId?: string; isCurrent: () => boolean },
 ): Promise<AttributionBinding> {
+	if (options.bindingMode !== undefined && options.bindingMode !== 'ordinary')
+		throw new TypeError('Managed-only checkout binding requires createSignalBrowser')
+	if (options.adPersonalization !== undefined && options.adPersonalization !== 'denied')
+		throw new TypeError('adPersonalization must be denied')
+	if (options.gpc !== undefined && options.gpc !== true)
+		throw new TypeError('gpc must be true')
+	const resolvePrivacy = (privacy: SignalPrivacy) => {
+		const snapshot = resolveSignalPrivacy({ ...privacy, ...(options.gpc === true && { gpc: true }) }, options.headers)
+		if (options.adPersonalization === 'denied') snapshot.consent = { ...snapshot.consent, ad_personalization: 'denied' }
+		return snapshot
+	}
 	const checkoutSessionId = identifier(checkout.checkoutSessionId, 'checkout session ID')
 	const processorSessionId = identifier(checkout.processorSessionId, 'processor session ID')
 	const subscriptionId = identifier(checkout.subscriptionId, 'subscription ID')
@@ -146,7 +162,7 @@ async function postCheckoutAttribution(
 	endpoint.pathname = '/v1/events/attribution_bindings'
 
 	const privacy = { ...options.privacy }
-	const { consent, gpc } = resolveSignalPrivacy(privacy, options.headers)
+	const { consent, gpc } = resolvePrivacy(privacy)
 	// Clear any prior destination grant explicitly on withdrawal or GPC.
 	const metaDenied = gpc || privacy.storedChoice === 'denied'
 	const payload: AttributionBindingRequest = {
@@ -173,8 +189,8 @@ async function postCheckoutAttribution(
 				throw new TypeError('signal_anonymous_commitment')
 			payload.signal_anonymous_commitment = commitment
 		}
-		if (checkoutSessionId && !payload.signal_distinct_id && managedSession !== undefined)
-			payload.signal_session_id = signalId(managedSession.id, 'signal_session_id')
+		if (checkoutSessionId && !payload.signal_distinct_id && provenance?.memberSessionId !== undefined)
+			payload.signal_session_id = signalId(provenance.memberSessionId, 'signal_session_id')
 	}
 	const ads = allowsSignalAds(consent)
 	const meta = ads && consent.meta_capi === 'granted'
@@ -213,11 +229,11 @@ async function postCheckoutAttribution(
 		signal: options.signal ?? AbortSignal.timeout(5000),
 	}
 	// Recheck session and privacy after serialization, before the only POST.
-	if (managedSession && !managedSession.isCurrent())
-		throw new DOMException('Session changed before checkout binding', 'AbortError')
-	const latest = resolveSignalPrivacy(options.privacy, options.headers)
+	const latest = resolvePrivacy(options.privacy ?? {})
 	if (latest.gpc !== gpc || JSON.stringify(latest.consent) !== JSON.stringify(consent))
 		throw new DOMException('Consent changed before checkout binding', 'AbortError')
+	if (provenance && !provenance.isCurrent())
+		throw new DOMException('Session changed before checkout binding', 'AbortError')
 	const response = await send(endpoint, request)
 	if (response.status !== 200 && response.status !== 201) {
 		throw new Error(`Attribution binding failed: HTTP ${response.status}`)
