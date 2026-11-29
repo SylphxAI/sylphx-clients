@@ -49,7 +49,7 @@ function setup(sessionId?: string, getMetaConsent?: () => 'granted' | 'denied') 
 	const navigator = { globalPrivacyControl: false }
 	stub('navigator', navigator)
 	stub('document', { cookie: '' })
-	let status = 202
+	let beaconReply = () => Response.json({ accepted_events: 1 }, { status: 202 })
 	let checkoutStatus = 201
 	const fetcher: typeof fetch = Object.assign(
 		async (...[url, init]: Parameters<typeof fetch>) => {
@@ -66,7 +66,7 @@ function setup(sessionId?: string, getMetaConsent?: () => 'granted' | 'denied') 
 					{ status: checkoutStatus },
 				)
 			}
-			return new Response(null, { status })
+			return beaconReply()
 		},
 		{ preconnect: fetch.preconnect },
 	)
@@ -83,7 +83,10 @@ function setup(sessionId?: string, getMetaConsent?: () => 'granted' | 'denied') 
 		navigator,
 		binding,
 		setBeaconStatus(value: number) {
-			status = value
+			beaconReply = () => new Response(null, { status: value })
+		},
+		setBeaconReply(reply: () => Response) {
+			beaconReply = reply
 		},
 		setCheckoutStatus(value: number) {
 			checkoutStatus = value

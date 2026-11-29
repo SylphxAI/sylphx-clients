@@ -300,6 +300,43 @@ function retryDelay(headers: Headers): number {
 	return seconds * 1000
 }
 
+// Only the ordinary ingest receipt can establish browser provenance. Bound the
+// decoded body even without Content-Length, and never wait indefinitely for EOF.
+async function confirmsAcceptedEvents(response: Response, submitted: number): Promise<boolean> {
+	if (response.status !== 202 || !response.body) return false
+	let reader: ReadableStreamDefaultReader<Uint8Array> | undefined
+	let timer: ReturnType<typeof setTimeout> | undefined
+	try {
+		reader = response.body.getReader()
+		const stream = reader
+		let timedOut = false
+		timer = setTimeout(() => {
+			timedOut = true
+			void stream.cancel().catch(() => {})
+		}, 5_000)
+		const decoder = new TextDecoder('utf-8', { fatal: true })
+		let bytes = 0
+		let body = ''
+		for (;;) {
+			const { done, value } = await reader.read()
+			if (timedOut) return false
+			if (done) break
+			bytes += value.byteLength
+			if (bytes > 1024) return false
+			body += decoder.decode(value, { stream: true })
+		}
+		const receipt = JSON.parse(body + decoder.decode())
+		const accepted = receipt?.accepted_events
+		return Number.isSafeInteger(accepted) && accepted > 0 && accepted <= submitted
+	} catch {
+		return false
+	} finally {
+		clearTimeout(timer)
+		void reader?.cancel().catch(() => {})
+		reader?.releaseLock()
+	}
+}
+
 interface StoredMark {
 	id: string
 	proof: string
@@ -820,8 +857,11 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 				// Replay the same prepared body, including its event IDs for server-side dedupe.
 				response = await post(body, headers)
 			}
+			const accepted = !allowHeartbeat && (checkoutCandidate || (commitment && currentMark && !currentMark.acknowledged))
+				? await confirmsAcceptedEvents(response, inputs.length)
+				: false
 			if (
-				response.ok && commitment && currentMark && !currentMark.acknowledged &&
+				accepted && currentMark && !currentMark.acknowledged &&
 				stillAllowed() && freshMark(currentMark.createdAt, Date.now())
 			) {
 				// An identify already waiting on this exact beacon can use its ACK, but
@@ -830,7 +870,7 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 				if (mark === currentMark) saveMark(currentMark)
 			}
 			if (
-				response.ok && checkoutCandidate && canSend(false) && checkoutCandidate.epoch === collectionEpoch &&
+				accepted && checkoutCandidate && canSend(false) && checkoutCandidate.epoch === collectionEpoch &&
 				checkoutCandidate.subject === identifyEpoch &&
 				session.current(Date.now()) === checkoutCandidate.id
 			) checkoutSessionBeacon = checkoutCandidate

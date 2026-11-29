@@ -746,15 +746,20 @@ const utms = {
 	utm_marketing_tactic: 'acquisition',
 }
 
+function eventReceipt(count = 1) {
+	return Response.json({ accepted_events: count }, { status: 202 })
+}
+
 function ingestTransport(result: number | ((attempt: number) => Response) = 202) {
 	const calls: { url: string; init?: RequestInit }[] = []
 	const ingest: SignalIngestOptions = {
 		apiKey: key,
 		fetch: (async (url, init) => {
 			calls.push({ url: String(url), init })
-			return typeof result === 'number'
-				? new Response(null, { status: result })
-				: result(calls.length)
+			if (typeof result !== 'number') return result(calls.length)
+			const events =
+				result === 202 && typeof init?.body === 'string' ? JSON.parse(init.body).events : undefined
+			return events ? eventReceipt(events.length) : new Response(null, { status: result })
 		}) as typeof fetch,
 	}
 	return {
@@ -2435,7 +2440,7 @@ for (const canceled of [
 		}
 		if (canceled === 'gpc') nav.globalPrivacyControl = true
 		if (canceled === 'dispose') signal.dispose()
-		finish(new Response(null, { status: 202 }))
+		finish(eventReceipt())
 		expect(await pending).toBe(true)
 		await new Promise((resolve) => setTimeout(resolve, 0))
 		expect(sender).toHaveBeenCalledTimes(canceled ? 1 : 2)
@@ -2545,8 +2550,8 @@ const proofStorageSlot = 'sylphx.signal.v1.anonymous-proof'
 async function redirectFixture(aliasStatus = 202) {
 	const before = browser()
 	before.values.set(consentStorageSlot, 'analytics_only')
-	const { ingest, batches } = ingestTransport(
-		(attempt) => new Response(null, { status: attempt === 1 ? 202 : aliasStatus }),
+	const { ingest, batches } = ingestTransport((attempt) =>
+		attempt === 1 ? eventReceipt() : new Response(null, { status: aliasStatus }),
 	)
 	const options = {
 		requireExplicitConsent: true,
