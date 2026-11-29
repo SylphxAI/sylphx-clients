@@ -4040,6 +4040,31 @@
       ]
     },
     {
+      "doc": "Payment state of an immediate plan change that has not been applied.",
+      "name": "sylphx.money.v1.PlanChangePaymentState",
+      "package": "sylphx.money.v1",
+      "values": [
+        {
+          "doc": "Payment has not settled; no customer recovery action has been verified.",
+          "number": 1,
+          "proto_name": "PLAN_CHANGE_PAYMENT_STATE_PENDING",
+          "wire": "pending"
+        },
+        {
+          "doc": "The customer must act to authorize or recover the payment.",
+          "number": 2,
+          "proto_name": "PLAN_CHANGE_PAYMENT_STATE_ACTION_REQUIRED",
+          "wire": "action_required"
+        },
+        {
+          "doc": "Payment failed or the unpaid change expired.",
+          "number": 3,
+          "proto_name": "PLAN_CHANGE_PAYMENT_STATE_FAILED",
+          "wire": "failed"
+        }
+      ]
+    },
+    {
       "doc": "ProrationBehavior is how a subscription change is billed for the rest of\nthe current period.",
       "name": "sylphx.money.v1.ProrationBehavior",
       "package": "sylphx.money.v1",
@@ -93296,6 +93321,25 @@
             "kind": "enum",
             "name": "sylphx.money.v1.SubscriptionPaymentBehavior"
           }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Opaque precondition returned by PreviewPlanChange. For immediate\nalways_invoice / pending_if_incomplete changes only. Money checks it\nagainst a fresh processor quote before writing; it is not a price lock.",
+          "filterable": false,
+          "name": "quote_token",
+          "number": 8,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
         }
       ],
       "name": "sylphx.money.v1.ChangeCustomerSubscriptionPlanRequest",
@@ -96768,6 +96812,25 @@
           "type": {
             "kind": "message",
             "name": "sylphx.money.v1.ScheduledPlanChange"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "An immediate plan switch awaiting or failing payment. Items remain on the\nold plan while this change is pending. After application, items show the\nnew plan and this field is cleared.",
+          "filterable": false,
+          "name": "pending_plan_change",
+          "number": 27,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "message",
+            "name": "sylphx.money.v1.PendingPlanChange"
           }
         }
       ],
@@ -102562,6 +102625,108 @@
       "package": "sylphx.money.v1"
     },
     {
+      "doc": "An immediate plan change that has not yet taken effect.",
+      "fields": [
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Target catalog product key.",
+          "filterable": false,
+          "name": "product",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Target catalog price key.",
+          "filterable": false,
+          "name": "price",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Payment state as verified by Money.",
+          "filterable": false,
+          "name": "payment_state",
+          "number": 3,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "enum",
+            "name": "sylphx.money.v1.PlanChangePaymentState"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Invoice identifier, when verified for this change.",
+          "filterable": false,
+          "name": "invoice_id",
+          "number": 4,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Processor-hosted payment page, returned only when customer action is\nverified. Treat this URL as private to the subscriber.",
+          "filterable": false,
+          "name": "recovery_url",
+          "number": 5,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        }
+      ],
+      "name": "sylphx.money.v1.PendingPlanChange",
+      "package": "sylphx.money.v1"
+    },
+    {
       "doc": "Preconditions for claiming an exact hold before dispatch.",
       "fields": [
         {
@@ -103238,7 +103403,7 @@
         {
           "behaviors": [],
           "cli_flag": "",
-          "doc": "Charge from proration lines, or the next renewal charge for a scheduled change.",
+          "doc": "Charge from proration lines, or catalog unit price times quantity for a\nscheduled change (before processor discounts and tax).",
           "filterable": false,
           "name": "charge_minor",
           "number": 3,
@@ -103318,6 +103483,23 @@
           "type": {
             "kind": "well_known",
             "wkt": "timestamp"
+          }
+        },
+        {
+          "behaviors": [],
+          "cli_flag": "",
+          "doc": "Pass unchanged to ChangePlan to require the same amount, currency and\nsubscription state. Available for immediate always_invoice changes with\nno attached schedule. Short-lived; re-preview if the quote no longer matches.",
+          "filterable": false,
+          "name": "quote_token",
+          "number": 8,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
           }
         }
       ],
@@ -189393,6 +189575,7 @@
                 "RESOURCE_NOT_FOUND",
                 "INVALID_FIELD",
                 "INVALID_STATE",
+                "FAILED_PRECONDITION",
                 "IDEMPOTENCY_KEY_REUSED",
                 "IDEMPOTENCY_IN_PROGRESS",
                 "UNAVAILABLE"
@@ -189437,6 +189620,7 @@
                 "RESOURCE_NOT_FOUND",
                 "INVALID_FIELD",
                 "INVALID_STATE",
+                "FAILED_PRECONDITION",
                 "UNAVAILABLE"
               ],
               "http": {

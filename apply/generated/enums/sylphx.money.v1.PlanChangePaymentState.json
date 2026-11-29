@@ -1,0 +1,21 @@
+{
+  "name": "sylphx.money.v1.PlanChangePaymentState",
+  "package": "sylphx.money.v1",
+  "values": [
+    {
+      "number": 1,
+      "proto_name": "PLAN_CHANGE_PAYMENT_STATE_PENDING",
+      "wire": "pending"
+    },
+    {
+      "number": 2,
+      "proto_name": "PLAN_CHANGE_PAYMENT_STATE_ACTION_REQUIRED",
+      "wire": "action_required"
+    },
+    {
+      "number": 3,
+      "proto_name": "PLAN_CHANGE_PAYMENT_STATE_FAILED",
+      "wire": "failed"
+    }
+  ]
+}
