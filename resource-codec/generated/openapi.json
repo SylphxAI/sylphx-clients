@@ -5867,15 +5867,22 @@
             "type": "string"
           },
           "period_offsets": {
-            "description": "The evaluated custom offset for each position in retained_subjects and\nretention_pcts. Empty for consecutive queries using periods.",
+            "description": "Observable custom offsets, aligned with retained_subjects and\nretention_pcts. Empty for consecutive queries using periods.",
             "items": {
               "format": "int32",
               "type": "integer"
             },
             "type": "array"
           },
+          "periods": {
+            "description": "All requested offsets, including those with no observations yet.",
+            "items": {
+              "$ref": "#/components/schemas/sylphx.analytics.v1.AnalyticsRetentionPeriod"
+            },
+            "type": "array"
+          },
           "retained_subjects": {
-            "description": "Distinct subjects retained in each period according to the selected mode.\nPositions correspond to period_offsets when present, or offsets 0 through\nperiods otherwise. Returns must be at or after entry and before the\nexclusive end. Even at offset 0, the count can be below cohort_size if\nsome subjects have no qualifying return.",
+            "description": "Distinct subjects retained in each observable period, in offset order.\nReturns must be at or after entry and before the earlier of end_time and\nnow. Offset 0 can be below cohort_size if some subjects did not return.",
             "items": {
               "format": "int64",
               "type": "string"
@@ -5888,6 +5895,34 @@
               "type": "number"
             },
             "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "sylphx.analytics.v1.AnalyticsRetentionPeriod": {
+        "description": "Retention for one requested reporting-calendar offset.",
+        "properties": {
+          "complete": {
+            "description": "True if the observable period ends at or before that same boundary.\nIn unbounded mode, later returns can still change the count.",
+            "type": "boolean"
+          },
+          "observable": {
+            "description": "True if the period starts before the earlier of end_time and now.",
+            "type": "boolean"
+          },
+          "offset": {
+            "description": "Offset from the entry period, which is offset 0.",
+            "format": "int32",
+            "type": "integer"
+          },
+          "retained_subjects": {
+            "description": "Distinct returning subjects, unset until observable.",
+            "format": "int64",
+            "type": "string"
+          },
+          "retention_pct": {
+            "description": "Percentage of cohort retained (0–100), unset until observable.",
+            "type": "number"
           }
         },
         "type": "object"
@@ -6430,7 +6465,7 @@
           },
           "traffic_filter": {
             "$ref": "#/components/schemas/sylphx.analytics.v1.TrafficFilter",
-            "description": "Applied to every query leg; unspecified includes all traffic."
+            "description": "Applies to every query leg. Default exclude_internal_qa retains customer\nand unknown traffic. Use all to include QA, or verified_customer_only\nto include only server-attested customer traffic."
           }
         },
         "required": [
@@ -6526,7 +6561,7 @@
           },
           "mode": {
             "$ref": "#/components/schemas/sylphx.analytics.v1.RetentionMode",
-            "description": "Defaults to exact. Unbounded counts returns in the selected period or\nany later period before end_time, even beyond the requested periods."
+            "description": "Defaults to exact. Unbounded counts returns in the selected period or\nany later period before the earlier of end_time and now, even beyond the requested periods."
           },
           "period_offsets": {
             "description": "Strictly increasing offsets to report, e.g. [1, 7, 14, 30]. Offset 0\nis the entry period and need not be included. Mutually exclusive with\nperiods. An empty list uses the consecutive offsets from 0 through periods.",
@@ -71861,7 +71896,7 @@
                   },
                   "traffic_filter": {
                     "$ref": "#/components/schemas/sylphx.analytics.v1.TrafficFilter",
-                    "description": "Applied to every query leg; unspecified includes all traffic."
+                    "description": "Applies to every query leg. Default exclude_internal_qa retains customer\nand unknown traffic. Use all to include QA, or verified_customer_only\nto include only server-attested customer traffic."
                   }
                 },
                 "required": [

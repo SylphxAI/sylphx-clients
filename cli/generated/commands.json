@@ -4304,7 +4304,7 @@
                 {
                   "field": "traffic_filter",
                   "flag": "--traffic-filter",
-                  "summary": "Applied to every query leg; unspecified includes all traffic.",
+                  "summary": "Applies to every query leg. Default exclude_internal_qa retains customer and unknown traffic. Use all to include QA, or verified_customer_only to include only server-attested customer traffic.",
                   "type": "enum",
                   "values": [
                     "all",

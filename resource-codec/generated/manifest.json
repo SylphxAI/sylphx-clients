@@ -922,19 +922,19 @@
       "package": "sylphx.analytics.v1",
       "values": [
         {
-          "doc": "Include all traffic, even internal QA and unknown traffic.",
+          "doc": "Explicitly include all traffic, even internal QA and unknown traffic.",
           "number": 1,
           "proto_name": "TRAFFIC_FILTER_ALL",
           "wire": "all"
         },
         {
-          "doc": "Exclude server-attested QA; retain unknown traffic.",
+          "doc": "Exclude internal QA; retain customer and unknown traffic (the default).",
           "number": 2,
           "proto_name": "TRAFFIC_FILTER_EXCLUDE_INTERNAL_QA",
           "wire": "exclude_internal_qa"
         },
         {
-          "doc": "Include only traffic explicitly classified as non-QA by a trusted server.",
+          "doc": "Include only server-attested customer traffic.",
           "number": 3,
           "proto_name": "TRAFFIC_FILTER_VERIFIED_CUSTOMER_ONLY",
           "wire": "verified_customer_only"
@@ -23117,7 +23117,7 @@
         {
           "behaviors": [],
           "cli_flag": "",
-          "doc": "Distinct subjects retained in each period according to the selected mode.\nPositions correspond to period_offsets when present, or offsets 0 through\nperiods otherwise. Returns must be at or after entry and before the\nexclusive end. Even at offset 0, the count can be below cohort_size if\nsome subjects have no qualifying return.",
+          "doc": "Distinct subjects retained in each observable period, in offset order.\nReturns must be at or after entry and before the earlier of end_time and\nnow. Offset 0 can be below cohort_size if some subjects did not return.",
           "filterable": false,
           "name": "retained_subjects",
           "number": 4,
@@ -23151,7 +23151,7 @@
         {
           "behaviors": [],
           "cli_flag": "",
-          "doc": "The evaluated custom offset for each position in retained_subjects and\nretention_pcts. Empty for consecutive queries using periods.",
+          "doc": "Observable custom offsets, aligned with retained_subjects and\nretention_pcts. Empty for consecutive queries using periods.",
           "filterable": false,
           "name": "period_offsets",
           "number": 6,
@@ -23164,9 +23164,118 @@
             "kind": "scalar",
             "scalar": "int32"
           }
+        },
+        {
+          "behaviors": [],
+          "cli_flag": "",
+          "doc": "All requested offsets, including those with no observations yet.",
+          "filterable": false,
+          "name": "periods",
+          "number": 7,
+          "oneof": null,
+          "optional": false,
+          "repeated": true,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "message",
+            "name": "sylphx.analytics.v1.AnalyticsRetentionPeriod"
+          }
         }
       ],
       "name": "sylphx.analytics.v1.AnalyticsRetentionCohort",
+      "package": "sylphx.analytics.v1"
+    },
+    {
+      "doc": "Retention for one requested reporting-calendar offset.",
+      "fields": [
+        {
+          "behaviors": [],
+          "cli_flag": "",
+          "doc": "Offset from the entry period, which is offset 0.",
+          "filterable": false,
+          "name": "offset",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "int32"
+          }
+        },
+        {
+          "behaviors": [],
+          "cli_flag": "",
+          "doc": "Distinct returning subjects, unset until observable.",
+          "filterable": false,
+          "name": "retained_subjects",
+          "number": 2,
+          "oneof": null,
+          "optional": true,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "int64"
+          }
+        },
+        {
+          "behaviors": [],
+          "cli_flag": "",
+          "doc": "Percentage of cohort retained (0–100), unset until observable.",
+          "filterable": false,
+          "name": "retention_pct",
+          "number": 3,
+          "oneof": null,
+          "optional": true,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "double"
+          }
+        },
+        {
+          "behaviors": [],
+          "cli_flag": "",
+          "doc": "True if the period starts before the earlier of end_time and now.",
+          "filterable": false,
+          "name": "observable",
+          "number": 4,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "bool"
+          }
+        },
+        {
+          "behaviors": [],
+          "cli_flag": "",
+          "doc": "True if the observable period ends at or before that same boundary.\nIn unbounded mode, later returns can still change the count.",
+          "filterable": false,
+          "name": "complete",
+          "number": 5,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "bool"
+          }
+        }
+      ],
+      "name": "sylphx.analytics.v1.AnalyticsRetentionPeriod",
       "package": "sylphx.analytics.v1"
     },
     {
@@ -24801,7 +24910,7 @@
             "OPTIONAL"
           ],
           "cli_flag": "",
-          "doc": "Applied to every query leg; unspecified includes all traffic.",
+          "doc": "Applies to every query leg. Default exclude_internal_qa retains customer\nand unknown traffic. Use all to include QA, or verified_customer_only\nto include only server-attested customer traffic.",
           "filterable": false,
           "name": "traffic_filter",
           "number": 11,
@@ -25072,7 +25181,7 @@
             "OPTIONAL"
           ],
           "cli_flag": "",
-          "doc": "Defaults to exact. Unbounded counts returns in the selected period or\nany later period before end_time, even beyond the requested periods.",
+          "doc": "Defaults to exact. Unbounded counts returns in the selected period or\nany later period before the earlier of end_time and now, even beyond the requested periods.",
           "filterable": false,
           "name": "mode",
           "number": 8,
