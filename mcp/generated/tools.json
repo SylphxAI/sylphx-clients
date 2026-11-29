@@ -31641,10 +31641,27 @@
         "additionalProperties": false,
         "description": "The request of ChangeCustomerSubscriptionPlan.",
         "properties": {
+          "effective": {
+            "description": "Apply now (default) or at the end of the current billing period.",
+            "enum": [
+              "immediate",
+              "period_end"
+            ],
+            "type": "string"
+          },
           "name": {
             "description": "The subscription to change.",
             "type": "string",
             "x-sylphx-resource-reference": "money.sylphx.com/CustomerSubscription"
+          },
+          "payment_behavior": {
+            "description": "Payment behavior for an immediate change.",
+            "enum": [
+              "pending_if_incomplete",
+              "error_if_incomplete",
+              "allow_incomplete"
+            ],
+            "type": "string"
           },
           "price": {
             "description": "The key of the product's recurring price (for example monthly or yearly).\nOptional when the product has one recurring price.",
@@ -31678,6 +31695,94 @@
       "method_id": "money.customer_subscriptions.change_plan",
       "permission": "billing:write",
       "tool": "money_customer_subscriptions_change_plan"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Quote a plan change without modifying the subscription."
+      },
+      "description": "Quote a plan change without modifying the subscription.",
+      "effect": "read",
+      "http": "POST /v1/{name=orgs/*/projects/*/envs/*/customer_subscriptions/*}:previewPlanChange",
+      "input_schema": {
+        "additionalProperties": false,
+        "description": "The request of PreviewCustomerSubscriptionPlanChange.",
+        "properties": {
+          "effective": {
+            "description": "Apply now (default) or at the end of the current billing period.",
+            "enum": [
+              "immediate",
+              "period_end"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "description": "The subscription to quote.",
+            "type": "string",
+            "x-sylphx-resource-reference": "money.sylphx.com/CustomerSubscription"
+          },
+          "price": {
+            "description": "The target recurring price key; optional if there is only one.",
+            "type": "string"
+          },
+          "product": {
+            "description": "The target catalog product key.",
+            "type": "string"
+          },
+          "proration_behavior": {
+            "description": "How the immediate change is billed.",
+            "enum": [
+              "create_prorations",
+              "none",
+              "always_invoice"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "product"
+        ],
+        "type": "object"
+      },
+      "long_running": false,
+      "method_id": "money.customer_subscriptions.preview_plan_change",
+      "permission": "billing:read",
+      "tool": "money_customer_subscriptions_preview_plan_change"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Undo a scheduled plan change without changing the current plan. Requires an Idempotency-Key."
+      },
+      "description": "Undo a scheduled plan change without changing the current plan. Requires an Idempotency-Key.",
+      "effect": "write",
+      "http": "POST /v1/{name=orgs/*/projects/*/envs/*/customer_subscriptions/*}:cancelScheduledPlanChange",
+      "input_schema": {
+        "additionalProperties": false,
+        "description": "The request of CancelScheduledCustomerSubscriptionPlanChange.",
+        "properties": {
+          "name": {
+            "description": "The subscription whose scheduled change to cancel.",
+            "type": "string",
+            "x-sylphx-resource-reference": "money.sylphx.com/CustomerSubscription"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "long_running": false,
+      "method_id": "money.customer_subscriptions.cancel_scheduled_plan_change",
+      "permission": "billing:write",
+      "tool": "money_customer_subscriptions_cancel_scheduled_plan_change"
     },
     {
       "annotations": {

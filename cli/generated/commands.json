@@ -19582,6 +19582,27 @@
                   "flag": "--dry-run",
                   "summary": "Validate and print the result without writing (validate_only).",
                   "type": "bool"
+                },
+                {
+                  "field": "effective",
+                  "flag": "--effective",
+                  "summary": "Apply now (default) or at the end of the current billing period.",
+                  "type": "enum",
+                  "values": [
+                    "immediate",
+                    "period_end"
+                  ]
+                },
+                {
+                  "field": "payment_behavior",
+                  "flag": "--payment-behavior",
+                  "summary": "Payment behavior for an immediate change.",
+                  "type": "enum",
+                  "values": [
+                    "pending_if_incomplete",
+                    "error_if_incomplete",
+                    "allow_incomplete"
+                  ]
                 }
               ],
               "http": "POST /v1/{name=orgs/*/projects/*/envs/*/customer_subscriptions/*}:changePlan",
@@ -19595,6 +19616,71 @@
               },
               "summary": "Move a web subscription onto another recurring catalog plan.",
               "verb": "change-plan"
+            },
+            {
+              "effect": "read",
+              "flags": [
+                {
+                  "field": "product",
+                  "flag": "--product",
+                  "required": true,
+                  "summary": "The target catalog product key.",
+                  "type": "string"
+                },
+                {
+                  "field": "price",
+                  "flag": "--price",
+                  "summary": "The target recurring price key; optional if there is only one.",
+                  "type": "string"
+                },
+                {
+                  "field": "proration_behavior",
+                  "flag": "--proration-behavior",
+                  "summary": "How the immediate change is billed.",
+                  "type": "enum",
+                  "values": [
+                    "create_prorations",
+                    "none",
+                    "always_invoice"
+                  ]
+                },
+                {
+                  "field": "effective",
+                  "flag": "--effective",
+                  "summary": "Apply now (default) or at the end of the current billing period.",
+                  "type": "enum",
+                  "values": [
+                    "immediate",
+                    "period_end"
+                  ]
+                }
+              ],
+              "http": "POST /v1/{name=orgs/*/projects/*/envs/*/customer_subscriptions/*}:previewPlanChange",
+              "method": "money.customer_subscriptions.preview_plan_change",
+              "permission": "billing:read",
+              "positional": {
+                "arg": "NAME",
+                "default_from_context": false,
+                "field": "name",
+                "pattern": "orgs/{org}/projects/{project}/envs/{env}/customer_subscriptions/{customer_subscription}"
+              },
+              "summary": "Quote a plan change without modifying the subscription.",
+              "verb": "preview-plan-change"
+            },
+            {
+              "effect": "write",
+              "flags": [],
+              "http": "POST /v1/{name=orgs/*/projects/*/envs/*/customer_subscriptions/*}:cancelScheduledPlanChange",
+              "method": "money.customer_subscriptions.cancel_scheduled_plan_change",
+              "permission": "billing:write",
+              "positional": {
+                "arg": "NAME",
+                "default_from_context": false,
+                "field": "name",
+                "pattern": "orgs/{org}/projects/{project}/envs/{env}/customer_subscriptions/{customer_subscription}"
+              },
+              "summary": "Undo a scheduled plan change without changing the current plan. Requires an Idempotency-Key.",
+              "verb": "cancel-scheduled-plan-change"
             }
           ],
           "noun": "customer-subscriptions",

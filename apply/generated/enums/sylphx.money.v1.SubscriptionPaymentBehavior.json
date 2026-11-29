@@ -1,0 +1,21 @@
+{
+  "name": "sylphx.money.v1.SubscriptionPaymentBehavior",
+  "package": "sylphx.money.v1",
+  "values": [
+    {
+      "number": 1,
+      "proto_name": "SUBSCRIPTION_PAYMENT_BEHAVIOR_PENDING_IF_INCOMPLETE",
+      "wire": "pending_if_incomplete"
+    },
+    {
+      "number": 2,
+      "proto_name": "SUBSCRIPTION_PAYMENT_BEHAVIOR_ERROR_IF_INCOMPLETE",
+      "wire": "error_if_incomplete"
+    },
+    {
+      "number": 3,
+      "proto_name": "SUBSCRIPTION_PAYMENT_BEHAVIOR_ALLOW_INCOMPLETE",
+      "wire": "allow_incomplete"
+    }
+  ]
+}
