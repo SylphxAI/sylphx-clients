@@ -43,6 +43,7 @@ import { readAuthSessionCookie } from './session-cookie.js'
 
 export type { AcceptanceVersions, ClickwrapPolicy } from './acceptance.js'
 export type { AuthMethod } from './client.js'
+export type { AuthInstance, AuthInstancePin } from './discovery.js'
 export type { AuthCookie, AuthFetch } from './http.js'
 export { jsonBody as readAuthJson } from './http.js'
 export { exchangeManagementSession } from './session.js'

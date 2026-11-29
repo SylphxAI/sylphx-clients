@@ -120,12 +120,14 @@ OAuth remain available according to the instance's capabilities.
 
 ## Instance keys and entry policy
 
-Pass `publishableKey: env.SYLPHX_PUBLISHABLE_KEY` instead of `instance` to
-resolve the tenant via its Access publishable key. The handler uses the bearer
-header on Identity client calls, never the public config response, browser
-URL, or tenant portal. You can provide both to additionally pin the resolved
-ID, slug and environment. Confidential ticket redemption still uses only the
-server key.
+Pass `publishableKey: env.SYLPHX_PUBLISHABLE_KEY` to resolve the tenant via
+its Access publishable key. With Hosting composition, pair it with
+`instance: { id: env.SYLPHX_AUTH_ORGANIZATION_ID }` to reject discovery for any
+other organization. If you also supply `slug` or `environment`, each must
+match discovery. Without a publishable key, all three fields are required.
+The handler sends the publishable key as a bearer header on Identity client
+calls, never in the public config response, browser URL, or tenant portal.
+Confidential ticket redemption still uses only the server key.
 
 Set `allowedMethods: ['oauth', 'otp', 'passkey']`, for example, to suppress and
 reject password sign-in, password MFA, registration, and recovery. An empty

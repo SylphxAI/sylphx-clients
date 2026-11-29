@@ -66,7 +66,7 @@ test('publishable-key-only discovery and passkey assertion use Identity bearer a
 		expect(JSON.parse(String(init.body))).toEqual({ ...verify, session_mode: 'browser' })
 		return Response.json(result())
 	})
-	const auth = create(fetch, { publishableKey, instance: undefined })
+	const auth = createSylphxAuthHandler({ origin, authApiOrigin: api, publishableKey, fetch })
 	const discovery = await auth(configRequest())
 	expect(discovery.status).toBe(200)
 	expect(await discovery.json()).toEqual({
