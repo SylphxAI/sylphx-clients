@@ -250,6 +250,13 @@ export class Client {
 
 	/** Server-sent JSON messages; closing the iterator cancels its connection. */
 	async *stream<T>(call: Call, signal?: AbortSignal): AsyncGenerator<T> {
+		for await (const frame of this.streamFrames(call, signal)) {
+			yield fromWire(call.responseType, JSON.parse(frame.data)) as T
+		}
+	}
+
+	/** SSE frames with transport metadata; one connection, without reconnects. */
+	async *streamFrames(call: Call, signal?: AbortSignal, lastEventId?: string) {
 		const url = new URL(this.baseUrl + call.path)
 		for (const [key, value] of Object.entries(call.query ?? {})) {
 			if (value !== undefined && value !== null && value !== '') url.searchParams.set(key, String(value))
@@ -257,38 +264,58 @@ export class Client {
 		const headers: Record<string, string> = { accept: 'text/event-stream' }
 		if (this.apiKey !== undefined) headers.authorization = `Bearer ${this.apiKey}`
 		if (this.apiVersion !== undefined) headers['sylphx-version'] = this.apiVersion
+		if (lastEventId !== undefined) headers['last-event-id'] = lastEventId
 		const controller = new AbortController()
-		const abort = () => controller.abort()
+		const abort = () => {
+			controller.abort()
+			void reader?.cancel().catch(() => {})
+		}
 		signal?.addEventListener('abort', abort, { once: true })
-		if (signal?.aborted) abort()
 		let reader: ReadableStreamDefaultReader<Uint8Array> | undefined
 		try {
+			if (signal?.aborted) return
 			const response = await this.fetchImpl(url, { method: call.method, headers, signal: controller.signal })
 			if (!response.ok) {
-				const problem = fromWire('sylphx.common.v1.ProblemDetails', await response.json()) as ProblemDetails
+				const problem = fromWire('sylphx.common.v1.ProblemDetails', await response.json().catch(() => ({}))) as ProblemDetails
 				throw new SylphxError(problem, response.status, response.headers.get('sylphx-request-id') ?? undefined)
 			}
-			if (response.body === null) throw new Error('SSE response has no body')
+			if (response.body === null || response.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase() !== 'text/event-stream') {
+				throw new Error('Expected a text/event-stream response')
+			}
 			reader = response.body.getReader()
 			const decoder = new TextDecoder()
 			let buffer = ''
-			for (;;) {
+			let event = ''
+			let id: string | undefined
+			let data: string[] = []
+			while (!controller.signal.aborted) {
 				const chunk = await reader.read()
 				if (chunk.done) return
 				buffer += decoder.decode(chunk.value, { stream: true })
-				for (;;) {
-					const end = buffer.indexOf('\n\n')
-					if (end < 0) break
-					const frame = buffer.slice(0, end)
-					buffer = buffer.slice(end + 2)
-					const data = frame.split('\n').filter(line => line.startsWith('data:')).map(line => line.slice(5).replace(/^ /, '')).join('\n')
-					if (data !== '') yield fromWire(call.responseType, JSON.parse(data)) as T
+				while (!controller.signal.aborted) {
+					const end = buffer.search(/[\r\n]/)
+					if (end < 0 || (buffer[end] === '\r' && end + 1 === buffer.length)) break
+					const line = buffer.slice(0, end)
+					buffer = buffer.slice(end + (buffer.slice(end, end + 2) === '\r\n' ? 2 : 1))
+					if (line === '') {
+						if (data.length) yield { event, id, data: data.join('\n') }
+						event = ''
+						id = undefined
+						data = []
+						continue
+					}
+					const colon = line.indexOf(':')
+					const field = colon < 0 ? line : line.slice(0, colon)
+					const value = colon < 0 ? '' : line.slice(colon + 1).replace(/^ /, '')
+					if (field === 'event') event = value
+					else if (field === 'id') id = value
+					else if (field === 'data') data.push(value)
 				}
 			}
 		} finally {
 			signal?.removeEventListener('abort', abort)
 			controller.abort()
-			await reader?.cancel()
+			await reader?.cancel().catch(() => {})
 			reader?.releaseLock()
 		}
 	}
