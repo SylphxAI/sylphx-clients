@@ -97073,15 +97073,16 @@
         },
         {
           "behaviors": [
-            "OUTPUT_ONLY"
+            "OPTIONAL",
+            "IMMUTABLE"
           ],
           "cli_flag": "",
-          "doc": "For a `limit` feature, the allowance as a decimal string.",
+          "doc": "For a catalog feature of kind `limit`, the allowance as a non-negative\ndecimal integer string (up to 39 digits). May be set when creating a\nmanual grant; omit it for a grant without a numeric allowance.",
           "filterable": false,
           "name": "limit",
           "number": 12,
           "oneof": null,
-          "optional": false,
+          "optional": true,
           "repeated": false,
           "resource_reference": null,
           "sensitive": false,
