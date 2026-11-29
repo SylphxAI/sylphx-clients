@@ -2449,39 +2449,6 @@ test('configured IDs are never marked or sent as a browser-generated alias', asy
 	signal.dispose()
 })
 
-test.each([
-	{ region: 'US', enabled: true },
-	{ requireExplicitConsent: true, enabled: false },
-	{ requireExplicitConsent: true, enabled: true },
-])('keeps a retained ID unmarked on reload (%j)', async ({ enabled, ...privacy }) => {
-	const { values, location } = browser()
-	location.href = 'https://example.com/landing'
-	if (privacy.requireExplicitConsent) values.set(consentStorageSlot, 'analytics_only')
-	const { ingest, batches } = ingestTransport()
-	const options = {
-		...privacy,
-		ingest: { ...ingest, linkAnonymousForErasure: true },
-	}
-	const first = createSignalBrowser({
-		...options,
-		ingest: { ...options.ingest, linkAnonymousForErasure: enabled },
-	})
-	expect(await first.track({ eventName: 'visit' })).toBe(true)
-	const before = batches()[0].events[0]
-	if (enabled) expect(before.anonymous_commitment).toMatch(/^[a-f0-9]{64}$/)
-	else expect(before).not.toHaveProperty('anonymous_commitment')
-	first.dispose()
-	const reloaded = createSignalBrowser(options)
-	expect(await reloaded.track({ eventName: 'browse' })).toBe(true)
-	const after = batches()[1].events[0]
-	expect(after.distinct_id).toBe(before.distinct_id)
-	expect(after.session_id).toBe(before.session_id)
-	expect(after).not.toHaveProperty('anonymous_commitment')
-	expect(reloaded.identify('user_a')).toBe(true)
-	expect(batches()).toHaveLength(2)
-	reloaded.dispose()
-})
-
 test('checkout only sends Signal identity with analytics consent and QA with a secret key', async () => {
 	const { requests, options } = transport()
 	const identity = {

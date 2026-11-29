@@ -221,7 +221,7 @@ function identitySlot(
 			}
 			return fresh(memory, now) ? memory.id : undefined
 		},
-		next(now: number, persist: boolean, onMint?: (id: string) => void): string {
+		next(now: number, persist: boolean): string {
 			let current = fresh(memory, now) ? memory : undefined
 			if (persist) {
 				try {
@@ -254,7 +254,6 @@ function identitySlot(
 				id: current?.id ?? crypto.randomUUID(),
 				timestamp: storage === 'localStorage' ? (current?.timestamp ?? now) : now,
 			}
-			if (!current) onMint?.(memory.id)
 			saved = false
 			if (persist && !pendingRemoval) {
 				try {
@@ -643,14 +642,22 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 		}
 	}
 
-	function mintMark(id: string) {
+	function beaconMark(id: string, now: number): AnonymousMark | undefined {
+		if (!proofScope) return undefined
+		if (mark?.id === id && freshMark(mark.createdAt, now) && storedMarkIsCurrent(mark)) return mark
+		mark = restoreMark(now)
+		if (mark?.id === id) return mark
+		mark = undefined
 		try {
+			// Ownership and erasure match (ID, commitment). Renewal marks only new beacons;
+			// the retained anonymous ID does not extend the old proof's coverage.
 			const proof = toHex(crypto.getRandomValues(new Uint8Array(32)))
-			mark = anonymousMark({ id, proof, acknowledged: false, createdAt: Date.now() })
+			mark = anonymousMark({ id, proof, acknowledged: false, createdAt: now })
 			saveMark(mark)
 		} catch {
 			// No proof when secure randomness is unavailable.
 		}
+		return mark
 	}
 
 	function checkoutIdentity(binding: BrowserBindOptions) {
@@ -736,17 +743,12 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 			const now = Date.now()
 			const eventTime = new Date(now).toISOString()
 			const persist = resolveEffectiveConsent(privacy).analytics_storage === 'granted'
-			if (mark && (!freshMark(mark.createdAt, now) || !storedMarkIsCurrent(mark))) mark = undefined
-			if (!mark) mark = restoreMark(now)
-			const anonymousId = distinctId === undefined
-				? anonymous.next(now, persist, ingest.linkAnonymousForErasure ? mintMark : undefined)
-				: undefined
+			const anonymousId = distinctId === undefined ? anonymous.next(now, persist) : undefined
 			const identity = {
 				distinct_id: distinctId ?? anonymousId,
 				session_id: ingest.sessionId ?? session.next(now, persist),
 			}
-			if (mark && mark.id !== anonymousId) clearMark()
-			const currentMark = mark
+			const currentMark = anonymousId === undefined ? undefined : beaconMark(anonymousId, now)
 			if (currentMark) {
 				let finish!: () => void
 				const pending = new Promise<void>((done) => { finish = done })
@@ -800,11 +802,14 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 				// Replay the same prepared body, including its event IDs for server-side dedupe.
 				response = await post(body, headers)
 			}
-			if (response.ok && commitment && currentMark) {
-				const firstAcknowledgment = !currentMark.acknowledged
+			if (
+				response.ok && commitment && currentMark && !currentMark.acknowledged &&
+				stillAllowed() && freshMark(currentMark.createdAt, Date.now())
+			) {
+				// An identify already waiting on this exact beacon can use its ACK, but
+				// only a still-current mark can be saved for later use.
 				currentMark.acknowledged = true
-				if (mark === currentMark && stillAllowed() && firstAcknowledgment && freshMark(currentMark.createdAt, Date.now()))
-					saveMark(currentMark)
+				if (mark === currentMark) saveMark(currentMark)
 			}
 			return response.ok
 		} catch {
