@@ -185,24 +185,66 @@ test('password sign-in remains available before OTP and after OTP send returns 5
 	auth.dispose()
 })
 
-test('recovery submit only dispatches from the enabled recovery step', async () => {
+test('recovery submits on the configured email route even when sign-up is disabled', async () => {
 	const fetch = spyOn(globalThis, 'fetch').mockResolvedValueOnce(
 		Response.json({ step: 'recovery_sent' }, { status: 202 }),
 	)
 	const auth = createRoot((dispose) => ({
-		...createSignInController({ next, search: '', initialConfig: { ...config, recovery: true } }),
+		...createSignInController({
+			next,
+			search: '',
+			routePrefix: '/account/auth',
+			initialConfig: { ...config, signup: false, recovery: true },
+		}),
 		dispose,
 	}))
+	expect(auth.canRecover()).toBe(true)
 	await auth.sendRecovery()
 	expect(fetch).not.toHaveBeenCalled()
 	auth.go('recover')
-	auth.setEmail(email)
+	auth.setEmail(` ${email} `)
 	await auth.sendRecovery()
 	expect(auth.step()).toBe('recovery_sent')
+	expect(fetch.mock.calls[0]?.[0]).toBe('/account/auth/email')
 	expect(JSON.parse(String(fetch.mock.calls[0]?.[1]?.body))).toEqual({
 		action: 'recovery_start',
 		email,
 		next,
 	})
+	auth.dispose()
+})
+
+test('recovery cannot dispatch when password is disabled, even with stale recovery config', async () => {
+	const fetch = spyOn(globalThis, 'fetch')
+	const auth = createRoot((dispose) => ({
+		...createSignInController({
+			next,
+			search: '',
+			initialConfig: { ...config, password: false, recovery: true },
+		}),
+		dispose,
+	}))
+	expect(auth.canRecover()).toBe(false)
+	auth.go('recover')
+	auth.setEmail(email)
+	await auth.sendRecovery()
+	expect(fetch).not.toHaveBeenCalled()
+	auth.dispose()
+})
+
+test('rate limited recovery shows the retry error instead of the generic success step', async () => {
+	const fetch = spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({ error: 'try_later' }, { status: 429 }),
+	)
+	const auth = createRoot((dispose) => ({
+		...createSignInController({ next, search: '', initialConfig: { ...config, recovery: true } }),
+		dispose,
+	}))
+	auth.go('recover')
+	auth.setEmail(email)
+	await auth.sendRecovery()
+	expect(auth.step()).toBe('recover')
+	expect(auth.errorCode()).toBe('try_later')
+	expect(fetch).toHaveBeenCalledTimes(1)
 	auth.dispose()
 })

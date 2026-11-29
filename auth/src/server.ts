@@ -16,7 +16,7 @@ import {
 	safeReturnTo,
 } from './client.js'
 import { bindInstance, emailMethods, entryConfig, type InstanceBinding } from './discovery.js'
-import { emailEntry } from './email.js'
+import { emailEntry, startRecovery } from './email.js'
 import { enrollPasskey } from './enrollment.js'
 import {
 	type AuthCookie,
@@ -87,7 +87,7 @@ export type SylphxAuthOptions = {
 		session: UnverifiedPasswordSession,
 		request: Request,
 	) => ReturnType<IssueSession>
-	/** Host sends the generic recovery message and owns mailed proof completion. */
+	/** Override native recovery; the host sends the message and owns proof completion. */
 	recoverPassword?: (input: { email: string; returnTo: string }, request: Request) => Promise<void>
 	/** Opt in to same-origin top-level GET /<provider>; clickwrap deployments use POST. */
 	directOAuth?: boolean
@@ -187,6 +187,7 @@ export function createSylphxAuthHandler(
 	if (tenantAuthOrigin && tenantAuthOrigin === api)
 		throw new TypeError('Use the tenant Auth origin, not the Auth API origin')
 	const binding = bindInstance(options)
+	const recoveryAvailable = !!(options.recoverPassword || binding.scope.bearer)
 	const allowed = options.allowedMethods && new Set(options.allowedMethods)
 	const allows = (method: AuthMethod) => !allowed || allowed.has(method)
 	const prefix = authRoutePrefix(options.routePrefix)
@@ -265,7 +266,7 @@ export function createSylphxAuthHandler(
 			}
 		}
 		const config = entryConfig(obj(data.methods), [...redirects.keys()], allows, allowRegistration)
-		if (options.recoverPassword) config.recovery = config.password
+		if (recoveryAvailable) config.recovery = config.password
 		if (options.passkeyEnrollment) config.passkeyEnrollment = config.passkey
 		return { config, redirects, instance }
 	}
@@ -561,7 +562,7 @@ export function createSylphxAuthHandler(
 			if (typeof input.action !== 'string' || !Object.hasOwn(emailMethods, input.action))
 				return problem('not_found', 404)
 			const method = emailMethods[input.action as keyof typeof emailMethods]
-			if (!allows(method) || (input.action === 'recovery_start' && !options.recoverPassword))
+			if (!allows(method) || (input.action === 'recovery_start' && !recoveryAvailable))
 				return problem('method_unavailable', 403)
 			if (
 				allowed ||
@@ -573,11 +574,15 @@ export function createSylphxAuthHandler(
 					return problem('method_unavailable', 403)
 			}
 			if (input.action === 'recovery_start') {
-				if (!options.recoverPassword) return problem('method_unavailable', 403)
 				const email = field(input, 'email', 254)?.trim()
 				if (!email || !/^[^\s@]+@[^\s@]+$/.test(email)) return problem('invalid_input', 400)
-				await options.recoverPassword({ email, returnTo: next }, request)
-				return reply({ step: 'recovery_sent' }, 202)
+				if (options.recoverPassword) {
+					await options.recoverPassword({ email, returnTo: next }, request)
+					return reply({ step: 'recovery_sent' }, 202)
+				}
+				const bearer = binding.scope.bearer
+				if (!bearer) return problem('method_unavailable', 403)
+				return await startRecovery(identity, bearer, email)
 			}
 			return await emailEntry(identity, input, next, {
 				origin,

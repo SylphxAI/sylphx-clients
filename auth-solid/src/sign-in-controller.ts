@@ -222,8 +222,9 @@ export function createSignInController(options: SignInControllerOptions) {
 			if (!controller.signal.aborted) window.location.assign(target)
 		})
 	}
+	const canRecover = () => config()?.password === true && config()?.recovery === true
 	function sendRecovery() {
-		if (!config()?.recovery || step() !== 'recover') return
+		if (!canRecover() || step() !== 'recover') return
 		return run('recovery', async () => {
 			const data = await post(`${route}/email`, {
 				action: 'recovery_start',
@@ -411,6 +412,7 @@ export function createSignInController(options: SignInControllerOptions) {
 		continueWithEmail,
 		social,
 		sendCode,
+		canRecover,
 		sendRecovery,
 		verifyCode,
 		passkey,

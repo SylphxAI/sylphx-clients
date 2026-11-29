@@ -85,9 +85,10 @@ back to the existing explicit passkey and other enabled sign-in controls.
 
 When both email OTP and password are configured, the password option is
 available without starting OTP. If `recovery` is enabled in server config, the
-password screen offers the host's recovery flow. The confirmation screen hides
-mail proof from the URL and allows an independent passkey sign-in when enabled;
-a passkey is not submitted as email proof or as a substitute for MFA.
+password screen can request a reset link. The hosted portal completes the
+reset unless the host overrides recovery. The sign-up confirmation screen
+hides mail proof from the URL and allows an independent passkey sign-in when
+enabled; a passkey is not submitted as email proof or as a substitute for MFA.
 
 Use `lastUsed="google"` (or another provider, `password`, `otp`, or `passkey`)
 to label the method from a host-controlled, non-authoritative hint. Use
