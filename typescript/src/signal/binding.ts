@@ -24,6 +24,8 @@ export type AttributionBindingRequest = (
 	gpc?: boolean
 	signal_distinct_id?: string
 	signal_session_id?: string
+	/** SHA-256 commitment of the anonymous proof, never the proof itself. */
+	signal_anonymous_commitment?: string
 	is_internal_qa?: boolean
 	ga_client_id?: string
 	ga_session_id?: string
@@ -72,6 +74,8 @@ export interface BindCheckoutOptions {
 	/** Opaque Signal event identity; sent only with analytics consent. */
 	signalDistinctId?: string
 	signalSessionId?: string
+	/** 64 lowercase hex SHA-256 digest for signalDistinctId; never pass a raw proof. */
+	signalAnonymousCommitment?: string
 	/** Server-only: requires a secret key. Omitted for publishable keys. */
 	isInternalQa?: boolean
 }
@@ -144,6 +148,13 @@ export async function bindCheckoutAttribution(
 		payload.signal_session_id = signalId(options.signalSessionId, 'signal_session_id')
 		if (payload.signal_session_id && !payload.signal_distinct_id)
 			throw new TypeError('signal_distinct_id_required')
+		const commitment = options.signalAnonymousCommitment
+		if (commitment !== undefined) {
+			if (!payload.signal_distinct_id) throw new TypeError('signal_distinct_id_required')
+			if (typeof commitment !== 'string' || commitment.length !== 64 || /[^a-f0-9]/.test(commitment))
+				throw new TypeError('signal_anonymous_commitment')
+			payload.signal_anonymous_commitment = commitment
+		}
 	}
 	const ads = consent.ad_storage === 'granted' && consent.ad_user_data === 'granted'
 	if (analytics || ads) {
