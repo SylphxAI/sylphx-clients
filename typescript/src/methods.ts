@@ -318,6 +318,16 @@ export const METHODS: Readonly<Record<string, MethodSpec>> = {
 		effect: 'destructive',
 		permission: 'agents:sessions',
 	},
+	'agents.agent_sessions.export': {
+		id: 'agents.agent_sessions.export',
+		httpMethod: 'GET',
+		template: '/v1/{name=orgs/*/projects/*/envs/*/agent_sessions/*}:export',
+		pathParams: [['name', 'orgs/*/projects/*/envs/*/agent_sessions/*']],
+		queryParams: [],
+		longRunning: false,
+		effect: 'read',
+		permission: 'agents:sessions',
+	},
 	'agents.agent_sessions.get': {
 		id: 'agents.agent_sessions.get',
 		httpMethod: 'GET',

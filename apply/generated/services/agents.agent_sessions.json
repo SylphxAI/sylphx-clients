@@ -35,6 +35,13 @@
         },
         {
           "http": {
+            "query_params": []
+          },
+          "id": "agents.agent_sessions.export",
+          "kind": "custom"
+        },
+        {
+          "http": {
             "query_params": [
               "page_size",
               "page_token",
