@@ -7867,6 +7867,17 @@ export const METHODS: Readonly<Record<string, MethodSpec>> = {
 		effect: 'read',
 		permission: 'release:read',
 	},
+	'release.releases.cancel': {
+		id: 'release.releases.cancel',
+		httpMethod: 'POST',
+		template: '/v1/{name=orgs/*/projects/*/envs/*/releases/*}:cancel',
+		pathParams: [['name', 'orgs/*/projects/*/envs/*/releases/*']],
+		queryParams: [],
+		body: '*',
+		longRunning: true,
+		effect: 'write',
+		permission: 'release:write',
+	},
 	'release.releases.deploy': {
 		id: 'release.releases.deploy',
 		httpMethod: 'POST',

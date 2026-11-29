@@ -28127,6 +28127,25 @@
                 "default": true,
                 "skip_flag": "--no-wait"
               }
+            },
+            {
+              "effect": "write",
+              "flags": [],
+              "http": "POST /v1/{name=orgs/*/projects/*/envs/*/releases/*}:cancel",
+              "method": "release.releases.cancel",
+              "permission": "release:write",
+              "positional": {
+                "arg": "NAME",
+                "default_from_context": false,
+                "field": "name",
+                "pattern": "orgs/{org}/projects/{project}/envs/{env}/releases/{release}"
+              },
+              "summary": "Cancels a Release before it exposes traffic, provided no release step or static publication is in flight. Use RollbackRelease after exposure.",
+              "verb": "cancel",
+              "waits": {
+                "default": true,
+                "skip_flag": "--no-wait"
+              }
             }
           ],
           "noun": "releases",

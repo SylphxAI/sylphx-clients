@@ -92,6 +92,21 @@ pub struct BuildAttempt {
     pub service_id: String,
 }
 
+/// The request of CancelRelease.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct CancelReleaseRequest {
+    /// The exact Release to cancel.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub name: String,
+}
+
 /// The request of DeployRelease.
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]
@@ -1507,6 +1522,38 @@ impl<'a, T: crate::runtime::Transport> ReleasesCollection<'a, T> {
             path,
             query: query.0,
             body: Some(crate::runtime::body_without(&request, &["parent"])?),
+            mutation: true,
+            origin: None,
+            effect_ids: false,
+        };
+        let operation = self.client.call(http).await?;
+        Ok(crate::runtime::Operation::new(self.client, operation))
+    }
+
+    /// Cancels a Release before it exposes traffic, provided no release step
+    /// or static publication is in flight. Use RollbackRelease after exposure.
+    ///
+    /// `POST /v1/{name=orgs/*/projects/*/envs/*/releases/*}:cancel` · permission `release:write` · effect `write`
+    ///
+    /// Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `FAILED_PRECONDITION`, `UNAVAILABLE`.
+    pub async fn cancel(
+        &self,
+        request: CancelReleaseRequest,
+    ) -> Result<crate::runtime::Operation<'a, T, Release>, crate::runtime::Error> {
+        let path = format!(
+            "/v1/{}:cancel",
+            crate::runtime::path_param(
+                &request.name,
+                "orgs/*/projects/*/envs/*/releases/*",
+                "name"
+            )?
+        );
+        let query = crate::runtime::Query::default();
+        let http = crate::runtime::HttpRequest {
+            method: "POST",
+            path,
+            query: query.0,
+            body: Some(crate::runtime::body_without(&request, &["name"])?),
             mutation: true,
             origin: None,
             effect_ids: false,

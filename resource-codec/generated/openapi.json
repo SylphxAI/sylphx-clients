@@ -45616,6 +45616,20 @@
         ],
         "type": "string"
       },
+      "sylphx.release.v1.CancelReleaseRequest": {
+        "description": "The request of CancelRelease.",
+        "properties": {
+          "name": {
+            "description": "The exact Release to cancel.",
+            "type": "string",
+            "x-sylphx-resource-reference": "release.sylphx.com/Release"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
       "sylphx.release.v1.DeployReleaseRequest": {
         "description": "The request of DeployRelease.",
         "properties": {
@@ -121369,6 +121383,116 @@
         ],
         "x-sylphx-method": "release.releases.get",
         "x-sylphx-permission": "release:read",
+        "x-sylphx-stage": "preview"
+      }
+    },
+    "/v1/orgs/{org}/projects/{project}/envs/{env}/releases/{release}:cancel": {
+      "post": {
+        "description": "Cancels a Release before it exposes traffic, provided no release step\nor static publication is in flight. Use RollbackRelease after exposure.",
+        "operationId": "release_releases_cancel",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "env",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "release",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/SylphxVersion"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {},
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/sylphx.common.v1.Operation"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "summary": "Cancels a Release before it exposes traffic, provided no release step or static publication is in flight. Use RollbackRelease after exposure.",
+        "tags": [
+          "release"
+        ],
+        "x-sylphx-effect": "write",
+        "x-sylphx-errors": [
+          "UNAUTHENTICATED",
+          "PERMISSION_DENIED",
+          "RESOURCE_NOT_FOUND",
+          "INVALID_FIELD",
+          "FAILED_PRECONDITION",
+          "UNAVAILABLE"
+        ],
+        "x-sylphx-lro": {
+          "metadata": "sylphx.common.v1.OperationProgress",
+          "response": "sylphx.release.v1.Release"
+        },
+        "x-sylphx-method": "release.releases.cancel",
+        "x-sylphx-permission": "release:write",
         "x-sylphx-stage": "preview"
       }
     },

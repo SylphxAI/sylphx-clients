@@ -137912,6 +137912,32 @@
       "package": "sylphx.release.v1"
     },
     {
+      "doc": "The request of CancelRelease.",
+      "fields": [
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "The exact Release to cancel.",
+          "filterable": false,
+          "name": "name",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": "release.sylphx.com/Release",
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        }
+      ],
+      "name": "sylphx.release.v1.CancelReleaseRequest",
+      "package": "sylphx.release.v1"
+    },
+    {
       "doc": "The request of DeployRelease.",
       "fields": [
         {
@@ -198976,6 +199002,51 @@
               "supports_validate_only": false,
               "validate_only_unsupported": true,
               "verb": "rollback"
+            },
+            {
+              "cancellable": false,
+              "cli_verb": "",
+              "doc": "Cancels a Release before it exposes traffic, provided no release step\nor static publication is in flight. Use RollbackRelease after exposure.",
+              "effect": "write",
+              "errors": [
+                "UNAUTHENTICATED",
+                "PERMISSION_DENIED",
+                "RESOURCE_NOT_FOUND",
+                "INVALID_FIELD",
+                "FAILED_PRECONDITION",
+                "UNAVAILABLE"
+              ],
+              "http": {
+                "body": "*",
+                "method": "POST",
+                "path_params": [
+                  {
+                    "field": "name",
+                    "named_pattern": "orgs/{org}/projects/{project}/envs/{env}/releases/{release}",
+                    "pattern": "orgs/*/projects/*/envs/*/releases/*"
+                  }
+                ],
+                "query_params": [],
+                "template": "/v1/{name=orgs/*/projects/*/envs/*/releases/*}:cancel"
+              },
+              "id": "release.releases.cancel",
+              "kind": "custom",
+              "lro": {
+                "metadata": "sylphx.common.v1.OperationProgress",
+                "response": "sylphx.release.v1.Release"
+              },
+              "mcp": "default",
+              "page": null,
+              "permission": "release:write",
+              "proto": "sylphx.release.v1.ReleaseService.CancelRelease",
+              "publishable_ok": false,
+              "rate_class": "default",
+              "request": "sylphx.release.v1.CancelReleaseRequest",
+              "resource_field": null,
+              "response": "sylphx.common.v1.Operation",
+              "supports_validate_only": false,
+              "validate_only_unsupported": true,
+              "verb": "cancel"
             }
           ],
           "name": "releases",

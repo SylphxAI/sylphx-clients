@@ -32,6 +32,12 @@ export interface BuildAttempt {
 	readonly serviceId?: string
 }
 
+/** The request of CancelRelease. */
+export interface CancelReleaseRequest {
+	/** The exact Release to cancel. */
+	name: string
+}
+
 /** The request of DeployRelease. */
 export interface DeployReleaseRequest {
 	/** The environment to deploy. */
@@ -383,6 +389,7 @@ runtime.registerSchemas({
 		['endTime', 'end_time'],
 		['serviceId', 'service_id'],
 	],
+	'sylphx.release.v1.CancelReleaseRequest': [],
 	'sylphx.release.v1.DeployReleaseRequest': [],
 	'sylphx.release.v1.GetReleaseRequest': [],
 	'sylphx.release.v1.GetRolloutRequest': [],
@@ -598,6 +605,26 @@ export class ReleasesCollection {
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/releases:rollback`,
 			body: runtime.omit(request, ['parent']),
 			bodyType: 'sylphx.release.v1.RollbackReleaseRequest',
+			responseType: 'sylphx.common.v1.Operation',
+			mutation: true,
+		})
+		return new runtime.Operation<Release>(this.client, operation, 'sylphx.release.v1.Release')
+	}
+
+	/**
+	 * Cancels a Release before it exposes traffic, provided no release step
+	 * or static publication is in flight. Use RollbackRelease after exposure.
+	 *
+	 * `POST /v1/{name=orgs/*\/projects/*\/envs/*\/releases/*}:cancel` · permission `release:write` · effect `write`
+	 *
+	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `FAILED_PRECONDITION`, `UNAVAILABLE`.
+	 */
+	async cancel(request: CancelReleaseRequest): Promise<runtime.Operation<Release>> {
+		const operation = await this.client.call<common.Operation>({
+			method: 'POST',
+			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/releases/*', 'name')}:cancel`,
+			body: runtime.omit(request, ['name']),
+			bodyType: 'sylphx.release.v1.CancelReleaseRequest',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
 		})
