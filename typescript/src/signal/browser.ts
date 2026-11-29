@@ -17,6 +17,7 @@ import {
 import {
 	type BindCheckoutOptions,
 	bindCheckoutAttribution,
+	bindManagedCheckoutAttribution,
 	type CheckoutIdentifiers,
 } from './binding.js'
 import {
@@ -360,6 +361,7 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 	let proofReadBlocked = false
 	let mark: AnonymousMark | undefined
 	let identifyEpoch = 0
+	let checkoutSessionBeacon: { id: string; epoch: number; subject: number } | undefined
 	let distinctId = ingest?.distinctId
 	let pendingPath: string | undefined
 	let viewed: { path: string; locationPath: string } | undefined
@@ -661,25 +663,35 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 		return mark
 	}
 
-	function checkoutIdentity(binding: BrowserBindOptions) {
+	function checkoutIdentity(checkout: CheckoutIdentifiers, binding: BrowserBindOptions) {
 		// Manual IDs keep their legacy behavior and never inherit a managed digest.
 		if (
 			binding.signalDistinctId !== undefined || binding.signalSessionId !== undefined ||
-			!proofScope || !ingest || ingest.apiKey !== binding.apiKey ||
-			endpoint !== signalIngestEndpoint(binding.baseUrl) || !canSend(false) || distinctId !== undefined
+			!endpoint || !ingest || ingest.apiKey !== binding.apiKey ||
+			endpoint !== signalIngestEndpoint(binding.baseUrl) || !canSend(false)
 		) return undefined
 		const now = Date.now()
-		const currentMark = mark ??= restoreMark(now)
-		if (!currentMark?.acknowledged) return undefined
+		if (distinctId === undefined && !proofScope) return undefined
 		const managedSession = (time: number) => ingest.sessionId === undefined ? session.current(time) : undefined
 		const sessionId = managedSession(now)
 		const epoch = collectionEpoch
+		if (distinctId !== undefined) {
+			const beacon = checkoutSessionBeacon
+			if (!checkout.checkoutSessionId || !sessionId || !beacon || beacon.id !== sessionId) return undefined
+			// Local identification selects the path; only the verified checkout owner identifies the purchase.
+			const isCurrent = (time: number) => canSend(false) && beacon.epoch === collectionEpoch &&
+				beacon.subject === identifyEpoch && managedSession(time) === sessionId
+			return isCurrent(now) ? { kind: 'member' as const, isCurrent, signalSessionId: sessionId } : undefined
+		}
+		const currentMark = mark ??= restoreMark(now)
+		if (!currentMark?.acknowledged) return undefined
 		const isCurrent = (time: number) => canSend(false) && collectionEpoch === epoch &&
 			distinctId === undefined && mark === currentMark && freshMark(currentMark.createdAt, time) &&
 			storedMarkIsCurrent(currentMark) && anonymous.current(time) === currentMark.id &&
 			managedSession(time) === sessionId
 		if (!isCurrent(now)) return undefined
 		return {
+			kind: 'guest' as const,
 			commitment: currentMark.commitment,
 			isCurrent,
 			signalDistinctId: currentMark.id,
@@ -751,6 +763,9 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 				distinct_id: distinctId ?? anonymousId,
 				session_id: ingest.sessionId ?? session.next(now, persist),
 			}
+			const checkoutCandidate = !allowHeartbeat && distinctId !== undefined && ingest.sessionId === undefined
+				? { id: identity.session_id, epoch, subject: identifyEpoch }
+				: undefined
 			const currentMark = anonymousId === undefined ? undefined : beaconMark(anonymousId, now)
 			if (currentMark) {
 				let finish!: () => void
@@ -814,6 +829,11 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 				currentMark.acknowledged = true
 				if (mark === currentMark) saveMark(currentMark)
 			}
+			if (
+				response.ok && checkoutCandidate && canSend(false) && checkoutCandidate.epoch === collectionEpoch &&
+				checkoutCandidate.subject === identifyEpoch &&
+				session.current(Date.now()) === checkoutCandidate.id
+			) checkoutSessionBeacon = checkoutCandidate
 			return response.ok
 		} catch {
 			return false
@@ -979,12 +999,22 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 			checkout: CheckoutIdentifiers,
 			{ meta_capi, ...binding }: BrowserBindOptions,
 		) {
+			const epoch = collectionEpoch
+			const subject = identifyEpoch
 			await ready
-			const identity = checkoutIdentity(binding)
+			const snapshot = checkoutIdentity(checkout, binding)
+			const member = snapshot?.kind === 'member' && epoch === collectionEpoch && subject === identifyEpoch
+				? snapshot : undefined
+			const identity = snapshot?.kind === 'guest' ? snapshot : undefined
 			const commitment = identity && await identity.commitment
 			const attribution = capture(meta_capi)
 			const managed = identity && commitment && identity.isCurrent(Date.now()) ? identity : undefined
-			return bindCheckoutAttribution(checkout, {
+			const bind = member?.isCurrent(Date.now())
+				? (checkout: CheckoutIdentifiers, options: BindCheckoutOptions) => bindManagedCheckoutAttribution(
+					checkout, options, member.signalSessionId, () => member.isCurrent(Date.now()),
+				)
+				: bindCheckoutAttribution
+			return bind(checkout, {
 				...binding,
 				signalAnonymousCommitment: managed ? commitment : undefined,
 				...(managed && { signalDistinctId: managed.signalDistinctId, signalSessionId: managed.signalSessionId }),

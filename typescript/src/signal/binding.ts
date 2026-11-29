@@ -99,9 +99,27 @@ function signalId(value: string | undefined, field: string): string | undefined 
 }
 
 /** Upsert the complete consent snapshot. Denial includes checkout identity but no tracking fields. */
-export async function bindCheckoutAttribution(
+export function bindCheckoutAttribution(
 	checkout: CheckoutIdentifiers,
 	options: BindCheckoutOptions,
+): Promise<AttributionBinding> {
+	return postCheckoutAttribution(checkout, options)
+}
+
+/** @internal Browser checkout only: the SDK observed this session on a successful scoped beacon. */
+export function bindManagedCheckoutAttribution(
+	checkout: CheckoutIdentifiers,
+	options: BindCheckoutOptions,
+	id: string,
+	isCurrent: () => boolean,
+): Promise<AttributionBinding> {
+	return postCheckoutAttribution(checkout, options, { id, isCurrent })
+}
+
+async function postCheckoutAttribution(
+	checkout: CheckoutIdentifiers,
+	options: BindCheckoutOptions,
+	managedSession?: { id: string; isCurrent: () => boolean },
 ): Promise<AttributionBinding> {
 	const checkoutSessionId = identifier(checkout.checkoutSessionId, 'checkout session ID')
 	const processorSessionId = identifier(checkout.processorSessionId, 'processor session ID')
@@ -155,6 +173,8 @@ export async function bindCheckoutAttribution(
 				throw new TypeError('signal_anonymous_commitment')
 			payload.signal_anonymous_commitment = commitment
 		}
+		if (checkoutSessionId && !payload.signal_distinct_id && managedSession !== undefined)
+			payload.signal_session_id = signalId(managedSession.id, 'signal_session_id')
 	}
 	const ads = allowsSignalAds(consent)
 	const meta = ads && consent.meta_capi === 'granted'
@@ -182,7 +202,7 @@ export async function bindCheckoutAttribution(
 	}
 
 	const send = options.fetch ?? fetch
-	const init: RequestInit = {
+	const request: RequestInit = {
 		method: 'POST',
 		headers: { 'X-Sylphx-Key': options.apiKey, 'Content-Type': 'application/json' },
 		credentials: 'omit',
@@ -192,11 +212,13 @@ export async function bindCheckoutAttribution(
 		body: JSON.stringify(payload),
 		signal: options.signal ?? AbortSignal.timeout(5000),
 	}
-	// Cookie readers and caller accessors can change policy during construction.
+	// Recheck session and privacy after serialization, before the only POST.
+	if (managedSession && !managedSession.isCurrent())
+		throw new DOMException('Session changed before checkout binding', 'AbortError')
 	const latest = resolveSignalPrivacy(options.privacy, options.headers)
 	if (latest.gpc !== gpc || JSON.stringify(latest.consent) !== JSON.stringify(consent))
 		throw new DOMException('Consent changed before checkout binding', 'AbortError')
-	const response = await send(endpoint, init)
+	const response = await send(endpoint, request)
 	if (response.status !== 200 && response.status !== 201) {
 		throw new Error(`Attribution binding failed: HTTP ${response.status}`)
 	}
