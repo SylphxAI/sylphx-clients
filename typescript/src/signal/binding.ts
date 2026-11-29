@@ -8,7 +8,7 @@ import {
 	signalAdFields,
 	signalPageLocation,
 } from './attribution.js'
-import { resolveSignalPrivacy, type SignalConsent, type SignalPrivacy } from './consent.js'
+import { allowsSignalAds, resolveSignalPrivacy, type SignalConsent, type SignalPrivacy } from './consent.js'
 
 export type CheckoutIdentifiers = (
 	| { checkoutSessionId: string; processorSessionId?: string }
@@ -156,29 +156,33 @@ export async function bindCheckoutAttribution(
 			payload.signal_anonymous_commitment = commitment
 		}
 	}
-	const ads = consent.ad_storage === 'granted' && consent.ad_user_data === 'granted'
+	const ads = allowsSignalAds(consent)
+	const meta = ads && consent.meta_capi === 'granted'
 	if (analytics || ads) {
-		const cookieHeader =
-			options.headers?.get('Cookie') ??
-			options.readCookies?.() ??
-			(typeof document !== 'undefined' ? document.cookie : '')
-		const cookies = parseAttributionCookies(cookieHeader, options.gaMeasurementId, { analytics, ads })
+		const cookies = analytics || meta
+			? parseAttributionCookies(
+				options.headers?.get('Cookie') ?? options.readCookies?.() ??
+					(typeof document !== 'undefined' ? document.cookie : ''),
+				options.gaMeasurementId,
+				{ analytics, ads: meta },
+			)
+			: {}
 		const attribution = options.attribution
-		const touch = cleanAttribution(attribution, ads, options.clickIdMaxAgeMs)
+		const touch = cleanAttribution(attribution, ads, options.clickIdMaxAgeMs, Date.now(), meta)
 		if (analytics) {
 			payload.ga_client_id = cookies.gaClientId
 			payload.ga_session_id = cookies.gaSessionId
 			payload.page_location = signalPageLocation(options.pageLocation, touch)
 		}
 		if (ads) {
-			const suppliedFbclid =
-				attribution && typeof attribution === 'object' ? attribution.fbclid : undefined
+			const suppliedFbclid = meta ? attribution?.fbclid : undefined
 			Object.assign(payload, signalAdFields(touch, cookies, suppliedFbclid))
-			payload.user_agent = cleanValue(options.headers?.get('User-Agent'), 512, true)
+			if (meta) payload.user_agent = cleanValue(options.headers?.get('User-Agent'), 512, true)
 		}
 	}
 
-	const response = await (options.fetch ?? fetch)(endpoint, {
+	const send = options.fetch ?? fetch
+	const init: RequestInit = {
 		method: 'POST',
 		headers: { 'X-Sylphx-Key': options.apiKey, 'Content-Type': 'application/json' },
 		credentials: 'omit',
@@ -187,7 +191,12 @@ export async function bindCheckoutAttribution(
 		cache: 'no-store',
 		body: JSON.stringify(payload),
 		signal: options.signal ?? AbortSignal.timeout(5000),
-	})
+	}
+	// Cookie readers and caller accessors can change policy during construction.
+	const latest = resolveSignalPrivacy(options.privacy, options.headers)
+	if (latest.gpc !== gpc || JSON.stringify(latest.consent) !== JSON.stringify(consent))
+		throw new DOMException('Consent changed before checkout binding', 'AbortError')
+	const response = await send(endpoint, init)
 	if (response.status !== 200 && response.status !== 201) {
 		throw new Error(`Attribution binding failed: HTTP ${response.status}`)
 	}

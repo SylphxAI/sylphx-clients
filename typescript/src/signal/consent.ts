@@ -54,6 +54,10 @@ export function hasGpc(privacy: SignalPrivacy, headers?: Headers): boolean {
 	)
 }
 
+export function allowsSignalAds(consent: SignalConsent): boolean {
+	return consent.ad_storage === 'granted' && consent.ad_user_data === 'granted'
+}
+
 /** One policy for Consent Mode, first-party collection, and checkout. */
 export function resolveEffectiveConsent(
 	privacy: SignalPrivacy = {},

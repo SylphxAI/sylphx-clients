@@ -196,7 +196,7 @@ async function bindMeta(attribution: SignalAttribution | undefined, fbc: string)
 		const { options, requests } = transport()
 		await bindCheckoutAttribution(ids, {
 			...options,
-			privacy: { region: 'US' },
+			privacy: { region: 'US', meta_capi: 'granted' },
 			headers: new Headers({ cookie: [cookie.replace(otherCookie, fbc), gaCookie].join('; ') }),
 			gaMeasurementId: 'G-TEST123',
 			attribution,
@@ -239,7 +239,7 @@ test.each([
 	)
 	expect(body).toEqual({
 		checkout_session_id: ids.checkoutSessionId,
-		consent: granted,
+		consent: { ...granted, meta_capi: 'granted' },
 		ga_client_id: '12345.67890',
 		ga_session_id: '1700000000',
 		gclid: 'GoogleClick',
@@ -295,8 +295,6 @@ for (const region of ['US', 'CA', 'AU']) {
 				checkout_session_id: 'checkout_123',
 				consent: granted,
 				ga_client_id: '12345.67890',
-				fbc: 'fb.1.1700000000000.OriginalClick',
-				fbp: 'fb.1.1700000000000.56789',
 			})
 			// Events updates consent but COALESCEs absent attribution columns. No null or blank placeholders.
 			expect(second).toEqual({ checkout_session_id: 'checkout_123', consent: granted })
@@ -398,7 +396,7 @@ test('posts the exact canonical binding payload and transport after opt-in', asy
 		{ ...ids, processorSessionId: 'processor_1', subscriptionId: 'subscription_1' },
 		{
 			...options,
-			privacy: { region: 'UK', storedChoice: 'granted' },
+			privacy: { region: 'UK', storedChoice: 'granted', meta_capi: 'granted' },
 			gaMeasurementId: 'G-TEST123',
 			headers: new Headers({ cookie: [cookie, gaCookie].join('; '), 'User-Agent': 'Buyer/1.0' }),
 			attribution: {
@@ -428,7 +426,7 @@ test('posts the exact canonical binding payload and transport after opt-in', asy
 		checkout_session_id: 'checkout_123',
 		processor_session_id: 'processor_1',
 		subscription_id: 'subscription_1',
-		consent: granted,
+		consent: { ...granted, meta_capi: 'granted' },
 		ga_client_id: '12345.67890',
 		ga_session_id: '1700000000',
 		gclid: 'GoogleClick',
@@ -602,7 +600,7 @@ for (const region of ['EU', 'UK']) {
 		const reopened = createSignalBrowser({ region })
 		expect(reopened.getConsent()).toEqual(granted)
 		expect(reopened.capture()).toEqual(first)
-		expect(first).toMatchObject({ fbclid: 'Same.Click', utm_source: 'source' })
+		expect(first).toMatchObject({ utm_source: 'source' })
 		reopened.setConsent('denied')
 		expect(reopened.capture()).toEqual({})
 		expect([...values.keys()]).toEqual(['sylphx.signal.v1.consent'])
@@ -641,7 +639,7 @@ test('browser persists analytics-only, retains UTMs but not ad IDs, and honors n
 		region: 'US',
 		google: { gtag: (...args) => calls.push(args), load: () => calls.push('load') },
 	})
-	expect(signal.capture()).toMatchObject({ fbclid: 'Same.Click', utm_source: 'source' })
+	expect(signal.capture()).toMatchObject({ utm_source: 'source' })
 	location.href = 'https://example.com/checkout?gclid=NewClick'
 	signal.setConsent('analytics_only')
 	expect(calls).toEqual([['default', granted], 'load', ['update', analyticsOnly]])
@@ -719,6 +717,7 @@ const consentStorageSlot = 'sylphx.signal.v1.consent'
 const touchStorageSlot = 'sylphx.signal.v1.touch'
 const anonymousStorageSlot = 'sylphx.signal.v1.anonymous'
 const sessionStorageSlot = 'sylphx.signal.v1.session'
+const clicks = { gclid: 'GoogleClick', gbraid: 'Braid', wbraid: 'WebBraid', fbclid: 'MetaClick' }
 const utms = {
 	utm_source: 'newsletter',
 	utm_medium: 'email',
@@ -730,7 +729,6 @@ const utms = {
 	utm_creative_format: 'image',
 	utm_marketing_tactic: 'acquisition',
 }
-const clicks = { gclid: 'GoogleClick', gbraid: 'Braid', wbraid: 'WebBraid', fbclid: 'MetaClick' }
 
 function ingestTransport(result: number | ((attempt: number) => Response) = 202) {
 	const calls: { url: string; init?: RequestInit }[] = []
@@ -751,7 +749,7 @@ function ingestTransport(result: number | ((attempt: number) => Response) = 202)
 }
 
 for (const choice of ['granted', 'analytics_only'] as const) {
-	test('SPA preserves campaign parameters in memory and filters them on ' + choice, async () => {
+	test('SPA captures only the current landing after ' + choice, async () => {
 		const { location, writes, removals, values, cookieWrites, cookieReads } = browser()
 		const { ingest, calls, batches } = ingestTransport()
 		let uuids = 0
@@ -759,10 +757,7 @@ for (const choice of ['granted', 'analytics_only'] as const) {
 		location.href = 'https://example.com/landing?' + new URLSearchParams(utms)
 		const signal = createSignalBrowser({ region: 'EU', ingest })
 		location.href = 'https://example.com/signup?' + new URLSearchParams(clicks)
-		const seen = Date.now()
-		const clock = jest.spyOn(Date, 'now').mockReturnValue(seen)
 		expect(signal.capture()).toEqual({})
-		clock.mockRestore()
 		expect(await signal.track({ eventName: 'before_consent' })).toBe(false)
 		expect(await signal.pageView()).toBe(false)
 		location.href = 'https://example.com/checkout?utm_content=banner'
@@ -772,13 +767,9 @@ for (const choice of ['granted', 'analytics_only'] as const) {
 		expect(calls).toEqual([])
 		expect(uuids).toBe(0)
 		signal.setConsent(choice)
-		const expected = choice === 'granted' ? { ...utms, ...clicks } : utms
+		const expected = { utm_content: 'banner' }
 		const capture = signal.capture()
-		expect(capture).toEqual(
-			choice === 'granted'
-				? { ...expected, firstSeenAt: { gclid: seen, gbraid: seen, wbraid: seen, fbclid: seen } }
-				: expected,
-		)
+		expect(capture).toEqual(expected)
 		expect(JSON.parse(values.get(touchStorageSlot)!).touch).toEqual(capture)
 		expect(calls).toHaveLength(0) // Pending view was for /signup, not /checkout.
 		await signal.track({ eventName: 'checkout_started' })
@@ -890,7 +881,6 @@ for (const via of ['navigator', 'server'] as const) {
 				? {}
 				: {
 						utm_source: 'source',
-						fbclid: 'Same.Click',
 					},
 		)
 		optedIn.dispose()
@@ -1013,7 +1003,7 @@ test('emits exactly one page_view per navigation, not per effect call', async ()
 	signal.dispose()
 })
 
-test('ROW region resolution promotes only the current pending path and retains attribution', async () => {
+test('US region resolution sends the current page without replaying a pre-hydration campaign', async () => {
 	const { location, writes } = browser()
 	let resolveTrace!: (response: Response) => void
 	override(
@@ -1036,9 +1026,9 @@ test('ROW region resolution promotes only the current pending path and retains a
 	expect(calls).toHaveLength(1)
 	expect(batches()[0].events[0]).toMatchObject({
 		event_name: 'page_view',
-		properties: { path: '/pricing', utm_source: 'source', fbclid: 'Same.Click' },
+		properties: { path: '/pricing' },
 	})
-	expect(writes.map(([name]) => name)).toEqual([touchStorageSlot, anonymousStorageSlot])
+	expect(writes.map(([name]) => name)).toEqual([anonymousStorageSlot])
 	signal.dispose()
 })
 
@@ -1083,7 +1073,7 @@ test('track sends the exact Signal wire payload and authenticated keepalive requ
 					distinct_id: 'anon-1',
 					session_id: 'session-1',
 					event_time: '2026-01-02T03:04:05.123Z',
-					properties: { fbclid: 'Same.Click', utm_source: 'caller', tier: 'starter' },
+					properties: { utm_source: 'caller', tier: 'starter' },
 					numeric_value: 42,
 					is_error: false,
 					latency_ms: 5,
@@ -2248,22 +2238,25 @@ describe('Signal browser ingest retries', () => {
 		'denied',
 		'analytics_only',
 		'gpc',
+		'meta',
 	] as const)('rechecks %s before sending the retry', async (choice) => {
 		const { nav, values } = browser()
 		jest.useFakeTimers()
 		const { ingest, calls, batches } = ingestTransport(() => unavailable('5'))
-		const signal = createSignalBrowser({ region: 'ROW', ingest })
+		let meta: 'granted' | 'denied' = 'granted'
+		const signal = createSignalBrowser({ region: 'ROW', ingest, getMetaConsent: () => meta })
 		const sent = signal.track({ eventName: 'visit' })
 		await Promise.resolve()
 		expect(jest.getTimerCount()).toBe(1)
 		expect(batches()[0].events[0].properties).toMatchObject({ fbclid: 'Same.Click' })
 		// No storage event: the retry itself must read the persisted choice again.
 		if (choice === 'gpc') nav.globalPrivacyControl = true
+		else if (choice === 'meta') meta = 'denied'
 		else values.set(consentStorageSlot, choice)
 		jest.advanceTimersByTime(5_000)
 		expect(await sent).toBe(false)
 		expect(calls).toHaveLength(1)
-		if (choice !== 'analytics_only') expect(values.has(touchStorageSlot)).toBe(false)
+		if (choice === 'denied' || choice === 'gpc') expect(values.has(touchStorageSlot)).toBe(false)
 		signal.dispose()
 	})
 
