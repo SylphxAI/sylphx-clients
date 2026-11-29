@@ -204,3 +204,41 @@ DROP POLICY p ON public."_sylphx_migrations";"#
         rules("ALTER POLICY p ON app.t TO app_reader USING (true) WITH CHECK (true);").is_empty()
     );
 }
+
+#[test]
+fn static_integrity_ddl_has_a_narrow_admission_boundary() {
+    for sql in [
+        "REVOKE ALL ON SCHEMA app FROM PUBLIC;",
+        "REVOKE ALL ON TABLE app.items FROM PUBLIC;",
+        "REVOKE USAGE, SELECT ON SEQUENCE app.ids FROM PUBLIC;",
+        "REVOKE EXECUTE ON FUNCTION app.lookup(uuid) FROM PUBLIC;",
+        "CREATE FUNCTION app.echo(text) RETURNS text LANGUAGE sql SET search_path = pg_catalog AS $$ SELECT $1 $$;",
+        "CREATE OR REPLACE FUNCTION app.guard() RETURNS trigger LANGUAGE plpgsql SET search_path TO pg_catalog AS $f$ BEGIN RETURN NEW; END; $f$;",
+        "CREATE OR REPLACE TRIGGER item_guard BEFORE UPDATE OF id ON app.items FOR EACH ROW WHEN (OLD.id IS DISTINCT FROM NEW.id) EXECUTE PROCEDURE app.guard();",
+    ] {
+        assert!(rules(sql).is_empty(), "{sql}");
+    }
+    for sql in [
+        "GRANT SELECT ON TABLE app.items TO PUBLIC;",
+        "REVOKE ALL ON TABLE items FROM another_role;",
+        "REVOKE ALL ON ALL TABLES IN SCHEMA app FROM PUBLIC;",
+        "DO $$ BEGIN NULL; END; $$;",
+        "INSERT INTO items VALUES (1);",
+        "UPDATE items SET id = 1;",
+        "DELETE FROM items;",
+        "CREATE FUNCTION f() RETURNS int LANGUAGE sql AS $$ SELECT 1 $$;",
+        "CREATE FUNCTION f() RETURNS int LANGUAGE sql SET search_path FROM CURRENT AS $$ SELECT 1 $$;",
+        "CREATE FUNCTION f() RETURNS int LANGUAGE sql SET search_path = pg_catalog SECURITY DEFINER AS $$ SELECT 1 $$;",
+        "CREATE FUNCTION f() RETURNS int LANGUAGE plpythonu SET search_path = pg_catalog AS $$ SELECT 1 $$;",
+        "CREATE FUNCTION f() RETURNS int LANGUAGE plpgsql SET search_path = pg_catalog AS $$ BEGIN RETURN QUERY EXECUTE 'SELECT 1'; END; $$;",
+    ] {
+        assert_eq!(rules(sql), ["MIG002"], "{sql}");
+    }
+    for sql in [
+        "REVOKE ALL ON TABLE _sylphx_migrations FROM PUBLIC;",
+        "CREATE TRIGGER g AFTER INSERT ON _sqlx_migrations EXECUTE FUNCTION f();",
+        "CREATE FUNCTION f() RETURNS int LANGUAGE sql SET search_path = pg_catalog AS $$ SELECT 1 FROM public.\"atlas_schema_revisions\" $$;",
+    ] {
+        assert_eq!(rules(sql), ["MIG109"], "{sql}");
+    }
+}

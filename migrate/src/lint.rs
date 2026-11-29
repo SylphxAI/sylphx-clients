@@ -12,6 +12,8 @@ use super::{
     Migration,
 };
 
+mod static_ddl;
+
 type Tokens<'a> = [Token<'a>];
 type Object = Vec<String>;
 
@@ -562,6 +564,23 @@ pub(super) fn check(m: &Migration) -> Checked<'_> {
             rules.push(TRANSACTION);
         } else if starts(t, &["create", "sequence"]) {
             if !create_sequence(&t[2..]) {
+                rules.push(UNSUPPORTED);
+            }
+        } else if word("revoke") {
+            if !static_ddl::revoke(&t[1..]) {
+                rules.push(UNSUPPORTED);
+            }
+        } else if word("create") && starts(skip(&t[1..], &["or", "replace"]), &["function"]) {
+            let (supported, reserved) =
+                static_ddl::function(&skip(&t[1..], &["or", "replace"])[1..]);
+            if !supported {
+                rules.push(UNSUPPORTED);
+            }
+            if reserved {
+                rules.push(RESERVED);
+            }
+        } else if word("create") && starts(skip(&t[1..], &["or", "replace"]), &["trigger"]) {
+            if !static_ddl::trigger(&skip(&t[1..], &["or", "replace"])[1..]) {
                 rules.push(UNSUPPORTED);
             }
         } else if enum_append(t) {

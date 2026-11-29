@@ -1,0 +1,253 @@
+//! Narrow static PostgreSQL forms; PostgreSQL validates expressions and types.
+use super::{col_id, object, skip, split_outer, starts, Tokens, LEDGER_NAMES};
+use crate::sql::{self, Kind, Token};
+
+fn name<'t, 'a>(t: &'t Tokens<'a>) -> Option<&'t Tokens<'a>> {
+    if !col_id(t.first()?) {
+        return None;
+    }
+    let (parts, tail) = object(t)?;
+    (parts.len() <= 2 && parts.iter().all(|p| !p.is_empty())).then_some(tail)
+}
+
+fn group<'t, 'a>(t: &'t Tokens<'a>) -> Option<(&'t Tokens<'a>, &'t Tokens<'a>)> {
+    if !starts(t, &["("]) {
+        return None;
+    }
+    let mut depth = 0;
+    for (i, token) in t[1..].iter().enumerate() {
+        if token.is("(") {
+            depth += 1;
+        } else if token.is(")") {
+            if depth == 0 {
+                return Some((&t[1..i + 1], &t[i + 2..]));
+            }
+            depth -= 1;
+        }
+    }
+    None
+}
+
+pub(super) fn revoke(t: &Tokens<'_>) -> bool {
+    let Some(on) = t.iter().position(|t| t.is("on")) else {
+        return false;
+    };
+    let Some(from) = t.iter().rposition(|t| t.is("from")) else {
+        return false;
+    };
+    if from <= on || !matches!(&t[from + 1..], [role] if role.is("public")) {
+        return false;
+    }
+    let targets = &t[on + 1..from];
+    let (privileges, targets, function) = match targets {
+        [kind, rest @ ..] if kind.is("schema") => (&["create", "usage"][..], rest, false),
+        [kind, rest @ ..] if kind.is("sequence") => {
+            (&["usage", "select", "update"][..], rest, false)
+        }
+        [kind, rest @ ..] if kind.is("function") => (&["execute"][..], rest, true),
+        _ => (
+            &[
+                "select",
+                "insert",
+                "update",
+                "delete",
+                "truncate",
+                "references",
+                "trigger",
+                "maintain",
+            ][..],
+            skip(targets, &["table"]),
+            false,
+        ),
+    };
+    let access = &t[..on];
+    let permitted = starts(access, &["all"]) && skip(&access[1..], &["privileges"]).is_empty()
+        || split_outer(access).is_some_and(|parts| {
+            parts
+                .iter()
+                .all(|p| matches!(*p, [token] if privileges.iter().any(|word| token.is(word))))
+        });
+    permitted
+        && split_outer(targets).is_some_and(|parts| {
+            parts.into_iter().all(|p| {
+                name(p).is_some_and(|tail| {
+                    if function {
+                        group(tail).is_some_and(|(_, rest)| rest.is_empty())
+                    } else {
+                        tail.is_empty()
+                    }
+                })
+            })
+        })
+}
+
+fn body(token: &Token<'_>) -> Option<String> {
+    if token.kind != Kind::String {
+        return None;
+    }
+    if token.text.starts_with('$') {
+        let end = token.text[1..].find('$')? + 2;
+        return Some(token.text[end..token.text.len() - end].into());
+    }
+    let raw = token
+        .text
+        .strip_prefix(char::from(39))?
+        .strip_suffix(char::from(39))?;
+    // Escape and Unicode strings are not supported as executable bodies.
+    (!raw.contains(char::from(92))).then(|| raw.replace("''", "'"))
+}
+
+pub(super) fn function(t: &Tokens<'_>) -> (bool, bool) {
+    // A ledger name inside a string can resolve to an object via regclass.
+    let reserved = t.iter().filter_map(body).any(|text| {
+        let text = text.to_ascii_lowercase();
+        LEDGER_NAMES.iter().any(|n| text.contains(n))
+    });
+    (function_shape(t), reserved)
+}
+
+fn function_shape(t: &Tokens<'_>) -> bool {
+    let Some((_, tail)) = name(t).and_then(group) else {
+        return false;
+    };
+    let Some(i) = tail.iter().position(|t| t.is("returns")) else {
+        return false;
+    };
+    if i != 0 {
+        return false;
+    }
+    let Some(options) = tail.iter().position(|t| {
+        [
+            "language",
+            "as",
+            "set",
+            "security",
+            "immutable",
+            "stable",
+            "volatile",
+            "strict",
+        ]
+        .iter()
+        .any(|w| t.is(w))
+    }) else {
+        return false;
+    };
+    if options < 2 {
+        return false;
+    }
+    let mut rest = &tail[options..];
+    let (mut language, mut path, mut source) = (false, false, None);
+    while let Some(first) = rest.first() {
+        rest = match rest {
+            [kw, lang, rest @ ..]
+                if kw.is("language") && !language && (lang.is("sql") || lang.is("plpgsql")) =>
+            {
+                language = true;
+                rest
+            }
+            [kw, value, rest @ ..] if kw.is("as") && source.is_none() => {
+                source = body(value);
+                if source.is_none() {
+                    return false;
+                }
+                rest
+            }
+            [kw, key, eq, schema, rest @ ..]
+                if kw.is("set")
+                    && key.is("search_path")
+                    && (eq.is("=") || eq.is("to"))
+                    && !path
+                    && pinned_schema(schema) =>
+            {
+                let mut rest = rest;
+                while let [comma, schema, next @ ..] = rest {
+                    if !comma.is(",") || !pinned_schema(schema) {
+                        break;
+                    }
+                    rest = next;
+                }
+                path = true;
+                rest
+            }
+            [a, b, rest @ ..] if a.is("security") && b.is("invoker") => rest,
+            _ if ["immutable", "stable", "volatile", "strict"]
+                .iter()
+                .any(|w| first.is(w)) =>
+            {
+                &rest[1..]
+            }
+            _ => return false,
+        };
+    }
+    language
+        && path
+        && source.is_some_and(|source| {
+            sql::scan_body(&source).is_ok_and(|statements| {
+                !statements.is_empty()
+                    && statements.iter().all(|s| {
+                        s.tokens.iter().all(|t| {
+                            !["execute", "do", "call"].iter().any(|w| t.is(w))
+                                && !t.ident().is_some_and(|i| i == "set_config")
+                        })
+                    })
+            })
+        })
+}
+
+fn pinned_schema(t: &Token<'_>) -> bool {
+    col_id(t)
+        && t.ident().is_some_and(|name| {
+            !name.is_empty()
+                && name != "$user"
+                && name != "pg_temp"
+                && !name.starts_with("pg_temp_")
+        })
+}
+
+pub(super) fn trigger(t: &Tokens<'_>) -> bool {
+    let [trigger, timing, rest @ ..] = t else {
+        return false;
+    };
+    if !col_id(trigger) {
+        return false;
+    }
+    let rest = if timing.is("before") || timing.is("after") {
+        rest
+    } else if timing.is("instead") && starts(rest, &["of"]) {
+        &rest[1..]
+    } else {
+        return false;
+    };
+    let Some(on) = rest.iter().position(|t| t.is("on")) else {
+        return false;
+    };
+    let events = rest[..on].split(|t| t.is("or"));
+    if !events.into_iter().all(|event| match event {
+        [kind] => ["insert", "update", "delete", "truncate"]
+            .iter()
+            .any(|w| kind.is(w)),
+        [update, of, cols @ ..] if update.is("update") && of.is("of") => cols
+            .split(|t| t.is(","))
+            .all(|c| matches!(c, [col] if col_id(col))),
+        _ => false,
+    }) {
+        return false;
+    }
+    let Some(mut rest) = name(&rest[on + 1..]) else {
+        return false;
+    };
+    if starts(rest, &["for"]) {
+        rest = skip(&rest[1..], &["each"]);
+        match rest {
+            [mode, next @ ..] if mode.is("row") || mode.is("statement") => rest = next,
+            _ => return false,
+        }
+    }
+    if starts(rest, &["when"]) {
+        let Some((_, next)) = group(&rest[1..]) else {
+            return false;
+        };
+        rest = next;
+    }
+    matches!(rest, [exec, kind, target @ ..] if exec.is("execute") && (kind.is("function") || kind.is("procedure")) && name(target).and_then(group).is_some_and(|(_, tail)| tail.is_empty()))
+}

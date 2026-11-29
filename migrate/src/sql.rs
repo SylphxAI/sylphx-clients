@@ -46,6 +46,14 @@ fn word_part(b: u8) -> bool {
 }
 
 pub(super) fn scan(sql: &str) -> Result<Vec<Statement<'_>>, usize> {
+    scan_inner(sql, false)
+}
+
+pub(super) fn scan_body(sql: &str) -> Result<Vec<Statement<'_>>, usize> {
+    scan_inner(sql, true)
+}
+
+fn scan_inner(sql: &str, parameters: bool) -> Result<Vec<Statement<'_>>, usize> {
     let bytes = sql.as_bytes();
     let (mut i, mut line) = (0, 1);
     let mut result = Vec::new();
@@ -144,6 +152,11 @@ pub(super) fn scan(sql: &str) -> Result<Vec<Statement<'_>>, usize> {
             } else {
                 Kind::String
             }
+        } else if parameters && b == b'$' && bytes.get(i).is_some_and(u8::is_ascii_digit) {
+            while bytes.get(i).is_some_and(u8::is_ascii_digit) {
+                i += 1;
+            }
+            Kind::Symbol
         } else if b == b'$' {
             let mut end = i;
             if bytes.get(end).is_some_and(|&b| word_start(b)) {
