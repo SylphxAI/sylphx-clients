@@ -206,6 +206,21 @@ function identitySlot(
 			const record: unknown = JSON.parse(window[storage].getItem(key) ?? 'null')
 			return fresh(record, now) && record.id === id
 		},
+		// Read an existing identity without minting it or extending its lifetime.
+		current(now: number): string | undefined {
+			if (!pendingRemoval) {
+				try {
+					const raw = window[storage].getItem(key)
+					if (raw !== null || saved) {
+						const record: unknown = JSON.parse(raw ?? 'null')
+						return fresh(record, now) ? record.id : undefined
+					}
+				} catch {
+					if (saved) return undefined
+				}
+			}
+			return fresh(memory, now) ? memory.id : undefined
+		},
 		next(now: number, persist: boolean, onMint?: (id: string) => void): string {
 			let current = fresh(memory, now) ? memory : undefined
 			if (persist) {
@@ -638,6 +653,32 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 		}
 	}
 
+	function checkoutIdentity(binding: BrowserBindOptions) {
+		// Manual IDs keep their legacy behavior and never inherit a managed digest.
+		if (
+			binding.signalDistinctId !== undefined || binding.signalSessionId !== undefined ||
+			!proofScope || !ingest || ingest.apiKey !== binding.apiKey ||
+			endpoint !== signalIngestEndpoint(binding.baseUrl) || !canSend(false) || distinctId !== undefined
+		) return undefined
+		const now = Date.now()
+		const currentMark = mark ??= restoreMark(now)
+		if (!currentMark?.acknowledged) return undefined
+		const managedSession = (time: number) => ingest.sessionId === undefined ? session.current(time) : undefined
+		const sessionId = managedSession(now)
+		const epoch = collectionEpoch
+		const isCurrent = (time: number) => canSend(false) && collectionEpoch === epoch &&
+			distinctId === undefined && mark === currentMark && freshMark(currentMark.createdAt, time) &&
+			storedMarkIsCurrent(currentMark) && anonymous.current(time) === currentMark.id &&
+			managedSession(time) === sessionId
+		if (!isCurrent(now)) return undefined
+		return {
+			commitment: currentMark.commitment,
+			isCurrent,
+			signalDistinctId: currentMark.id,
+			signalSessionId: sessionId,
+		}
+	}
+
 	async function sendIdentify(previous: AnonymousMark, userId: string) {
 		const epoch = collectionEpoch
 		const identity = identifyEpoch
@@ -928,9 +969,14 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 			{ meta_capi, ...binding }: BrowserBindOptions,
 		) {
 			await ready
+			const identity = checkoutIdentity(binding)
+			const commitment = identity && await identity.commitment
 			const attribution = capture()
+			const managed = identity && commitment && identity.isCurrent(Date.now()) ? identity : undefined
 			return bindCheckoutAttribution(checkout, {
 				...binding,
+				signalAnonymousCommitment: managed ? commitment : undefined,
+				...(managed && { signalDistinctId: managed.signalDistinctId, signalSessionId: managed.signalSessionId }),
 				privacy: { ...privacy, meta_capi },
 				attribution,
 				clickIdMaxAgeMs,

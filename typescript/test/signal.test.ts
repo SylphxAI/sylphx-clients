@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, jest, mock, test } from 'bun:test'
+import { createHash } from 'node:crypto'
 import { gunzipSync } from 'node:zlib'
 import {
 	bindCheckoutAttribution,
@@ -2649,3 +2650,172 @@ for (const reason of [
 		signal.dispose()
 	})
 }
+
+test('checkout snapshots only an acknowledged SDK identity in the same scope, without another beacon', async () => {
+	const { batches, options, sessions, stored } = await redirectFixture()
+	const { options: binding, requests } = transport()
+	const signal = createSignalBrowser(options)
+	const { distinct_id, session_id, anonymous_commitment } = batches()[0].events[0]
+	const independentlyHashed = createHash('sha256')
+		.update(Buffer.from(stored.proof, 'hex'))
+		.digest('hex')
+	expect(anonymous_commitment).toBe(independentlyHashed)
+	const before = sessions.get(sessionStorageSlot)
+	await signal.bindCheckoutAttribution(ids, binding)
+	await signal.bindCheckoutAttribution(ids, {
+		...binding,
+		signalDistinctId: 'different_subject',
+		signalSessionId: 'different_session',
+	})
+	await signal.bindCheckoutAttribution(ids, { ...binding, baseUrl: 'https://other.example/' })
+	expect(sessions.get(sessionStorageSlot)).toBe(before)
+	sessions.delete(sessionStorageSlot)
+	await signal.bindCheckoutAttribution(ids, binding)
+	const [managed, manual, scopedOut, withoutSession] = await Promise.all(
+		requests.map((request) => request.text()),
+	)
+	expect(managed).not.toContain(stored.proof)
+	expect(JSON.parse(managed!)).toMatchObject({
+		signal_distinct_id: distinct_id,
+		signal_session_id: session_id,
+		signal_anonymous_commitment: independentlyHashed,
+	})
+	expect(JSON.parse(manual!)).toMatchObject({
+		signal_distinct_id: 'different_subject',
+		signal_session_id: 'different_session',
+	})
+	expect(JSON.parse(manual!)).not.toHaveProperty('signal_anonymous_commitment')
+	expect(JSON.parse(scopedOut!)).not.toHaveProperty('signal_distinct_id')
+	expect(JSON.parse(scopedOut!)).not.toHaveProperty('signal_anonymous_commitment')
+	expect(JSON.parse(withoutSession!)).toMatchObject({
+		signal_distinct_id: distinct_id,
+		signal_anonymous_commitment: independentlyHashed,
+	})
+	expect(JSON.parse(withoutSession!)).not.toHaveProperty('signal_session_id')
+	expect(sessions.has(sessionStorageSlot)).toBe(false)
+	expect(batches()).toHaveLength(1)
+	expect(signal.identify('member')).toBe(true)
+	expect(batches()[1].identify).toEqual({
+		anonymous_id: distinct_id,
+		user_id: 'member',
+		proof: stored.proof,
+	})
+	signal.dispose()
+})
+
+test.each([
+	'reset',
+	'withdrawal',
+	'gpc',
+	'identify',
+	'other subject',
+	'other session',
+] as const)('checkout never sends a stale identity after %s during the digest wait', async (transition) => {
+	const { options, values, sessions, nav } = await redirectFixture()
+	const { options: binding, requests } = transport()
+	const signal = createSignalBrowser(options)
+	const realDigest = crypto.subtle.digest.bind(crypto.subtle)
+	let started!: () => void
+	let release!: () => void
+	const hashing = new Promise<void>((resolve) => {
+		started = resolve
+	})
+	const gate = new Promise<void>((resolve) => {
+		release = resolve
+	})
+	const digest = jest.spyOn(crypto.subtle, 'digest').mockImplementation(async (...args) => {
+		started()
+		await gate
+		return realDigest(...args)
+	})
+	try {
+		const bind = signal.bindCheckoutAttribution(ids, binding)
+		await Promise.race([
+			hashing,
+			bind.then(() => {
+				throw new Error('Digest never started')
+			}),
+		])
+		switch (transition) {
+			case 'reset':
+				signal.reset()
+				break
+			case 'withdrawal':
+				signal.setConsent('denied')
+				break
+			case 'gpc':
+				nav.globalPrivacyControl = true
+				break
+			case 'identify':
+				signal.identify('signed_in_subject')
+				break
+			case 'other subject':
+				values.set(anonymousStorageSlot, JSON.stringify({ id: 'other', timestamp: Date.now() }))
+				break
+			case 'other session':
+				sessions.set(sessionStorageSlot, JSON.stringify({ id: 'other', timestamp: Date.now() }))
+				break
+		}
+		release()
+		await bind
+		const body = await requests[0]!.json()
+		for (const field of [
+			'signal_distinct_id',
+			'signal_session_id',
+			'signal_anonymous_commitment',
+		]) {
+			expect(body).not.toHaveProperty(field)
+		}
+		if (transition === 'withdrawal' || transition === 'gpc')
+			expect(body.consent.analytics_storage).toBe('denied')
+		if (transition === 'gpc') expect(body.gpc).toBe(true)
+	} finally {
+		release()
+		digest.mockRestore()
+		signal.dispose()
+	}
+})
+
+test('checkout wire commitment requires a subject and exactly 64 lowercase hex characters', async () => {
+	const { options, requests } = transport()
+	const grant = { ...options, privacy: { storedChoice: 'analytics_only' as const } }
+	const digest = 'a1'.repeat(32)
+	await expect(
+		bindCheckoutAttribution(ids, { ...grant, signalAnonymousCommitment: digest }),
+	).rejects.toThrow('signal_distinct_id_required')
+	const subject = { ...grant, signalDistinctId: 'visitor' }
+	for (const signalAnonymousCommitment of [
+		digest.toUpperCase(),
+		digest.slice(1),
+		`${digest}\n`,
+		'g'.repeat(64),
+	]) {
+		await expect(
+			bindCheckoutAttribution(ids, { ...subject, signalAnonymousCommitment }),
+		).rejects.toThrow('signal_anonymous_commitment')
+	}
+	expect(requests).toHaveLength(0)
+	await bindCheckoutAttribution(ids, { ...subject, signalAnonymousCommitment: digest })
+	expect(await requests[0]!.json()).toHaveProperty('signal_anonymous_commitment', digest)
+})
+
+test('checkout keeps legacy behavior before any acknowledged proof-linked beacon', async () => {
+	const { values, sessions } = browser()
+	values.set(consentStorageSlot, 'analytics_only')
+	const { ingest, calls } = ingestTransport(400)
+	const { options: binding, requests } = transport()
+	const signal = createSignalBrowser({ ingest: { ...ingest, linkAnonymousForErasure: true } })
+	await signal.bindCheckoutAttribution(ids, binding)
+	expect(calls).toHaveLength(0)
+	expect(values.has(anonymousStorageSlot)).toBe(false)
+	expect(sessions.size).toBe(0)
+	expect(await signal.track({ eventName: 'visit' })).toBe(false)
+	await signal.bindCheckoutAttribution(ids, binding)
+	expect(calls).toHaveLength(1)
+	for (const request of requests) {
+		const body = await request.json()
+		expect(body).not.toHaveProperty('signal_distinct_id')
+		expect(body).not.toHaveProperty('signal_anonymous_commitment')
+	}
+	signal.dispose()
+})

@@ -135,6 +135,14 @@ browser storage does not erase events already received. Anonymous counts from
 older SDK versions counted full page loads rather than returning browsers, and
 historical events are not relinked.
 
+With `ingest.linkAnonymousForErasure: true`, the browser checkout helper can
+reuse an existing acknowledged anonymous ID and its SHA-256 commitment, plus
+its current SDK-managed session ID if available. Use the same API origin and
+publishable key for ingestion and binding. This requires effective analytics
+consent and no GPC. The helper never sends the raw proof, creates an identity,
+or sends a beacon. Explicit checkout IDs keep their legacy behavior without
+inheriting the SDK's commitment.
+
 For Google Consent Mode v2, pass `google: { mode: 'basic' | 'advanced', gtag,
 load }` to `createSignalBrowser`. Supply an adapter that forwards
 `gtag(command, flags)` to the Google tag as `gtag('consent', command, flags).` Let the SDK call
