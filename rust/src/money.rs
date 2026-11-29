@@ -3018,15 +3018,13 @@ pub struct EntitlementGrant {
         deserialize_with = "crate::runtime::null_default"
     )]
     pub feature: String,
-    /// For a `limit` feature, the allowance as a decimal string.
+    /// For a catalog feature of kind `limit`, the allowance as a non-negative
+    /// decimal integer string (up to 39 digits). May be set when creating a
+    /// manual grant; omit it for a grant without a numeric allowance.
     ///
-    /// Field behavior: `output_only`.
-    #[serde(
-        default,
-        skip_serializing_if = "crate::runtime::is_default",
-        deserialize_with = "crate::runtime::null_default"
-    )]
-    pub limit: String,
+    /// Field behavior: `immutable`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub limit: Option<String>,
     /// The resource that grants it, for example a customer subscription's name.
     ///
     /// Field behavior: `output_only`.

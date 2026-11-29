@@ -1088,8 +1088,12 @@ export interface EntitlementGrant {
 	subject?: Subject
 	/** The feature key. */
 	feature?: string
-	/** For a `limit` feature, the allowance as a decimal string. */
-	readonly limit?: string
+	/**
+	 * For a catalog feature of kind `limit`, the allowance as a non-negative
+	 * decimal integer string (up to 39 digits). May be set when creating a
+	 * manual grant; omit it for a grant without a numeric allowance.
+	 */
+	limit?: string
 	/** The resource that grants it, for example a customer subscription's name. */
 	readonly source?: string
 	/** When it ends; unset for no end. */

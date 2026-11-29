@@ -32050,6 +32050,11 @@
                 "description": "The feature key.",
                 "type": "string"
               },
+              "limit": {
+                "description": "For a catalog feature of kind `limit`, the allowance as a non-negative\ndecimal integer string (up to 39 digits). May be set when creating a\nmanual grant; omit it for a grant without a numeric allowance.",
+                "type": "string",
+                "x-sylphx-immutable": true
+              },
               "meta": {
                 "additionalProperties": false,
                 "description": "Resource metadata.",
