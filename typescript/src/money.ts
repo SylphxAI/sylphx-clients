@@ -1469,6 +1469,14 @@ export interface InvoiceSettlementMovement {
 	 * credits exclude fees and do not reverse the original tax liability.
 	 */
 	readonly principalMinor?: number
+	/** Effective time of the committed journal entry (wire JSON: occurred_time). */
+	readonly occurredTime?: string
+	/**
+	 * Tax-exclusive, pre-discount reversal principal in this movement's currency.
+	 * Omitted without explicit journal evidence; not derived from cash. Do not
+	 * net movements in a different currency against the original invoice.
+	 */
+	readonly listPrincipalMinor?: number
 }
 
 /**
@@ -4060,6 +4068,8 @@ runtime.registerSchemas({
 		['movementId', 'movement_id'],
 		['currencyCode', 'currency_code'],
 		['principalMinor', 'principal_minor'],
+		['occurredTime', 'occurred_time'],
+		['listPrincipalMinor', 'list_principal_minor'],
 	],
 	'sylphx.money.v1.LicenceKey': [
 		['meta', 'meta', 'sylphx.common.v1.ResourceMeta'],
