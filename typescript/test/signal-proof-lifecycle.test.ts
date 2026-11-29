@@ -56,7 +56,7 @@ function fixture(reply: (request: Wire) => Response | Promise<Response> = accept
 }
 
 function accepted() {
-	return new Response(null, { status: 202 })
+	return Response.json({ accepted_events: 1 }, { status: 202 })
 }
 
 function digest(proof: string) {
@@ -174,6 +174,118 @@ test.each([
 	first.dispose()
 })
 
+// Use the same two-event batch for both provenance paths. Any positive count up
+// to its size is sufficient; a transport success alone still returns true.
+for (const member of [false, true]) {
+	test.each([
+		['empty', 202, null, false],
+		['malformed', 202, '{', false],
+		['enqueue only', 202, '{"enqueued":true}', false],
+		['zero', 202, '{"accepted_events":0}', false],
+		['negative', 202, '{"accepted_events":-1}', false],
+		['fractional', 202, '{"accepted_events":1.5}', false],
+		['string', 202, '{"accepted_events":"1"}', false],
+		['boolean', 202, '{"accepted_events":true}', false],
+		['unsafe', 202, '{"accepted_events":9007199254740992}', false],
+		['over batch', 202, '{"accepted_events":3}', false],
+		['oversize', 202, '{"accepted_events":1}' + ' '.repeat(1024), false],
+		['wrong status', 200, '{"accepted_events":1}', false],
+		['positive', 202, '{"accepted_events":1}', true],
+		['full batch', 202, '{"accepted_events":2}', true],
+	] as const)(
+		(member ? 'member' : 'guest') + ' checkout: %s event receipt',
+		async (_, status, body, unlocks) => {
+			const { open, sent, readMark } = fixture(() => new Response(body, { status }))
+			const signal = open()
+			try {
+				if (member) signal.identify('member')
+				expect(await signal.trackBatch([visit, { eventName: 'browse' }])).toBe(true)
+				const wire = await checkout(signal)
+				const event = sent[0]!.events![0]!
+				expect(wire.signal_session_id).toBe(unlocks ? event.session_id : undefined)
+				expect(wire.signal_anonymous_commitment).toBe(
+					!member && unlocks ? event.anonymous_commitment : undefined,
+				)
+				if (!member) expect(readMark()?.acknowledged).toBe(unlocks)
+				expect(sent).toHaveLength(1)
+			} finally {
+				signal.dispose()
+			}
+		},
+	)
+}
+
+function holdReceiptBody() {
+	let begin!: () => void
+	let stream!: ReadableStreamDefaultController<Uint8Array>
+	const began = new Promise<void>((resolve) => {
+		begin = resolve
+	})
+	const body = new ReadableStream<Uint8Array>(
+		{
+			start(controller) {
+				stream = controller
+			},
+			pull() {
+				begin()
+			},
+		},
+		{ highWaterMark: 0 },
+	)
+	return {
+		began,
+		reply: () => new Response(body, { status: 202 }),
+		finish() {
+			stream.enqueue(new TextEncoder().encode('{"accepted_events":1}'))
+			stream.close()
+		},
+	}
+}
+
+for (const member of [false, true]) {
+	test.each(['withdrawal', 'GPC', 'reset', 'subject', 'expiry'] as const)(
+		(member ? 'member' : 'guest') + ' checkout cannot unlock after %s during the receipt body read',
+		async (change) => {
+			const { began, reply, finish } = holdReceiptBody()
+			const { open, nav, sent, readMark } = fixture((wire) =>
+				wire.identify ? new Response(null, { status: 202 }) : reply(),
+			)
+			const signal = open()
+			try {
+				if (member) signal.identify('member')
+				const pending = signal.track(visit)
+				await Promise.race([
+					began,
+					pending.then(() => {
+						throw new Error('Receipt body was not read')
+					}),
+				])
+				if (change === 'withdrawal') {
+					signal.setConsent('denied')
+					signal.setConsent('analytics_only')
+				}
+				if (change === 'GPC') nav.globalPrivacyControl = true
+				if (change === 'reset') signal.reset()
+				if (change === 'subject') {
+					signal.identify('other_member')
+					if (member) signal.identify('member')
+				}
+				if (change === 'expiry') jest.spyOn(Date, 'now').mockReturnValue(afterExpiry)
+				finish()
+				expect(await pending).toBe(true)
+				const wire = await checkout(signal)
+				expect(wire).not.toHaveProperty('signal_session_id')
+				expect(wire).not.toHaveProperty('signal_anonymous_commitment')
+				expect(readMark()?.acknowledged).not.toBe(true)
+				// An identify already waiting on this exact anonymous beacon can still link it.
+				expect(sent).toHaveLength(!member && change === 'subject' ? 2 : 1)
+			} finally {
+				signal.dispose()
+			}
+		},
+	)
+}
+
 function holdAck() {
 	let started!: () => void
 	let ack!: (response: Response) => void
@@ -203,7 +315,7 @@ test.each([
 ] as const)('a delayed ACK cannot restore the proof after %s', async (change) => {
 	const { ack, began, reply } = holdAck()
 	const { sent, session, nav, open, readMark } = fixture((wire) =>
-		wire.identify ? accepted() : reply(),
+		wire.identify ? new Response(null, { status: 202 }) : reply(),
 	)
 	const signal = open()
 	const pending = signal.track(visit)
