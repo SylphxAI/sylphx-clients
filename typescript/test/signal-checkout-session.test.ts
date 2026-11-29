@@ -213,7 +213,12 @@ test.each([
 				JSON.stringify({ id: 'other_session', timestamp: Date.now() }),
 			)
 		if (reason === 'changed subject') signal.identify('second_member')
-		if (reason === 'reset') signal.reset()
+		if (reason === 'reset') {
+			signal.reset()
+			await expect(pending).rejects.toMatchObject({ name: 'AbortError' })
+			expect(requests).toHaveLength(1)
+			return
+		}
 		await pending
 		expect(await requests[1]?.json()).not.toHaveProperty('signal_session_id')
 		expect(requests).toHaveLength(2)
