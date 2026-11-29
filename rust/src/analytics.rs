@@ -361,11 +361,9 @@ pub struct AnalyticsRetentionCohort {
         alias = "cohortSize"
     )]
     pub cohort_size: i64,
-    /// Distinct subjects retained in each period according to the selected mode.
-    /// Positions correspond to period_offsets when present, or offsets 0 through
-    /// periods otherwise. Returns must be at or after entry and before the
-    /// exclusive end. Even at offset 0, the count can be below cohort_size if
-    /// some subjects have no qualifying return.
+    /// Distinct subjects retained in each observable period, in offset order.
+    /// Returns must be at or after entry and before the earlier of end_time and
+    /// now. Offset 0 can be below cohort_size if some subjects did not return.
     #[serde(
         default,
         skip_serializing_if = "Vec::is_empty",
@@ -382,7 +380,7 @@ pub struct AnalyticsRetentionCohort {
         alias = "retentionPcts"
     )]
     pub retention_pcts: Vec<f64>,
-    /// The evaluated custom offset for each position in retained_subjects and
+    /// Observable custom offsets, aligned with retained_subjects and
     /// retention_pcts. Empty for consecutive queries using periods.
     #[serde(
         default,
@@ -391,6 +389,56 @@ pub struct AnalyticsRetentionCohort {
         alias = "periodOffsets"
     )]
     pub period_offsets: Vec<i32>,
+    /// All requested offsets, including those with no observations yet.
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub periods: Vec<AnalyticsRetentionPeriod>,
+}
+
+/// Retention for one requested reporting-calendar offset.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct AnalyticsRetentionPeriod {
+    /// Offset from the entry period, which is offset 0.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub offset: i32,
+    /// Distinct returning subjects, unset until observable.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        with = "crate::runtime::opt_int64",
+        alias = "retainedSubjects"
+    )]
+    pub retained_subjects: Option<i64>,
+    /// Percentage of cohort retained (0–100), unset until observable.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        alias = "retentionPct"
+    )]
+    pub retention_pct: Option<f64>,
+    /// True if the period starts before the earlier of end_time and now.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub observable: bool,
+    /// True if the observable period ends at or before that same boundary.
+    /// In unbounded mode, later returns can still change the count.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub complete: bool,
 }
 
 /// Aggregate for one time bucket, event name, and set of dimensions.
@@ -1094,7 +1142,9 @@ pub struct QueryAnalyticsEventsRequest {
     /// Ranked event sequences before or after an anchor in each session.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub paths: Option<PathsQuery>,
-    /// Applied to every query leg; unspecified includes all traffic.
+    /// Applies to every query leg. Default exclude_internal_qa retains customer
+    /// and unknown traffic. Use all to include QA, or verified_customer_only
+    /// to include only server-attested customer traffic.
     #[serde(
         default,
         skip_serializing_if = "Option::is_none",
@@ -1217,7 +1267,7 @@ pub struct RetentionQuery {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub limit: Option<i32>,
     /// Defaults to exact. Unbounded counts returns in the selected period or
-    /// any later period before end_time, even beyond the requested periods.
+    /// any later period before the earlier of end_time and now, even beyond the requested periods.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub mode: Option<RetentionMode>,
     /// Up to 16 event names that count as causal returns. A nonempty list is
@@ -1889,11 +1939,11 @@ impl crate::runtime::QueryValue for SessionInterval {
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub enum TrafficFilter {
-    /// Include all traffic, even internal QA and unknown traffic.
+    /// Explicitly include all traffic, even internal QA and unknown traffic.
     All,
-    /// Exclude server-attested QA; retain unknown traffic.
+    /// Exclude internal QA; retain customer and unknown traffic (the default).
     ExcludeInternalQa,
-    /// Include only traffic explicitly classified as non-QA by a trusted server.
+    /// Include only server-attested customer traffic.
     VerifiedCustomerOnly,
     /// A value this SDK version does not know.
     Unknown(String),

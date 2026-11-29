@@ -2559,7 +2559,7 @@ test('BFF hashes decoded proof bytes and submits the verified alias envelope wit
 	]) {
 		await expect(captureSignalAlias({ ...options, ...invalid })).rejects.toBeInstanceOf(TypeError)
 	}
-	await expect(computeSignalAnonymousCommitment(proof + '\n')).rejects.toBeInstanceOf(TypeError)
+	await expect(computeSignalAnonymousCommitment(`${proof}\n`)).rejects.toBeInstanceOf(TypeError)
 	expect(calls).toHaveLength(2)
 })
 

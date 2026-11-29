@@ -172,11 +172,9 @@ export interface AnalyticsRetentionCohort {
 	/** Distinct subjects entering the cohort. */
 	cohortSize?: string
 	/**
-	 * Distinct subjects retained in each period according to the selected mode.
-	 * Positions correspond to period_offsets when present, or offsets 0 through
-	 * periods otherwise. Returns must be at or after entry and before the
-	 * exclusive end. Even at offset 0, the count can be below cohort_size if
-	 * some subjects have no qualifying return.
+	 * Distinct subjects retained in each observable period, in offset order.
+	 * Returns must be at or after entry and before the earlier of end_time and
+	 * now. Offset 0 can be below cohort_size if some subjects did not return.
 	 */
 	retainedSubjects?: string[]
 	/**
@@ -185,10 +183,29 @@ export interface AnalyticsRetentionCohort {
 	 */
 	retentionPcts?: number[]
 	/**
-	 * The evaluated custom offset for each position in retained_subjects and
+	 * Observable custom offsets, aligned with retained_subjects and
 	 * retention_pcts. Empty for consecutive queries using periods.
 	 */
 	periodOffsets?: number[]
+	/** All requested offsets, including those with no observations yet. */
+	periods?: AnalyticsRetentionPeriod[]
+}
+
+/** Retention for one requested reporting-calendar offset. */
+export interface AnalyticsRetentionPeriod {
+	/** Offset from the entry period, which is offset 0. */
+	offset?: number
+	/** Distinct returning subjects, unset until observable. */
+	retainedSubjects?: string
+	/** Percentage of cohort retained (0–100), unset until observable. */
+	retentionPct?: number
+	/** True if the period starts before the earlier of end_time and now. */
+	observable?: boolean
+	/**
+	 * True if the observable period ends at or before that same boundary.
+	 * In unbounded mode, later returns can still change the count.
+	 */
+	complete?: boolean
 }
 
 /** Aggregate for one time bucket, event name, and set of dimensions. */
@@ -507,7 +524,11 @@ export interface QueryAnalyticsEventsRequest {
 	timeZone?: string
 	/** Ranked event sequences before or after an anchor in each session. */
 	paths?: PathsQuery
-	/** Applied to every query leg; unspecified includes all traffic. */
+	/**
+	 * Applies to every query leg. Default exclude_internal_qa retains customer
+	 * and unknown traffic. Use all to include QA, or verified_customer_only
+	 * to include only server-attested customer traffic.
+	 */
 	trafficFilter?: TrafficFilter
 }
 
@@ -576,7 +597,7 @@ export interface RetentionQuery {
 	limit?: number
 	/**
 	 * Defaults to exact. Unbounded counts returns in the selected period or
-	 * any later period before end_time, even beyond the requested periods.
+	 * any later period before the earlier of end_time and now, even beyond the requested periods.
 	 */
 	mode?: RetentionMode
 	/**
@@ -726,6 +747,11 @@ runtime.registerSchemas({
 		['retainedSubjects', 'retained_subjects'],
 		['retentionPcts', 'retention_pcts'],
 		['periodOffsets', 'period_offsets'],
+		['periods', 'periods', 'sylphx.analytics.v1.AnalyticsRetentionPeriod'],
+	],
+	'sylphx.analytics.v1.AnalyticsRetentionPeriod': [
+		['retainedSubjects', 'retained_subjects'],
+		['retentionPct', 'retention_pct'],
 	],
 	'sylphx.analytics.v1.AnalyticsRollupBucket': [
 		['bucketStart', 'bucket_start'],
