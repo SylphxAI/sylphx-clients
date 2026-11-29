@@ -1308,11 +1308,11 @@
             "x-sylphx-resource-reference": "agents.sylphx.com/AgentSessionTransfer"
           },
           "receipt_sha256": {
-            "description": "Exact read-back receipt durably recorded by the original source adapter.",
+            "description": "Exact verified receipt hash read back and durably recorded under the\noriginal storage writer lock before adopting. The old writer stays fenced.",
             "type": "string"
           },
           "source_fence_sha256": {
-            "description": "The original one-writer marker attestation bound at Begin.",
+            "description": "Same durable writer marker hash bound at Begin. The source adapter must\nenforce the marker across restarts; matching hashes cannot stop a writer.",
             "type": "string"
           }
         },
@@ -2003,6 +2003,11 @@
           "source_fence_sha256": {
             "description": "SHA-256 attestation of the original storage's durable writer marker.",
             "type": "string"
+          },
+          "workspace_diff": {
+            "additionalProperties": true,
+            "description": "Optional UTF-8 Git patch (max 64 KiB) in the pinned bucket_files bucket,\nrelative to the destination Session prefix. Verified before sandbox use.\nFields: format (git_unified_diff_v1), bucket_file_key, lowercase hex\nsha256, byte_size, base_commit_sha (40 lowercase hex). A zero-byte patch\nis a no-op. The descriptor is bound into the verified receipt.",
+            "type": "object"
           }
         },
         "required": [
@@ -2684,6 +2689,36 @@
           "message": {
             "description": "A safe error description.",
             "readOnly": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "sylphx.agents.v1.ExportAgentSessionRequest": {
+        "description": "The exact source Session to export.",
+        "properties": {
+          "name": {
+            "description": "Canonical Session resource name.",
+            "type": "string",
+            "x-sylphx-resource-reference": "agents.sylphx.com/AgentSession"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "sylphx.agents.v1.ExportAgentSessionResponse": {
+        "description": "A public continuity snapshot, not a private replay checkpoint.",
+        "properties": {
+          "snapshot": {
+            "contentEncoding": "base64",
+            "description": "UTF-8 JSON (base64 on HTTP): format, pinned agent and agent_version,\nmodel binding, last_event_sequence, ordered public events and optional\nworkspace_diff_artifact. Integer event coordinates are decimal strings.",
+            "type": "string",
+            "x-sylphx-sensitive": true
+          },
+          "snapshot_sha256": {
+            "description": "Lowercase SHA-256 hex of the exact decoded snapshot bytes.",
             "type": "string"
           }
         },
@@ -68088,11 +68123,11 @@
               "schema": {
                 "properties": {
                   "receipt_sha256": {
-                    "description": "Exact read-back receipt durably recorded by the original source adapter.",
+                    "description": "Exact verified receipt hash read back and durably recorded under the\noriginal storage writer lock before adopting. The old writer stays fenced.",
                     "type": "string"
                   },
                   "source_fence_sha256": {
-                    "description": "The original one-writer marker attestation bound at Begin.",
+                    "description": "Same durable writer marker hash bound at Begin. The source adapter must\nenforce the marker across restarts; matching hashes cannot stop a writer.",
                     "type": "string"
                   }
                 },
@@ -68445,6 +68480,11 @@
                   "source_fence_sha256": {
                     "description": "SHA-256 attestation of the original storage's durable writer marker.",
                     "type": "string"
+                  },
+                  "workspace_diff": {
+                    "additionalProperties": true,
+                    "description": "Optional UTF-8 Git patch (max 64 KiB) in the pinned bucket_files bucket,\nrelative to the destination Session prefix. Verified before sandbox use.\nFields: format (git_unified_diff_v1), bucket_file_key, lowercase hex\nsha256, byte_size, base_commit_sha (40 lowercase hex). A zero-byte patch\nis a no-op. The descriptor is bound into the verified receipt.",
+                    "type": "object"
                   }
                 },
                 "required": [
@@ -69315,6 +69355,90 @@
           "IDEMPOTENCY_IN_PROGRESS"
         ],
         "x-sylphx-method": "agents.agent_sessions.decide_approval",
+        "x-sylphx-permission": "agents:sessions",
+        "x-sylphx-stage": "preview"
+      }
+    },
+    "/v1/orgs/{org}/projects/{project}/envs/{env}/agent_sessions/{agent_session}:export": {
+      "get": {
+        "description": "Exports a redacted transcript at the current idle Session frontier. This\nis read-only; it neither exports private replay state nor fences the writer.",
+        "operationId": "agents_agent_sessions_export",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "env",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "agent_session",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/SylphxVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/sylphx.agents.v1.ExportAgentSessionResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "summary": "Exports a redacted transcript at the current idle Session frontier. This is read-only; it neither exports private replay state nor fences the writer.",
+        "tags": [
+          "agents"
+        ],
+        "x-sylphx-effect": "read",
+        "x-sylphx-errors": [
+          "UNAUTHENTICATED",
+          "PERMISSION_DENIED",
+          "RESOURCE_NOT_FOUND",
+          "INVALID_STATE"
+        ],
+        "x-sylphx-method": "agents.agent_sessions.export",
         "x-sylphx-permission": "agents:sessions",
         "x-sylphx-stage": "preview"
       }

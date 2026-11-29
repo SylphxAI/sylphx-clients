@@ -17,9 +17,15 @@ export interface AbortAgentSessionTransferRequest {
 export interface AdoptAgentSessionTransferRequest {
 	/** Exact verified transfer name. */
 	name: string
-	/** Exact read-back receipt durably recorded by the original source adapter. */
+	/**
+	 * Exact verified receipt hash read back and durably recorded under the
+	 * original storage writer lock before adopting. The old writer stays fenced.
+	 */
 	receiptSha256: string
-	/** The original one-writer marker attestation bound at Begin. */
+	/**
+	 * Same durable writer marker hash bound at Begin. The source adapter must
+	 * enforce the marker across restarts; matching hashes cannot stop a writer.
+	 */
 	sourceFenceSha256: string
 }
 
@@ -398,6 +404,14 @@ export interface BeginAgentSessionTransferRequest {
 	manifest: Record<string, unknown>
 	/** SHA-256 attestation of the original storage's durable writer marker. */
 	sourceFenceSha256: string
+	/**
+	 * Optional UTF-8 Git patch (max 64 KiB) in the pinned bucket_files bucket,
+	 * relative to the destination Session prefix. Verified before sandbox use.
+	 * Fields: format (git_unified_diff_v1), bucket_file_key, lowercase hex
+	 * sha256, byte_size, base_commit_sha (40 lowercase hex). A zero-byte patch
+	 * is a no-op. The descriptor is bound into the verified receipt.
+	 */
+	workspaceDiff?: Record<string, unknown>
 }
 
 /** A BuiltinTool is a tool the platform provides. */
@@ -755,6 +769,24 @@ export interface ErrorEvent {
 	readonly kind?: string
 	/** A safe error description. */
 	readonly message?: string
+}
+
+/** The exact source Session to export. */
+export interface ExportAgentSessionRequest {
+	/** Canonical Session resource name. */
+	name: string
+}
+
+/** A public continuity snapshot, not a private replay checkpoint. */
+export interface ExportAgentSessionResponse {
+	/**
+	 * UTF-8 JSON (base64 on HTTP): format, pinned agent and agent_version,
+	 * model binding, last_event_sequence, ordered public events and optional
+	 * workspace_diff_artifact. Integer event coordinates are decimal strings.
+	 */
+	snapshot?: string
+	/** Lowercase SHA-256 hex of the exact decoded snapshot bytes. */
+	snapshotSha256?: string
 }
 
 /** FileChange is a file changed by a step's harness. */
@@ -2200,6 +2232,7 @@ runtime.registerSchemas({
 		['operationId', 'operation_id'],
 		['manifest', 'manifest', undefined, 'json'],
 		['sourceFenceSha256', 'source_fence_sha256'],
+		['workspaceDiff', 'workspace_diff', undefined, 'json'],
 	],
 	'sylphx.agents.v1.BuiltinTool': [
 		['config', 'config', undefined, 'json'],
@@ -2298,6 +2331,10 @@ runtime.registerSchemas({
 		['budget', 'budget', 'sylphx.sandboxes.v1.LeaseBudget'],
 	],
 	'sylphx.agents.v1.ErrorEvent': [],
+	'sylphx.agents.v1.ExportAgentSessionRequest': [],
+	'sylphx.agents.v1.ExportAgentSessionResponse': [
+		['snapshotSha256', 'snapshot_sha256'],
+	],
 	'sylphx.agents.v1.FileChange': [
 		['oldPath', 'old_path'],
 	],
@@ -3157,6 +3194,23 @@ export class AgentSessionsCollection {
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/agent_sessions/*', 'name')}`,
 			responseType: 'sylphx.agents.v1.AgentSession',
+			mutation: false,
+		})
+	}
+
+	/**
+	 * Exports a redacted transcript at the current idle Session frontier. This
+	 * is read-only; it neither exports private replay state nor fences the writer.
+	 *
+	 * `GET /v1/{name=orgs/*\/projects/*\/envs/*\/agent_sessions/*}:export` · permission `agents:sessions` · effect `read`
+	 *
+	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_STATE`.
+	 */
+	async export(request: ExportAgentSessionRequest): Promise<ExportAgentSessionResponse> {
+		return this.client.call<ExportAgentSessionResponse>({
+			method: 'GET',
+			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/agent_sessions/*', 'name')}:export`,
+			responseType: 'sylphx.agents.v1.ExportAgentSessionResponse',
 			mutation: false,
 		})
 	}

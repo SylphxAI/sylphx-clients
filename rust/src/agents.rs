@@ -31,7 +31,8 @@ pub struct AdoptAgentSessionTransferRequest {
         deserialize_with = "crate::runtime::null_default"
     )]
     pub name: String,
-    /// Exact read-back receipt durably recorded by the original source adapter.
+    /// Exact verified receipt hash read back and durably recorded under the
+    /// original storage writer lock before adopting. The old writer stays fenced.
     ///
     /// Field behavior: `required`.
     #[serde(
@@ -41,7 +42,8 @@ pub struct AdoptAgentSessionTransferRequest {
         alias = "receiptSha256"
     )]
     pub receipt_sha256: String,
-    /// The original one-writer marker attestation bound at Begin.
+    /// Same durable writer marker hash bound at Begin. The source adapter must
+    /// enforce the marker across restarts; matching hashes cannot stop a writer.
     ///
     /// Field behavior: `required`.
     #[serde(
@@ -1062,6 +1064,17 @@ pub struct BeginAgentSessionTransferRequest {
         alias = "sourceFenceSha256"
     )]
     pub source_fence_sha256: String,
+    /// Optional UTF-8 Git patch (max 64 KiB) in the pinned bucket_files bucket,
+    /// relative to the destination Session prefix. Verified before sandbox use.
+    /// Fields: format (git_unified_diff_v1), bucket_file_key, lowercase hex
+    /// sha256, byte_size, base_commit_sha (40 lowercase hex). A zero-byte patch
+    /// is a no-op. The descriptor is bound into the verified receipt.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        alias = "workspaceDiff"
+    )]
+    pub workspace_diff: Option<serde_json::Value>,
 }
 
 /// A BuiltinTool is a tool the platform provides.
@@ -1992,6 +2005,46 @@ pub struct ErrorEvent {
         deserialize_with = "crate::runtime::null_default"
     )]
     pub message: String,
+}
+
+/// The exact source Session to export.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct ExportAgentSessionRequest {
+    /// Canonical Session resource name.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub name: String,
+}
+
+/// A public continuity snapshot, not a private replay checkpoint.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct ExportAgentSessionResponse {
+    /// UTF-8 JSON (base64 on HTTP): format, pinned agent and agent_version,
+    /// model binding, last_event_sequence, ordered public events and optional
+    /// workspace_diff_artifact. Integer event coordinates are decimal strings.
+    ///
+    /// Field behavior: `sensitive`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub snapshot: String,
+    /// Lowercase SHA-256 hex of the exact decoded snapshot bytes.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "snapshotSha256"
+    )]
+    pub snapshot_sha256: String,
 }
 
 /// FileChange is a file changed by a step's harness.
@@ -6920,6 +6973,37 @@ impl<'a, T: crate::runtime::Transport> AgentSessionsCollection<'a, T> {
     ) -> Result<AgentSession, crate::runtime::Error> {
         let path = format!(
             "/v1/{}",
+            crate::runtime::path_param(
+                &request.name,
+                "orgs/*/projects/*/envs/*/agent_sessions/*",
+                "name"
+            )?
+        );
+        let query = crate::runtime::Query::default();
+        let http = crate::runtime::HttpRequest {
+            method: "GET",
+            path,
+            query: query.0,
+            body: None,
+            mutation: false,
+            origin: None,
+            effect_ids: false,
+        };
+        self.client.call(http).await
+    }
+
+    /// Exports a redacted transcript at the current idle Session frontier. This
+    /// is read-only; it neither exports private replay state nor fences the writer.
+    ///
+    /// `GET /v1/{name=orgs/*/projects/*/envs/*/agent_sessions/*}:export` · permission `agents:sessions` · effect `read`
+    ///
+    /// Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_STATE`.
+    pub async fn export(
+        &self,
+        request: ExportAgentSessionRequest,
+    ) -> Result<ExportAgentSessionResponse, crate::runtime::Error> {
+        let path = format!(
+            "/v1/{}:export",
             crate::runtime::path_param(
                 &request.name,
                 "orgs/*/projects/*/envs/*/agent_sessions/*",

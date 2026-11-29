@@ -1204,6 +1204,12 @@
                   "required": true,
                   "summary": "SHA-256 attestation of the original storage's durable writer marker.",
                   "type": "string"
+                },
+                {
+                  "field": "workspace_diff",
+                  "flag": "--workspace-diff",
+                  "summary": "Optional UTF-8 Git patch (max 64 KiB) in the pinned bucket_files bucket, relative to the destination Session prefix. Verified before sandbox use. Fields: format (git_unified_diff_v1), bucket_file_key, lowercase hex sha256, byte_size, base_commit_sha (40 lowercase hex). A zero-byte patch is a no-op. The descriptor is bound into the verified receipt.",
+                  "type": "json"
                 }
               ],
               "http": "POST /v1/{parent=orgs/*/projects/*/envs/*/agent_sessions/*}/transfers:begin",
@@ -1286,14 +1292,14 @@
                   "field": "receipt_sha256",
                   "flag": "--receipt-sha256",
                   "required": true,
-                  "summary": "Exact read-back receipt durably recorded by the original source adapter.",
+                  "summary": "Exact verified receipt hash read back and durably recorded under the original storage writer lock before adopting. The old writer stays fenced.",
                   "type": "string"
                 },
                 {
                   "field": "source_fence_sha256",
                   "flag": "--source-fence-sha256",
                   "required": true,
-                  "summary": "The original one-writer marker attestation bound at Begin.",
+                  "summary": "Same durable writer marker hash bound at Begin. The source adapter must enforce the marker across restarts; matching hashes cannot stop a writer.",
                   "type": "string"
                 }
               ],
@@ -2447,6 +2453,21 @@
               },
               "summary": "Gets a session.",
               "verb": "get"
+            },
+            {
+              "effect": "read",
+              "flags": [],
+              "http": "GET /v1/{name=orgs/*/projects/*/envs/*/agent_sessions/*}:export",
+              "method": "agents.agent_sessions.export",
+              "permission": "agents:sessions",
+              "positional": {
+                "arg": "NAME",
+                "default_from_context": false,
+                "field": "name",
+                "pattern": "orgs/{org}/projects/{project}/envs/{env}/agent_sessions/{agent_session}"
+              },
+              "summary": "Exports a redacted transcript at the current idle Session frontier. This is read-only; it neither exports private replay state nor fences the writer.",
+              "verb": "export"
             },
             {
               "effect": "read",

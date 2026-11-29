@@ -10020,7 +10020,7 @@
             "REQUIRED"
           ],
           "cli_flag": "",
-          "doc": "Exact read-back receipt durably recorded by the original source adapter.",
+          "doc": "Exact verified receipt hash read back and durably recorded under the\noriginal storage writer lock before adopting. The old writer stays fenced.",
           "filterable": false,
           "name": "receipt_sha256",
           "number": 2,
@@ -10039,7 +10039,7 @@
             "REQUIRED"
           ],
           "cli_flag": "",
-          "doc": "The original one-writer marker attestation bound at Begin.",
+          "doc": "Same durable writer marker hash bound at Begin. The source adapter must\nenforce the marker across restarts; matching hashes cannot stop a writer.",
           "filterable": false,
           "name": "source_fence_sha256",
           "number": 3,
@@ -12211,6 +12211,25 @@
             "kind": "scalar",
             "scalar": "string"
           }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Optional UTF-8 Git patch (max 64 KiB) in the pinned bucket_files bucket,\nrelative to the destination Session prefix. Verified before sandbox use.\nFields: format (git_unified_diff_v1), bucket_file_key, lowercase hex\nsha256, byte_size, base_commit_sha (40 lowercase hex). A zero-byte patch\nis a no-op. The descriptor is bound into the verified receipt.",
+          "filterable": false,
+          "name": "workspace_diff",
+          "number": 5,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "well_known",
+            "wkt": "struct"
+          }
         }
       ],
       "name": "sylphx.agents.v1.BeginAgentSessionTransferRequest",
@@ -14245,6 +14264,73 @@
         }
       ],
       "name": "sylphx.agents.v1.ErrorEvent",
+      "package": "sylphx.agents.v1"
+    },
+    {
+      "doc": "The exact source Session to export.",
+      "fields": [
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Canonical Session resource name.",
+          "filterable": false,
+          "name": "name",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": "agents.sylphx.com/AgentSession",
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        }
+      ],
+      "name": "sylphx.agents.v1.ExportAgentSessionRequest",
+      "package": "sylphx.agents.v1"
+    },
+    {
+      "doc": "A public continuity snapshot, not a private replay checkpoint.",
+      "fields": [
+        {
+          "behaviors": [],
+          "cli_flag": "",
+          "doc": "UTF-8 JSON (base64 on HTTP): format, pinned agent and agent_version,\nmodel binding, last_event_sequence, ordered public events and optional\nworkspace_diff_artifact. Integer event coordinates are decimal strings.",
+          "filterable": false,
+          "name": "snapshot",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": true,
+          "type": {
+            "kind": "scalar",
+            "scalar": "bytes"
+          }
+        },
+        {
+          "behaviors": [],
+          "cli_flag": "",
+          "doc": "Lowercase SHA-256 hex of the exact decoded snapshot bytes.",
+          "filterable": false,
+          "name": "snapshot_sha256",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        }
+      ],
+      "name": "sylphx.agents.v1.ExportAgentSessionResponse",
       "package": "sylphx.agents.v1"
     },
     {
@@ -166599,6 +166685,46 @@
               "supports_validate_only": false,
               "validate_only_unsupported": false,
               "verb": "get"
+            },
+            {
+              "cancellable": false,
+              "cli_verb": "",
+              "doc": "Exports a redacted transcript at the current idle Session frontier. This\nis read-only; it neither exports private replay state nor fences the writer.",
+              "effect": "read",
+              "errors": [
+                "UNAUTHENTICATED",
+                "PERMISSION_DENIED",
+                "RESOURCE_NOT_FOUND",
+                "INVALID_STATE"
+              ],
+              "http": {
+                "body": null,
+                "method": "GET",
+                "path_params": [
+                  {
+                    "field": "name",
+                    "named_pattern": "orgs/{org}/projects/{project}/envs/{env}/agent_sessions/{agent_session}",
+                    "pattern": "orgs/*/projects/*/envs/*/agent_sessions/*"
+                  }
+                ],
+                "query_params": [],
+                "template": "/v1/{name=orgs/*/projects/*/envs/*/agent_sessions/*}:export"
+              },
+              "id": "agents.agent_sessions.export",
+              "kind": "custom",
+              "lro": null,
+              "mcp": "default",
+              "page": null,
+              "permission": "agents:sessions",
+              "proto": "sylphx.agents.v1.AgentsService.ExportAgentSession",
+              "publishable_ok": false,
+              "rate_class": "default",
+              "request": "sylphx.agents.v1.ExportAgentSessionRequest",
+              "resource_field": null,
+              "response": "sylphx.agents.v1.ExportAgentSessionResponse",
+              "supports_validate_only": false,
+              "validate_only_unsupported": false,
+              "verb": "export"
             },
             {
               "cancellable": false,
