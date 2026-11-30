@@ -6062,6 +6062,12 @@ pub struct PortalSession {
         alias = "switchPrice"
     )]
     pub switch_price: String,
+    /// Omitted: keep the standard portal and optional hosted switch behavior.
+    /// `payment_method_only` cannot be combined with `switch_price`.
+    ///
+    /// Field behavior: `immutable`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mode: Option<PortalSessionMode>,
     /// The hosted page; valid for a few minutes.
     ///
     /// Field behavior: `output_only`.
@@ -10767,6 +10773,54 @@ impl<'de> serde::Deserialize<'de> for PlanChangePaymentState {
 }
 
 impl crate::runtime::QueryValue for PlanChangePaymentState {
+    fn query_value(&self) -> Option<String> {
+        Some(self.as_str().to_string())
+    }
+}
+
+/// PortalSessionMode controls which features the hosted billing portal offers.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[non_exhaustive]
+pub enum PortalSessionMode {
+    /// Manage payment methods, view invoices, and edit billing details and tax IDs.
+    /// Cancel, pause, and plan changes must go through the application instead.
+    PaymentMethodOnly,
+    /// A value this SDK version does not know.
+    Unknown(String),
+}
+
+impl PortalSessionMode {
+    /// The wire string.
+    pub fn as_str(&self) -> &str {
+        match self {
+            Self::PaymentMethodOnly => "payment_method_only",
+            Self::Unknown(s) => s.as_str(),
+        }
+    }
+
+    /// Parses a wire string; unknown values are kept.
+    pub fn from_wire(s: &str) -> Self {
+        match s {
+            "payment_method_only" => Self::PaymentMethodOnly,
+            other => Self::Unknown(other.to_string()),
+        }
+    }
+}
+
+impl serde::Serialize for PortalSessionMode {
+    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        s.serialize_str(self.as_str())
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for PortalSessionMode {
+    fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        let s = <String as serde::Deserialize>::deserialize(d)?;
+        Ok(Self::from_wire(&s))
+    }
+}
+
+impl crate::runtime::QueryValue for PortalSessionMode {
     fn query_value(&self) -> Option<String> {
         Some(self.as_str().to_string())
     }

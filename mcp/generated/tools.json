@@ -32670,6 +32670,14 @@
                 },
                 "type": "object"
               },
+              "mode": {
+                "description": "Omitted: keep the standard portal and optional hosted switch behavior.\n`payment_method_only` cannot be combined with `switch_price`.",
+                "enum": [
+                  "payment_method_only"
+                ],
+                "type": "string",
+                "x-sylphx-immutable": true
+              },
               "name": {
                 "description": "`orgs/{org}/projects/{project}/envs/{env}/portal_sessions/{portal_session}`.",
                 "type": "string"

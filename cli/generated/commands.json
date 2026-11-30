@@ -20352,6 +20352,15 @@
                   "flag": "--switch-price",
                   "summary": "The explicitly allowed annual catalog price key to offer for the named customer_subscription. Opens only a hosted confirmation, not the general portal, and never changes the subscription until the buyer confirms.",
                   "type": "string"
+                },
+                {
+                  "field": "portal_session.mode",
+                  "flag": "--mode",
+                  "summary": "Omitted: keep the standard portal and optional hosted switch behavior. `payment_method_only` cannot be combined with `switch_price`.",
+                  "type": "enum",
+                  "values": [
+                    "payment_method_only"
+                  ]
                 }
               ],
               "http": "POST /v1/{parent=orgs/*/projects/*/envs/*}/portal_sessions",
