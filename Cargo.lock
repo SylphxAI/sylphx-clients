@@ -2972,7 +2972,7 @@ dependencies = [
 
 [[package]]
 name = "sylphx-migrate"
-version = "0.1.10"
+version = "0.1.11"
 dependencies = [
  "base64 0.22.1",
  "serde",
@@ -2985,7 +2985,7 @@ dependencies = [
 
 [[package]]
 name = "sylphx-resource-codec"
-version = "0.1.67"
+version = "0.1.68"
 dependencies = [
  "chrono",
  "heck",
