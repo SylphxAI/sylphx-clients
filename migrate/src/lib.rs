@@ -34,6 +34,7 @@ struct Migration {
     sql: String,
     sha256: String,
     legacy: baseline::Legacy,
+    atlas_baseline_pin: bool,
     legacy_destructive_reason: Option<String>,
 }
 
@@ -99,6 +100,7 @@ impl SourceTree {
                         sql,
                         sha256,
                         legacy: baseline::Legacy::Strict,
+                        atlas_baseline_pin: false,
                         legacy_destructive_reason: None,
                     },
                 )

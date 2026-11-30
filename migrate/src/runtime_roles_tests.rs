@@ -64,14 +64,20 @@ fn source(next: Option<&str>) -> SourceTree {
     if let Some(sql) = next {
         blobs.push(("2_next.sql".into(), sql.into()));
     }
-    // Current strict lint intentionally excludes explicit sequences/routines.
+    // Current strict lint intentionally excludes explicit routines.
     // Pin only those exact MIG002 findings; there is no GRANT or REVOKE in SQL.
     let pin = serde_json::to_vec(&json!([{
         "file": "1_sample.sql",
         "sha256": format!("{:x}", Sha256::digest(FIRST.as_bytes())),
-        "findings": (5..=8).map(|line| json!({"line": line, "rule_id": "MIG002"})).collect::<Vec<_>>()
+        "findings": (6..=8).map(|line| json!({"line": line, "rule_id": "MIG002"})).collect::<Vec<_>>()
     }])).unwrap();
     SourceTree::from_blobs(blobs, Some(&pin)).unwrap()
+}
+
+fn next_fixture_id() -> usize {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    static NEXT: AtomicUsize = AtomicUsize::new(0);
+    NEXT.fetch_add(1, Ordering::Relaxed)
 }
 
 struct Fixture {
@@ -93,7 +99,7 @@ impl Fixture {
             options.get_socket().is_some() || options.get_host() == "127.0.0.1",
             "fixture requires a local scratch PostgreSQL cluster"
         );
-        let prefix = format!("fence_{}", std::process::id());
+        let prefix = format!("fence_{}_{}", std::process::id(), next_fixture_id());
         let database = format!("{prefix}_db");
         let writer = format!("{prefix}_writer");
         let api = format!("{prefix}_api_runtime");
@@ -507,6 +513,151 @@ async fn ready_receipts(db: &mut PgConnection) -> Vec<(i64, String, String, Stri
     sqlx::query_as(READY_RECEIPTS).fetch_all(db).await.unwrap()
 }
 
+async fn prove_legacy_import(f: &Fixture, atlas: bool) {
+    const FIRST_FILE: &str = "22_first.sql";
+    const SECOND_FILE: &str = "23_second.sql";
+    const THIRD_FILE: &str = "24_third.sql";
+    const FIRST: &str = "CREATE TABLE fixture_22 (id integer);\n";
+    const SECOND: &str = "CREATE TABLE fixture_23 (id integer);\n";
+    const THIRD: &str = "CREATE TABLE fixture_24 (id integer);\n";
+    const ATLAS_HASH: &str = "IZd5awvGcDIbyjzq6Z/dTEqEK0SXRRkZf1MfPJQoHn0=";
+    let tree = |first: &str| {
+        SourceTree::from_blobs(
+            vec![
+                (FIRST_FILE.into(), first.into()),
+                (SECOND_FILE.into(), SECOND.into()),
+                (THIRD_FILE.into(), THIRD.into()),
+                (
+                    "25_new.sql".into(),
+                    "ALTER TABLE fixture_24 ADD COLUMN payload text;".into(),
+                ),
+            ],
+            None,
+        )
+        .unwrap()
+    };
+    let mut seed = PgConnection::connect_with(&f.options).await.unwrap();
+    seed.execute(format!("CREATE SCHEMA drizzle;
+        CREATE TABLE drizzle.__drizzle_migrations (id serial PRIMARY KEY, hash text NOT NULL, created_at bigint);
+        GRANT USAGE ON SCHEMA drizzle TO {};
+        GRANT SELECT ON drizzle.__drizzle_migrations TO {}", f.writer, f.writer).as_str()).await.unwrap();
+    for (when, sql) in [(1700000000000_i64, FIRST), (1700000000001, SECOND)] {
+        sqlx::query("INSERT INTO drizzle.__drizzle_migrations (hash, created_at) VALUES ($1, $2)")
+            .bind(format!("{:x}", Sha256::digest(sql)))
+            .bind(when)
+            .execute(&mut seed)
+            .await
+            .unwrap();
+    }
+    let mut writer = f.session(&f.writer).await;
+    writer.execute(FIRST).await.unwrap();
+    writer.execute(SECOND).await.unwrap();
+    if atlas {
+        // Atlas community --baseline shape; former Drizzle metadata need not
+        // be readable by the dedicated migrator after the Atlas cutover.
+        seed.execute(format!("REVOKE USAGE ON SCHEMA drizzle FROM {};", f.writer).as_str())
+            .await
+            .unwrap();
+        writer.execute("CREATE TABLE public.atlas_schema_revisions (
+            version text PRIMARY KEY, hash text, type bigint NOT NULL,
+            applied bigint, total bigint, error text, error_stmt text, executed_at timestamptz);
+            INSERT INTO public.atlas_schema_revisions VALUES ('23','',1,0,0,NULL,NULL,'2026-01-01')").await.unwrap();
+        assert!(tree(FIRST)
+            .inspect(&mut writer)
+            .await
+            .err()
+            .unwrap()
+            .contains("Atlas baseline has no checksum"));
+        sqlx::query("INSERT INTO public.atlas_schema_revisions VALUES ('24',$1,2,1,1,NULL,NULL,'2026-01-02')")
+            .bind(ATLAS_HASH).execute(&mut writer).await.unwrap();
+        writer.execute(THIRD).await.unwrap();
+        writer
+            .execute("UPDATE public.atlas_schema_revisions SET type = 6 WHERE version = '24'")
+            .await
+            .unwrap();
+        assert!(tree(FIRST)
+            .inspect(&mut writer)
+            .await
+            .err()
+            .unwrap()
+            .contains("manually resolved"));
+        writer
+            .execute("UPDATE public.atlas_schema_revisions SET type = 2 WHERE version = '24'")
+            .await
+            .unwrap();
+    }
+    let target = f.target();
+    let changed = tree("CREATE TABLE divergent (id integer);");
+    assert!(changed
+        .release_plan(&mut writer, &target)
+        .await
+        .err()
+        .unwrap()
+        .contains(if atlas {
+            "Atlas checksum drift"
+        } else {
+            "Drizzle checksum or journal order mismatch"
+        }));
+    let tree = tree(FIRST);
+    let plan = tree.release_plan(&mut writer, &target).await.unwrap();
+    assert_eq!(plan.pending.len(), if atlas { 1 } else { 2 });
+    let wrong_database = format!("{}_other", f.database);
+    let mut admin = PgConnection::connect_with(&f.options).await.unwrap();
+    admin
+        .execute(format!("CREATE DATABASE {wrong_database}").as_str())
+        .await
+        .unwrap();
+    let mut unrelated = PgConnection::connect_with(
+        &f.options
+            .clone()
+            .database(&wrong_database)
+            .username(&f.writer),
+    )
+    .await
+    .unwrap();
+    assert!(tree
+        .apply_release(&mut unrelated, &target, &plan.seal)
+        .await
+        .err()
+        .unwrap()
+        .contains("target or dedicated migrator privileges do not match"));
+    assert!(missing(&mut writer, "public._sylphx_migrations").await);
+    assert!(missing(&mut unrelated, "public._sylphx_migrations").await);
+    drop(unrelated);
+    admin
+        .execute(format!("DROP DATABASE {wrong_database}").as_str())
+        .await
+        .unwrap();
+    assert!(matches!(
+        tree.apply_release(&mut writer, &target, &plan.seal)
+            .await
+            .unwrap(),
+        Apply::Applied(_)
+    ));
+    let sources = ready_receipts(&mut writer)
+        .await
+        .into_iter()
+        .map(|(id, _, _, origin)| (id, origin))
+        .collect::<Vec<_>>();
+    let prefix = if atlas { "atlas_baseline" } else { "drizzle" };
+    let third = if atlas { "atlas" } else { "sylphx" };
+    assert_eq!(
+        sources,
+        [
+            (22, prefix.into()),
+            (23, prefix.into()),
+            (24, third.into()),
+            (25, "sylphx".into())
+        ]
+    );
+    assert!(tree
+        .release_plan(&mut writer, &target)
+        .await
+        .unwrap()
+        .pending
+        .is_empty());
+}
+
 async fn prove_receipt_reader(f: &Fixture) {
     use sha2::Sha384;
 
@@ -713,5 +864,21 @@ fn runtime_role_postgres_proof() {
             let f = Fixture::new().await;
             prove_basic_receipt_reader(&f).await;
             f.finish().await;
+        });
+}
+
+#[test]
+#[ignore = "requires local disposable PostgreSQL admin URL: SYLPHX_MIGRATE_TEST_DATABASE_URL"]
+fn legacy_import_postgres_proof() {
+    tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .unwrap()
+        .block_on(async {
+            for atlas in [false, true] {
+                let f = Fixture::new().await;
+                prove_legacy_import(&f, atlas).await;
+                f.finish().await;
+            }
         });
 }

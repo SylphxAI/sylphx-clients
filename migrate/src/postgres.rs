@@ -17,6 +17,7 @@ use super::{
 pub(super) mod data_migrate;
 const LEDGER: &str = "public._sylphx_migrations";
 const SQLX: &str = "public._sqlx_migrations";
+const DRIZZLE: &str = "drizzle.__drizzle_migrations";
 const ATLAS: [&str; 2] = [
     "atlas_schema_revisions.atlas_schema_revisions",
     "public.atlas_schema_revisions",
@@ -83,20 +84,22 @@ async fn history<'a>(db: &mut PgConnection, files: &'a Files) -> Result<(bool, R
         }
         atlas_found = true;
         let query = format!(
-            "SELECT version, hash, COALESCE(type = 2 AND applied = total AND applied >= 0
+            "SELECT version, hash, type IS NOT DISTINCT FROM 1, COALESCE(
+                        ((type = 2 AND applied = total AND applied >= 0 AND NULLIF(hash, '') IS NOT NULL)
+                         OR (type = 1 AND applied = 0 AND total = 0 AND NULLIF(hash, '') IS NULL))
                         AND NULLIF(error, '') IS NULL AND NULLIF(error_stmt, '') IS NULL, false),
                         (EXTRACT(EPOCH FROM executed_at) * 1000000)::bigint
                         FROM {name} ORDER BY version"
         );
-        for (raw, hash, complete, executed_at_us) in
-            sqlx::query_as::<_, (String, String, bool, Option<i64>)>(&query)
+        for (raw, hash, baseline, complete, executed_at_us) in
+            sqlx::query_as::<_, (String, Option<String>, bool, bool, Option<i64>)>(&query)
                 .fetch_all(&mut *db)
                 .await
                 .map_err(|_| "cannot read Atlas migration ledger")?
         {
             let id = valid_id(&raw).ok_or("Atlas ledger contains a non-canonical migration ID")?;
             if !complete {
-                return Err(format!("Atlas revision {id} is incomplete, baselined or manually resolved; reconcile it before cutover"));
+                return Err(format!("Atlas revision {id} is incomplete, malformed or manually resolved; reconcile it before cutover"));
             }
             let executed_at_us =
                 executed_at_us.ok_or_else(|| format!("Atlas revision {id} has no executed_at"))?;
@@ -104,7 +107,7 @@ async fn history<'a>(db: &mut PgConnection, files: &'a Files) -> Result<(bool, R
                 .insert(
                     id,
                     AtlasRevision {
-                        hash,
+                        hash: if baseline { None } else { hash },
                         executed_at_us,
                     },
                 )
@@ -133,9 +136,32 @@ async fn history<'a>(db: &mut PgConnection, files: &'a Files) -> Result<(bool, R
             }
         }
     }
+    // Once Atlas has marked an explicit baseline, the former Drizzle
+    // ledger is archival: a squash may leave it inaccessible and its SQL
+    // files absent. The Atlas source prefix must be verified independently.
+    let drizzle =
+        if !atlas.values().any(|revision| revision.hash.is_none()) && exists(db, DRIZZLE).await? {
+            sqlx::query_as::<_, (i64, String)>(
+                "SELECT created_at, hash FROM drizzle.__drizzle_migrations ORDER BY id",
+            )
+            .fetch_all(db)
+            .await
+            .map_err(|_| {
+                "cannot read Drizzle migration ledger; verify the table and journal timestamps"
+            })?
+        } else {
+            Vec::new()
+        };
     Ok((
         initialized,
-        history::reconcile(files, &canonical, &atlas, &sqlx_history, initialized)?,
+        history::reconcile(
+            files,
+            &canonical,
+            &atlas,
+            &sqlx_history,
+            &drizzle,
+            initialized,
+        )?,
     ))
 }
 
@@ -273,7 +299,7 @@ async fn apply_locked<'a>(
             id bigint PRIMARY KEY CHECK (id > 0),
             file text NOT NULL,
             sha256 text NOT NULL CHECK (sha256 ~ '^[0-9a-f]{64}$'),
-            source text NOT NULL CHECK (source IN ('sylphx','atlas','sqlx','atlas_and_sqlx')),
+            source text NOT NULL CHECK (source IN ('sylphx','atlas','atlas_baseline','sqlx','atlas_and_sqlx','atlas_baseline_and_sqlx','drizzle')),
             started_at timestamptz NOT NULL DEFAULT clock_timestamp(),
             finished_at timestamptz,
             destructive_overrides text[] NOT NULL DEFAULT '{}'

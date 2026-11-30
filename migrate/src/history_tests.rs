@@ -60,7 +60,7 @@ fn fixture(rows: &[(i64, i64, &str)]) -> (SourceTree, BTreeMap<i64, AtlasRevisio
             (
                 id,
                 AtlasRevision {
-                    hash: hash.into(),
+                    hash: Some(hash.into()),
                     executed_at_us,
                 },
             )
@@ -76,6 +76,7 @@ fn assert_imports(rows: &[(i64, i64, &str)]) {
         &BTreeMap::new(),
         &atlas,
         &BTreeMap::new(),
+        &[],
         false,
     )
     .unwrap();
@@ -114,6 +115,7 @@ fn atlas_nonlinear_histories_verify_each_historical_prefix() {
                 &BTreeMap::new(),
                 &atlas,
                 &BTreeMap::new(),
+                &[],
                 false,
             )
             .err()
@@ -134,6 +136,7 @@ fn atlas_rejects_wrong_hashes_and_missing_files() {
             &BTreeMap::new(),
             &atlas,
             &BTreeMap::new(),
+            &[],
             false
         )
         .err()
@@ -148,10 +151,149 @@ fn atlas_rejects_wrong_hashes_and_missing_files() {
             &BTreeMap::new(),
             &atlas,
             &BTreeMap::new(),
+            &[],
             false
         )
         .err()
         .as_deref(),
         Some("legacy migration 24 is missing locally; supply the complete history")
     );
+}
+
+#[test]
+fn atlas_baseline_adopts_exact_skipped_prefix_and_verifies_executed_rows() {
+    let (mut tree, mut atlas) = fixture(&[(22, 1, FIRST), (23, 2, SECOND), (24, 3, THIRD_LINEAR)]);
+    atlas.remove(&22);
+    atlas.get_mut(&23).unwrap().hash = None;
+    // The squashed Drizzle script is no longer part of the Atlas source.
+    let retired = [(1700000000000, "retired".into())];
+    let check = |tree: &SourceTree, atlas: &BTreeMap<i64, AtlasRevision>| {
+        let report = reconcile(
+            &tree.files,
+            &BTreeMap::new(),
+            atlas,
+            &BTreeMap::new(),
+            &retired,
+            false,
+        )?;
+        Ok::<_, String>((
+            report.imports,
+            report
+                .pending
+                .iter()
+                .map(|f| f.id.clone())
+                .collect::<Vec<_>>(),
+        ))
+    };
+    tree.files.remove(&21);
+    assert_eq!(
+        check(&tree, &atlas).unwrap(),
+        (
+            vec![
+                (22, Source::AtlasBaseline),
+                (23, Source::AtlasBaseline),
+                (24, Source::Atlas)
+            ],
+            vec![]
+        )
+    );
+    for id in [22, 23, 24] {
+        let file = tree.files.get_mut(&id).unwrap();
+        file.sql.push(' ');
+        assert!(check(&tree, &atlas)
+            .unwrap_err()
+            .contains("Atlas checksum drift"));
+        tree.files.get_mut(&id).unwrap().sql.pop();
+    }
+    atlas.get_mut(&24).unwrap().executed_at_us = 1;
+    assert!(check(&tree, &atlas)
+        .unwrap_err()
+        .contains("must be the first revision"));
+}
+
+#[test]
+fn atlas_baseline_without_a_later_hash_requires_exact_pins() {
+    let (mut tree, mut atlas) = fixture(&[(22, 1, FIRST)]);
+    tree.files.remove(&21);
+    atlas.get_mut(&22).unwrap().hash = None;
+    let check = |tree: &SourceTree| {
+        reconcile(
+            &tree.files,
+            &BTreeMap::new(),
+            &atlas,
+            &BTreeMap::new(),
+            &[],
+            false,
+        )
+        .map(|report| report.imports)
+    };
+    assert!(check(&tree)
+        .unwrap_err()
+        .contains("Atlas baseline has no checksum"));
+    let file = &tree.files[&22];
+    let pin = serde_json::json!([{
+        "file": file.file, "sha256": file.sha256, "findings": [],
+        "atlas_baseline": true, "justification": "Verified against archived cutover source"
+    }])
+    .to_string();
+    let load = |bytes: String| {
+        SourceTree::from_blobs(vec![(file.file.clone(), bytes)], Some(pin.as_bytes()))
+    };
+    let pinned = load(file.sql.clone()).unwrap();
+    assert_eq!(check(&pinned).unwrap(), [(22, Source::AtlasBaseline)]);
+    assert!(load(format!("{} ", file.sql))
+        .err()
+        .unwrap()
+        .contains("checksum drift"));
+    assert_eq!(
+        reconcile(
+            &pinned.files,
+            &BTreeMap::new(),
+            &BTreeMap::new(),
+            &BTreeMap::new(),
+            &[],
+            false
+        )
+        .unwrap()
+        .pending[0]
+            .id,
+        "22"
+    );
+}
+
+#[test]
+fn drizzle_import_requires_the_exact_ordered_prefix() {
+    let (mut tree, _) = fixture(&[(22, 1, FIRST), (23, 2, SECOND), (24, 3, THIRD_LINEAR)]);
+    tree.files.remove(&21);
+    let mut drizzle = [
+        (1700000000000, tree.files[&22].sha256.clone()),
+        (1700000000001, tree.files[&23].sha256.clone()),
+    ];
+    let check = |rows: &[(i64, String)]| {
+        reconcile(
+            &tree.files,
+            &BTreeMap::new(),
+            &BTreeMap::new(),
+            &BTreeMap::new(),
+            rows,
+            false,
+        )
+    };
+    let report = check(&drizzle).unwrap();
+    assert_eq!(
+        report.imports,
+        [(22, Source::Drizzle), (23, Source::Drizzle)]
+    );
+    assert_eq!(report.pending[0].id, "24");
+    drizzle.swap(0, 1);
+    assert!(check(&drizzle)
+        .err()
+        .unwrap()
+        .contains("journal timestamps"));
+    drizzle.swap(0, 1);
+    drizzle[1].1 = tree.files[&24].sha256.clone();
+    assert!(check(&drizzle)
+        .err()
+        .unwrap()
+        .contains("checksum or journal order mismatch for migration 23"));
 }

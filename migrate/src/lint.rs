@@ -70,9 +70,10 @@ const TRANSACTION: Rule = (
     "MIG108",
     "Remove explicit transaction control; the runner owns transaction and ledger boundaries.",
 );
-const LEDGER_NAMES: [&str; 3] = [
+const LEDGER_NAMES: [&str; 4] = [
     "_sylphx_migrations",
     "_sqlx_migrations",
+    "__drizzle_migrations",
     "atlas_schema_revisions",
 ];
 const RESERVED: Rule = (

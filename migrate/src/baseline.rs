@@ -24,6 +24,8 @@ struct Entry {
     justification: Option<String>,
     #[serde(default)]
     autocommit: bool,
+    #[serde(default)]
+    atlas_baseline: bool,
 }
 
 #[derive(Deserialize)]
@@ -50,7 +52,7 @@ pub(super) fn verify(bytes: &[u8], files: &mut Files) -> Result<()> {
             ));
         }
         let checked = lint::check(file);
-        if entry.findings.is_empty()
+        if (entry.findings.is_empty() && !entry.atlas_baseline)
             || checked.diagnostics.iter().any(|d| {
                 !matches!(
                     d.rule_id,
@@ -78,7 +80,8 @@ pub(super) fn verify(bytes: &[u8], files: &mut Files) -> Result<()> {
             ));
         }
         let has = |rule| entry.findings.iter().any(|d| d.rule_id == rule);
-        let needs_reason = entry.autocommit
+        let needs_reason = entry.atlas_baseline
+            || entry.autocommit
             || entry
                 .findings
                 .iter()
@@ -94,7 +97,9 @@ pub(super) fn verify(bytes: &[u8], files: &mut Files) -> Result<()> {
                 file.file
             ));
         }
-        file.legacy = if entry.autocommit {
+        file.legacy = if entry.findings.is_empty() && !entry.autocommit {
+            Legacy::Strict
+        } else if entry.autocommit {
             // Never transform a pinned mixture of DML or transaction control
             // into a non-atomic sequence. Only the historical index shape
             // and a narrowly scoped timeout override are replayable this way.
@@ -124,6 +129,7 @@ pub(super) fn verify(bytes: &[u8], files: &mut Files) -> Result<()> {
         } else {
             Legacy::Reviewed
         };
+        file.atlas_baseline_pin = entry.atlas_baseline;
         if has("MIG105") {
             file.legacy_destructive_reason = entry.justification;
         }

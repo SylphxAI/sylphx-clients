@@ -1,0 +1,21 @@
+# Migration history cutover
+
+Stop the legacy migrator before running `sylphx migrate apply`. The native
+runner imports receipts for verified historical files without replaying them.
+Use `sylphx migrate status` to check the applied and pending sets first.
+
+- **Drizzle:** Keep the original SQL bytes and give the files increasing
+  native IDs in Drizzle journal order. The runner verifies the SHA-256 of each
+  file against `drizzle.__drizzle_migrations`. The history must be an exact
+  prefix of the native migration directory. The migrator needs read access to
+  that ledger (not write access).
+- **Atlas `--baseline`:** Keep the complete Atlas source through the named
+  revision. A subsequent executed Atlas revision authenticates the skipped
+  prefix using its existing cumulative hash. If there is no such revision
+  or independent receipt, add `"atlas_baseline": true` to each covered
+  entry in the legacy lint baseline JSON. Each entry must pin the exact
+  `file` and `sha256` of the archived cutover source, list all `findings`
+  (empty is valid), and include a nonblank `justification`. Pass the file
+  with `--legacy-lint-baseline`. A checksum pin alone does not skip SQL on an
+  empty database; the Atlas receipt must exist on the target. The original
+  Drizzle ledger is archival after an explicit Atlas baseline cutover.
