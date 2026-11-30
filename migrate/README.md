@@ -3,6 +3,9 @@
 Stop the legacy migrator before running `sylphx migrate apply`. The native
 runner imports receipts for verified historical files without replaying them.
 Use `sylphx migrate status` to check the applied and pending sets first.
+A native ledger left empty by an unsuccessful first attempt does not block
+verified import. If any native receipt exists, the runner refuses conflicting
+or newly discovered legacy revisions.
 
 - **Drizzle:** Keep the original SQL bytes and give the files increasing
   native IDs in Drizzle journal order. The runner verifies the SHA-256 of each

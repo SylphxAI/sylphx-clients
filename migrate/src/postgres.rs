@@ -16,6 +16,7 @@ use super::{
 
 pub(super) mod data_migrate;
 const LEDGER: &str = "public._sylphx_migrations";
+const SOURCE_CHECK: &str = "CHECK (source IN ('sylphx','atlas','atlas_baseline','sqlx','atlas_and_sqlx','atlas_baseline_and_sqlx','drizzle'))";
 const SQLX: &str = "public._sqlx_migrations";
 const DRIZZLE: &str = "drizzle.__drizzle_migrations";
 const ATLAS: [&str; 2] = [
@@ -60,9 +61,9 @@ async fn exists(db: &mut PgConnection, name: &str) -> Result<bool> {
 }
 
 async fn history<'a>(db: &mut PgConnection, files: &'a Files) -> Result<(bool, Report<'a>)> {
-    let initialized = exists(db, LEDGER).await?;
+    let ledger_exists = exists(db, LEDGER).await?;
     let mut canonical = BTreeMap::new();
-    if initialized {
+    if ledger_exists {
         for (id, sha256, source, done) in sqlx::query_as::<_, (i64, String, String, bool)>(
             "SELECT id, sha256, source, finished_at IS NOT NULL FROM public._sylphx_migrations ORDER BY id",
         ).fetch_all(&mut *db).await.map_err(|_| "cannot read Sylphx migration ledger")? {
@@ -153,15 +154,8 @@ async fn history<'a>(db: &mut PgConnection, files: &'a Files) -> Result<(bool, R
             Vec::new()
         };
     Ok((
-        initialized,
-        history::reconcile(
-            files,
-            &canonical,
-            &atlas,
-            &sqlx_history,
-            &drizzle,
-            initialized,
-        )?,
+        ledger_exists,
+        history::reconcile(files, &canonical, &atlas, &sqlx_history, &drizzle)?,
     ))
 }
 
@@ -233,6 +227,37 @@ async fn lock_writer(db: &mut PgConnection) -> Result<()> {
     Ok(())
 }
 
+async fn upgrade_empty_ledger(db: &mut PgConnection) -> Result<()> {
+    // A failed replay on the pre-adoption runner could leave a committed
+    // empty ledger whose source check rejects Drizzle and Atlas baselines.
+    // Replace only that known check, preserving the table and its ACLs.
+    let old_check: bool = sqlx::query_scalar(
+        "SELECT EXISTS (SELECT FROM pg_catalog.pg_constraint
+            WHERE conrelid = 'public._sylphx_migrations'::regclass
+              AND conname = '_sylphx_migrations_source_check' AND contype = 'c'
+              AND pg_catalog.pg_get_constraintdef(oid) = $1)",
+    )
+    .bind("CHECK ((source = ANY (ARRAY['sylphx'::text, 'atlas'::text, 'sqlx'::text, 'atlas_and_sqlx'::text])))")
+    .fetch_one(&mut *db)
+    .await
+    .map_err(|_| "cannot inspect the empty canonical migration ledger's source check")?;
+    if old_check {
+        db.execute(
+            format!(
+                "ALTER TABLE public._sylphx_migrations
+                DROP CONSTRAINT _sylphx_migrations_source_check,
+                ADD CONSTRAINT _sylphx_migrations_source_check {SOURCE_CHECK}"
+            )
+            .as_str(),
+        )
+        .await
+        .map_err(|_| {
+            "cannot upgrade the empty canonical ledger's source check; apply as its owner"
+        })?;
+    }
+    Ok(())
+}
+
 async fn checked_history<'a>(
     db: &mut PgConnection,
     tree: &'a SourceTree,
@@ -241,14 +266,14 @@ async fn checked_history<'a>(
     if let Some((target, _)) = release {
         target.check_session(db).await?;
     }
-    let (initialized, report) = history(db, &tree.files).await?;
+    let (ledger_exists, report) = history(db, &tree.files).await?;
     if let Some((target, expected)) = release {
         if tree.seal(target, &report)? != expected {
             return Err("native migration plan changed before apply; no writes made".into());
         }
     }
     runtime_roles::verify(db, &tree.runtime_roles).await?;
-    Ok((initialized, report))
+    Ok((ledger_exists, report))
 }
 
 pub(super) async fn verify_data_migrate_release(
@@ -278,7 +303,7 @@ async fn apply_locked<'a>(
         .begin_with("BEGIN ISOLATION LEVEL REPEATABLE READ")
         .await
         .map_err(|_| "cannot start migration ledger transaction")?;
-    let (initialized, report) = checked_history(&mut tx, tree, release).await?;
+    let (ledger_exists, report) = checked_history(&mut tx, tree, release).await?;
     let mut diagnostics = Vec::new();
     let mut pending = Vec::new();
     for m in files
@@ -292,27 +317,32 @@ async fn apply_locked<'a>(
     if !diagnostics.is_empty() {
         return Ok(Apply::LintFailed(diagnostics));
     }
-    let has_imports = !initialized && !report.imports.is_empty();
-    if !initialized {
+    let has_imports = !report.imports.is_empty();
+    if !ledger_exists {
         tx.execute(
-            "CREATE TABLE public._sylphx_migrations (
+            format!(
+                "CREATE TABLE public._sylphx_migrations (
             id bigint PRIMARY KEY CHECK (id > 0),
             file text NOT NULL,
-            sha256 text NOT NULL CHECK (sha256 ~ '^[0-9a-f]{64}$'),
-            source text NOT NULL CHECK (source IN ('sylphx','atlas','atlas_baseline','sqlx','atlas_and_sqlx','atlas_baseline_and_sqlx','drizzle')),
+            sha256 text NOT NULL CHECK (sha256 ~ '^[0-9a-f]{{64}}$'),
+            source text NOT NULL {SOURCE_CHECK},
             started_at timestamptz NOT NULL DEFAULT clock_timestamp(),
             finished_at timestamptz,
-            destructive_overrides text[] NOT NULL DEFAULT '{}'
-        )",
+            destructive_overrides text[] NOT NULL DEFAULT '{{}}'
+        )"
+            )
+            .as_str(),
         )
         .await
         .map_err(|_| "cannot create canonical migration ledger in public")?;
         tx.execute("REVOKE ALL ON TABLE public._sylphx_migrations FROM PUBLIC")
             .await
             .map_err(|_| "cannot revoke PUBLIC privileges on the canonical migration ledger")?;
-        for (id, source) in report.imports {
-            record(&mut *tx, &files[&id], source, true, &[]).await?;
-        }
+    } else if has_imports {
+        upgrade_empty_ledger(&mut tx).await?;
+    }
+    for (id, source) in report.imports {
+        record(&mut *tx, &files[&id], source, true, &[]).await?;
     }
     if pending.is_empty() {
         // Also reconcile an existing database without replaying migration SQL.
