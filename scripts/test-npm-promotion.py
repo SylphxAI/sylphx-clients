@@ -70,59 +70,152 @@ class Promotion(unittest.TestCase):
         self.assertIn("if: needs.smoke.outputs.eligible == 'true'", workflow)
         self.assertIn('needs: [smoke, promote]', workflow)
 
-    def registry_fixture(self, *, next_version='1.10.0', new_status='success', mismatch=False):
-        repo = 'SylphxAI/sylphx-clients'
-        receipts = {}
-        artifacts = []
-        runs = {}
-        for run_id, cli, event in [(100, '1.9.0', 'push'), (101, '1.10.0', 'workflow_dispatch')]:
-            candidate = {'repository': repo, 'run_id': str(run_id), 'run_attempt': '2',
-                         'cli': cli, 'sdk': '2.3.4', 'tag': f'v{cli}', 'source': str(run_id % 10) * 40}
-            if mismatch and run_id == 101:
-                candidate['run_attempt'] = '1'
-            content = io.BytesIO()
-            with zipfile.ZipFile(content, 'w') as archive:
-                archive.writestr('production-candidate.json', json.dumps(candidate))
-            receipts[f'repos/{repo}/actions/artifacts/{run_id}/zip'] = content.getvalue()
-            artifacts.append({'id': run_id, 'name': 'production-candidate-2', 'expired': False,
-                              'size_in_bytes': len(content.getvalue()), 'workflow_run': {'id': run_id}})
-            runs[f'repos/{repo}/actions/runs/{run_id}/attempts/2'] = {
-                'id': run_id, 'run_attempt': 2, 'workflow_id': 77, 'path': '.github/workflows/release.yml',
-                'event': event, 'status': 'completed', 'conclusion': new_status if run_id == 101 else 'success',
-                'head_sha': 'f' * 40, 'head_repository': {'full_name': repo}}
-        # The newer receipt lives on page two. Unrelated archive names are not
-        # Release evidence and legitimately have no workflow_run field here.
+    def add_receipt(self, api, run_id, attempt, cli, /, *, page=1, **changes):
+        source = api[f'runs/{run_id}']['head_sha'] if api[f'runs/{run_id}']['event'] == 'push' else '1' * 40
+        candidate = {'repository': 'example/clients', 'run_id': str(run_id), 'run_attempt': str(attempt),
+                     'cli': cli, 'sdk': '2.3.4', 'tag': f'v{cli}', 'source': source, **changes}
+        content = io.BytesIO()
+        with zipfile.ZipFile(content, 'w') as archive:
+            archive.writestr('production-candidate.json', json.dumps(candidate))
+        artifact_id = run_id * 10 + attempt
+        api[f'artifacts/{artifact_id}/zip'] = content.getvalue()
+        artifact = {'id': artifact_id, 'name': f'production-candidate-{attempt}', 'expired': False,
+                    'size_in_bytes': len(content.getvalue()),
+                    'workflow_run': {'id': run_id, 'head_sha': api[f'runs/{run_id}']['head_sha']}}
+        api['artifacts?per_page=100'][page]['artifacts'].append(artifact)
+        return artifact
+
+    def registry_fixture(self, *, receipt_attempt=2, event='workflow_dispatch', **receipt_changes):
+        repo = {'full_name': 'example/clients'}
+        api = {'artifacts?per_page=100': [{'artifacts': [{'name': 'binary'}]}, {'artifacts': []}]}
+        runs = [(100, '1.9.0', 'push', 1, 0), (101, '1.10.0', event, receipt_attempt, 1)]
+        for run_id, cli, trigger, attempt, page in runs:
+            api[f'runs/{run_id}'] = {
+                'id': run_id, 'run_attempt': attempt, 'workflow_id': 77, 'path': '.github/workflows/release.yml',
+                'event': trigger, 'status': 'completed', 'conclusion': 'success', 'head_sha': 'f' * 40,
+                'repository': repo, 'head_repository': repo}
+            self.add_receipt(api, run_id, attempt, cli, page=page, **(receipt_changes if run_id == 101 else {}))
+        return api, {'next': '1.10.0', 'latest': '1.8.0'}
+
+    def read_candidate(self, api, tags):
+        repo = 'example/clients'
+
         def github(path, *, pages=False, binary=False):
-            if path.endswith('artifacts?per_page=100'):
-                self.assertTrue(pages)
-                return [{'artifacts': [artifacts[0], {'name': 'binary'}]}, {'artifacts': [artifacts[1]]}]
-            if binary:
-                return receipts[path]
-            return runs[path]
-        return ({'GITHUB_REPOSITORY': repo, 'RELEASE_WORKFLOW_ID': '77'}, github,
-                {'next': next_version, 'latest': '1.8.0'})
+            payload = api[path.removeprefix(f'repos/{repo}/actions/')]
+            self.assertEqual(pages, isinstance(payload, list))
+            self.assertEqual(binary, isinstance(payload, bytes))
+            return payload
+
+        with patch.dict(os.environ, {'GITHUB_REPOSITORY': repo, 'RELEASE_WORKFLOW_ID': '77'}), \
+             patch.object(promotion, 'github', side_effect=github), patch.object(promotion, 'view', return_value=tags):
+            return promotion.newest_successful_candidate()
+
+    def partial_rerun(self):
+        api, tags = self.registry_fixture(receipt_attempt=1, event='push')
+        run = api['runs/101']
+        api['runs/101/attempts/1'] = dict(run, conclusion='failure')
+        run['run_attempt'] = 2
+        for attempt in (1, 2):
+            common = {'run_id': 101, 'run_attempt': attempt, 'head_sha': run['head_sha'], 'status': 'completed'}
+            candidate = dict(common, id=100 + attempt, name='production-candidate', conclusion='success',
+                             started_at='2026-01-01T01:00:00Z', completed_at='2026-01-01T01:00:08Z')
+            api[f'runs/101/attempts/{attempt}/jobs?per_page=100'] = [{'jobs': [
+                dict(common, name='npm', conclusion='success'),
+                dict(common, name='crates', conclusion='failure' if attempt == 1 else 'success'),
+            ]}, {'jobs': [candidate]}]
+        return api, tags
 
     def test_old_completion_selects_newest_successful_receipt_across_pages(self):
-        env, github, tags = self.registry_fixture()
-        with patch.dict(os.environ, env), patch.object(promotion, 'github', side_effect=github), \
-             patch.object(promotion, 'view', return_value=tags):
-            candidate = promotion.newest_successful_candidate()
-        self.assertEqual((candidate['cli'], candidate['source']), ('1.10.0', '1' * 40))
+        candidate = self.read_candidate(*self.registry_fixture())
         # The dispatch control head is deliberately ffff, never the receipt source.
-        self.assertNotEqual(candidate['source'], 'f' * 40)
+        self.assertEqual((candidate['cli'], candidate['source']), ('1.10.0', '1' * 40))
 
-    def test_incomplete_or_unproven_newest_never_falls_back_to_old(self):
-        for options in ({'new_status': 'failure'}, {'new_status': None}, {'next_version': '1.11.0'}):
-            env, github, tags = self.registry_fixture(**options)
-            with patch.dict(os.environ, env), patch.object(promotion, 'github', side_effect=github), \
-                 patch.object(promotion, 'view', return_value=tags):
+    def test_failed_only_rerun_can_reuse_receipt_from_failed_attempt(self):
+        candidate = self.read_candidate(*self.partial_rerun())
+        self.assertEqual((candidate['run_id'], candidate['run_attempt'], candidate['cli']), ('101', '1', '1.10.0'))
+
+    def test_reused_receipt_still_cannot_downgrade_latest(self):
+        candidate = self.read_candidate(*self.partial_rerun())
+        with patch.object(promotion, 'view', return_value={'next': candidate['cli'], 'latest': '1.11.0'}), \
+             patch.object(promotion, 'targets', return_value=[('p', candidate['cli'])]), \
+             patch.object(promotion.subprocess, 'run') as write:
+            with self.assertRaisesRegex(ValueError, 'no writes'):
+                promotion.promote(candidate['cli'], candidate['sdk'])
+            write.assert_not_called()
+
+    def test_rerun_requires_proof_of_the_same_successful_candidate_job(self):
+        for attempt, changes in [(1, {'conclusion': 'failure'}), (2, {'conclusion': 'skipped'}),
+                                 (2, {'name': 'other'}), (2, {'run_id': 999}),
+                                 (2, {'started_at': '2026-01-01T02:00:00Z'})]:
+            with self.subTest(attempt=attempt, changes=changes):
+                api, tags = self.partial_rerun()
+                api[f'runs/101/attempts/{attempt}/jobs?per_page=100'][1]['jobs'][0].update(changes)
                 with self.assertRaisesRegex(ValueError, 'lacks a matching successful'):
-                    promotion.newest_successful_candidate()
-        env, github, tags = self.registry_fixture(mismatch=True)
-        with patch.dict(os.environ, env), patch.object(promotion, 'github', side_effect=github), \
-             patch.object(promotion, 'view', return_value=tags):
-            with self.assertRaisesRegex(ValueError, 'successful release attempt'):
-                promotion.newest_successful_candidate()
+                    self.read_candidate(api, tags)
+
+    def test_latest_unsuccessful_run_never_uses_an_older_attempt(self):
+        for status, conclusion in [('completed', 'failure'), ('in_progress', None), ('completed', 'cancelled')]:
+            with self.subTest(status=status, conclusion=conclusion):
+                api, tags = self.partial_rerun()
+                api['runs/101'].update(status=status, conclusion=conclusion)
+                with self.assertRaisesRegex(ValueError, 'lacks a matching successful'):
+                    self.read_candidate(api, tags)
+
+    def test_newer_receipt_supersedes_earlier_even_across_pages(self):
+        api, tags = self.partial_rerun()
+        api['artifacts?per_page=100'].append({'artifacts': []})
+        newest = self.add_receipt(api, 101, 2, '1.10.0', page=2, sdk='2.3.5')
+        del api['artifacts/1011/zip']  # The superseded archive must not be read.
+        candidate = self.read_candidate(api, tags)
+        self.assertEqual((candidate['run_attempt'], candidate['sdk']), ('2', '2.3.5'))
+        newest['expired'] = True
+        with self.assertRaisesRegex(ValueError, 'lacks a matching successful'):
+            self.read_candidate(api, tags)
+
+    def test_wrong_receipt_identity_or_published_source_is_rejected(self):
+        for changes, message in [({'run_attempt': '1'}, 'successful release attempt'),
+                                 ({'run_id': '999'}, 'successful release attempt'),
+                                 ({'repository': 'other/clients'}, 'successful release attempt'),
+                                 ({'source': '0' * 40}, 'source disagrees'),
+                                 ({'source': 'not-a-sha'}, 'invalid immutable')]:
+            with self.subTest(changes=changes), self.assertRaisesRegex(ValueError, message):
+                self.read_candidate(*self.registry_fixture(event='push', **changes))
+
+    def test_wrong_run_identity_or_future_artifact_is_rejected(self):
+        for changes in ({'id': 999}, {'run_attempt': 1}):
+            with self.subTest(changes=changes):
+                api, tags = self.registry_fixture()
+                api['runs/101'].update(changes)
+                with self.assertRaisesRegex(ValueError, 'identity disagrees'):
+                    self.read_candidate(api, tags)
+
+    def test_wrong_release_repository_workflow_or_event_cannot_admit_receipt(self):
+        for changes in ({'repository': {'full_name': 'other/clients'}},
+                        {'head_repository': {'full_name': 'other/clients'}},
+                        {'workflow_id': 100}, {'path': '.github/workflows/other.yml'}, {'event': 'pull_request'}):
+            with self.subTest(changes=changes):
+                api, tags = self.registry_fixture()
+                api['runs/101'].update(changes)
+                with self.assertRaisesRegex(ValueError, 'lacks a matching successful'):
+                    self.read_candidate(api, tags)
+
+    def test_wrong_artifact_control_head_is_rejected(self):
+        api, tags = self.partial_rerun()
+        api['artifacts?per_page=100'][1]['artifacts'][0]['workflow_run']['head_sha'] = '0' * 40
+        with self.assertRaisesRegex(ValueError, 'head disagrees with artifact'):
+            self.read_candidate(api, tags)
+
+    def test_conflicting_dispatch_source_is_rejected(self):
+        api, tags = self.registry_fixture()
+        api['runs/102'] = dict(api['runs/101'], id=102)
+        self.add_receipt(api, 102, 2, '1.10.0', source='2' * 40)
+        with self.assertRaisesRegex(ValueError, 'immutable release source'):
+            self.read_candidate(api, tags)
+
+    def test_unproven_next_never_falls_back_to_old(self):
+        api, tags = self.registry_fixture()
+        with self.assertRaisesRegex(ValueError, 'lacks a matching successful'):
+            self.read_candidate(api, dict(tags, next='1.11.0'))
 
     def test_fresh_prewrite_never_overwrites_current_or_newer_latest(self):
         for candidate, current, refuses in [('1.0.1', '1.0.2', True), ('1.0.1', '1.0.1', False),

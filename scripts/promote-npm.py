@@ -63,36 +63,78 @@ def github(path, *, pages=False, binary=False):
     return data if binary else json.loads(data)
 
 
+def candidate_job_times(run_path, run, attempt):
+    jobs = [job for page in github(f'{run_path}/attempts/{attempt}/jobs?per_page=100', pages=True)
+            for job in page['jobs'] if job['name'] == 'production-candidate']
+    if len(jobs) != 1:
+        return None
+    job = jobs[0]
+    if (job['run_id'] == run['id'] and job['run_attempt'] == attempt
+            and job['head_sha'] == run['head_sha'] and job['status'] == 'completed'
+            and job['conclusion'] == 'success' and job['started_at'] and job['completed_at']):
+        return job['started_at'], job['completed_at']
+    return None
+
+
 def newest_successful_candidate():
-    # Events are wakeups, never the desired version. Read the complete retained
-    # artifact population and admit only receipts from successful Release attempts.
+    # Events only wake reconciliation. Collect receipts across all pages before
+    # choosing the newest artifact per run; never fall back within a run.
     repo = os.environ['GITHUB_REPOSITORY']
     workflow = int(os.environ['RELEASE_WORKFLOW_ID'])
-    candidates = []
+    by_run = {}
     for page in github(f'repos/{repo}/actions/artifacts?per_page=100', pages=True):
         for artifact in page['artifacts']:
-            match = re.fullmatch(r'production-candidate-([0-9]+)', artifact['name'])
-            if not match or artifact['expired']:
+            match = re.fullmatch(r'production-candidate-([1-9][0-9]*)', artifact['name'])
+            if not match:
                 continue
             run_id, attempt = artifact['workflow_run']['id'], int(match[1])
-            run = github(f'repos/{repo}/actions/runs/{run_id}/attempts/{attempt}')
-            if (run['workflow_id'] != workflow or run['path'] != '.github/workflows/release.yml'
-                    or run['event'] not in ('push', 'workflow_dispatch')
-                    or run['status'] != 'completed' or run['conclusion'] != 'success'
-                    or run['head_repository']['full_name'] != repo):
+            newest_attempt, receipts = by_run.get(run_id, (0, {}))
+            if attempt > newest_attempt:
+                by_run[run_id] = attempt, {artifact['id']: artifact}
+            elif attempt == newest_attempt:
+                receipts[artifact['id']] = artifact
+
+    candidates = []
+    for run_id, (attempt, receipts) in by_run.items():
+        if all(artifact['expired'] for artifact in receipts.values()):
+            continue
+        run_path = f'repos/{repo}/actions/runs/{run_id}'
+        run = github(run_path)
+        latest = run['run_attempt']
+        if (run['workflow_id'] != workflow or run['path'] != '.github/workflows/release.yml'
+                or run['event'] not in ('push', 'workflow_dispatch')
+                or run['status'] != 'completed' or run['conclusion'] != 'success'
+                or run['repository']['full_name'] != repo or run['head_repository']['full_name'] != repo):
+            continue
+        if run['id'] != run_id or attempt > latest:
+            raise ValueError('Release attempt identity disagrees with artifact')
+        if len(receipts) != 1:
+            raise ValueError('multiple production candidate receipts for one Release attempt')
+        artifact, = receipts.values()
+        if artifact['workflow_run']['head_sha'] != run['head_sha']:
+            raise ValueError('Release head disagrees with artifact')
+        if attempt < latest:
+            # GitHub can assign reused jobs new IDs, but preserves their
+            # execution timestamps. A re-executed job needs its own receipt.
+            original = candidate_job_times(run_path, run, attempt)
+            if original is None or original != candidate_job_times(run_path, run, latest):
                 continue
-            if run['id'] != run_id or run['run_attempt'] != attempt:
-                raise ValueError('Release attempt identity disagrees with artifact')
-            if artifact['size_in_bytes'] > 65536:
-                raise ValueError('production candidate receipt exceeds 64 KiB')
-            raw = github(f"repos/{repo}/actions/artifacts/{artifact['id']}/zip", binary=True)
-            with zipfile.ZipFile(io.BytesIO(raw)) as archive:
-                if archive.namelist() != ['production-candidate.json']:
-                    raise ValueError('invalid production candidate archive inventory')
-                if archive.getinfo('production-candidate.json').file_size > 16384:
-                    raise ValueError('production candidate JSON exceeds 16 KiB')
-                candidate = json.loads(archive.read('production-candidate.json'))
-            candidates.append(validate_candidate(candidate, run_id, attempt))
+        if not 0 < artifact['size_in_bytes'] <= 65536:
+            raise ValueError('invalid production candidate receipt size (limit 64 KiB)')
+        raw = github(f"repos/{repo}/actions/artifacts/{artifact['id']}/zip", binary=True)
+        if len(raw) > 65536:
+            raise ValueError('production candidate receipt exceeds 64 KiB')
+        with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+            if archive.namelist() != ['production-candidate.json']:
+                raise ValueError('invalid production candidate archive inventory')
+            if archive.getinfo('production-candidate.json').file_size > 16384:
+                raise ValueError('production candidate JSON exceeds 16 KiB')
+            candidate = json.loads(archive.read('production-candidate.json'))
+        validate_candidate(candidate, run_id, attempt)
+        # Dispatch can run release control on a different commit from the tag.
+        if run['event'] == 'push' and candidate['source'] != run['head_sha']:
+            raise ValueError('published source disagrees with Release tag push')
+        candidates.append(candidate)
     if not candidates:
         raise ValueError('no retained successful Release receipt; production state UNKNOWN')
     candidate = max(candidates, key=lambda c: stable(c['cli']))
