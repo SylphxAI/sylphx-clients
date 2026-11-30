@@ -33910,6 +33910,11 @@
             "$ref": "#/components/schemas/sylphx.common.v1.ResourceMeta",
             "description": "Resource metadata."
           },
+          "mode": {
+            "$ref": "#/components/schemas/sylphx.money.v1.PortalSessionMode",
+            "description": "Omitted: keep the standard portal and optional hosted switch behavior.\n`payment_method_only` cannot be combined with `switch_price`.",
+            "x-sylphx-immutable": true
+          },
           "name": {
             "description": "`orgs/{org}/projects/{project}/envs/{env}/portal_sessions/{portal_session}`.",
             "type": "string"
@@ -33945,6 +33950,13 @@
           "return_url"
         ],
         "type": "object"
+      },
+      "sylphx.money.v1.PortalSessionMode": {
+        "description": "PortalSessionMode controls which features the hosted billing portal offers.",
+        "enum": [
+          "payment_method_only"
+        ],
+        "type": "string"
       },
       "sylphx.money.v1.PreviewCustomerSubscriptionPlanChangeRequest": {
         "description": "The request of PreviewCustomerSubscriptionPlanChange.",

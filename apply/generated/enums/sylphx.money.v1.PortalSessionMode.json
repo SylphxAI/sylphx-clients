@@ -1,0 +1,11 @@
+{
+  "name": "sylphx.money.v1.PortalSessionMode",
+  "package": "sylphx.money.v1",
+  "values": [
+    {
+      "number": 1,
+      "proto_name": "PORTAL_SESSION_MODE_PAYMENT_METHOD_ONLY",
+      "wire": "payment_method_only"
+    }
+  ]
+}

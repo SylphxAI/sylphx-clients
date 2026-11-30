@@ -2201,6 +2201,11 @@ export interface PortalSession {
 	 * portal, and never changes the subscription until the buyer confirms.
 	 */
 	switchPrice?: string
+	/**
+	 * Omitted: keep the standard portal and optional hosted switch behavior.
+	 * `payment_method_only` cannot be combined with `switch_price`.
+	 */
+	mode?: PortalSessionMode
 	/** The hosted page; valid for a few minutes. */
 	readonly url?: string
 }
@@ -3764,6 +3769,9 @@ export type PlanChangeEffective = 'immediate' | 'period_end' | (string & {})
 
 /** Payment state of an immediate plan change that has not been applied. */
 export type PlanChangePaymentState = 'pending' | 'action_required' | 'failed' | (string & {})
+
+/** PortalSessionMode controls which features the hosted billing portal offers. */
+export type PortalSessionMode = 'payment_method_only' | (string & {})
 
 /**
  * ProrationBehavior is how a subscription change is billed for the rest of
