@@ -27,7 +27,6 @@ import {
 	field,
 	headers,
 	type Identity,
-	json,
 	jsonBody,
 	obj,
 	problem,
@@ -40,6 +39,12 @@ import {
 	transport,
 } from './http.js'
 import { readAuthSessionCookie } from './session-cookie.js'
+import {
+	authOutcome,
+	authResponse,
+	reportSignInFailure,
+	SignInFailure,
+} from './sign-in-diagnostics.js'
 
 export type { AcceptanceVersions, ClickwrapPolicy } from './acceptance.js'
 export type { AuthMethod } from './client.js'
@@ -237,16 +242,15 @@ export function createSylphxAuthHandler(
 	}
 
 	async function redeem(identity: Identity, ticket: string) {
-		const res = await identity('/v1/client/tickets:redeem', {
-			...binding.scope,
-			body: { ticket },
-			...(mode === 'server' && secret && { bearer: secret }),
-		})
-		if (!res.ok) {
-			discard(res)
-			return undefined
-		}
-		return json(res)
+		return (
+			await authResponse('ticket_redeem', () =>
+				identity('/v1/client/tickets:redeem', {
+					...binding.scope,
+					body: { ticket },
+					...(mode === 'server' && secret && { bearer: secret }),
+				}),
+			)
+		).data
 	}
 	const fetchUpstream = options.fetch ?? ((url, init) => fetch(url, init))
 	const social = [...new Set(options.providers ?? Object.keys(providers).filter(isProvider))]
@@ -425,19 +429,19 @@ export function createSylphxAuthHandler(
 			redirect(`${loginPath}?${new URLSearchParams({ error, next: flow?.next ?? fallback })}`, [
 				clearFlow,
 			])
+		const failed = (failure: SignInFailure, publicError?: string) => {
+			reportSignInFailure(failure, flow?.provider)
+			return fail(publicError)
+		}
 		const returned = url.searchParams.getAll('flow')
 		const state = returned[0]
-		if (
-			!flow ||
-			returned.length !== 1 ||
-			!state ||
-			!RANDOM.test(state) ||
-			!sameState(flow.state, state)
-		)
-			return fail()
+		if (!flow) return failed(new SignInFailure('oauth_callback', 'flow_missing', null))
+		if (returned.length !== 1 || !state || !RANDOM.test(state) || !sameState(flow.state, state))
+			return failed(new SignInFailure('oauth_callback', 'flow_mismatch', null))
 		const error = url.searchParams.get('auth_error')
 		if (error)
-			return fail(
+			return failed(
+				new SignInFailure('oauth_callback', authOutcome(error, 'upstream_auth_error'), null),
 				error === 'access_denied'
 					? 'cancelled'
 					: ['unverified_email', 'account_exists'].includes(error)
@@ -446,24 +450,27 @@ export function createSylphxAuthHandler(
 			)
 		const tickets = url.searchParams.getAll('auth_ticket')
 		const ticket = tickets[0]
-		if (tickets.length !== 1 || !token(ticket)) return fail()
+		if (tickets.length !== 1 || !token(ticket))
+			return failed(new SignInFailure('oauth_callback', 'invalid_ticket', null))
 		try {
 			if ((await accepted(flow.acceptance, request)) !== true) return fail('acceptance_required')
-			if (!allows('oauth') || !social.includes(flow.provider)) return fail()
+			if (!allows('oauth') || !social.includes(flow.provider))
+				return failed(new SignInFailure('oauth_callback', 'provider_unavailable', null))
 			const pinned = options.publishableKey
 				? (await binding.discover(identity)).instance
 				: options.instance!
-			if (flow.instanceId !== pinned.id) return fail()
+			if (flow.instanceId !== pinned.id)
+				return failed(new SignInFailure('oauth_callback', 'instance_mismatch', null))
 			const data = await redeem(identity, ticket)
-			if (!data) return fail()
 			const context: AuthIssueContext = {
 				method: 'oauth',
 				provider: flow.provider,
 				returnTo: flow.next,
 			}
 			const session = identitySession(data, flow.acceptance, context)
-			if (!session) return fail()
-			if (!session.user.emailVerified) return fail('use_existing')
+			if (!session) return failed(new SignInFailure('ticket_redeem', 'invalid_response', null))
+			if (!session.user.emailVerified)
+				return failed(new SignInFailure('ticket_redeem', 'unverified_email', null), 'use_existing')
 			if ((await accepted(flow.acceptance, request)) !== true) return fail('acceptance_required')
 			const issued = await issue(
 				request,
@@ -472,9 +479,13 @@ export function createSylphxAuthHandler(
 			)
 			return issued
 				? signUpHeader(redirect(flow.next, [clearFlow, ...issued.cookies]), issued.signUp)
-				: fail()
-		} catch {
-			return fail()
+				: failed(new SignInFailure('oauth_callback', 'session_unavailable', null))
+		} catch (error) {
+			return failed(
+				error instanceof SignInFailure
+					? error
+					: new SignInFailure('oauth_callback', 'request_failed', null),
+			)
 		}
 	}
 
@@ -590,7 +601,16 @@ export function createSylphxAuthHandler(
 				mode,
 				allowRegistration,
 				scope: binding.scope,
-				redeem: (ticket) => redeem(identity, ticket),
+				redeem: async (ticket) => {
+					try {
+						return await redeem(identity, ticket)
+					} catch (error) {
+						if (!(error instanceof SignInFailure) || error.status === null || error.status < 400)
+							throw error
+						reportSignInFailure(error)
+						return undefined
+					}
+				},
 				session: async (data, method, legacyPassword) => {
 					if ((await accepted(acceptance, request)) !== true)
 						return problem('acceptance_required', 403)
@@ -612,17 +632,29 @@ export function createSylphxAuthHandler(
 						)
 						return cookies ? reply({ next }, 200, cookies) : problem('verify_email', 403)
 					}
-					const issued = await issue(
-						request,
-						{ ...session, user: { ...session.user, emailVerified: true } },
-						context,
-					)
-					return issued
-						? signUpHeader(reply({ next }, 200, issued.cookies), issued.signUp)
-						: problem('session_unavailable', 502)
+					try {
+						const issued = await issue(
+							request,
+							{ ...session, user: { ...session.user, emailVerified: true } },
+							context,
+						)
+						if (issued) return signUpHeader(reply({ next }, 200, issued.cookies), issued.signUp)
+					} catch (error) {
+						if (!(error instanceof SignInFailure)) throw error
+						reportSignInFailure(error)
+						return problem('session_unavailable', 502)
+					}
+					reportSignInFailure(new SignInFailure('email_bridge', 'session_unavailable', null))
+					return problem('session_unavailable', 502)
 				},
 			})
-		} catch {
+		} catch (error) {
+			if (pathname === emailRoute)
+				reportSignInFailure(
+					error instanceof SignInFailure
+						? error
+						: new SignInFailure('email_bridge', 'request_failed', null),
+				)
 			return problem('unavailable', 503)
 		}
 	}
