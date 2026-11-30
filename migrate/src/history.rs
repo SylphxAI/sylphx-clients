@@ -223,7 +223,6 @@ pub(super) fn reconcile<'a>(
     atlas: &BTreeMap<i64, AtlasRevision>,
     sqlx: &BTreeMap<i64, Vec<u8>>,
     drizzle: &[(i64, String)],
-    initialized: bool,
 ) -> Result<Report<'a>> {
     for (&id, record) in canonical {
         if !record.done {
@@ -296,7 +295,9 @@ pub(super) fn reconcile<'a>(
                 _ => None,
             };
             if let Some(source) = source {
-                if initialized {
+                // Table creation can commit before the first SQL executes.
+                // Only a recorded revision establishes the native lineage.
+                if !canonical.is_empty() {
                     return Err(format!(
                         "legacy migration {id} appeared after cutover; stop the legacy writer"
                     ));

@@ -513,7 +513,7 @@ async fn ready_receipts(db: &mut PgConnection) -> Vec<(i64, String, String, Stri
     sqlx::query_as(READY_RECEIPTS).fetch_all(db).await.unwrap()
 }
 
-async fn prove_legacy_import(f: &Fixture, atlas: bool) {
+async fn prove_legacy_import(f: &Fixture, atlas: bool, prior_attempt: bool) {
     const FIRST_FILE: &str = "22_first.sql";
     const SECOND_FILE: &str = "23_second.sql";
     const THIRD_FILE: &str = "24_third.sql";
@@ -571,20 +571,33 @@ async fn prove_legacy_import(f: &Fixture, atlas: bool) {
         sqlx::query("INSERT INTO public.atlas_schema_revisions VALUES ('24',$1,2,1,1,NULL,NULL,'2026-01-02')")
             .bind(ATLAS_HASH).execute(&mut writer).await.unwrap();
         writer.execute(THIRD).await.unwrap();
-        writer
-            .execute("UPDATE public.atlas_schema_revisions SET type = 6 WHERE version = '24'")
-            .await
-            .unwrap();
-        assert!(tree(FIRST)
-            .inspect(&mut writer)
-            .await
-            .err()
-            .unwrap()
-            .contains("manually resolved"));
-        writer
-            .execute("UPDATE public.atlas_schema_revisions SET type = 2 WHERE version = '24'")
-            .await
-            .unwrap();
+        for (fields, reason) in [
+            ("type = 6", "manually resolved"),
+            ("applied = 0", "incomplete"),
+            ("error = 'failure'", "incomplete"),
+            ("error_stmt = 'failed statement'", "incomplete"),
+        ] {
+            writer
+                .execute(
+                    format!(
+                        "UPDATE public.atlas_schema_revisions SET {fields} WHERE version = '24'"
+                    )
+                    .as_str(),
+                )
+                .await
+                .unwrap();
+            assert!(tree(FIRST)
+                .inspect(&mut writer)
+                .await
+                .err()
+                .unwrap()
+                .contains(reason));
+            // The Atlas CLI may write empty strings rather than NULL.
+            writer
+                .execute("UPDATE public.atlas_schema_revisions SET type = 2, applied = 1, error = '', error_stmt = '' WHERE version = '24'")
+                .await
+                .unwrap();
+        }
     }
     let target = f.target();
     let changed = tree("CREATE TABLE divergent (id integer);");
@@ -599,6 +612,45 @@ async fn prove_legacy_import(f: &Fixture, atlas: bool) {
             "Drizzle checksum or journal order mismatch"
         }));
     let tree = tree(FIRST);
+    if prior_attempt {
+        // The pre-adoption runner committed this table before replaying SQL.
+        writer
+            .execute(
+                "CREATE TABLE public._sylphx_migrations (
+            id bigint PRIMARY KEY CHECK (id > 0),
+            file text NOT NULL,
+            sha256 text NOT NULL CHECK (sha256 ~ '^[0-9a-f]{64}$'),
+            source text NOT NULL CHECK (source IN ('sylphx','atlas','sqlx','atlas_and_sqlx')),
+            started_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+            finished_at timestamptz,
+            destructive_overrides text[] NOT NULL DEFAULT '{}'
+        )",
+            )
+            .await
+            .unwrap();
+        sqlx::query(
+            "INSERT INTO public._sylphx_migrations (id, file, sha256, source, finished_at)
+                     VALUES (22, $1, $2, 'sylphx', clock_timestamp())",
+        )
+        .bind(FIRST_FILE)
+        .bind(&tree.files[&22].sha256)
+        .execute(&mut writer)
+        .await
+        .unwrap();
+        assert!(tree
+            .apply(&mut writer)
+            .await
+            .err()
+            .unwrap()
+            .contains("conflicting ledger sources for migration 22"));
+        assert_eq!(ready_receipts(&mut writer).await.len(), 1);
+        drop(writer);
+        writer = f.session(&f.writer).await;
+        writer
+            .execute("DELETE FROM public._sylphx_migrations")
+            .await
+            .unwrap();
+    }
     let plan = tree.release_plan(&mut writer, &target).await.unwrap();
     assert_eq!(plan.pending.len(), if atlas { 1 } else { 2 });
     let wrong_database = format!("{}_other", f.database);
@@ -621,7 +673,11 @@ async fn prove_legacy_import(f: &Fixture, atlas: bool) {
         .err()
         .unwrap()
         .contains("target or dedicated migrator privileges do not match"));
-    assert!(missing(&mut writer, "public._sylphx_migrations").await);
+    if prior_attempt {
+        assert!(ready_receipts(&mut writer).await.is_empty());
+    } else {
+        assert!(missing(&mut writer, "public._sylphx_migrations").await);
+    }
     assert!(missing(&mut unrelated, "public._sylphx_migrations").await);
     drop(unrelated);
     admin
@@ -876,9 +932,11 @@ fn legacy_import_postgres_proof() {
         .unwrap()
         .block_on(async {
             for atlas in [false, true] {
-                let f = Fixture::new().await;
-                prove_legacy_import(&f, atlas).await;
-                f.finish().await;
+                for prior_attempt in [false, true] {
+                    let f = Fixture::new().await;
+                    prove_legacy_import(&f, atlas, prior_attempt).await;
+                    f.finish().await;
+                }
             }
         });
 }

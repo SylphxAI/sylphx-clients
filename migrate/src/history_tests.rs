@@ -1,4 +1,4 @@
-use super::{reconcile, AtlasRevision, Source};
+use super::{reconcile, AtlasRevision, Recorded, Source};
 use crate::SourceTree;
 use std::collections::BTreeMap;
 
@@ -71,15 +71,7 @@ fn fixture(rows: &[(i64, i64, &str)]) -> (SourceTree, BTreeMap<i64, AtlasRevisio
 
 fn assert_imports(rows: &[(i64, i64, &str)]) {
     let (tree, atlas) = fixture(rows);
-    let report = reconcile(
-        &tree.files,
-        &BTreeMap::new(),
-        &atlas,
-        &BTreeMap::new(),
-        &[],
-        false,
-    )
-    .unwrap();
+    let report = reconcile(&tree.files, &BTreeMap::new(), &atlas, &BTreeMap::new(), &[]).unwrap();
     assert_eq!(
         report.imports,
         atlas
@@ -110,16 +102,9 @@ fn atlas_nonlinear_histories_verify_each_historical_prefix() {
         for &(id, _, _) in rows {
             let (mut tree, atlas) = fixture(rows);
             tree.files.get_mut(&id).unwrap().sql.replace_range(..1, "c");
-            let err = reconcile(
-                &tree.files,
-                &BTreeMap::new(),
-                &atlas,
-                &BTreeMap::new(),
-                &[],
-                false,
-            )
-            .err()
-            .expect("a one-byte change to any applied SQL file must be rejected");
+            let err = reconcile(&tree.files, &BTreeMap::new(), &atlas, &BTreeMap::new(), &[])
+                .err()
+                .expect("a one-byte change to any applied SQL file must be rejected");
             assert!(err.contains("Atlas checksum drift"), "{err}");
         }
     }
@@ -131,31 +116,17 @@ fn atlas_rejects_wrong_hashes_and_missing_files() {
     let wrong_hash = atlas[&25].hash.clone();
     let old_hash = std::mem::replace(&mut atlas.get_mut(&24).unwrap().hash, wrong_hash);
     assert_eq!(
-        reconcile(
-            &tree.files,
-            &BTreeMap::new(),
-            &atlas,
-            &BTreeMap::new(),
-            &[],
-            false
-        )
-        .err()
-        .as_deref(),
+        reconcile(&tree.files, &BTreeMap::new(), &atlas, &BTreeMap::new(), &[],)
+            .err()
+            .as_deref(),
         Some("Atlas checksum drift or unsupported revision lineage for migration 24")
     );
     atlas.get_mut(&24).unwrap().hash = old_hash;
     tree.files.remove(&24);
     assert_eq!(
-        reconcile(
-            &tree.files,
-            &BTreeMap::new(),
-            &atlas,
-            &BTreeMap::new(),
-            &[],
-            false
-        )
-        .err()
-        .as_deref(),
+        reconcile(&tree.files, &BTreeMap::new(), &atlas, &BTreeMap::new(), &[],)
+            .err()
+            .as_deref(),
         Some("legacy migration 24 is missing locally; supply the complete history")
     );
 }
@@ -174,7 +145,6 @@ fn atlas_baseline_adopts_exact_skipped_prefix_and_verifies_executed_rows() {
             atlas,
             &BTreeMap::new(),
             &retired,
-            false,
         )?;
         Ok::<_, String>((
             report.imports,
@@ -217,15 +187,8 @@ fn atlas_baseline_without_a_later_hash_requires_exact_pins() {
     tree.files.remove(&21);
     atlas.get_mut(&22).unwrap().hash = None;
     let check = |tree: &SourceTree| {
-        reconcile(
-            &tree.files,
-            &BTreeMap::new(),
-            &atlas,
-            &BTreeMap::new(),
-            &[],
-            false,
-        )
-        .map(|report| report.imports)
+        reconcile(&tree.files, &BTreeMap::new(), &atlas, &BTreeMap::new(), &[])
+            .map(|report| report.imports)
     };
     assert!(check(&tree)
         .unwrap_err()
@@ -252,7 +215,6 @@ fn atlas_baseline_without_a_later_hash_requires_exact_pins() {
             &BTreeMap::new(),
             &BTreeMap::new(),
             &[],
-            false
         )
         .unwrap()
         .pending[0]
@@ -276,7 +238,6 @@ fn drizzle_import_requires_the_exact_ordered_prefix() {
             &BTreeMap::new(),
             &BTreeMap::new(),
             rows,
-            false,
         )
     };
     let report = check(&drizzle).unwrap();
@@ -296,4 +257,45 @@ fn drizzle_import_requires_the_exact_ordered_prefix() {
         .err()
         .unwrap()
         .contains("checksum or journal order mismatch for migration 23"));
+}
+
+#[test]
+fn drizzle_import_stops_once_native_history_exists() {
+    let tree = SourceTree::from_blobs(
+        vec![
+            ("1_first.sql".into(), "SELECT 1;".into()),
+            ("2_second.sql".into(), "SELECT 2;".into()),
+        ],
+        None,
+    )
+    .unwrap();
+    let rows = [
+        (1700000000000, tree.files[&1].sha256.clone()),
+        (1700000000001, tree.files[&2].sha256.clone()),
+    ];
+    let check = |canonical: &BTreeMap<i64, Recorded>| {
+        reconcile(
+            &tree.files,
+            canonical,
+            &BTreeMap::new(),
+            &BTreeMap::new(),
+            &rows,
+        )
+    };
+    assert_eq!(
+        check(&BTreeMap::new()).unwrap().imports,
+        [(1, Source::Drizzle), (2, Source::Drizzle)]
+    );
+    let canonical = BTreeMap::from([(
+        1,
+        Recorded {
+            sha256: tree.files[&1].sha256.clone(),
+            source: Source::Drizzle,
+            done: true,
+        },
+    )]);
+    assert_eq!(
+        check(&canonical).err().as_deref(),
+        Some("legacy migration 2 appeared after cutover; stop the legacy writer")
+    );
 }
