@@ -147,7 +147,7 @@ export function ContinueSignInForm(options: ContinueSignInOptions & { copy?: Con
 	const destination = useRef(next)
 	const latest = useRef(options)
 	latest.current = options
-	const preference = `sylphx.sign-in:${productName}`
+	const preference = `auth.sign-in:${productName}`
 	const providers = visibleSignInProviders(options.providers ?? [], userAgent)
 	const wait = Math.max(0, Math.ceil((Math.max(resendAt, retryAt) - now) / 1000))
 	const paused = retryAt > now
