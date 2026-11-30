@@ -28388,6 +28388,78 @@
     {
       "collections": [
         {
+          "collection": "scale_sets",
+          "commands": [
+            {
+              "effect": "read",
+              "flags": [],
+              "http": "GET /v1/{name=orgs/*/scale_sets/*}",
+              "method": "runners.scale_sets.get",
+              "permission": "runners:read",
+              "positional": {
+                "arg": "NAME",
+                "default_from_context": false,
+                "field": "name",
+                "pattern": "orgs/{org}/scale_sets/{scale_set}"
+              },
+              "summary": "Gets a scale set.",
+              "verb": "get"
+            },
+            {
+              "effect": "read",
+              "flags": [
+                {
+                  "field": "page_size",
+                  "flag": "--page-size",
+                  "summary": "At most this many; default 50, clamped to 1000.",
+                  "type": "int"
+                },
+                {
+                  "field": "page_token",
+                  "flag": "--page-token",
+                  "summary": "`next_page_token` of the previous page.",
+                  "type": "string"
+                },
+                {
+                  "field": "filter",
+                  "flag": "--filter",
+                  "summary": "AIP-160 filter over labels, filterable fields, and Ready.",
+                  "type": "string"
+                },
+                {
+                  "field": "order_by",
+                  "flag": "--order-by",
+                  "summary": "AIP-132 ordering over filterable fields.",
+                  "type": "string"
+                }
+              ],
+              "http": "GET /v1/{parent=orgs/*}/scale_sets",
+              "method": "runners.scale_sets.list",
+              "paginates": true,
+              "permission": "runners:read",
+              "positional": {
+                "arg": "PARENT",
+                "default_from_context": true,
+                "field": "parent",
+                "optional": true,
+                "pattern": "orgs/{org}"
+              },
+              "summary": "Lists scale sets in a org.",
+              "verb": "list"
+            }
+          ],
+          "noun": "scale-sets",
+          "resource_type": "runners.sylphx.com/ScaleSet"
+        }
+      ],
+      "commands": [],
+      "display_name": "Sylphx Runners",
+      "noun": "runners",
+      "stage": "preview"
+    },
+    {
+      "collections": [
+        {
           "collection": "sandbox_shapes",
           "commands": [
             {

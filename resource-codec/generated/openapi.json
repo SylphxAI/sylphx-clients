@@ -145748,7 +145748,7 @@
     },
     "/v1/orgs/{org}/scale_sets": {
       "get": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nLists scale sets in a org.",
+        "description": "Lists scale sets in a org.",
         "operationId": "runners_scale_sets_list",
         "parameters": [
           {
@@ -145837,7 +145837,6 @@
         ],
         "x-sylphx-method": "runners.scale_sets.list",
         "x-sylphx-permission": "runners:read",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       },
       "post": {
@@ -146067,7 +146066,7 @@
         "x-sylphx-stage": "preview"
       },
       "get": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nGets a scale set.",
+        "description": "Gets a scale set.",
         "operationId": "runners_scale_sets_get",
         "parameters": [
           {
@@ -146126,7 +146125,6 @@
         ],
         "x-sylphx-method": "runners.scale_sets.get",
         "x-sylphx-permission": "runners:read",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       },
       "patch": {
