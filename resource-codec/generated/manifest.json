@@ -200103,6 +200103,7 @@
               "request": "sylphx.runners.v1.CreateScaleSetRequest",
               "resource_field": "scale_set",
               "response": "sylphx.common.v1.Operation",
+              "served": false,
               "supports_validate_only": false,
               "validate_only_unsupported": false,
               "verb": "create"
@@ -200154,6 +200155,7 @@
               "request": "sylphx.runners.v1.UpdateScaleSetRequest",
               "resource_field": "scale_set",
               "response": "sylphx.common.v1.Operation",
+              "served": false,
               "supports_validate_only": false,
               "validate_only_unsupported": false,
               "verb": "update"
@@ -200205,6 +200207,7 @@
               "request": "sylphx.runners.v1.DeleteScaleSetRequest",
               "resource_field": null,
               "response": "sylphx.common.v1.Operation",
+              "served": false,
               "supports_validate_only": false,
               "validate_only_unsupported": false,
               "verb": "delete"
@@ -200250,6 +200253,7 @@
               "request": "sylphx.runners.v1.GetRunnerRequest",
               "resource_field": null,
               "response": "sylphx.runners.v1.Runner",
+              "served": false,
               "supports_validate_only": false,
               "validate_only_unsupported": false,
               "verb": "get"
@@ -200298,6 +200302,7 @@
               "request": "sylphx.runners.v1.ListRunnersRequest",
               "resource_field": null,
               "response": "sylphx.runners.v1.ListRunnersResponse",
+              "served": false,
               "supports_validate_only": false,
               "validate_only_unsupported": false,
               "verb": "list"
@@ -200315,7 +200320,6 @@
       "proto_services": [
         "sylphx.runners.v1.RunnersService"
       ],
-      "served": false,
       "stage": "preview"
     },
     {

@@ -44991,7 +44991,7 @@
         "readOnlyHint": true,
         "title": "Gets a scale set."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Gets a scale set.",
+      "description": "Gets a scale set.",
       "effect": "read",
       "http": "GET /v1/{name=orgs/*/scale_sets/*}",
       "input_schema": {
@@ -45012,7 +45012,6 @@
       "long_running": false,
       "method_id": "runners.scale_sets.get",
       "permission": "runners:read",
-      "served": false,
       "tool": "runners_scale_sets_get"
     },
     {
@@ -45023,7 +45022,7 @@
         "readOnlyHint": true,
         "title": "Lists scale sets in a org."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Lists scale sets in a org.",
+      "description": "Lists scale sets in a org.",
       "effect": "read",
       "http": "GET /v1/{parent=orgs/*}/scale_sets",
       "input_schema": {
@@ -45061,7 +45060,6 @@
       "long_running": false,
       "method_id": "runners.scale_sets.list",
       "permission": "runners:read",
-      "served": false,
       "tool": "runners_scale_sets_list"
     },
     {
