@@ -17,11 +17,11 @@ path = "src/main.rs"
 
 [dependencies]
 sylphx = { path = "../rust", version = "0.3.71" }
-sylphx-resource-codec = { path = "../resource-codec", version = "0.1.67" }
+sylphx-resource-codec = { path = "../resource-codec", version = "0.1.68" }
 sylphx-apply = { path = "../apply", version = "0.1.67" }
 sylphx-mcp = { path = "../mcp", version = "0.29.98" }
 sylphx-build-lease = { path = "../build-lease", version = "0.1.69" }
-sylphx-migrate = { path = "../migrate", version = "0.1.10" }
+sylphx-migrate = { path = "../migrate", version = "0.1.11" }
 base64 = "0.23.1"
 clap = { version = "4.5", features = ["string", "wrap_help"] }
 clap_complete = "4.5"
