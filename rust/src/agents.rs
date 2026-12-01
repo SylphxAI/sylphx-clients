@@ -1224,6 +1224,15 @@ pub struct CaptureCredentialRequest {
         deserialize_with = "crate::runtime::null_default"
     )]
     pub purpose: String,
+    /// Credential provider: sylphx_ai (default), openrouter, anthropic, openai,
+    /// or gemini (google is an alias). External keys require purpose execution
+    /// and allowed_tools ["inference"]. They never authenticate to Sylphx AI.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub provider: String,
 }
 
 /// A tool description embedded in a session catalog, not a named resource.

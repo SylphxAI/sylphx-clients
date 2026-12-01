@@ -2104,6 +2104,10 @@
             "description": "The environment in which the caller holds the existing grant.",
             "type": "string"
           },
+          "provider": {
+            "description": "Credential provider: sylphx_ai (default), openrouter, anthropic, openai,\nor gemini (google is an alias). External keys require purpose execution\nand allowed_tools [\"inference\"]. They never authenticate to Sylphx AI.",
+            "type": "string"
+          },
           "purpose": {
             "description": "execution, completion, or runtime; runtime handles never enter the guest.",
             "type": "string"
@@ -72207,6 +72211,10 @@
                   "expires_at": {
                     "description": "The issuer-provided expiry of the captured credential.",
                     "format": "date-time",
+                    "type": "string"
+                  },
+                  "provider": {
+                    "description": "Credential provider: sylphx_ai (default), openrouter, anthropic, openai,\nor gemini (google is an alias). External keys require purpose execution\nand allowed_tools [\"inference\"]. They never authenticate to Sylphx AI.",
                     "type": "string"
                   },
                   "purpose": {
