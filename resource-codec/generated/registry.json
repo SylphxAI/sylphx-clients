@@ -12605,6 +12605,25 @@
             "kind": "scalar",
             "scalar": "string"
           }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Credential provider: sylphx_ai (default), openrouter, anthropic, openai,\nor gemini (google is an alias). External keys require purpose execution\nand allowed_tools [\"inference\"]. They never authenticate to Sylphx AI.",
+          "filterable": false,
+          "name": "provider",
+          "number": 8,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
         }
       ],
       "name": "sylphx.agents.v1.CaptureCredentialRequest",

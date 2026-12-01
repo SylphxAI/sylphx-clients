@@ -456,6 +456,12 @@ export interface CaptureCredentialRequest {
 	allowedTools: string[]
 	/** execution, completion, or runtime; runtime handles never enter the guest. */
 	purpose: string
+	/**
+	 * Credential provider: sylphx_ai (default), openrouter, anthropic, openai,
+	 * or gemini (google is an alias). External keys require purpose execution
+	 * and allowed_tools ["inference"]. They never authenticate to Sylphx AI.
+	 */
+	provider?: string
 }
 
 /** A tool description embedded in a session catalog, not a named resource. */
