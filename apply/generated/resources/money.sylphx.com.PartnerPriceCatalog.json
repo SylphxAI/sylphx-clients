@@ -1,0 +1,23 @@
+{
+  "collection": "price_catalog",
+  "controller": "",
+  "deletion_protection": false,
+  "fail_mode": "",
+  "in_snapshot": false,
+  "kind": "PartnerPriceCatalog",
+  "message": "sylphx.money.v1.PartnerPriceCatalog",
+  "meters": [],
+  "parent_pattern": "orgs/{org}/projects/{project}/envs/{env}/reseller_channels/{reseller_channel}",
+  "pattern": "orgs/{org}/projects/{project}/envs/{env}/reseller_channels/{reseller_channel}/price_catalog",
+  "plural": "partnerPriceCatalogs",
+  "priority_chunk": false,
+  "reconciled": false,
+  "service": "money",
+  "shape": "singleton",
+  "singleton": true,
+  "singular": "partnerPriceCatalog",
+  "stale_bound": null,
+  "storage": "service",
+  "terraform": false,
+  "type": "money.sylphx.com/PartnerPriceCatalog"
+}

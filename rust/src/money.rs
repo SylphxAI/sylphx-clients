@@ -2074,6 +2074,128 @@ pub struct CheckoutSession {
     pub settled_items: Vec<SettledCheckoutItem>,
 }
 
+/// ClaimCodeReceipt records one code and its exact seat disposition.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct ClaimCodeReceipt {
+    /// Canonical resource name.
+    ///
+    /// Field behavior: `identifier`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub name: String,
+    /// Immutable resource identifier.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub uid: String,
+    /// Resource metadata.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub meta: Option<crate::common::ResourceMeta>,
+    /// Opaque code identifier, not the redeemable bearer value.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "codeId"
+    )]
+    pub code_id: String,
+    /// Omitted by protobuf on terminal receipts (no plaintext remains available).
+    ///
+    /// Field behavior: `output_only`, `sensitive`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub code: Option<String>,
+    /// Non-redeemable display hint.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "codeMasked"
+    )]
+    pub code_masked: String,
+    /// Stable reseller-assigned order identifier.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "partnerOrderId"
+    )]
+    pub partner_order_id: String,
+    /// Price key from the environment catalog.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "priceKey"
+    )]
+    pub price_key: String,
+    /// Total seats in this receipt.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub seats: i32,
+    /// Seats already claimed by a buyer.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "redeemedSeats"
+    )]
+    pub redeemed_seats: i32,
+    /// Seats that were not claimed.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "unclaimedSeats"
+    )]
+    pub unclaimed_seats: i32,
+    /// Exclusive expiry boundary. Money sets it 24 hours after mint.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "expiresAt"
+    )]
+    pub expires_at: String,
+    /// Business state of this receipt, not a payment status.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub disposition: String,
+}
+
 /// Request to claim dispatch using the reserved hold.
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]
@@ -2191,6 +2313,26 @@ pub struct ClientVerifyStorePurchaseRequest {
         alias = "accountToken"
     )]
     pub account_token: String,
+}
+
+/// ConfigureResellerChannelRequest creates or updates the provider’s channel configuration.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct ConfigureResellerChannelRequest {
+    /// Canonical resource name.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub name: String,
+    /// Provider-controlled channel configuration.
+    ///
+    /// Field behavior: `required`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub channel: Option<ResellerChannel>,
 }
 
 /// The request of ConnectMerchantAccount.
@@ -3468,6 +3610,36 @@ pub struct GetMerchantAccountRequest {
     pub name: String,
 }
 
+/// GetPartnerEntitlementRequest looks up a committed order.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct GetPartnerEntitlementRequest {
+    /// Canonical resource name.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub name: String,
+}
+
+/// GetPartnerPriceCatalogRequest addresses a reseller catalog.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct GetPartnerPriceCatalogRequest {
+    /// Canonical resource name.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub name: String,
+}
+
 /// The request of GetPortalSession.
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]
@@ -3751,6 +3923,55 @@ pub struct GooglePlayConnection {
         alias = "notificationServiceAccount"
     )]
     pub notification_service_account: String,
+}
+
+/// GrantPartnerEntitlementRequest fulfills an order for a known subject.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct GrantPartnerEntitlementRequest {
+    /// Reseller channel name.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub parent: String,
+    /// Stable reseller-assigned order identifier.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "partnerOrderId"
+    )]
+    pub partner_order_id: String,
+    /// Provider-side account or customer organization that receives access.
+    ///
+    /// Field behavior: `required`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub subject: Option<Subject>,
+    /// Price key from the environment catalog.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "priceKey"
+    )]
+    pub price_key: String,
+    /// Total seats in this receipt.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub seats: i32,
 }
 
 /// The request of ImportLicenceKey.
@@ -5766,6 +5987,344 @@ pub struct MerchantAccount {
     pub processor_warnings: Vec<String>,
 }
 
+/// MintClaimCodeRequest reserves one wholesale order for later redemption.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct MintClaimCodeRequest {
+    /// Reseller channel name.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub parent: String,
+    /// Stable reseller-assigned order identifier.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "partnerOrderId"
+    )]
+    pub partner_order_id: String,
+    /// Price key from the environment catalog.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "priceKey"
+    )]
+    pub price_key: String,
+    /// Total seats in this receipt.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub seats: i32,
+}
+
+/// ModifyPartnerEntitlementRequest replaces an active order’s price and seat count.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct ModifyPartnerEntitlementRequest {
+    /// Reseller channel name.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub parent: String,
+    /// Stable reseller-assigned order identifier.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "partnerOrderId"
+    )]
+    pub partner_order_id: String,
+    /// Price key from the environment catalog.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "priceKey"
+    )]
+    pub price_key: String,
+    /// Total seats in this receipt.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub seats: i32,
+}
+
+/// PartnerCatalogPrice is the commercial projection of an offered price.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct PartnerCatalogPrice {
+    /// Product key from the environment catalog.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "productKey"
+    )]
+    pub product_key: String,
+    /// Display name of the product.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "displayName"
+    )]
+    pub display_name: String,
+    /// Price key from the environment catalog.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "priceKey"
+    )]
+    pub price_key: String,
+    /// Current published retail amount by currency, as decimal minor-unit strings.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "std::collections::BTreeMap::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "msrpMinor"
+    )]
+    pub msrp_minor: std::collections::BTreeMap<String, String>,
+    /// Wholesale floor by currency, as decimal minor-unit strings.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "std::collections::BTreeMap::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "hardCogsFloorMinor"
+    )]
+    pub hard_cogs_floor_minor: std::collections::BTreeMap<String, String>,
+    /// Billing interval unit.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "recurringInterval"
+    )]
+    pub recurring_interval: String,
+    /// Units in one billing interval.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "recurringIntervalCount"
+    )]
+    pub recurring_interval_count: i32,
+}
+
+/// PartnerEntitlement records non-custodial fulfillment for a reseller order.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct PartnerEntitlement {
+    /// Canonical resource name.
+    ///
+    /// Field behavior: `identifier`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub name: String,
+    /// Immutable resource identifier.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub uid: String,
+    /// Resource metadata.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub meta: Option<crate::common::ResourceMeta>,
+    /// Legal provider that owns this channel and its orders.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "providerEntityId"
+    )]
+    pub provider_entity_id: String,
+    /// Reseller identifier in this environment.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "resellerId"
+    )]
+    pub reseller_id: String,
+    /// Stable reseller-assigned order identifier.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "partnerOrderId"
+    )]
+    pub partner_order_id: String,
+    /// Always partner_resold; Money charges no payment method.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "billingChannel"
+    )]
+    pub billing_channel: String,
+    /// Price key from the environment catalog.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "priceKey"
+    )]
+    pub price_key: String,
+    /// Total seats in this receipt.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub seats: i32,
+    /// Seats currently covered by this order.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "activeSeats"
+    )]
+    pub active_seats: i32,
+    /// Seats removed at revocation.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "revokedSeats"
+    )]
+    pub revoked_seats: i32,
+    /// Business state of this receipt, not a payment status.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub disposition: String,
+    /// Monotonic entitlement revision.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        with = "crate::runtime::int64"
+    )]
+    pub revision: i64,
+}
+
+/// PartnerPriceCatalog exposes only the channel’s authorized price facts.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct PartnerPriceCatalog {
+    /// Canonical resource name.
+    ///
+    /// Field behavior: `identifier`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub name: String,
+    /// Immutable resource identifier.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub uid: String,
+    /// Resource metadata.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub meta: Option<crate::common::ResourceMeta>,
+    /// Legal provider that owns this channel and its orders.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "providerEntityId"
+    )]
+    pub provider_entity_id: String,
+    /// Current offered, unarchived prices only.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub prices: Vec<PartnerCatalogPrice>,
+}
+
 /// An immediate plan change that has not yet taken effect.
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]
@@ -7057,6 +7616,98 @@ pub struct ReportStorePurchaseUsageResponse {
     pub store_purchase: Option<StorePurchase>,
 }
 
+/// A provider-operated channel; credentials carry only the partner scopes.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct ResellerChannel {
+    /// Canonical resource name.
+    ///
+    /// Field behavior: `identifier`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub name: String,
+    /// Immutable resource identifier.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub uid: String,
+    /// Resource metadata.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub meta: Option<crate::common::ResourceMeta>,
+    /// Legal provider that owns this channel and its orders.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "providerEntityId"
+    )]
+    pub provider_entity_id: String,
+    /// Exact Access secret key IDs authorized on this channel. Empty suspends partner calls.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "keyIds"
+    )]
+    pub key_ids: Vec<String>,
+    /// Canonical HTTPS URI of the already registered Events endpoint for this channel.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "webhookUri"
+    )]
+    pub webhook_uri: String,
+    /// Published prices authorized for this reseller and their wholesale floors.
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub offers: Vec<ResellerOffer>,
+}
+
+/// ResellerOffer makes one published price available on a channel.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct ResellerOffer {
+    /// Price key from the environment catalog.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "priceKey"
+    )]
+    pub price_key: String,
+    /// Wholesale floor by currency, as decimal minor-unit strings.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "std::collections::BTreeMap::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "hardCogsFloorMinor"
+    )]
+    pub hard_cogs_floor_minor: std::collections::BTreeMap<String, String>,
+}
+
 /// Request to reserve an upper bound against the payer balance.
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]
@@ -7888,6 +8539,31 @@ pub struct ReverseBankReceiptRequest {
         alias = "externalReference"
     )]
     pub external_reference: String,
+}
+
+/// RevokePartnerEntitlementRequest ends access without deleting app data.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct RevokePartnerEntitlementRequest {
+    /// Reseller channel name.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub parent: String,
+    /// Stable reseller-assigned order identifier.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "partnerOrderId"
+    )]
+    pub partner_order_id: String,
 }
 
 /// The request of RunRevenueSource.
@@ -10455,6 +11131,31 @@ pub struct VerifyStorePurchaseResponse {
     pub transferred: bool,
 }
 
+/// VoidClaimCodeRequest cancels an outstanding code.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct VoidClaimCodeRequest {
+    /// Reseller channel name.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub parent: String,
+    /// Opaque code identifier, not the redeemable bearer value.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "codeId"
+    )]
+    pub code_id: String,
+}
+
 /// CurrencyMode is how an end user's checkout currency is chosen. A merchant's
 /// own server, with a secret key, always chooses the currency itself.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -10956,6 +11657,34 @@ pub struct MoneyApi<'a, T> {
 }
 
 impl<'a, T: crate::runtime::Transport> MoneyApi<'a, T> {
+    /// The `reseller_channels` collection.
+    pub fn reseller_channels(&self) -> ResellerChannelsCollection<'a, T> {
+        ResellerChannelsCollection {
+            client: self.client,
+        }
+    }
+
+    /// The `price_catalog` collection.
+    pub fn price_catalog(&self) -> PriceCatalogCollection<'a, T> {
+        PriceCatalogCollection {
+            client: self.client,
+        }
+    }
+
+    /// The `partner_entitlements` collection.
+    pub fn partner_entitlements(&self) -> PartnerEntitlementsCollection<'a, T> {
+        PartnerEntitlementsCollection {
+            client: self.client,
+        }
+    }
+
+    /// The `claim_codes` collection.
+    pub fn claim_codes(&self) -> ClaimCodesCollection<'a, T> {
+        ClaimCodesCollection {
+            client: self.client,
+        }
+    }
+
     /// The `platform_usage_holds` collection.
     pub fn platform_usage_holds(&self) -> PlatformUsageHoldsCollection<'a, T> {
         PlatformUsageHoldsCollection {
@@ -11171,6 +11900,274 @@ impl<'a, T: crate::runtime::Transport> MoneyApi<'a, T> {
         ExchangeRatesCollection {
             client: self.client,
         }
+    }
+}
+
+/// `reseller_channels` of Sylphx Money: Resource type `money.sylphx.com/ResellerChannel`.
+pub struct ResellerChannelsCollection<'a, T> {
+    client: &'a crate::runtime::Client<T>,
+}
+
+impl<'a, T: crate::runtime::Transport> ResellerChannelsCollection<'a, T> {
+    /// ConfigureResellerChannel registers a channel or replaces its key bindings and offers.
+    ///
+    /// `POST /v1/{name=orgs/*/projects/*/envs/*/reseller_channels/*}:configure` · permission `money:partner_channels:configure` · effect `write`
+    ///
+    /// Errors: `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `FAILED_PRECONDITION`, `RESOURCE_IN_USE`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `UNAVAILABLE`.
+    pub async fn configure(
+        &self,
+        request: ConfigureResellerChannelRequest,
+    ) -> Result<ResellerChannel, crate::runtime::Error> {
+        let path = format!(
+            "/v1/{}:configure",
+            crate::runtime::path_param(
+                &request.name,
+                "orgs/*/projects/*/envs/*/reseller_channels/*",
+                "name"
+            )?
+        );
+        let query = crate::runtime::Query::default();
+        let http = crate::runtime::HttpRequest {
+            method: "POST",
+            path,
+            query: query.0,
+            body: Some(crate::runtime::body_without(&request, &["name"])?),
+            mutation: true,
+            origin: None,
+            effect_ids: false,
+        };
+        self.client.call(http).await
+    }
+}
+
+/// `price_catalog` of Sylphx Money: Resource type `money.sylphx.com/PartnerPriceCatalog`.
+pub struct PriceCatalogCollection<'a, T> {
+    client: &'a crate::runtime::Client<T>,
+}
+
+impl<'a, T: crate::runtime::Transport> PriceCatalogCollection<'a, T> {
+    /// GetPartnerPriceCatalog reads the current reseller price catalog.
+    ///
+    /// `GET /v1/{name=orgs/*/projects/*/envs/*/reseller_channels/*/price_catalog}` · permission `money:partner_resold:read` · effect `read`
+    ///
+    /// Errors: `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `FAILED_PRECONDITION`, `RESOURCE_IN_USE`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `UNAVAILABLE`.
+    pub async fn get(
+        &self,
+        request: GetPartnerPriceCatalogRequest,
+    ) -> Result<PartnerPriceCatalog, crate::runtime::Error> {
+        let path = format!(
+            "/v1/{}",
+            crate::runtime::path_param(
+                &request.name,
+                "orgs/*/projects/*/envs/*/reseller_channels/*/price_catalog",
+                "name"
+            )?
+        );
+        let query = crate::runtime::Query::default();
+        let http = crate::runtime::HttpRequest {
+            method: "GET",
+            path,
+            query: query.0,
+            body: None,
+            mutation: false,
+            origin: None,
+            effect_ids: false,
+        };
+        self.client.call(http).await
+    }
+}
+
+/// `partner_entitlements` of Sylphx Money: Resource type `money.sylphx.com/PartnerEntitlement`.
+pub struct PartnerEntitlementsCollection<'a, T> {
+    client: &'a crate::runtime::Client<T>,
+}
+
+impl<'a, T: crate::runtime::Transport> PartnerEntitlementsCollection<'a, T> {
+    /// GetPartnerEntitlement reconciles a committed order by partner order ID.
+    ///
+    /// `GET /v1/{name=orgs/*/projects/*/envs/*/reseller_channels/*/partner_entitlements/*}` · permission `money:partner_resold:read` · effect `read`
+    ///
+    /// Errors: `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `FAILED_PRECONDITION`, `RESOURCE_IN_USE`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `UNAVAILABLE`.
+    pub async fn get(
+        &self,
+        request: GetPartnerEntitlementRequest,
+    ) -> Result<PartnerEntitlement, crate::runtime::Error> {
+        let path = format!(
+            "/v1/{}",
+            crate::runtime::path_param(
+                &request.name,
+                "orgs/*/projects/*/envs/*/reseller_channels/*/partner_entitlements/*",
+                "name"
+            )?
+        );
+        let query = crate::runtime::Query::default();
+        let http = crate::runtime::HttpRequest {
+            method: "GET",
+            path,
+            query: query.0,
+            body: None,
+            mutation: false,
+            origin: None,
+            effect_ids: false,
+        };
+        self.client.call(http).await
+    }
+
+    /// GrantPartnerEntitlement activates a reseller order without collecting payment.
+    ///
+    /// `POST /v1/{parent=orgs/*/projects/*/envs/*/reseller_channels/*}/partner_entitlements:grant` · permission `money:partner_resold:write` · effect `write`
+    ///
+    /// Errors: `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `FAILED_PRECONDITION`, `RESOURCE_IN_USE`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `UNAVAILABLE`.
+    pub async fn grant(
+        &self,
+        request: GrantPartnerEntitlementRequest,
+    ) -> Result<PartnerEntitlement, crate::runtime::Error> {
+        let path = format!(
+            "/v1/{}/partner_entitlements:grant",
+            crate::runtime::path_param(
+                &request.parent,
+                "orgs/*/projects/*/envs/*/reseller_channels/*",
+                "parent"
+            )?
+        );
+        let query = crate::runtime::Query::default();
+        let http = crate::runtime::HttpRequest {
+            method: "POST",
+            path,
+            query: query.0,
+            body: Some(crate::runtime::body_without(&request, &["parent"])?),
+            mutation: true,
+            origin: None,
+            effect_ids: false,
+        };
+        self.client.call(http).await
+    }
+
+    /// ModifyPartnerEntitlement changes the price and seat allowance of an active reseller order.
+    ///
+    /// `POST /v1/{parent=orgs/*/projects/*/envs/*/reseller_channels/*}/partner_entitlements:modify` · permission `money:partner_resold:write` · effect `write`
+    ///
+    /// Errors: `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `FAILED_PRECONDITION`, `RESOURCE_IN_USE`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `UNAVAILABLE`.
+    pub async fn modify(
+        &self,
+        request: ModifyPartnerEntitlementRequest,
+    ) -> Result<PartnerEntitlement, crate::runtime::Error> {
+        let path = format!(
+            "/v1/{}/partner_entitlements:modify",
+            crate::runtime::path_param(
+                &request.parent,
+                "orgs/*/projects/*/envs/*/reseller_channels/*",
+                "parent"
+            )?
+        );
+        let query = crate::runtime::Query::default();
+        let http = crate::runtime::HttpRequest {
+            method: "POST",
+            path,
+            query: query.0,
+            body: Some(crate::runtime::body_without(&request, &["parent"])?),
+            mutation: true,
+            origin: None,
+            effect_ids: false,
+        };
+        self.client.call(http).await
+    }
+
+    /// RevokePartnerEntitlement revokes the active seats without deleting app data.
+    ///
+    /// `POST /v1/{parent=orgs/*/projects/*/envs/*/reseller_channels/*}/partner_entitlements:revoke` · permission `money:partner_resold:write` · effect `write`
+    ///
+    /// Errors: `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `FAILED_PRECONDITION`, `RESOURCE_IN_USE`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `UNAVAILABLE`.
+    pub async fn revoke(
+        &self,
+        request: RevokePartnerEntitlementRequest,
+    ) -> Result<PartnerEntitlement, crate::runtime::Error> {
+        let path = format!(
+            "/v1/{}/partner_entitlements:revoke",
+            crate::runtime::path_param(
+                &request.parent,
+                "orgs/*/projects/*/envs/*/reseller_channels/*",
+                "parent"
+            )?
+        );
+        let query = crate::runtime::Query::default();
+        let http = crate::runtime::HttpRequest {
+            method: "POST",
+            path,
+            query: query.0,
+            body: Some(crate::runtime::body_without(&request, &["parent"])?),
+            mutation: true,
+            origin: None,
+            effect_ids: false,
+        };
+        self.client.call(http).await
+    }
+}
+
+/// `claim_codes` of Sylphx Money: Resource type `money.sylphx.com/ClaimCodeReceipt`.
+pub struct ClaimCodesCollection<'a, T> {
+    client: &'a crate::runtime::Client<T>,
+}
+
+impl<'a, T: crate::runtime::Transport> ClaimCodesCollection<'a, T> {
+    /// MintClaimCode mints one bearer code with a 24-hour claim window.
+    ///
+    /// `POST /v1/{parent=orgs/*/projects/*/envs/*/reseller_channels/*}/claim_codes:mint` · permission `money:partner_resold:write` · effect `write`
+    ///
+    /// Errors: `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `FAILED_PRECONDITION`, `RESOURCE_IN_USE`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `UNAVAILABLE`.
+    pub async fn mint(
+        &self,
+        request: MintClaimCodeRequest,
+    ) -> Result<ClaimCodeReceipt, crate::runtime::Error> {
+        let path = format!(
+            "/v1/{}/claim_codes:mint",
+            crate::runtime::path_param(
+                &request.parent,
+                "orgs/*/projects/*/envs/*/reseller_channels/*",
+                "parent"
+            )?
+        );
+        let query = crate::runtime::Query::default();
+        let http = crate::runtime::HttpRequest {
+            method: "POST",
+            path,
+            query: query.0,
+            body: Some(crate::runtime::body_without(&request, &["parent"])?),
+            mutation: true,
+            origin: None,
+            effect_ids: false,
+        };
+        self.client.call(http).await
+    }
+
+    /// VoidClaimCode returns whether any seats were claimed before the code was voided.
+    ///
+    /// `POST /v1/{parent=orgs/*/projects/*/envs/*/reseller_channels/*}/claim_codes:void` · permission `money:partner_resold:write` · effect `write`
+    ///
+    /// Errors: `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `FAILED_PRECONDITION`, `RESOURCE_IN_USE`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `UNAVAILABLE`.
+    pub async fn void(
+        &self,
+        request: VoidClaimCodeRequest,
+    ) -> Result<ClaimCodeReceipt, crate::runtime::Error> {
+        let path = format!(
+            "/v1/{}/claim_codes:void",
+            crate::runtime::path_param(
+                &request.parent,
+                "orgs/*/projects/*/envs/*/reseller_channels/*",
+                "parent"
+            )?
+        );
+        let query = crate::runtime::Query::default();
+        let http = crate::runtime::HttpRequest {
+            method: "POST",
+            path,
+            query: query.0,
+            body: Some(crate::runtime::body_without(&request, &["parent"])?),
+            mutation: true,
+            origin: None,
+            effect_ids: false,
+        };
+        self.client.call(http).await
     }
 }
 

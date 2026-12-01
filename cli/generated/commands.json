@@ -17617,6 +17617,253 @@
     {
       "collections": [
         {
+          "collection": "reseller_channels",
+          "commands": [
+            {
+              "effect": "write",
+              "flags": [
+                {
+                  "field": "channel",
+                  "flag": "--channel",
+                  "required": true,
+                  "summary": "Provider-controlled channel configuration.",
+                  "type": "json"
+                }
+              ],
+              "http": "POST /v1/{name=orgs/*/projects/*/envs/*/reseller_channels/*}:configure",
+              "method": "money.reseller_channels.configure",
+              "permission": "money:partner_channels:configure",
+              "positional": {
+                "arg": "NAME",
+                "default_from_context": false,
+                "field": "name",
+                "pattern": "orgs/{org}/projects/{project}/envs/{env}/reseller_channels/{reseller_channel}"
+              },
+              "summary": "ConfigureResellerChannel registers a channel or replaces its key bindings and offers.",
+              "verb": "configure"
+            }
+          ],
+          "noun": "reseller-channels",
+          "resource_type": "money.sylphx.com/ResellerChannel"
+        },
+        {
+          "collection": "price_catalog",
+          "commands": [
+            {
+              "effect": "read",
+              "flags": [],
+              "http": "GET /v1/{name=orgs/*/projects/*/envs/*/reseller_channels/*/price_catalog}",
+              "method": "money.price_catalog.get",
+              "permission": "money:partner_resold:read",
+              "positional": {
+                "arg": "PARENT",
+                "default_from_context": true,
+                "field": "name",
+                "optional": true,
+                "pattern": "orgs/{org}/projects/{project}/envs/{env}/reseller_channels/{reseller_channel}",
+                "suffix": "price_catalog"
+              },
+              "summary": "GetPartnerPriceCatalog reads the current reseller price catalog.",
+              "verb": "get"
+            }
+          ],
+          "noun": "price-catalog",
+          "resource_type": "money.sylphx.com/PartnerPriceCatalog"
+        },
+        {
+          "collection": "partner_entitlements",
+          "commands": [
+            {
+              "effect": "read",
+              "flags": [],
+              "http": "GET /v1/{name=orgs/*/projects/*/envs/*/reseller_channels/*/partner_entitlements/*}",
+              "method": "money.partner_entitlements.get",
+              "permission": "money:partner_resold:read",
+              "positional": {
+                "arg": "NAME",
+                "default_from_context": false,
+                "field": "name",
+                "pattern": "orgs/{org}/projects/{project}/envs/{env}/reseller_channels/{reseller_channel}/partner_entitlements/{partner_entitlement}"
+              },
+              "summary": "GetPartnerEntitlement reconciles a committed order by partner order ID.",
+              "verb": "get"
+            },
+            {
+              "effect": "write",
+              "flags": [
+                {
+                  "field": "partner_order_id",
+                  "flag": "--partner-order-id",
+                  "required": true,
+                  "summary": "Stable reseller-assigned order identifier.",
+                  "type": "string"
+                },
+                {
+                  "field": "subject",
+                  "flag": "--subject",
+                  "required": true,
+                  "summary": "Provider-side account or customer organization that receives access.",
+                  "type": "json"
+                },
+                {
+                  "field": "price_key",
+                  "flag": "--price-key",
+                  "required": true,
+                  "summary": "Price key from the environment catalog.",
+                  "type": "string"
+                },
+                {
+                  "field": "seats",
+                  "flag": "--seats",
+                  "required": true,
+                  "summary": "Total seats in this receipt.",
+                  "type": "int"
+                }
+              ],
+              "http": "POST /v1/{parent=orgs/*/projects/*/envs/*/reseller_channels/*}/partner_entitlements:grant",
+              "method": "money.partner_entitlements.grant",
+              "permission": "money:partner_resold:write",
+              "positional": {
+                "arg": "NAME",
+                "default_from_context": false,
+                "field": "parent",
+                "pattern": "orgs/{org}/projects/{project}/envs/{env}/reseller_channels/{reseller_channel}"
+              },
+              "summary": "GrantPartnerEntitlement activates a reseller order without collecting payment.",
+              "verb": "grant"
+            },
+            {
+              "effect": "write",
+              "flags": [
+                {
+                  "field": "partner_order_id",
+                  "flag": "--partner-order-id",
+                  "required": true,
+                  "summary": "Stable reseller-assigned order identifier.",
+                  "type": "string"
+                },
+                {
+                  "field": "price_key",
+                  "flag": "--price-key",
+                  "required": true,
+                  "summary": "Price key from the environment catalog.",
+                  "type": "string"
+                },
+                {
+                  "field": "seats",
+                  "flag": "--seats",
+                  "required": true,
+                  "summary": "Total seats in this receipt.",
+                  "type": "int"
+                }
+              ],
+              "http": "POST /v1/{parent=orgs/*/projects/*/envs/*/reseller_channels/*}/partner_entitlements:modify",
+              "method": "money.partner_entitlements.modify",
+              "permission": "money:partner_resold:write",
+              "positional": {
+                "arg": "NAME",
+                "default_from_context": false,
+                "field": "parent",
+                "pattern": "orgs/{org}/projects/{project}/envs/{env}/reseller_channels/{reseller_channel}"
+              },
+              "summary": "ModifyPartnerEntitlement changes the price and seat allowance of an active reseller order.",
+              "verb": "modify"
+            },
+            {
+              "effect": "write",
+              "flags": [
+                {
+                  "field": "partner_order_id",
+                  "flag": "--partner-order-id",
+                  "required": true,
+                  "summary": "Stable reseller-assigned order identifier.",
+                  "type": "string"
+                }
+              ],
+              "http": "POST /v1/{parent=orgs/*/projects/*/envs/*/reseller_channels/*}/partner_entitlements:revoke",
+              "method": "money.partner_entitlements.revoke",
+              "permission": "money:partner_resold:write",
+              "positional": {
+                "arg": "NAME",
+                "default_from_context": false,
+                "field": "parent",
+                "pattern": "orgs/{org}/projects/{project}/envs/{env}/reseller_channels/{reseller_channel}"
+              },
+              "summary": "RevokePartnerEntitlement revokes the active seats without deleting app data.",
+              "verb": "revoke"
+            }
+          ],
+          "noun": "partner-entitlements",
+          "resource_type": "money.sylphx.com/PartnerEntitlement"
+        },
+        {
+          "collection": "claim_codes",
+          "commands": [
+            {
+              "effect": "write",
+              "flags": [
+                {
+                  "field": "partner_order_id",
+                  "flag": "--partner-order-id",
+                  "required": true,
+                  "summary": "Stable reseller-assigned order identifier.",
+                  "type": "string"
+                },
+                {
+                  "field": "price_key",
+                  "flag": "--price-key",
+                  "required": true,
+                  "summary": "Price key from the environment catalog.",
+                  "type": "string"
+                },
+                {
+                  "field": "seats",
+                  "flag": "--seats",
+                  "required": true,
+                  "summary": "Total seats in this receipt.",
+                  "type": "int"
+                }
+              ],
+              "http": "POST /v1/{parent=orgs/*/projects/*/envs/*/reseller_channels/*}/claim_codes:mint",
+              "method": "money.claim_codes.mint",
+              "permission": "money:partner_resold:write",
+              "positional": {
+                "arg": "NAME",
+                "default_from_context": false,
+                "field": "parent",
+                "pattern": "orgs/{org}/projects/{project}/envs/{env}/reseller_channels/{reseller_channel}"
+              },
+              "summary": "MintClaimCode mints one bearer code with a 24-hour claim window.",
+              "verb": "mint"
+            },
+            {
+              "effect": "write",
+              "flags": [
+                {
+                  "field": "code_id",
+                  "flag": "--code-id",
+                  "required": true,
+                  "summary": "Opaque code identifier, not the redeemable bearer value.",
+                  "type": "string"
+                }
+              ],
+              "http": "POST /v1/{parent=orgs/*/projects/*/envs/*/reseller_channels/*}/claim_codes:void",
+              "method": "money.claim_codes.void",
+              "permission": "money:partner_resold:write",
+              "positional": {
+                "arg": "NAME",
+                "default_from_context": false,
+                "field": "parent",
+                "pattern": "orgs/{org}/projects/{project}/envs/{env}/reseller_channels/{reseller_channel}"
+              },
+              "summary": "VoidClaimCode returns whether any seats were claimed before the code was voided.",
+              "verb": "void"
+            }
+          ],
+          "noun": "claim-codes",
+          "resource_type": "money.sylphx.com/ClaimCodeReceipt"
+        },
+        {
           "collection": "platform_usage_holds",
           "commands": [
             {

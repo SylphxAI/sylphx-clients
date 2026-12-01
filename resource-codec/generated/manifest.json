@@ -95205,6 +95205,260 @@
       "package": "sylphx.money.v1"
     },
     {
+      "doc": "ClaimCodeReceipt records one code and its exact seat disposition.",
+      "fields": [
+        {
+          "behaviors": [
+            "IDENTIFIER"
+          ],
+          "cli_flag": "",
+          "doc": "Canonical resource name.",
+          "filterable": false,
+          "name": "name",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Immutable resource identifier.",
+          "filterable": false,
+          "name": "uid",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Resource metadata.",
+          "filterable": false,
+          "name": "meta",
+          "number": 3,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "message",
+            "name": "sylphx.common.v1.ResourceMeta"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Opaque code identifier, not the redeemable bearer value.",
+          "filterable": false,
+          "name": "code_id",
+          "number": 4,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Omitted by protobuf on terminal receipts (no plaintext remains available).",
+          "filterable": false,
+          "name": "code",
+          "number": 5,
+          "oneof": null,
+          "optional": true,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": true,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Non-redeemable display hint.",
+          "filterable": false,
+          "name": "code_masked",
+          "number": 6,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Stable reseller-assigned order identifier.",
+          "filterable": false,
+          "name": "partner_order_id",
+          "number": 7,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Price key from the environment catalog.",
+          "filterable": false,
+          "name": "price_key",
+          "number": 8,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Total seats in this receipt.",
+          "filterable": false,
+          "name": "seats",
+          "number": 9,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "int32"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Seats already claimed by a buyer.",
+          "filterable": false,
+          "name": "redeemed_seats",
+          "number": 10,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "int32"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Seats that were not claimed.",
+          "filterable": false,
+          "name": "unclaimed_seats",
+          "number": 11,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "int32"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Exclusive expiry boundary. Money sets it 24 hours after mint.",
+          "filterable": false,
+          "name": "expires_at",
+          "number": 12,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "well_known",
+            "wkt": "timestamp"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Business state of this receipt, not a payment status.",
+          "filterable": false,
+          "name": "disposition",
+          "number": 13,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        }
+      ],
+      "name": "sylphx.money.v1.ClaimCodeReceipt",
+      "package": "sylphx.money.v1"
+    },
+    {
       "doc": "Request to claim dispatch using the reserved hold.",
       "fields": [
         {
@@ -95463,6 +95717,51 @@
         }
       ],
       "name": "sylphx.money.v1.ClientVerifyStorePurchaseRequest",
+      "package": "sylphx.money.v1"
+    },
+    {
+      "doc": "ConfigureResellerChannelRequest creates or updates the provider’s channel configuration.",
+      "fields": [
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Canonical resource name.",
+          "filterable": false,
+          "name": "name",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": "money.sylphx.com/ResellerChannel",
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Provider-controlled channel configuration.",
+          "filterable": false,
+          "name": "channel",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "message",
+            "name": "sylphx.money.v1.ResellerChannel"
+          }
+        }
+      ],
+      "name": "sylphx.money.v1.ConfigureResellerChannelRequest",
       "package": "sylphx.money.v1"
     },
     {
@@ -98015,6 +98314,58 @@
       "package": "sylphx.money.v1"
     },
     {
+      "doc": "GetPartnerEntitlementRequest looks up a committed order.",
+      "fields": [
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Canonical resource name.",
+          "filterable": false,
+          "name": "name",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": "money.sylphx.com/PartnerEntitlement",
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        }
+      ],
+      "name": "sylphx.money.v1.GetPartnerEntitlementRequest",
+      "package": "sylphx.money.v1"
+    },
+    {
+      "doc": "GetPartnerPriceCatalogRequest addresses a reseller catalog.",
+      "fields": [
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Canonical resource name.",
+          "filterable": false,
+          "name": "name",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": "money.sylphx.com/PartnerPriceCatalog",
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        }
+      ],
+      "name": "sylphx.money.v1.GetPartnerPriceCatalogRequest",
+      "package": "sylphx.money.v1"
+    },
+    {
       "doc": "The request of GetPortalSession.",
       "fields": [
         {
@@ -98560,6 +98911,108 @@
         }
       ],
       "name": "sylphx.money.v1.GooglePlayConnection",
+      "package": "sylphx.money.v1"
+    },
+    {
+      "doc": "GrantPartnerEntitlementRequest fulfills an order for a known subject.",
+      "fields": [
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Reseller channel name.",
+          "filterable": false,
+          "name": "parent",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": "money.sylphx.com/ResellerChannel",
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Stable reseller-assigned order identifier.",
+          "filterable": false,
+          "name": "partner_order_id",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Provider-side account or customer organization that receives access.",
+          "filterable": false,
+          "name": "subject",
+          "number": 3,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "message",
+            "name": "sylphx.money.v1.Subject"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Price key from the environment catalog.",
+          "filterable": false,
+          "name": "price_key",
+          "number": 4,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Total seats in this receipt.",
+          "filterable": false,
+          "name": "seats",
+          "number": 5,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "int32"
+          }
+        }
+      ],
+      "name": "sylphx.money.v1.GrantPartnerEntitlementRequest",
       "package": "sylphx.money.v1"
     },
     {
@@ -102657,6 +103110,674 @@
       "package": "sylphx.money.v1"
     },
     {
+      "doc": "MintClaimCodeRequest reserves one wholesale order for later redemption.",
+      "fields": [
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Reseller channel name.",
+          "filterable": false,
+          "name": "parent",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": "money.sylphx.com/ResellerChannel",
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Stable reseller-assigned order identifier.",
+          "filterable": false,
+          "name": "partner_order_id",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Price key from the environment catalog.",
+          "filterable": false,
+          "name": "price_key",
+          "number": 3,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Total seats in this receipt.",
+          "filterable": false,
+          "name": "seats",
+          "number": 4,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "int32"
+          }
+        }
+      ],
+      "name": "sylphx.money.v1.MintClaimCodeRequest",
+      "package": "sylphx.money.v1"
+    },
+    {
+      "doc": "ModifyPartnerEntitlementRequest replaces an active order’s price and seat count.",
+      "fields": [
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Reseller channel name.",
+          "filterable": false,
+          "name": "parent",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": "money.sylphx.com/ResellerChannel",
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Stable reseller-assigned order identifier.",
+          "filterable": false,
+          "name": "partner_order_id",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Price key from the environment catalog.",
+          "filterable": false,
+          "name": "price_key",
+          "number": 3,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Total seats in this receipt.",
+          "filterable": false,
+          "name": "seats",
+          "number": 4,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "int32"
+          }
+        }
+      ],
+      "name": "sylphx.money.v1.ModifyPartnerEntitlementRequest",
+      "package": "sylphx.money.v1"
+    },
+    {
+      "doc": "PartnerCatalogPrice is the commercial projection of an offered price.",
+      "fields": [
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Product key from the environment catalog.",
+          "filterable": false,
+          "name": "product_key",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Display name of the product.",
+          "filterable": false,
+          "name": "display_name",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Price key from the environment catalog.",
+          "filterable": false,
+          "name": "price_key",
+          "number": 3,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Current published retail amount by currency, as decimal minor-unit strings.",
+          "filterable": false,
+          "name": "msrp_minor",
+          "number": 4,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "map",
+            "value": {
+              "kind": "scalar",
+              "scalar": "string"
+            }
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Wholesale floor by currency, as decimal minor-unit strings.",
+          "filterable": false,
+          "name": "hard_cogs_floor_minor",
+          "number": 5,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "map",
+            "value": {
+              "kind": "scalar",
+              "scalar": "string"
+            }
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Billing interval unit.",
+          "filterable": false,
+          "name": "recurring_interval",
+          "number": 6,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Units in one billing interval.",
+          "filterable": false,
+          "name": "recurring_interval_count",
+          "number": 7,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "int32"
+          }
+        }
+      ],
+      "name": "sylphx.money.v1.PartnerCatalogPrice",
+      "package": "sylphx.money.v1"
+    },
+    {
+      "doc": "PartnerEntitlement records non-custodial fulfillment for a reseller order.",
+      "fields": [
+        {
+          "behaviors": [
+            "IDENTIFIER"
+          ],
+          "cli_flag": "",
+          "doc": "Canonical resource name.",
+          "filterable": false,
+          "name": "name",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Immutable resource identifier.",
+          "filterable": false,
+          "name": "uid",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Resource metadata.",
+          "filterable": false,
+          "name": "meta",
+          "number": 3,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "message",
+            "name": "sylphx.common.v1.ResourceMeta"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Legal provider that owns this channel and its orders.",
+          "filterable": false,
+          "name": "provider_entity_id",
+          "number": 5,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Reseller identifier in this environment.",
+          "filterable": false,
+          "name": "reseller_id",
+          "number": 6,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Stable reseller-assigned order identifier.",
+          "filterable": false,
+          "name": "partner_order_id",
+          "number": 7,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Always partner_resold; Money charges no payment method.",
+          "filterable": false,
+          "name": "billing_channel",
+          "number": 8,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Price key from the environment catalog.",
+          "filterable": false,
+          "name": "price_key",
+          "number": 9,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Total seats in this receipt.",
+          "filterable": false,
+          "name": "seats",
+          "number": 10,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "int32"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Seats currently covered by this order.",
+          "filterable": false,
+          "name": "active_seats",
+          "number": 11,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "int32"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Seats removed at revocation.",
+          "filterable": false,
+          "name": "revoked_seats",
+          "number": 12,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "int32"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Business state of this receipt, not a payment status.",
+          "filterable": false,
+          "name": "disposition",
+          "number": 13,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Monotonic entitlement revision.",
+          "filterable": false,
+          "name": "revision",
+          "number": 14,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "int64"
+          }
+        }
+      ],
+      "name": "sylphx.money.v1.PartnerEntitlement",
+      "package": "sylphx.money.v1"
+    },
+    {
+      "doc": "PartnerPriceCatalog exposes only the channel’s authorized price facts.",
+      "fields": [
+        {
+          "behaviors": [
+            "IDENTIFIER"
+          ],
+          "cli_flag": "",
+          "doc": "Canonical resource name.",
+          "filterable": false,
+          "name": "name",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Immutable resource identifier.",
+          "filterable": false,
+          "name": "uid",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Resource metadata.",
+          "filterable": false,
+          "name": "meta",
+          "number": 3,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "message",
+            "name": "sylphx.common.v1.ResourceMeta"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Legal provider that owns this channel and its orders.",
+          "filterable": false,
+          "name": "provider_entity_id",
+          "number": 4,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Current offered, unarchived prices only.",
+          "filterable": false,
+          "name": "prices",
+          "number": 5,
+          "oneof": null,
+          "optional": false,
+          "repeated": true,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "message",
+            "name": "sylphx.money.v1.PartnerCatalogPrice"
+          }
+        }
+      ],
+      "name": "sylphx.money.v1.PartnerPriceCatalog",
+      "package": "sylphx.money.v1"
+    },
+    {
       "doc": "An immediate plan change that has not yet taken effect.",
       "fields": [
         {
@@ -105346,6 +106467,194 @@
       "package": "sylphx.money.v1"
     },
     {
+      "doc": "A provider-operated channel; credentials carry only the partner scopes.",
+      "fields": [
+        {
+          "behaviors": [
+            "IDENTIFIER"
+          ],
+          "cli_flag": "",
+          "doc": "Canonical resource name.",
+          "filterable": false,
+          "name": "name",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Immutable resource identifier.",
+          "filterable": false,
+          "name": "uid",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Resource metadata.",
+          "filterable": false,
+          "name": "meta",
+          "number": 3,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "message",
+            "name": "sylphx.common.v1.ResourceMeta"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Legal provider that owns this channel and its orders.",
+          "filterable": false,
+          "name": "provider_entity_id",
+          "number": 5,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Exact Access secret key IDs authorized on this channel. Empty suspends partner calls.",
+          "filterable": false,
+          "name": "key_ids",
+          "number": 6,
+          "oneof": null,
+          "optional": false,
+          "repeated": true,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Canonical HTTPS URI of the already registered Events endpoint for this channel.",
+          "filterable": false,
+          "name": "webhook_uri",
+          "number": 7,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Published prices authorized for this reseller and their wholesale floors.",
+          "filterable": false,
+          "name": "offers",
+          "number": 8,
+          "oneof": null,
+          "optional": false,
+          "repeated": true,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "message",
+            "name": "sylphx.money.v1.ResellerOffer"
+          }
+        }
+      ],
+      "name": "sylphx.money.v1.ResellerChannel",
+      "package": "sylphx.money.v1"
+    },
+    {
+      "doc": "ResellerOffer makes one published price available on a channel.",
+      "fields": [
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Price key from the environment catalog.",
+          "filterable": false,
+          "name": "price_key",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Wholesale floor by currency, as decimal minor-unit strings.",
+          "filterable": false,
+          "name": "hard_cogs_floor_minor",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "map",
+            "value": {
+              "kind": "scalar",
+              "scalar": "string"
+            }
+          }
+        }
+      ],
+      "name": "sylphx.money.v1.ResellerOffer",
+      "package": "sylphx.money.v1"
+    },
+    {
       "doc": "Request to reserve an upper bound against the payer balance.",
       "fields": [
         {
@@ -106998,6 +108307,51 @@
         }
       ],
       "name": "sylphx.money.v1.ReverseBankReceiptRequest",
+      "package": "sylphx.money.v1"
+    },
+    {
+      "doc": "RevokePartnerEntitlementRequest ends access without deleting app data.",
+      "fields": [
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Reseller channel name.",
+          "filterable": false,
+          "name": "parent",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": "money.sylphx.com/ResellerChannel",
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Stable reseller-assigned order identifier.",
+          "filterable": false,
+          "name": "partner_order_id",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        }
+      ],
+      "name": "sylphx.money.v1.RevokePartnerEntitlementRequest",
       "package": "sylphx.money.v1"
     },
     {
@@ -112267,6 +113621,51 @@
         }
       ],
       "name": "sylphx.money.v1.VerifyStorePurchaseResponse",
+      "package": "sylphx.money.v1"
+    },
+    {
+      "doc": "VoidClaimCodeRequest cancels an outstanding code.",
+      "fields": [
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Reseller channel name.",
+          "filterable": false,
+          "name": "parent",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": "money.sylphx.com/ResellerChannel",
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Opaque code identifier, not the redeemable bearer value.",
+          "filterable": false,
+          "name": "code_id",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        }
+      ],
+      "name": "sylphx.money.v1.VoidClaimCodeRequest",
       "package": "sylphx.money.v1"
     },
     {
@@ -163634,6 +165033,28 @@
       "type": "money.sylphx.com/CheckoutSession"
     },
     {
+      "collection": "claim_codes",
+      "controller": "",
+      "deletion_protection": false,
+      "fail_mode": "",
+      "in_snapshot": false,
+      "kind": "ClaimCodeReceipt",
+      "message": "sylphx.money.v1.ClaimCodeReceipt",
+      "meters": [],
+      "parent_pattern": "orgs/{org}/projects/{project}/envs/{env}/reseller_channels/{reseller_channel}",
+      "pattern": "orgs/{org}/projects/{project}/envs/{env}/reseller_channels/{reseller_channel}/claim_codes/{claim_code_receipt}",
+      "plural": "claimCodeReceipts",
+      "priority_chunk": false,
+      "reconciled": false,
+      "service": "money",
+      "shape": "record",
+      "singular": "claimCodeReceipt",
+      "stale_bound": null,
+      "storage": "service",
+      "terraform": false,
+      "type": "money.sylphx.com/ClaimCodeReceipt"
+    },
+    {
       "collection": "credit_grants",
       "controller": "",
       "deletion_protection": false,
@@ -163810,6 +165231,51 @@
       "type": "money.sylphx.com/MerchantAccount"
     },
     {
+      "collection": "partner_entitlements",
+      "controller": "",
+      "deletion_protection": false,
+      "fail_mode": "",
+      "in_snapshot": false,
+      "kind": "PartnerEntitlement",
+      "message": "sylphx.money.v1.PartnerEntitlement",
+      "meters": [],
+      "parent_pattern": "orgs/{org}/projects/{project}/envs/{env}/reseller_channels/{reseller_channel}",
+      "pattern": "orgs/{org}/projects/{project}/envs/{env}/reseller_channels/{reseller_channel}/partner_entitlements/{partner_entitlement}",
+      "plural": "partnerEntitlements",
+      "priority_chunk": false,
+      "reconciled": false,
+      "service": "money",
+      "shape": "record",
+      "singular": "partnerEntitlement",
+      "stale_bound": null,
+      "storage": "service",
+      "terraform": false,
+      "type": "money.sylphx.com/PartnerEntitlement"
+    },
+    {
+      "collection": "price_catalog",
+      "controller": "",
+      "deletion_protection": false,
+      "fail_mode": "",
+      "in_snapshot": false,
+      "kind": "PartnerPriceCatalog",
+      "message": "sylphx.money.v1.PartnerPriceCatalog",
+      "meters": [],
+      "parent_pattern": "orgs/{org}/projects/{project}/envs/{env}/reseller_channels/{reseller_channel}",
+      "pattern": "orgs/{org}/projects/{project}/envs/{env}/reseller_channels/{reseller_channel}/price_catalog",
+      "plural": "partnerPriceCatalogs",
+      "priority_chunk": false,
+      "reconciled": false,
+      "service": "money",
+      "shape": "singleton",
+      "singleton": true,
+      "singular": "partnerPriceCatalog",
+      "stale_bound": null,
+      "storage": "service",
+      "terraform": false,
+      "type": "money.sylphx.com/PartnerPriceCatalog"
+    },
+    {
       "collection": "platform_usage_holds",
       "controller": "",
       "deletion_protection": false,
@@ -163896,6 +165362,28 @@
       "storage": "service",
       "terraform": false,
       "type": "money.sylphx.com/ProcessorEvent"
+    },
+    {
+      "collection": "reseller_channels",
+      "controller": "",
+      "deletion_protection": false,
+      "fail_mode": "",
+      "in_snapshot": false,
+      "kind": "ResellerChannel",
+      "message": "sylphx.money.v1.ResellerChannel",
+      "meters": [],
+      "parent_pattern": "orgs/{org}/projects/{project}/envs/{env}",
+      "pattern": "orgs/{org}/projects/{project}/envs/{env}/reseller_channels/{reseller_channel}",
+      "plural": "resellerChannels",
+      "priority_chunk": false,
+      "reconciled": false,
+      "service": "money",
+      "shape": "record",
+      "singular": "resellerChannel",
+      "stale_bound": null,
+      "storage": "service",
+      "terraform": false,
+      "type": "money.sylphx.com/ResellerChannel"
     },
     {
       "collection": "revenue_facts",
@@ -187602,6 +189090,388 @@
     },
     {
       "collections": [
+        {
+          "methods": [
+            {
+              "backend_idempotency": true,
+              "cancellable": false,
+              "cli_verb": "",
+              "doc": "ConfigureResellerChannel registers a channel or replaces its key bindings and offers.",
+              "effect": "write",
+              "errors": [
+                "PERMISSION_DENIED",
+                "RESOURCE_NOT_FOUND",
+                "INVALID_FIELD",
+                "FAILED_PRECONDITION",
+                "RESOURCE_IN_USE",
+                "RESOURCE_ALREADY_EXISTS",
+                "IDEMPOTENCY_KEY_REUSED",
+                "UNAVAILABLE"
+              ],
+              "http": {
+                "body": "*",
+                "method": "POST",
+                "path_params": [
+                  {
+                    "field": "name",
+                    "named_pattern": "orgs/{org}/projects/{project}/envs/{env}/reseller_channels/{reseller_channel}",
+                    "pattern": "orgs/*/projects/*/envs/*/reseller_channels/*"
+                  }
+                ],
+                "query_params": [],
+                "template": "/v1/{name=orgs/*/projects/*/envs/*/reseller_channels/*}:configure"
+              },
+              "id": "money.reseller_channels.configure",
+              "kind": "custom",
+              "lro": null,
+              "mcp": "hidden",
+              "page": null,
+              "permission": "money:partner_channels:configure",
+              "proto": "sylphx.money.v1.MoneyService.ConfigureResellerChannel",
+              "publishable_ok": false,
+              "rate_class": "default",
+              "request": "sylphx.money.v1.ConfigureResellerChannelRequest",
+              "resource_field": null,
+              "response": "sylphx.money.v1.ResellerChannel",
+              "supports_validate_only": false,
+              "validate_only_unsupported": false,
+              "verb": "configure"
+            }
+          ],
+          "name": "reseller_channels",
+          "resource_type": "money.sylphx.com/ResellerChannel"
+        },
+        {
+          "methods": [
+            {
+              "cancellable": false,
+              "cli_verb": "",
+              "doc": "GetPartnerPriceCatalog reads the current reseller price catalog.",
+              "effect": "read",
+              "errors": [
+                "PERMISSION_DENIED",
+                "RESOURCE_NOT_FOUND",
+                "INVALID_FIELD",
+                "FAILED_PRECONDITION",
+                "RESOURCE_IN_USE",
+                "RESOURCE_ALREADY_EXISTS",
+                "IDEMPOTENCY_KEY_REUSED",
+                "UNAVAILABLE"
+              ],
+              "http": {
+                "body": null,
+                "method": "GET",
+                "path_params": [
+                  {
+                    "field": "name",
+                    "named_pattern": "orgs/{org}/projects/{project}/envs/{env}/reseller_channels/{reseller_channel}/price_catalog",
+                    "pattern": "orgs/*/projects/*/envs/*/reseller_channels/*/price_catalog"
+                  }
+                ],
+                "query_params": [],
+                "template": "/v1/{name=orgs/*/projects/*/envs/*/reseller_channels/*/price_catalog}"
+              },
+              "id": "money.price_catalog.get",
+              "kind": "get",
+              "lro": null,
+              "mcp": "hidden",
+              "page": null,
+              "permission": "money:partner_resold:read",
+              "proto": "sylphx.money.v1.MoneyService.GetPartnerPriceCatalog",
+              "publishable_ok": false,
+              "rate_class": "default",
+              "request": "sylphx.money.v1.GetPartnerPriceCatalogRequest",
+              "resource_field": null,
+              "response": "sylphx.money.v1.PartnerPriceCatalog",
+              "supports_validate_only": false,
+              "validate_only_unsupported": false,
+              "verb": "get"
+            }
+          ],
+          "name": "price_catalog",
+          "resource_type": "money.sylphx.com/PartnerPriceCatalog"
+        },
+        {
+          "methods": [
+            {
+              "cancellable": false,
+              "cli_verb": "",
+              "doc": "GetPartnerEntitlement reconciles a committed order by partner order ID.",
+              "effect": "read",
+              "errors": [
+                "PERMISSION_DENIED",
+                "RESOURCE_NOT_FOUND",
+                "INVALID_FIELD",
+                "FAILED_PRECONDITION",
+                "RESOURCE_IN_USE",
+                "RESOURCE_ALREADY_EXISTS",
+                "IDEMPOTENCY_KEY_REUSED",
+                "UNAVAILABLE"
+              ],
+              "http": {
+                "body": null,
+                "method": "GET",
+                "path_params": [
+                  {
+                    "field": "name",
+                    "named_pattern": "orgs/{org}/projects/{project}/envs/{env}/reseller_channels/{reseller_channel}/partner_entitlements/{partner_entitlement}",
+                    "pattern": "orgs/*/projects/*/envs/*/reseller_channels/*/partner_entitlements/*"
+                  }
+                ],
+                "query_params": [],
+                "template": "/v1/{name=orgs/*/projects/*/envs/*/reseller_channels/*/partner_entitlements/*}"
+              },
+              "id": "money.partner_entitlements.get",
+              "kind": "get",
+              "lro": null,
+              "mcp": "hidden",
+              "page": null,
+              "permission": "money:partner_resold:read",
+              "proto": "sylphx.money.v1.MoneyService.GetPartnerEntitlement",
+              "publishable_ok": false,
+              "rate_class": "default",
+              "request": "sylphx.money.v1.GetPartnerEntitlementRequest",
+              "resource_field": null,
+              "response": "sylphx.money.v1.PartnerEntitlement",
+              "supports_validate_only": false,
+              "validate_only_unsupported": false,
+              "verb": "get"
+            },
+            {
+              "backend_idempotency": true,
+              "cancellable": false,
+              "cli_verb": "",
+              "doc": "GrantPartnerEntitlement activates a reseller order without collecting payment.",
+              "effect": "write",
+              "errors": [
+                "PERMISSION_DENIED",
+                "RESOURCE_NOT_FOUND",
+                "INVALID_FIELD",
+                "FAILED_PRECONDITION",
+                "RESOURCE_IN_USE",
+                "RESOURCE_ALREADY_EXISTS",
+                "IDEMPOTENCY_KEY_REUSED",
+                "UNAVAILABLE"
+              ],
+              "http": {
+                "body": "*",
+                "method": "POST",
+                "path_params": [
+                  {
+                    "field": "parent",
+                    "named_pattern": "orgs/{org}/projects/{project}/envs/{env}/reseller_channels/{reseller_channel}",
+                    "pattern": "orgs/*/projects/*/envs/*/reseller_channels/*"
+                  }
+                ],
+                "query_params": [],
+                "template": "/v1/{parent=orgs/*/projects/*/envs/*/reseller_channels/*}/partner_entitlements:grant"
+              },
+              "id": "money.partner_entitlements.grant",
+              "kind": "custom",
+              "lro": null,
+              "mcp": "hidden",
+              "page": null,
+              "permission": "money:partner_resold:write",
+              "proto": "sylphx.money.v1.MoneyService.GrantPartnerEntitlement",
+              "publishable_ok": false,
+              "rate_class": "default",
+              "request": "sylphx.money.v1.GrantPartnerEntitlementRequest",
+              "resource_field": null,
+              "response": "sylphx.money.v1.PartnerEntitlement",
+              "supports_validate_only": false,
+              "validate_only_unsupported": false,
+              "verb": "grant"
+            },
+            {
+              "backend_idempotency": true,
+              "cancellable": false,
+              "cli_verb": "",
+              "doc": "ModifyPartnerEntitlement changes the price and seat allowance of an active reseller order.",
+              "effect": "write",
+              "errors": [
+                "PERMISSION_DENIED",
+                "RESOURCE_NOT_FOUND",
+                "INVALID_FIELD",
+                "FAILED_PRECONDITION",
+                "RESOURCE_IN_USE",
+                "RESOURCE_ALREADY_EXISTS",
+                "IDEMPOTENCY_KEY_REUSED",
+                "UNAVAILABLE"
+              ],
+              "http": {
+                "body": "*",
+                "method": "POST",
+                "path_params": [
+                  {
+                    "field": "parent",
+                    "named_pattern": "orgs/{org}/projects/{project}/envs/{env}/reseller_channels/{reseller_channel}",
+                    "pattern": "orgs/*/projects/*/envs/*/reseller_channels/*"
+                  }
+                ],
+                "query_params": [],
+                "template": "/v1/{parent=orgs/*/projects/*/envs/*/reseller_channels/*}/partner_entitlements:modify"
+              },
+              "id": "money.partner_entitlements.modify",
+              "kind": "custom",
+              "lro": null,
+              "mcp": "hidden",
+              "page": null,
+              "permission": "money:partner_resold:write",
+              "proto": "sylphx.money.v1.MoneyService.ModifyPartnerEntitlement",
+              "publishable_ok": false,
+              "rate_class": "default",
+              "request": "sylphx.money.v1.ModifyPartnerEntitlementRequest",
+              "resource_field": null,
+              "response": "sylphx.money.v1.PartnerEntitlement",
+              "supports_validate_only": false,
+              "validate_only_unsupported": false,
+              "verb": "modify"
+            },
+            {
+              "backend_idempotency": true,
+              "cancellable": false,
+              "cli_verb": "",
+              "doc": "RevokePartnerEntitlement revokes the active seats without deleting app data.",
+              "effect": "write",
+              "errors": [
+                "PERMISSION_DENIED",
+                "RESOURCE_NOT_FOUND",
+                "INVALID_FIELD",
+                "FAILED_PRECONDITION",
+                "RESOURCE_IN_USE",
+                "RESOURCE_ALREADY_EXISTS",
+                "IDEMPOTENCY_KEY_REUSED",
+                "UNAVAILABLE"
+              ],
+              "http": {
+                "body": "*",
+                "method": "POST",
+                "path_params": [
+                  {
+                    "field": "parent",
+                    "named_pattern": "orgs/{org}/projects/{project}/envs/{env}/reseller_channels/{reseller_channel}",
+                    "pattern": "orgs/*/projects/*/envs/*/reseller_channels/*"
+                  }
+                ],
+                "query_params": [],
+                "template": "/v1/{parent=orgs/*/projects/*/envs/*/reseller_channels/*}/partner_entitlements:revoke"
+              },
+              "id": "money.partner_entitlements.revoke",
+              "kind": "custom",
+              "lro": null,
+              "mcp": "hidden",
+              "page": null,
+              "permission": "money:partner_resold:write",
+              "proto": "sylphx.money.v1.MoneyService.RevokePartnerEntitlement",
+              "publishable_ok": false,
+              "rate_class": "default",
+              "request": "sylphx.money.v1.RevokePartnerEntitlementRequest",
+              "resource_field": null,
+              "response": "sylphx.money.v1.PartnerEntitlement",
+              "supports_validate_only": false,
+              "validate_only_unsupported": false,
+              "verb": "revoke"
+            }
+          ],
+          "name": "partner_entitlements",
+          "resource_type": "money.sylphx.com/PartnerEntitlement"
+        },
+        {
+          "methods": [
+            {
+              "backend_idempotency": true,
+              "cancellable": false,
+              "cli_verb": "",
+              "doc": "MintClaimCode mints one bearer code with a 24-hour claim window.",
+              "effect": "write",
+              "errors": [
+                "PERMISSION_DENIED",
+                "RESOURCE_NOT_FOUND",
+                "INVALID_FIELD",
+                "FAILED_PRECONDITION",
+                "RESOURCE_IN_USE",
+                "RESOURCE_ALREADY_EXISTS",
+                "IDEMPOTENCY_KEY_REUSED",
+                "UNAVAILABLE"
+              ],
+              "http": {
+                "body": "*",
+                "method": "POST",
+                "path_params": [
+                  {
+                    "field": "parent",
+                    "named_pattern": "orgs/{org}/projects/{project}/envs/{env}/reseller_channels/{reseller_channel}",
+                    "pattern": "orgs/*/projects/*/envs/*/reseller_channels/*"
+                  }
+                ],
+                "query_params": [],
+                "template": "/v1/{parent=orgs/*/projects/*/envs/*/reseller_channels/*}/claim_codes:mint"
+              },
+              "id": "money.claim_codes.mint",
+              "kind": "custom",
+              "lro": null,
+              "mcp": "hidden",
+              "page": null,
+              "permission": "money:partner_resold:write",
+              "proto": "sylphx.money.v1.MoneyService.MintClaimCode",
+              "publishable_ok": false,
+              "rate_class": "default",
+              "request": "sylphx.money.v1.MintClaimCodeRequest",
+              "resource_field": null,
+              "response": "sylphx.money.v1.ClaimCodeReceipt",
+              "supports_validate_only": false,
+              "validate_only_unsupported": false,
+              "verb": "mint"
+            },
+            {
+              "backend_idempotency": true,
+              "cancellable": false,
+              "cli_verb": "",
+              "doc": "VoidClaimCode returns whether any seats were claimed before the code was voided.",
+              "effect": "write",
+              "errors": [
+                "PERMISSION_DENIED",
+                "RESOURCE_NOT_FOUND",
+                "INVALID_FIELD",
+                "FAILED_PRECONDITION",
+                "RESOURCE_IN_USE",
+                "RESOURCE_ALREADY_EXISTS",
+                "IDEMPOTENCY_KEY_REUSED",
+                "UNAVAILABLE"
+              ],
+              "http": {
+                "body": "*",
+                "method": "POST",
+                "path_params": [
+                  {
+                    "field": "parent",
+                    "named_pattern": "orgs/{org}/projects/{project}/envs/{env}/reseller_channels/{reseller_channel}",
+                    "pattern": "orgs/*/projects/*/envs/*/reseller_channels/*"
+                  }
+                ],
+                "query_params": [],
+                "template": "/v1/{parent=orgs/*/projects/*/envs/*/reseller_channels/*}/claim_codes:void"
+              },
+              "id": "money.claim_codes.void",
+              "kind": "custom",
+              "lro": null,
+              "mcp": "hidden",
+              "page": null,
+              "permission": "money:partner_resold:write",
+              "proto": "sylphx.money.v1.MoneyService.VoidClaimCode",
+              "publishable_ok": false,
+              "rate_class": "default",
+              "request": "sylphx.money.v1.VoidClaimCodeRequest",
+              "resource_field": null,
+              "response": "sylphx.money.v1.ClaimCodeReceipt",
+              "supports_validate_only": false,
+              "validate_only_unsupported": false,
+              "verb": "void"
+            }
+          ],
+          "name": "claim_codes",
+          "resource_type": "money.sylphx.com/ClaimCodeReceipt"
+        },
         {
           "methods": [
             {

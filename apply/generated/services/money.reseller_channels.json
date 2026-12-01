@@ -1,0 +1,16 @@
+{
+  "collections": [
+    {
+      "methods": [
+        {
+          "http": {
+            "query_params": []
+          },
+          "id": "money.reseller_channels.configure",
+          "kind": "custom"
+        }
+      ],
+      "resource_type": "money.sylphx.com/ResellerChannel"
+    }
+  ]
+}

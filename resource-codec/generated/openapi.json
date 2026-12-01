@@ -31109,6 +31109,81 @@
         ],
         "type": "object"
       },
+      "sylphx.money.v1.ClaimCodeReceipt": {
+        "description": "ClaimCodeReceipt records one code and its exact seat disposition.",
+        "properties": {
+          "code": {
+            "description": "Omitted by protobuf on terminal receipts (no plaintext remains available).",
+            "readOnly": true,
+            "type": "string",
+            "x-sylphx-sensitive": true
+          },
+          "code_id": {
+            "description": "Opaque code identifier, not the redeemable bearer value.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "code_masked": {
+            "description": "Non-redeemable display hint.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "disposition": {
+            "description": "Business state of this receipt, not a payment status.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "expires_at": {
+            "description": "Exclusive expiry boundary. Money sets it 24 hours after mint.",
+            "format": "date-time",
+            "readOnly": true,
+            "type": "string"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/sylphx.common.v1.ResourceMeta",
+            "description": "Resource metadata.",
+            "readOnly": true
+          },
+          "name": {
+            "description": "Canonical resource name.",
+            "type": "string"
+          },
+          "partner_order_id": {
+            "description": "Stable reseller-assigned order identifier.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "price_key": {
+            "description": "Price key from the environment catalog.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "redeemed_seats": {
+            "description": "Seats already claimed by a buyer.",
+            "format": "int32",
+            "readOnly": true,
+            "type": "integer"
+          },
+          "seats": {
+            "description": "Total seats in this receipt.",
+            "format": "int32",
+            "readOnly": true,
+            "type": "integer"
+          },
+          "uid": {
+            "description": "Immutable resource identifier.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "unclaimed_seats": {
+            "description": "Seats that were not claimed.",
+            "format": "int32",
+            "readOnly": true,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
       "sylphx.money.v1.ClaimPlatformUsageHoldRequest": {
         "description": "Request to claim dispatch using the reserved hold.",
         "properties": {
@@ -31183,6 +31258,25 @@
           "parent",
           "subject",
           "store"
+        ],
+        "type": "object"
+      },
+      "sylphx.money.v1.ConfigureResellerChannelRequest": {
+        "description": "ConfigureResellerChannelRequest creates or updates the provider’s channel configuration.",
+        "properties": {
+          "channel": {
+            "$ref": "#/components/schemas/sylphx.money.v1.ResellerChannel",
+            "description": "Provider-controlled channel configuration."
+          },
+          "name": {
+            "description": "Canonical resource name.",
+            "type": "string",
+            "x-sylphx-resource-reference": "money.sylphx.com/ResellerChannel"
+          }
+        },
+        "required": [
+          "name",
+          "channel"
         ],
         "type": "object"
       },
@@ -32104,6 +32198,34 @@
         ],
         "type": "object"
       },
+      "sylphx.money.v1.GetPartnerEntitlementRequest": {
+        "description": "GetPartnerEntitlementRequest looks up a committed order.",
+        "properties": {
+          "name": {
+            "description": "Canonical resource name.",
+            "type": "string",
+            "x-sylphx-resource-reference": "money.sylphx.com/PartnerEntitlement"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "sylphx.money.v1.GetPartnerPriceCatalogRequest": {
+        "description": "GetPartnerPriceCatalogRequest addresses a reseller catalog.",
+        "properties": {
+          "name": {
+            "description": "Canonical resource name.",
+            "type": "string",
+            "x-sylphx-resource-reference": "money.sylphx.com/PartnerPriceCatalog"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
       "sylphx.money.v1.GetPortalSessionRequest": {
         "description": "The request of GetPortalSession.",
         "properties": {
@@ -32331,6 +32453,41 @@
         },
         "required": [
           "package_names"
+        ],
+        "type": "object"
+      },
+      "sylphx.money.v1.GrantPartnerEntitlementRequest": {
+        "description": "GrantPartnerEntitlementRequest fulfills an order for a known subject.",
+        "properties": {
+          "parent": {
+            "description": "Reseller channel name.",
+            "type": "string",
+            "x-sylphx-resource-reference": "money.sylphx.com/ResellerChannel"
+          },
+          "partner_order_id": {
+            "description": "Stable reseller-assigned order identifier.",
+            "type": "string"
+          },
+          "price_key": {
+            "description": "Price key from the environment catalog.",
+            "type": "string"
+          },
+          "seats": {
+            "description": "Total seats in this receipt.",
+            "format": "int32",
+            "type": "integer"
+          },
+          "subject": {
+            "$ref": "#/components/schemas/sylphx.money.v1.Subject",
+            "description": "Provider-side account or customer organization that receives access."
+          }
+        },
+        "required": [
+          "parent",
+          "partner_order_id",
+          "subject",
+          "price_key",
+          "seats"
         ],
         "type": "object"
       },
@@ -33752,6 +33909,221 @@
         },
         "type": "object"
       },
+      "sylphx.money.v1.MintClaimCodeRequest": {
+        "description": "MintClaimCodeRequest reserves one wholesale order for later redemption.",
+        "properties": {
+          "parent": {
+            "description": "Reseller channel name.",
+            "type": "string",
+            "x-sylphx-resource-reference": "money.sylphx.com/ResellerChannel"
+          },
+          "partner_order_id": {
+            "description": "Stable reseller-assigned order identifier.",
+            "type": "string"
+          },
+          "price_key": {
+            "description": "Price key from the environment catalog.",
+            "type": "string"
+          },
+          "seats": {
+            "description": "Total seats in this receipt.",
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "parent",
+          "partner_order_id",
+          "price_key",
+          "seats"
+        ],
+        "type": "object"
+      },
+      "sylphx.money.v1.ModifyPartnerEntitlementRequest": {
+        "description": "ModifyPartnerEntitlementRequest replaces an active order’s price and seat count.",
+        "properties": {
+          "parent": {
+            "description": "Reseller channel name.",
+            "type": "string",
+            "x-sylphx-resource-reference": "money.sylphx.com/ResellerChannel"
+          },
+          "partner_order_id": {
+            "description": "Stable reseller-assigned order identifier.",
+            "type": "string"
+          },
+          "price_key": {
+            "description": "Price key from the environment catalog.",
+            "type": "string"
+          },
+          "seats": {
+            "description": "Total seats in this receipt.",
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "parent",
+          "partner_order_id",
+          "price_key",
+          "seats"
+        ],
+        "type": "object"
+      },
+      "sylphx.money.v1.PartnerCatalogPrice": {
+        "description": "PartnerCatalogPrice is the commercial projection of an offered price.",
+        "properties": {
+          "display_name": {
+            "description": "Display name of the product.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "hard_cogs_floor_minor": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Wholesale floor by currency, as decimal minor-unit strings.",
+            "readOnly": true,
+            "type": "object"
+          },
+          "msrp_minor": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Current published retail amount by currency, as decimal minor-unit strings.",
+            "readOnly": true,
+            "type": "object"
+          },
+          "price_key": {
+            "description": "Price key from the environment catalog.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "product_key": {
+            "description": "Product key from the environment catalog.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "recurring_interval": {
+            "description": "Billing interval unit.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "recurring_interval_count": {
+            "description": "Units in one billing interval.",
+            "format": "int32",
+            "readOnly": true,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "sylphx.money.v1.PartnerEntitlement": {
+        "description": "PartnerEntitlement records non-custodial fulfillment for a reseller order.",
+        "properties": {
+          "active_seats": {
+            "description": "Seats currently covered by this order.",
+            "format": "int32",
+            "readOnly": true,
+            "type": "integer"
+          },
+          "billing_channel": {
+            "description": "Always partner_resold; Money charges no payment method.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "disposition": {
+            "description": "Business state of this receipt, not a payment status.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/sylphx.common.v1.ResourceMeta",
+            "description": "Resource metadata.",
+            "readOnly": true
+          },
+          "name": {
+            "description": "Canonical resource name.",
+            "type": "string"
+          },
+          "partner_order_id": {
+            "description": "Stable reseller-assigned order identifier.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "price_key": {
+            "description": "Price key from the environment catalog.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "provider_entity_id": {
+            "description": "Legal provider that owns this channel and its orders.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "reseller_id": {
+            "description": "Reseller identifier in this environment.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "revision": {
+            "description": "Monotonic entitlement revision.",
+            "format": "int64",
+            "readOnly": true,
+            "type": "string"
+          },
+          "revoked_seats": {
+            "description": "Seats removed at revocation.",
+            "format": "int32",
+            "readOnly": true,
+            "type": "integer"
+          },
+          "seats": {
+            "description": "Total seats in this receipt.",
+            "format": "int32",
+            "readOnly": true,
+            "type": "integer"
+          },
+          "uid": {
+            "description": "Immutable resource identifier.",
+            "readOnly": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "sylphx.money.v1.PartnerPriceCatalog": {
+        "description": "PartnerPriceCatalog exposes only the channel’s authorized price facts.",
+        "properties": {
+          "meta": {
+            "$ref": "#/components/schemas/sylphx.common.v1.ResourceMeta",
+            "description": "Resource metadata.",
+            "readOnly": true
+          },
+          "name": {
+            "description": "Canonical resource name.",
+            "type": "string"
+          },
+          "prices": {
+            "description": "Current offered, unarchived prices only.",
+            "items": {
+              "$ref": "#/components/schemas/sylphx.money.v1.PartnerCatalogPrice"
+            },
+            "readOnly": true,
+            "type": "array"
+          },
+          "provider_entity_id": {
+            "description": "Legal provider that owns this channel and its orders.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "uid": {
+            "description": "Immutable resource identifier.",
+            "readOnly": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "sylphx.money.v1.PendingPlanChange": {
         "description": "An immediate plan change that has not yet taken effect.",
         "properties": {
@@ -34599,6 +34971,74 @@
         },
         "type": "object"
       },
+      "sylphx.money.v1.ResellerChannel": {
+        "description": "A provider-operated channel; credentials carry only the partner scopes.",
+        "properties": {
+          "key_ids": {
+            "description": "Exact Access secret key IDs authorized on this channel. Empty suspends partner calls.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/sylphx.common.v1.ResourceMeta",
+            "description": "Resource metadata.",
+            "readOnly": true
+          },
+          "name": {
+            "description": "Canonical resource name.",
+            "type": "string"
+          },
+          "offers": {
+            "description": "Published prices authorized for this reseller and their wholesale floors.",
+            "items": {
+              "$ref": "#/components/schemas/sylphx.money.v1.ResellerOffer"
+            },
+            "type": "array"
+          },
+          "provider_entity_id": {
+            "description": "Legal provider that owns this channel and its orders.",
+            "type": "string"
+          },
+          "uid": {
+            "description": "Immutable resource identifier.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "webhook_uri": {
+            "description": "Canonical HTTPS URI of the already registered Events endpoint for this channel.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "provider_entity_id",
+          "key_ids",
+          "webhook_uri"
+        ],
+        "type": "object"
+      },
+      "sylphx.money.v1.ResellerOffer": {
+        "description": "ResellerOffer makes one published price available on a channel.",
+        "properties": {
+          "hard_cogs_floor_minor": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Wholesale floor by currency, as decimal minor-unit strings.",
+            "type": "object"
+          },
+          "price_key": {
+            "description": "Price key from the environment catalog.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "price_key",
+          "hard_cogs_floor_minor"
+        ],
+        "type": "object"
+      },
       "sylphx.money.v1.ReservePlatformUsageHoldRequest": {
         "description": "Request to reserve an upper bound against the payer balance.",
         "properties": {
@@ -35125,6 +35565,25 @@
           "kind",
           "evidence",
           "external_reference"
+        ],
+        "type": "object"
+      },
+      "sylphx.money.v1.RevokePartnerEntitlementRequest": {
+        "description": "RevokePartnerEntitlementRequest ends access without deleting app data.",
+        "properties": {
+          "parent": {
+            "description": "Reseller channel name.",
+            "type": "string",
+            "x-sylphx-resource-reference": "money.sylphx.com/ResellerChannel"
+          },
+          "partner_order_id": {
+            "description": "Stable reseller-assigned order identifier.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "parent",
+          "partner_order_id"
         ],
         "type": "object"
       },
@@ -36704,6 +37163,25 @@
             "type": "boolean"
           }
         },
+        "type": "object"
+      },
+      "sylphx.money.v1.VoidClaimCodeRequest": {
+        "description": "VoidClaimCodeRequest cancels an outstanding code.",
+        "properties": {
+          "code_id": {
+            "description": "Opaque code identifier, not the redeemable bearer value.",
+            "type": "string"
+          },
+          "parent": {
+            "description": "Reseller channel name.",
+            "type": "string",
+            "x-sylphx-resource-reference": "money.sylphx.com/ResellerChannel"
+          }
+        },
+        "required": [
+          "parent",
+          "code_id"
+        ],
         "type": "object"
       },
       "sylphx.network.v1.Certificate": {
@@ -122175,6 +122653,936 @@
         },
         "x-sylphx-method": "release.releases.rollback",
         "x-sylphx-permission": "release:write",
+        "x-sylphx-stage": "preview"
+      }
+    },
+    "/v1/orgs/{org}/projects/{project}/envs/{env}/reseller_channels/{reseller_channel}/claim_codes:mint": {
+      "post": {
+        "description": "MintClaimCode mints one bearer code with a 24-hour claim window.",
+        "operationId": "money_claim_codes_mint",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "env",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "reseller_channel",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/SylphxVersion"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "partner_order_id": {
+                    "description": "Stable reseller-assigned order identifier.",
+                    "type": "string"
+                  },
+                  "price_key": {
+                    "description": "Price key from the environment catalog.",
+                    "type": "string"
+                  },
+                  "seats": {
+                    "description": "Total seats in this receipt.",
+                    "format": "int32",
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "partner_order_id",
+                  "price_key",
+                  "seats"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/sylphx.money.v1.ClaimCodeReceipt"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "summary": "MintClaimCode mints one bearer code with a 24-hour claim window.",
+        "tags": [
+          "money"
+        ],
+        "x-sylphx-effect": "write",
+        "x-sylphx-errors": [
+          "PERMISSION_DENIED",
+          "RESOURCE_NOT_FOUND",
+          "INVALID_FIELD",
+          "FAILED_PRECONDITION",
+          "RESOURCE_IN_USE",
+          "RESOURCE_ALREADY_EXISTS",
+          "IDEMPOTENCY_KEY_REUSED",
+          "UNAVAILABLE"
+        ],
+        "x-sylphx-method": "money.claim_codes.mint",
+        "x-sylphx-permission": "money:partner_resold:write",
+        "x-sylphx-stage": "preview"
+      }
+    },
+    "/v1/orgs/{org}/projects/{project}/envs/{env}/reseller_channels/{reseller_channel}/claim_codes:void": {
+      "post": {
+        "description": "VoidClaimCode returns whether any seats were claimed before the code was voided.",
+        "operationId": "money_claim_codes_void",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "env",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "reseller_channel",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/SylphxVersion"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "code_id": {
+                    "description": "Opaque code identifier, not the redeemable bearer value.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code_id"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/sylphx.money.v1.ClaimCodeReceipt"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "summary": "VoidClaimCode returns whether any seats were claimed before the code was voided.",
+        "tags": [
+          "money"
+        ],
+        "x-sylphx-effect": "write",
+        "x-sylphx-errors": [
+          "PERMISSION_DENIED",
+          "RESOURCE_NOT_FOUND",
+          "INVALID_FIELD",
+          "FAILED_PRECONDITION",
+          "RESOURCE_IN_USE",
+          "RESOURCE_ALREADY_EXISTS",
+          "IDEMPOTENCY_KEY_REUSED",
+          "UNAVAILABLE"
+        ],
+        "x-sylphx-method": "money.claim_codes.void",
+        "x-sylphx-permission": "money:partner_resold:write",
+        "x-sylphx-stage": "preview"
+      }
+    },
+    "/v1/orgs/{org}/projects/{project}/envs/{env}/reseller_channels/{reseller_channel}/partner_entitlements/{partner_entitlement}": {
+      "get": {
+        "description": "GetPartnerEntitlement reconciles a committed order by partner order ID.",
+        "operationId": "money_partner_entitlements_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "env",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "reseller_channel",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "partner_entitlement",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/SylphxVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/sylphx.money.v1.PartnerEntitlement"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "summary": "GetPartnerEntitlement reconciles a committed order by partner order ID.",
+        "tags": [
+          "money"
+        ],
+        "x-sylphx-effect": "read",
+        "x-sylphx-errors": [
+          "PERMISSION_DENIED",
+          "RESOURCE_NOT_FOUND",
+          "INVALID_FIELD",
+          "FAILED_PRECONDITION",
+          "RESOURCE_IN_USE",
+          "RESOURCE_ALREADY_EXISTS",
+          "IDEMPOTENCY_KEY_REUSED",
+          "UNAVAILABLE"
+        ],
+        "x-sylphx-method": "money.partner_entitlements.get",
+        "x-sylphx-permission": "money:partner_resold:read",
+        "x-sylphx-stage": "preview"
+      }
+    },
+    "/v1/orgs/{org}/projects/{project}/envs/{env}/reseller_channels/{reseller_channel}/partner_entitlements:grant": {
+      "post": {
+        "description": "GrantPartnerEntitlement activates a reseller order without collecting payment.",
+        "operationId": "money_partner_entitlements_grant",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "env",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "reseller_channel",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/SylphxVersion"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "partner_order_id": {
+                    "description": "Stable reseller-assigned order identifier.",
+                    "type": "string"
+                  },
+                  "price_key": {
+                    "description": "Price key from the environment catalog.",
+                    "type": "string"
+                  },
+                  "seats": {
+                    "description": "Total seats in this receipt.",
+                    "format": "int32",
+                    "type": "integer"
+                  },
+                  "subject": {
+                    "$ref": "#/components/schemas/sylphx.money.v1.Subject",
+                    "description": "Provider-side account or customer organization that receives access."
+                  }
+                },
+                "required": [
+                  "partner_order_id",
+                  "subject",
+                  "price_key",
+                  "seats"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/sylphx.money.v1.PartnerEntitlement"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "summary": "GrantPartnerEntitlement activates a reseller order without collecting payment.",
+        "tags": [
+          "money"
+        ],
+        "x-sylphx-effect": "write",
+        "x-sylphx-errors": [
+          "PERMISSION_DENIED",
+          "RESOURCE_NOT_FOUND",
+          "INVALID_FIELD",
+          "FAILED_PRECONDITION",
+          "RESOURCE_IN_USE",
+          "RESOURCE_ALREADY_EXISTS",
+          "IDEMPOTENCY_KEY_REUSED",
+          "UNAVAILABLE"
+        ],
+        "x-sylphx-method": "money.partner_entitlements.grant",
+        "x-sylphx-permission": "money:partner_resold:write",
+        "x-sylphx-stage": "preview"
+      }
+    },
+    "/v1/orgs/{org}/projects/{project}/envs/{env}/reseller_channels/{reseller_channel}/partner_entitlements:modify": {
+      "post": {
+        "description": "ModifyPartnerEntitlement changes the price and seat allowance of an active reseller order.",
+        "operationId": "money_partner_entitlements_modify",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "env",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "reseller_channel",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/SylphxVersion"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "partner_order_id": {
+                    "description": "Stable reseller-assigned order identifier.",
+                    "type": "string"
+                  },
+                  "price_key": {
+                    "description": "Price key from the environment catalog.",
+                    "type": "string"
+                  },
+                  "seats": {
+                    "description": "Total seats in this receipt.",
+                    "format": "int32",
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "partner_order_id",
+                  "price_key",
+                  "seats"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/sylphx.money.v1.PartnerEntitlement"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "summary": "ModifyPartnerEntitlement changes the price and seat allowance of an active reseller order.",
+        "tags": [
+          "money"
+        ],
+        "x-sylphx-effect": "write",
+        "x-sylphx-errors": [
+          "PERMISSION_DENIED",
+          "RESOURCE_NOT_FOUND",
+          "INVALID_FIELD",
+          "FAILED_PRECONDITION",
+          "RESOURCE_IN_USE",
+          "RESOURCE_ALREADY_EXISTS",
+          "IDEMPOTENCY_KEY_REUSED",
+          "UNAVAILABLE"
+        ],
+        "x-sylphx-method": "money.partner_entitlements.modify",
+        "x-sylphx-permission": "money:partner_resold:write",
+        "x-sylphx-stage": "preview"
+      }
+    },
+    "/v1/orgs/{org}/projects/{project}/envs/{env}/reseller_channels/{reseller_channel}/partner_entitlements:revoke": {
+      "post": {
+        "description": "RevokePartnerEntitlement revokes the active seats without deleting app data.",
+        "operationId": "money_partner_entitlements_revoke",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "env",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "reseller_channel",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/SylphxVersion"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "partner_order_id": {
+                    "description": "Stable reseller-assigned order identifier.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "partner_order_id"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/sylphx.money.v1.PartnerEntitlement"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "summary": "RevokePartnerEntitlement revokes the active seats without deleting app data.",
+        "tags": [
+          "money"
+        ],
+        "x-sylphx-effect": "write",
+        "x-sylphx-errors": [
+          "PERMISSION_DENIED",
+          "RESOURCE_NOT_FOUND",
+          "INVALID_FIELD",
+          "FAILED_PRECONDITION",
+          "RESOURCE_IN_USE",
+          "RESOURCE_ALREADY_EXISTS",
+          "IDEMPOTENCY_KEY_REUSED",
+          "UNAVAILABLE"
+        ],
+        "x-sylphx-method": "money.partner_entitlements.revoke",
+        "x-sylphx-permission": "money:partner_resold:write",
+        "x-sylphx-stage": "preview"
+      }
+    },
+    "/v1/orgs/{org}/projects/{project}/envs/{env}/reseller_channels/{reseller_channel}/price_catalog": {
+      "get": {
+        "description": "GetPartnerPriceCatalog reads the current reseller price catalog.",
+        "operationId": "money_price_catalog_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "env",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "reseller_channel",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/SylphxVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/sylphx.money.v1.PartnerPriceCatalog"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "summary": "GetPartnerPriceCatalog reads the current reseller price catalog.",
+        "tags": [
+          "money"
+        ],
+        "x-sylphx-effect": "read",
+        "x-sylphx-errors": [
+          "PERMISSION_DENIED",
+          "RESOURCE_NOT_FOUND",
+          "INVALID_FIELD",
+          "FAILED_PRECONDITION",
+          "RESOURCE_IN_USE",
+          "RESOURCE_ALREADY_EXISTS",
+          "IDEMPOTENCY_KEY_REUSED",
+          "UNAVAILABLE"
+        ],
+        "x-sylphx-method": "money.price_catalog.get",
+        "x-sylphx-permission": "money:partner_resold:read",
+        "x-sylphx-stage": "preview"
+      }
+    },
+    "/v1/orgs/{org}/projects/{project}/envs/{env}/reseller_channels/{reseller_channel}:configure": {
+      "post": {
+        "description": "ConfigureResellerChannel registers a channel or replaces its key bindings and offers.",
+        "operationId": "money_reseller_channels_configure",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "env",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "reseller_channel",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/SylphxVersion"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "channel": {
+                    "$ref": "#/components/schemas/sylphx.money.v1.ResellerChannel",
+                    "description": "Provider-controlled channel configuration."
+                  }
+                },
+                "required": [
+                  "channel"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/sylphx.money.v1.ResellerChannel"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "summary": "ConfigureResellerChannel registers a channel or replaces its key bindings and offers.",
+        "tags": [
+          "money"
+        ],
+        "x-sylphx-effect": "write",
+        "x-sylphx-errors": [
+          "PERMISSION_DENIED",
+          "RESOURCE_NOT_FOUND",
+          "INVALID_FIELD",
+          "FAILED_PRECONDITION",
+          "RESOURCE_IN_USE",
+          "RESOURCE_ALREADY_EXISTS",
+          "IDEMPOTENCY_KEY_REUSED",
+          "UNAVAILABLE"
+        ],
+        "x-sylphx-method": "money.reseller_channels.configure",
+        "x-sylphx-permission": "money:partner_channels:configure",
         "x-sylphx-stage": "preview"
       }
     },

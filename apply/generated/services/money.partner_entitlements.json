@@ -1,0 +1,37 @@
+{
+  "collections": [
+    {
+      "methods": [
+        {
+          "http": {
+            "query_params": []
+          },
+          "id": "money.partner_entitlements.get",
+          "kind": "get"
+        },
+        {
+          "http": {
+            "query_params": []
+          },
+          "id": "money.partner_entitlements.grant",
+          "kind": "custom"
+        },
+        {
+          "http": {
+            "query_params": []
+          },
+          "id": "money.partner_entitlements.modify",
+          "kind": "custom"
+        },
+        {
+          "http": {
+            "query_params": []
+          },
+          "id": "money.partner_entitlements.revoke",
+          "kind": "custom"
+        }
+      ],
+      "resource_type": "money.sylphx.com/PartnerEntitlement"
+    }
+  ]
+}
