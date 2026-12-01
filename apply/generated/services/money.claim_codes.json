@@ -1,0 +1,23 @@
+{
+  "collections": [
+    {
+      "methods": [
+        {
+          "http": {
+            "query_params": []
+          },
+          "id": "money.claim_codes.mint",
+          "kind": "custom"
+        },
+        {
+          "http": {
+            "query_params": []
+          },
+          "id": "money.claim_codes.void",
+          "kind": "custom"
+        }
+      ],
+      "resource_type": "money.sylphx.com/ClaimCodeReceipt"
+    }
+  ]
+}

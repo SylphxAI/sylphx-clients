@@ -1,0 +1,22 @@
+{
+  "collection": "reseller_channels",
+  "controller": "",
+  "deletion_protection": false,
+  "fail_mode": "",
+  "in_snapshot": false,
+  "kind": "ResellerChannel",
+  "message": "sylphx.money.v1.ResellerChannel",
+  "meters": [],
+  "parent_pattern": "orgs/{org}/projects/{project}/envs/{env}",
+  "pattern": "orgs/{org}/projects/{project}/envs/{env}/reseller_channels/{reseller_channel}",
+  "plural": "resellerChannels",
+  "priority_chunk": false,
+  "reconciled": false,
+  "service": "money",
+  "shape": "record",
+  "singular": "resellerChannel",
+  "stale_bound": null,
+  "storage": "service",
+  "terraform": false,
+  "type": "money.sylphx.com/ResellerChannel"
+}

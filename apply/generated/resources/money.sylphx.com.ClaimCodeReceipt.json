@@ -1,0 +1,22 @@
+{
+  "collection": "claim_codes",
+  "controller": "",
+  "deletion_protection": false,
+  "fail_mode": "",
+  "in_snapshot": false,
+  "kind": "ClaimCodeReceipt",
+  "message": "sylphx.money.v1.ClaimCodeReceipt",
+  "meters": [],
+  "parent_pattern": "orgs/{org}/projects/{project}/envs/{env}/reseller_channels/{reseller_channel}",
+  "pattern": "orgs/{org}/projects/{project}/envs/{env}/reseller_channels/{reseller_channel}/claim_codes/{claim_code_receipt}",
+  "plural": "claimCodeReceipts",
+  "priority_chunk": false,
+  "reconciled": false,
+  "service": "money",
+  "shape": "record",
+  "singular": "claimCodeReceipt",
+  "stale_bound": null,
+  "storage": "service",
+  "terraform": false,
+  "type": "money.sylphx.com/ClaimCodeReceipt"
+}

@@ -1,0 +1,22 @@
+{
+  "collection": "partner_entitlements",
+  "controller": "",
+  "deletion_protection": false,
+  "fail_mode": "",
+  "in_snapshot": false,
+  "kind": "PartnerEntitlement",
+  "message": "sylphx.money.v1.PartnerEntitlement",
+  "meters": [],
+  "parent_pattern": "orgs/{org}/projects/{project}/envs/{env}/reseller_channels/{reseller_channel}",
+  "pattern": "orgs/{org}/projects/{project}/envs/{env}/reseller_channels/{reseller_channel}/partner_entitlements/{partner_entitlement}",
+  "plural": "partnerEntitlements",
+  "priority_chunk": false,
+  "reconciled": false,
+  "service": "money",
+  "shape": "record",
+  "singular": "partnerEntitlement",
+  "stale_bound": null,
+  "storage": "service",
+  "terraform": false,
+  "type": "money.sylphx.com/PartnerEntitlement"
+}

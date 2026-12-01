@@ -746,6 +746,36 @@ export interface CheckoutSession {
 	readonly settledItems?: SettledCheckoutItem[]
 }
 
+/** ClaimCodeReceipt records one code and its exact seat disposition. */
+export interface ClaimCodeReceipt {
+	/** Canonical resource name. */
+	name?: string
+	/** Immutable resource identifier. */
+	readonly uid?: string
+	/** Resource metadata. */
+	readonly meta?: common.ResourceMeta
+	/** Opaque code identifier, not the redeemable bearer value. */
+	readonly codeId?: string
+	/** Omitted by protobuf on terminal receipts (no plaintext remains available). */
+	readonly code?: string
+	/** Non-redeemable display hint. */
+	readonly codeMasked?: string
+	/** Stable reseller-assigned order identifier. */
+	readonly partnerOrderId?: string
+	/** Price key from the environment catalog. */
+	readonly priceKey?: string
+	/** Total seats in this receipt. */
+	readonly seats?: number
+	/** Seats already claimed by a buyer. */
+	readonly redeemedSeats?: number
+	/** Seats that were not claimed. */
+	readonly unclaimedSeats?: number
+	/** Exclusive expiry boundary. Money sets it 24 hours after mint. */
+	readonly expiresAt?: string
+	/** Business state of this receipt, not a payment status. */
+	readonly disposition?: string
+}
+
 /** Request to claim dispatch using the reserved hold. */
 export interface ClaimPlatformUsageHoldRequest {
 	/** Organization whose balance backs the hold. */
@@ -785,6 +815,14 @@ export interface ClientVerifyStorePurchaseRequest {
 	 * the subject's derivation and the store's copy.
 	 */
 	accountToken?: string
+}
+
+/** ConfigureResellerChannelRequest creates or updates the provider’s channel configuration. */
+export interface ConfigureResellerChannelRequest {
+	/** Canonical resource name. */
+	name: string
+	/** Provider-controlled channel configuration. */
+	channel: ResellerChannel
 }
 
 /** The request of ConnectMerchantAccount. */
@@ -1282,6 +1320,18 @@ export interface GetMerchantAccountRequest {
 	name: string
 }
 
+/** GetPartnerEntitlementRequest looks up a committed order. */
+export interface GetPartnerEntitlementRequest {
+	/** Canonical resource name. */
+	name: string
+}
+
+/** GetPartnerPriceCatalogRequest addresses a reseller catalog. */
+export interface GetPartnerPriceCatalogRequest {
+	/** Canonical resource name. */
+	name: string
+}
+
 /** The request of GetPortalSession. */
 export interface GetPortalSessionRequest {
 	/** The name of the portal session to get. */
@@ -1389,6 +1439,20 @@ export interface GooglePlayConnection {
 	notificationAudience?: string
 	/** The service account Pub/Sub pushes as. */
 	notificationServiceAccount?: string
+}
+
+/** GrantPartnerEntitlementRequest fulfills an order for a known subject. */
+export interface GrantPartnerEntitlementRequest {
+	/** Reseller channel name. */
+	parent: string
+	/** Stable reseller-assigned order identifier. */
+	partnerOrderId: string
+	/** Provider-side account or customer organization that receives access. */
+	subject: Subject
+	/** Price key from the environment catalog. */
+	priceKey: string
+	/** Total seats in this receipt. */
+	seats: number
 }
 
 /** The request of ImportLicenceKey. */
@@ -2100,6 +2164,92 @@ export interface MerchantAccount {
 	readonly processorWarnings?: string[]
 }
 
+/** MintClaimCodeRequest reserves one wholesale order for later redemption. */
+export interface MintClaimCodeRequest {
+	/** Reseller channel name. */
+	parent: string
+	/** Stable reseller-assigned order identifier. */
+	partnerOrderId: string
+	/** Price key from the environment catalog. */
+	priceKey: string
+	/** Total seats in this receipt. */
+	seats: number
+}
+
+/** ModifyPartnerEntitlementRequest replaces an active order’s price and seat count. */
+export interface ModifyPartnerEntitlementRequest {
+	/** Reseller channel name. */
+	parent: string
+	/** Stable reseller-assigned order identifier. */
+	partnerOrderId: string
+	/** Price key from the environment catalog. */
+	priceKey: string
+	/** Total seats in this receipt. */
+	seats: number
+}
+
+/** PartnerCatalogPrice is the commercial projection of an offered price. */
+export interface PartnerCatalogPrice {
+	/** Product key from the environment catalog. */
+	readonly productKey?: string
+	/** Display name of the product. */
+	readonly displayName?: string
+	/** Price key from the environment catalog. */
+	readonly priceKey?: string
+	/** Current published retail amount by currency, as decimal minor-unit strings. */
+	readonly msrpMinor?: Record<string, string>
+	/** Wholesale floor by currency, as decimal minor-unit strings. */
+	readonly hardCogsFloorMinor?: Record<string, string>
+	/** Billing interval unit. */
+	readonly recurringInterval?: string
+	/** Units in one billing interval. */
+	readonly recurringIntervalCount?: number
+}
+
+/** PartnerEntitlement records non-custodial fulfillment for a reseller order. */
+export interface PartnerEntitlement {
+	/** Canonical resource name. */
+	name?: string
+	/** Immutable resource identifier. */
+	readonly uid?: string
+	/** Resource metadata. */
+	readonly meta?: common.ResourceMeta
+	/** Legal provider that owns this channel and its orders. */
+	readonly providerEntityId?: string
+	/** Reseller identifier in this environment. */
+	readonly resellerId?: string
+	/** Stable reseller-assigned order identifier. */
+	readonly partnerOrderId?: string
+	/** Always partner_resold; Money charges no payment method. */
+	readonly billingChannel?: string
+	/** Price key from the environment catalog. */
+	readonly priceKey?: string
+	/** Total seats in this receipt. */
+	readonly seats?: number
+	/** Seats currently covered by this order. */
+	readonly activeSeats?: number
+	/** Seats removed at revocation. */
+	readonly revokedSeats?: number
+	/** Business state of this receipt, not a payment status. */
+	readonly disposition?: string
+	/** Monotonic entitlement revision. */
+	readonly revision?: string
+}
+
+/** PartnerPriceCatalog exposes only the channel’s authorized price facts. */
+export interface PartnerPriceCatalog {
+	/** Canonical resource name. */
+	name?: string
+	/** Immutable resource identifier. */
+	readonly uid?: string
+	/** Resource metadata. */
+	readonly meta?: common.ResourceMeta
+	/** Legal provider that owns this channel and its orders. */
+	readonly providerEntityId?: string
+	/** Current offered, unarchived prices only. */
+	readonly prices?: PartnerCatalogPrice[]
+}
+
 /** An immediate plan change that has not yet taken effect. */
 export interface PendingPlanChange {
 	/** Target catalog product key. */
@@ -2567,6 +2717,32 @@ export interface ReportStorePurchaseUsageResponse {
 	storePurchase?: StorePurchase
 }
 
+/** A provider-operated channel; credentials carry only the partner scopes. */
+export interface ResellerChannel {
+	/** Canonical resource name. */
+	name?: string
+	/** Immutable resource identifier. */
+	readonly uid?: string
+	/** Resource metadata. */
+	readonly meta?: common.ResourceMeta
+	/** Legal provider that owns this channel and its orders. */
+	providerEntityId?: string
+	/** Exact Access secret key IDs authorized on this channel. Empty suspends partner calls. */
+	keyIds?: string[]
+	/** Canonical HTTPS URI of the already registered Events endpoint for this channel. */
+	webhookUri?: string
+	/** Published prices authorized for this reseller and their wholesale floors. */
+	offers?: ResellerOffer[]
+}
+
+/** ResellerOffer makes one published price available on a channel. */
+export interface ResellerOffer {
+	/** Price key from the environment catalog. */
+	priceKey?: string
+	/** Wholesale floor by currency, as decimal minor-unit strings. */
+	hardCogsFloorMinor?: Record<string, string>
+}
+
 /** Request to reserve an upper bound against the payer balance. */
 export interface ReservePlatformUsageHoldRequest {
 	/** Organization whose balance backs the hold. */
@@ -2843,6 +3019,14 @@ export interface ReverseBankReceiptRequest {
 	evidence: string
 	/** Unique bank refund or reversal identity. */
 	externalReference: string
+}
+
+/** RevokePartnerEntitlementRequest ends access without deleting app data. */
+export interface RevokePartnerEntitlementRequest {
+	/** Reseller channel name. */
+	parent: string
+	/** Stable reseller-assigned order identifier. */
+	partnerOrderId: string
 }
 
 /** The request of RunRevenueSource. */
@@ -3749,6 +3933,14 @@ export interface VerifyStorePurchaseResponse {
 	transferred?: boolean
 }
 
+/** VoidClaimCodeRequest cancels an outstanding code. */
+export interface VoidClaimCodeRequest {
+	/** Reseller channel name. */
+	parent: string
+	/** Opaque code identifier, not the redeemable bearer value. */
+	codeId: string
+}
+
 /**
  * CurrencyMode is how an end user's checkout currency is chosen. A merchant's
  * own server, with a secret key, always chooses the currency itself.
@@ -4001,6 +4193,16 @@ runtime.registerSchemas({
 		['amountShipping', 'amount_shipping'],
 		['settledItems', 'settled_items', 'sylphx.money.v1.SettledCheckoutItem'],
 	],
+	'sylphx.money.v1.ClaimCodeReceipt': [
+		['meta', 'meta', 'sylphx.common.v1.ResourceMeta'],
+		['codeId', 'code_id'],
+		['codeMasked', 'code_masked'],
+		['partnerOrderId', 'partner_order_id'],
+		['priceKey', 'price_key'],
+		['redeemedSeats', 'redeemed_seats'],
+		['unclaimedSeats', 'unclaimed_seats'],
+		['expiresAt', 'expires_at'],
+	],
 	'sylphx.money.v1.ClaimPlatformUsageHoldRequest': [
 		['payerOrg', 'payer_org'],
 		['executionKey', 'execution_key'],
@@ -4013,6 +4215,9 @@ runtime.registerSchemas({
 		['productId', 'product_id'],
 		['packageName', 'package_name'],
 		['accountToken', 'account_token'],
+	],
+	'sylphx.money.v1.ConfigureResellerChannelRequest': [
+		['channel', 'channel', 'sylphx.money.v1.ResellerChannel'],
 	],
 	'sylphx.money.v1.ConnectMerchantAccountRequest': [
 		['merchantAccountId', 'merchant_account_id'],
@@ -4133,6 +4338,8 @@ runtime.registerSchemas({
 	'sylphx.money.v1.GetInvoiceSettlementRequest': [],
 	'sylphx.money.v1.GetLicenceKeyRequest': [],
 	'sylphx.money.v1.GetMerchantAccountRequest': [],
+	'sylphx.money.v1.GetPartnerEntitlementRequest': [],
+	'sylphx.money.v1.GetPartnerPriceCatalogRequest': [],
 	'sylphx.money.v1.GetPortalSessionRequest': [],
 	'sylphx.money.v1.GetProcessorEventRequest': [],
 	'sylphx.money.v1.GetRevenueSourceRequest': [],
@@ -4155,6 +4362,11 @@ runtime.registerSchemas({
 		['serviceAccountJson', 'service_account_json'],
 		['notificationAudience', 'notification_audience'],
 		['notificationServiceAccount', 'notification_service_account'],
+	],
+	'sylphx.money.v1.GrantPartnerEntitlementRequest': [
+		['partnerOrderId', 'partner_order_id'],
+		['subject', 'subject', 'sylphx.money.v1.Subject'],
+		['priceKey', 'price_key'],
 	],
 	'sylphx.money.v1.ImportLicenceKeyRequest': [
 		['licenceKeyId', 'licence_key_id'],
@@ -4391,6 +4603,38 @@ runtime.registerSchemas({
 		['processorPermissionsCheckTime', 'processor_permissions_check_time'],
 		['processorWarnings', 'processor_warnings'],
 	],
+	'sylphx.money.v1.MintClaimCodeRequest': [
+		['partnerOrderId', 'partner_order_id'],
+		['priceKey', 'price_key'],
+	],
+	'sylphx.money.v1.ModifyPartnerEntitlementRequest': [
+		['partnerOrderId', 'partner_order_id'],
+		['priceKey', 'price_key'],
+	],
+	'sylphx.money.v1.PartnerCatalogPrice': [
+		['productKey', 'product_key'],
+		['displayName', 'display_name'],
+		['priceKey', 'price_key'],
+		['msrpMinor', 'msrp_minor', undefined, 'map'],
+		['hardCogsFloorMinor', 'hard_cogs_floor_minor', undefined, 'map'],
+		['recurringInterval', 'recurring_interval'],
+		['recurringIntervalCount', 'recurring_interval_count'],
+	],
+	'sylphx.money.v1.PartnerEntitlement': [
+		['meta', 'meta', 'sylphx.common.v1.ResourceMeta'],
+		['providerEntityId', 'provider_entity_id'],
+		['resellerId', 'reseller_id'],
+		['partnerOrderId', 'partner_order_id'],
+		['billingChannel', 'billing_channel'],
+		['priceKey', 'price_key'],
+		['activeSeats', 'active_seats'],
+		['revokedSeats', 'revoked_seats'],
+	],
+	'sylphx.money.v1.PartnerPriceCatalog': [
+		['meta', 'meta', 'sylphx.common.v1.ResourceMeta'],
+		['providerEntityId', 'provider_entity_id'],
+		['prices', 'prices', 'sylphx.money.v1.PartnerCatalogPrice'],
+	],
 	'sylphx.money.v1.PendingPlanChange': [
 		['paymentState', 'payment_state'],
 		['invoiceId', 'invoice_id'],
@@ -4518,6 +4762,17 @@ runtime.registerSchemas({
 		['storeConsumptionRequest', 'store_consumption_request', 'sylphx.money.v1.StoreConsumptionRequest'],
 		['storePurchase', 'store_purchase', 'sylphx.money.v1.StorePurchase'],
 	],
+	'sylphx.money.v1.ResellerChannel': [
+		['meta', 'meta', 'sylphx.common.v1.ResourceMeta'],
+		['providerEntityId', 'provider_entity_id'],
+		['keyIds', 'key_ids'],
+		['webhookUri', 'webhook_uri'],
+		['offers', 'offers', 'sylphx.money.v1.ResellerOffer'],
+	],
+	'sylphx.money.v1.ResellerOffer': [
+		['priceKey', 'price_key'],
+		['hardCogsFloorMinor', 'hard_cogs_floor_minor', undefined, 'map'],
+	],
 	'sylphx.money.v1.ReservePlatformUsageHoldRequest': [
 		['payerOrg', 'payer_org'],
 		['executionKey', 'execution_key'],
@@ -4577,6 +4832,9 @@ runtime.registerSchemas({
 	],
 	'sylphx.money.v1.ReverseBankReceiptRequest': [
 		['externalReference', 'external_reference'],
+	],
+	'sylphx.money.v1.RevokePartnerEntitlementRequest': [
+		['partnerOrderId', 'partner_order_id'],
 	],
 	'sylphx.money.v1.RunRevenueSourceRequest': [
 		['startDay', 'start_day'],
@@ -4847,6 +5105,9 @@ runtime.registerSchemas({
 		['grantClaims', 'grant_claims', undefined, 'json'],
 		['storeCompletion', 'store_completion'],
 	],
+	'sylphx.money.v1.VoidClaimCodeRequest': [
+		['codeId', 'code_id'],
+	],
 })
 
 /**
@@ -4858,6 +5119,14 @@ runtime.registerSchemas({
  * Namespace of Sylphx Money on `Sylphx`.
  */
 export class MoneyApi {
+	/** The `reseller_channels` collection. */
+	readonly resellerChannels: ResellerChannelsCollection
+	/** The `price_catalog` collection. */
+	readonly priceCatalog: PriceCatalogCollection
+	/** The `partner_entitlements` collection. */
+	readonly partnerEntitlements: PartnerEntitlementsCollection
+	/** The `claim_codes` collection. */
+	readonly claimCodes: ClaimCodesCollection
 	/** The `platform_usage_holds` collection. */
 	readonly platformUsageHolds: PlatformUsageHoldsCollection
 	/** The `bank_transfer_accounts` collection. */
@@ -4922,6 +5191,10 @@ export class MoneyApi {
 	readonly exchangeRates: ExchangeRatesCollection
 
 	constructor(client: runtime.Client) {
+		this.resellerChannels = new ResellerChannelsCollection(client)
+		this.priceCatalog = new PriceCatalogCollection(client)
+		this.partnerEntitlements = new PartnerEntitlementsCollection(client)
+		this.claimCodes = new ClaimCodesCollection(client)
 		this.platformUsageHolds = new PlatformUsageHoldsCollection(client)
 		this.bankTransferAccounts = new BankTransferAccountsCollection(client)
 		this.bankReceipts = new BankReceiptsCollection(client)
@@ -4953,6 +5226,182 @@ export class MoneyApi {
 		this.revenue = new RevenueCollection(client)
 		this.revenueFacts = new RevenueFactsCollection(client)
 		this.exchangeRates = new ExchangeRatesCollection(client)
+	}
+}
+
+/** `reseller_channels` of Sylphx Money: Resource type `money.sylphx.com/ResellerChannel`. */
+export class ResellerChannelsCollection {
+	private readonly client: runtime.Client
+
+	constructor(client: runtime.Client) {
+		this.client = client
+	}
+
+	/**
+	 * ConfigureResellerChannel registers a channel or replaces its key bindings and offers.
+	 *
+	 * `POST /v1/{name=orgs/*\/projects/*\/envs/*\/reseller_channels/*}:configure` · permission `money:partner_channels:configure` · effect `write`
+	 *
+	 * Errors: `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `FAILED_PRECONDITION`, `RESOURCE_IN_USE`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `UNAVAILABLE`.
+	 */
+	async configure(request: ConfigureResellerChannelRequest): Promise<ResellerChannel> {
+		return this.client.call<ResellerChannel>({
+			method: 'POST',
+			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/reseller_channels/*', 'name')}:configure`,
+			body: runtime.omit(request, ['name']),
+			bodyType: 'sylphx.money.v1.ConfigureResellerChannelRequest',
+			responseType: 'sylphx.money.v1.ResellerChannel',
+			mutation: true,
+		})
+	}
+}
+
+/** `price_catalog` of Sylphx Money: Resource type `money.sylphx.com/PartnerPriceCatalog`. */
+export class PriceCatalogCollection {
+	private readonly client: runtime.Client
+
+	constructor(client: runtime.Client) {
+		this.client = client
+	}
+
+	/**
+	 * GetPartnerPriceCatalog reads the current reseller price catalog.
+	 *
+	 * `GET /v1/{name=orgs/*\/projects/*\/envs/*\/reseller_channels/*\/price_catalog}` · permission `money:partner_resold:read` · effect `read`
+	 *
+	 * Errors: `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `FAILED_PRECONDITION`, `RESOURCE_IN_USE`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `UNAVAILABLE`.
+	 */
+	async get(request: GetPartnerPriceCatalogRequest): Promise<PartnerPriceCatalog> {
+		return this.client.call<PartnerPriceCatalog>({
+			method: 'GET',
+			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/reseller_channels/*/price_catalog', 'name')}`,
+			responseType: 'sylphx.money.v1.PartnerPriceCatalog',
+			mutation: false,
+		})
+	}
+}
+
+/** `partner_entitlements` of Sylphx Money: Resource type `money.sylphx.com/PartnerEntitlement`. */
+export class PartnerEntitlementsCollection {
+	private readonly client: runtime.Client
+
+	constructor(client: runtime.Client) {
+		this.client = client
+	}
+
+	/**
+	 * GetPartnerEntitlement reconciles a committed order by partner order ID.
+	 *
+	 * `GET /v1/{name=orgs/*\/projects/*\/envs/*\/reseller_channels/*\/partner_entitlements/*}` · permission `money:partner_resold:read` · effect `read`
+	 *
+	 * Errors: `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `FAILED_PRECONDITION`, `RESOURCE_IN_USE`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `UNAVAILABLE`.
+	 */
+	async get(request: GetPartnerEntitlementRequest): Promise<PartnerEntitlement> {
+		return this.client.call<PartnerEntitlement>({
+			method: 'GET',
+			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/reseller_channels/*/partner_entitlements/*', 'name')}`,
+			responseType: 'sylphx.money.v1.PartnerEntitlement',
+			mutation: false,
+		})
+	}
+
+	/**
+	 * GrantPartnerEntitlement activates a reseller order without collecting payment.
+	 *
+	 * `POST /v1/{parent=orgs/*\/projects/*\/envs/*\/reseller_channels/*}/partner_entitlements:grant` · permission `money:partner_resold:write` · effect `write`
+	 *
+	 * Errors: `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `FAILED_PRECONDITION`, `RESOURCE_IN_USE`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `UNAVAILABLE`.
+	 */
+	async grant(request: GrantPartnerEntitlementRequest): Promise<PartnerEntitlement> {
+		return this.client.call<PartnerEntitlement>({
+			method: 'POST',
+			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*/reseller_channels/*', 'parent')}/partner_entitlements:grant`,
+			body: runtime.omit(request, ['parent']),
+			bodyType: 'sylphx.money.v1.GrantPartnerEntitlementRequest',
+			responseType: 'sylphx.money.v1.PartnerEntitlement',
+			mutation: true,
+		})
+	}
+
+	/**
+	 * ModifyPartnerEntitlement changes the price and seat allowance of an active reseller order.
+	 *
+	 * `POST /v1/{parent=orgs/*\/projects/*\/envs/*\/reseller_channels/*}/partner_entitlements:modify` · permission `money:partner_resold:write` · effect `write`
+	 *
+	 * Errors: `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `FAILED_PRECONDITION`, `RESOURCE_IN_USE`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `UNAVAILABLE`.
+	 */
+	async modify(request: ModifyPartnerEntitlementRequest): Promise<PartnerEntitlement> {
+		return this.client.call<PartnerEntitlement>({
+			method: 'POST',
+			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*/reseller_channels/*', 'parent')}/partner_entitlements:modify`,
+			body: runtime.omit(request, ['parent']),
+			bodyType: 'sylphx.money.v1.ModifyPartnerEntitlementRequest',
+			responseType: 'sylphx.money.v1.PartnerEntitlement',
+			mutation: true,
+		})
+	}
+
+	/**
+	 * RevokePartnerEntitlement revokes the active seats without deleting app data.
+	 *
+	 * `POST /v1/{parent=orgs/*\/projects/*\/envs/*\/reseller_channels/*}/partner_entitlements:revoke` · permission `money:partner_resold:write` · effect `write`
+	 *
+	 * Errors: `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `FAILED_PRECONDITION`, `RESOURCE_IN_USE`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `UNAVAILABLE`.
+	 */
+	async revoke(request: RevokePartnerEntitlementRequest): Promise<PartnerEntitlement> {
+		return this.client.call<PartnerEntitlement>({
+			method: 'POST',
+			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*/reseller_channels/*', 'parent')}/partner_entitlements:revoke`,
+			body: runtime.omit(request, ['parent']),
+			bodyType: 'sylphx.money.v1.RevokePartnerEntitlementRequest',
+			responseType: 'sylphx.money.v1.PartnerEntitlement',
+			mutation: true,
+		})
+	}
+}
+
+/** `claim_codes` of Sylphx Money: Resource type `money.sylphx.com/ClaimCodeReceipt`. */
+export class ClaimCodesCollection {
+	private readonly client: runtime.Client
+
+	constructor(client: runtime.Client) {
+		this.client = client
+	}
+
+	/**
+	 * MintClaimCode mints one bearer code with a 24-hour claim window.
+	 *
+	 * `POST /v1/{parent=orgs/*\/projects/*\/envs/*\/reseller_channels/*}/claim_codes:mint` · permission `money:partner_resold:write` · effect `write`
+	 *
+	 * Errors: `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `FAILED_PRECONDITION`, `RESOURCE_IN_USE`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `UNAVAILABLE`.
+	 */
+	async mint(request: MintClaimCodeRequest): Promise<ClaimCodeReceipt> {
+		return this.client.call<ClaimCodeReceipt>({
+			method: 'POST',
+			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*/reseller_channels/*', 'parent')}/claim_codes:mint`,
+			body: runtime.omit(request, ['parent']),
+			bodyType: 'sylphx.money.v1.MintClaimCodeRequest',
+			responseType: 'sylphx.money.v1.ClaimCodeReceipt',
+			mutation: true,
+		})
+	}
+
+	/**
+	 * VoidClaimCode returns whether any seats were claimed before the code was voided.
+	 *
+	 * `POST /v1/{parent=orgs/*\/projects/*\/envs/*\/reseller_channels/*}/claim_codes:void` · permission `money:partner_resold:write` · effect `write`
+	 *
+	 * Errors: `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `FAILED_PRECONDITION`, `RESOURCE_IN_USE`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `UNAVAILABLE`.
+	 */
+	async void(request: VoidClaimCodeRequest): Promise<ClaimCodeReceipt> {
+		return this.client.call<ClaimCodeReceipt>({
+			method: 'POST',
+			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*/reseller_channels/*', 'parent')}/claim_codes:void`,
+			body: runtime.omit(request, ['parent']),
+			bodyType: 'sylphx.money.v1.VoidClaimCodeRequest',
+			responseType: 'sylphx.money.v1.ClaimCodeReceipt',
+			mutation: true,
+		})
 	}
 }
 
