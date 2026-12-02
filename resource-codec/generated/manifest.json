@@ -43144,7 +43144,7 @@
             "OUTPUT_ONLY"
           ],
           "cli_flag": "",
-          "doc": "The rated amount so far, before rounding to the invoice line; unset\nwhile the meter has no price for these dimensions.",
+          "doc": "The rated usage charge after included quantities and commercial discounts,\nbefore invoice-level fees, credits, and tax. Unset if these dimensions\nhave no matching price.",
           "filterable": false,
           "name": "amount",
           "number": 7,
@@ -43556,6 +43556,25 @@
           "type": {
             "kind": "scalar",
             "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "The rated usage charge after included quantities and commercial discounts,\nbefore invoice-level fees, credits, and tax. Charges are allocated over the\ncaller-visible UTC month before query filters and grouping. A peak meter's\ncharge is attributed to the first hour attaining its billing peak. Omitted\nif any usage represented by the row has no matching price.",
+          "filterable": false,
+          "name": "amount",
+          "number": 9,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "message",
+            "name": "sylphx.billing.v1.Money"
           }
         }
       ],

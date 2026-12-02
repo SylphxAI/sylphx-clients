@@ -2028,8 +2028,9 @@ pub struct UsageLine {
         alias = "eventCount"
     )]
     pub event_count: i64,
-    /// The rated amount so far, before rounding to the invoice line; unset
-    /// while the meter has no price for these dimensions.
+    /// The rated usage charge after included quantities and commercial discounts,
+    /// before invoice-level fees, credits, and tax. Unset if these dimensions
+    /// have no matching price.
     ///
     /// Field behavior: `output_only`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -2230,6 +2231,15 @@ pub struct UsageRow {
         alias = "endCustomer"
     )]
     pub end_customer: Option<String>,
+    /// The rated usage charge after included quantities and commercial discounts,
+    /// before invoice-level fees, credits, and tax. Charges are allocated over the
+    /// caller-visible UTC month before query filters and grouping. A peak meter's
+    /// charge is attributed to the first hour attaining its billing peak. Omitted
+    /// if any usage represented by the row has no matching price.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub amount: Option<Money>,
 }
 
 /// BillingAccountState is an org's payment standing.

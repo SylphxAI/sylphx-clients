@@ -703,8 +703,9 @@ export interface UsageLine {
 	/** How many usage events were aggregated. */
 	readonly eventCount?: string
 	/**
-	 * The rated amount so far, before rounding to the invoice line; unset
-	 * while the meter has no price for these dimensions.
+	 * The rated usage charge after included quantities and commercial discounts,
+	 * before invoice-level fees, credits, and tax. Unset if these dimensions
+	 * have no matching price.
 	 */
 	readonly amount?: Money
 	/** The service that emits the meter. */
@@ -770,6 +771,14 @@ export interface UsageRow {
 	readonly service?: string
 	/** Opaque attribution when grouped by end customer; absent for unattributed usage. */
 	readonly endCustomer?: string
+	/**
+	 * The rated usage charge after included quantities and commercial discounts,
+	 * before invoice-level fees, credits, and tax. Charges are allocated over the
+	 * caller-visible UTC month before query filters and grouping. A peak meter's
+	 * charge is attributed to the first hour attaining its billing peak. Omitted
+	 * if any usage represented by the row has no matching price.
+	 */
+	readonly amount?: Money
 }
 
 /** BillingAccountState is an org's payment standing. */
@@ -1019,6 +1028,7 @@ runtime.registerSchemas({
 		['endTime', 'end_time'],
 		['dimensions', 'dimensions', undefined, 'map'],
 		['endCustomer', 'end_customer'],
+		['amount', 'amount', 'sylphx.billing.v1.Money'],
 	],
 })
 
