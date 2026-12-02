@@ -923,6 +923,7 @@ mod tests {
         assert!(all_methods.contains(&"agents.agent_sessions.decide_approval"));
         assert!(!all_methods.contains(&"notify.support_cases.create"));
         for method in [
+            "analytics.analytics_events.batch",
             "analytics.analytics_events.list",
             "billing.plans.list",
             "billing.plans.get",
@@ -945,15 +946,10 @@ mod tests {
                 "expected served CLI method: {method}"
             );
         }
-        for method in [
-            "analytics.analytics_events.batch",
-            "billing.billing_accounts.update",
-        ] {
-            assert!(
-                !all_methods.contains(&method),
-                "expected unserved CLI method omitted: {method}"
-            );
-        }
+        assert!(
+            !all_methods.contains(&"billing.billing_accounts.update"),
+            "expected unserved CLI method omitted: billing.billing_accounts.update"
+        );
         assert!(!tree
             .services
             .iter()

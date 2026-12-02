@@ -73305,7 +73305,7 @@
     },
     "/v1/orgs/{org}/projects/{project}/envs/{env}/analytics_events:batch": {
       "post": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nRecords a batch of events. Each event is judged alone: a bad event is\nreported in `results` and the rest are stored. A duplicate `event_id`\n(in this or an earlier batch) is counted once. The response is sent only\nafter the store holds the accepted events.",
+        "description": "Records a batch of events. Each event is judged alone: a bad event is\nreported in `results` and the rest are stored. A duplicate `event_id`\n(in this or an earlier batch) is counted once. The response is sent only\nafter the store holds the accepted events.",
         "operationId": "analytics_analytics_events_batch",
         "parameters": [
           {
@@ -73411,7 +73411,6 @@
         "x-sylphx-method": "analytics.analytics_events.batch",
         "x-sylphx-permission": "analytics:ingest",
         "x-sylphx-publishable-ok": true,
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       }
     },
