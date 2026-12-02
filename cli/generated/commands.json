@@ -9529,6 +9529,13 @@
                   "required": true,
                   "summary": "The exact service name in the checked-out manifest.",
                   "type": "string"
+                },
+                {
+                  "field": "template_digest",
+                  "flag": "--template-digest",
+                  "required": true,
+                  "summary": "Exact stock Build digest selected by Hosting from the verified native Release. The Cell independently checks its approved image before leasing.",
+                  "type": "string"
                 }
               ],
               "http": "POST /v1/{parent=orgs/*/projects/*}/builds:buildStaticPreview",

@@ -47688,7 +47688,7 @@
       "package": "sylphx.build.v1"
     },
     {
-      "doc": "BuildStaticPreviewRequest selects a Hosting binding and immutable revision.\nSource authorization, the build plan, and the lease pin are server-owned.",
+      "doc": "BuildStaticPreviewRequest selects a Hosting binding and immutable revision.\nSource authorization and the build plan are server-owned. Only the\nconfigured Hosting automation can assert the verified stock lease pin.",
       "fields": [
         {
           "behaviors": [
@@ -47775,6 +47775,25 @@
           "filterable": false,
           "name": "service",
           "number": 5,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Exact stock Build digest selected by Hosting from the verified native\nRelease. The Cell independently checks its approved image before leasing.",
+          "filterable": false,
+          "name": "template_digest",
+          "number": 6,
           "oneof": null,
           "optional": false,
           "repeated": false,

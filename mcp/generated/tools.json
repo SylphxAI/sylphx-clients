@@ -13754,7 +13754,7 @@
       "http": "POST /v1/{parent=orgs/*/projects/*}/builds:buildStaticPreview",
       "input_schema": {
         "additionalProperties": false,
-        "description": "BuildStaticPreviewRequest selects a Hosting binding and immutable revision.\nSource authorization, the build plan, and the lease pin are server-owned.",
+        "description": "BuildStaticPreviewRequest selects a Hosting binding and immutable revision.\nSource authorization and the build plan are server-owned. Only the\nconfigured Hosting automation can assert the verified stock lease pin.",
         "properties": {
           "commit": {
             "description": "The full lowercase Git commit SHA of the preview head.",
@@ -13776,6 +13776,10 @@
           "service_id": {
             "description": "The Hosting service UUID.",
             "type": "string"
+          },
+          "template_digest": {
+            "description": "Exact stock Build digest selected by Hosting from the verified native\nRelease. The Cell independently checks its approved image before leasing.",
+            "type": "string"
           }
         },
         "required": [
@@ -13783,7 +13787,8 @@
           "commit",
           "environment_id",
           "service_id",
-          "service"
+          "service",
+          "template_digest"
         ],
         "type": "object"
       },
