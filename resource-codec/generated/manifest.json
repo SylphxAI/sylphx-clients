@@ -10805,6 +10805,32 @@
             "kind": "message",
             "name": "sylphx.agents.v1.OrganizationLayer"
           }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL",
+            "IMMUTABLE"
+          ],
+          "cli_flag": "",
+          "doc": "Default context-window ceiling in tokens for this session. Omit to use\nthe selected model's native window. A turn may override this default,\nbut neither value can expand the model's native window.",
+          "filterable": false,
+          "name": "max_context_tokens",
+          "number": 28,
+          "oneof": null,
+          "optional": true,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "int32"
+          },
+          "validation": {
+            "int32": {
+              "maximum": null,
+              "minimum": 1
+            }
+          }
         }
       ],
       "name": "sylphx.agents.v1.AgentSession",
@@ -19445,6 +19471,31 @@
             "kind": "scalar",
             "scalar": "string"
           }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Context-window ceiling in tokens for this run and the session it creates.\nOmit to use the selected model's native window; a larger value never\nexpands that window.",
+          "filterable": false,
+          "name": "max_context_tokens",
+          "number": 25,
+          "oneof": null,
+          "optional": true,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "int32"
+          },
+          "validation": {
+            "int32": {
+              "maximum": null,
+              "minimum": 1
+            }
+          }
         }
       ],
       "name": "sylphx.agents.v1.RunAgentRequest",
@@ -20425,6 +20476,31 @@
             "value": {
               "kind": "message",
               "name": "sylphx.agents.v1.CredentialBinding"
+            }
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Context-window ceiling in tokens for this turn only. Omit to inherit the\nsession default or, if absent, the selected model's native window. A\nlarger value never expands the model's native window.",
+          "filterable": false,
+          "name": "max_context_tokens",
+          "number": 4,
+          "oneof": null,
+          "optional": true,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "int32"
+          },
+          "validation": {
+            "int32": {
+              "maximum": null,
+              "minimum": 1
             }
           }
         }

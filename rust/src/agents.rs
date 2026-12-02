@@ -379,6 +379,17 @@ pub struct AgentSession {
         alias = "organizationLayer"
     )]
     pub organization_layer: Option<OrganizationLayer>,
+    /// Default context-window ceiling in tokens for this session. Omit to use
+    /// the selected model's native window. A turn may override this default,
+    /// but neither value can expand the model's native window.
+    ///
+    /// Field behavior: `immutable`.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        alias = "maxContextTokens"
+    )]
+    pub max_context_tokens: Option<i32>,
 }
 
 /// An optional durable objective of one Session. Model answers, waits and
@@ -4473,6 +4484,15 @@ pub struct RunAgentRequest {
         alias = "artifactRefs"
     )]
     pub artifact_refs: Vec<String>,
+    /// Context-window ceiling in tokens for this run and the session it creates.
+    /// Omit to use the selected model's native window; a larger value never
+    /// expands that window.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        alias = "maxContextTokens"
+    )]
+    pub max_context_tokens: Option<i32>,
 }
 
 /// Durable acceptance, not task completion or sandbox readiness.
@@ -4873,6 +4893,15 @@ pub struct SessionTurnExecution {
         deserialize_with = "crate::runtime::null_default"
     )]
     pub credentials: std::collections::BTreeMap<String, CredentialBinding>,
+    /// Context-window ceiling in tokens for this turn only. Omit to inherit the
+    /// session default or, if absent, the selected model's native window. A
+    /// larger value never expands the model's native window.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        alias = "maxContextTokens"
+    )]
+    pub max_context_tokens: Option<i32>,
 }
 
 /// SessionUsage is what a session has used. Model tokens are on the Sylphx AI

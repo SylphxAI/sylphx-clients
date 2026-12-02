@@ -2137,6 +2137,12 @@
                   "repeated": true,
                   "summary": "Opaque, already-authorized references to artifacts for the Room output. The workspace engine owns artifact authorization and publication.",
                   "type": "string"
+                },
+                {
+                  "field": "max_context_tokens",
+                  "flag": "--max-context-tokens",
+                  "summary": "Context-window ceiling in tokens for this run and the session it creates. Omit to use the selected model's native window; a larger value never expands that window.",
+                  "type": "int"
                 }
               ],
               "http": "POST /v1/{name=orgs/*/projects/*/envs/*/agents/*}:run",
@@ -2424,6 +2430,12 @@
                   "repeated": true,
                   "summary": "Up to 256 skills with unique names; the layer is at most 1 MiB in total.",
                   "type": "json"
+                },
+                {
+                  "field": "agent_session.max_context_tokens",
+                  "flag": "--max-context-tokens",
+                  "summary": "Default context-window ceiling in tokens for this session. Omit to use the selected model's native window. A turn may override this default, but neither value can expand the model's native window.",
+                  "type": "int"
                 },
                 {
                   "field": "validate_only",

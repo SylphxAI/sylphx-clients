@@ -1468,6 +1468,13 @@
             "readOnly": true,
             "type": "string"
           },
+          "max_context_tokens": {
+            "description": "Default context-window ceiling in tokens for this session. Omit to use\nthe selected model's native window. A turn may override this default,\nbut neither value can expand the model's native window.",
+            "format": "int32",
+            "minimum": 1,
+            "type": "integer",
+            "x-sylphx-immutable": true
+          },
           "meta": {
             "$ref": "#/components/schemas/sylphx.common.v1.ResourceMeta",
             "description": "Resource metadata."
@@ -4507,6 +4514,12 @@
             "description": "The caller's stable identity of the work item, not interpreted otherwise.\nEvery session and attempt with the same item key works on one repository\nbranch derived from it, so a new attempt continues the pushed work.\nOmitted, the session is the item.",
             "type": "string"
           },
+          "max_context_tokens": {
+            "description": "Context-window ceiling in tokens for this run and the session it creates.\nOmit to use the selected model's native window; a larger value never\nexpands that window.",
+            "format": "int32",
+            "minimum": 1,
+            "type": "integer"
+          },
           "message": {
             "$ref": "#/components/schemas/sylphx.agents.v1.Message",
             "description": "The initial task message appended atomically with session acceptance."
@@ -4898,6 +4911,12 @@
             },
             "description": "Same-turn execution handles by alias, including inference and any pinned\ntool or repository capabilities. Each retains its existing permission gate.",
             "type": "object"
+          },
+          "max_context_tokens": {
+            "description": "Context-window ceiling in tokens for this turn only. Omit to inherit the\nsession default or, if absent, the selected model's native window. A\nlarger value never expands the model's native window.",
+            "format": "int32",
+            "minimum": 1,
+            "type": "integer"
           },
           "runtime_credential_handle": {
             "description": "Same-turn captured caller authority for Workflows and lazy Sandbox APIs.",
@@ -72716,6 +72735,12 @@
                   "item_key": {
                     "description": "The caller's stable identity of the work item, not interpreted otherwise.\nEvery session and attempt with the same item key works on one repository\nbranch derived from it, so a new attempt continues the pushed work.\nOmitted, the session is the item.",
                     "type": "string"
+                  },
+                  "max_context_tokens": {
+                    "description": "Context-window ceiling in tokens for this run and the session it creates.\nOmit to use the selected model's native window; a larger value never\nexpands that window.",
+                    "format": "int32",
+                    "minimum": 1,
+                    "type": "integer"
                   },
                   "message": {
                     "$ref": "#/components/schemas/sylphx.agents.v1.Message",

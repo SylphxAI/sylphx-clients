@@ -56,6 +56,30 @@
           "name": "sylphx.agents.v1.CredentialBinding"
         }
       }
+    },
+    {
+      "behaviors": [
+        "OPTIONAL"
+      ],
+      "cli_flag": "",
+      "filterable": false,
+      "name": "max_context_tokens",
+      "number": 4,
+      "oneof": null,
+      "optional": true,
+      "repeated": false,
+      "resource_reference": null,
+      "sensitive": false,
+      "type": {
+        "kind": "scalar",
+        "scalar": "int32"
+      },
+      "validation": {
+        "int32": {
+          "maximum": null,
+          "minimum": 1
+        }
+      }
     }
   ],
   "name": "sylphx.agents.v1.SessionTurnExecution",
