@@ -27,6 +27,7 @@ import {
 	field,
 	headers,
 	type Identity,
+	json,
 	jsonBody,
 	obj,
 	problem,
@@ -310,6 +311,10 @@ export function createSylphxAuthHandler(
 			},
 			manual: true,
 		})
+		if (res.status === 400) {
+			const fault = await json(res).catch(() => undefined)
+			if (fault?.code === 'invalid_redirect_url') return problem('invalid_redirect_url', 400)
+		}
 		const authorize =
 			res.status === 303 && providerDestination(provider, res.headers.get('location'))
 		discard(res)
