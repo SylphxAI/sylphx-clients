@@ -29888,6 +29888,13 @@
                                 "description": "Whether checkout may sell this price.",
                                 "type": "boolean"
                               },
+                              "currency_tax_behaviors": {
+                                "additionalProperties": {
+                                  "type": "string"
+                                },
+                                "description": "Optional tax behavior overrides for upper-case currency codes in\n`unit_amounts` (including the base currency). An omitted currency inherits\n`tax_behavior`; an explicit `unspecified` leaves that currency undeclared\nfor Stripe Tax. Values are `inclusive`, `exclusive`, or `unspecified`.",
+                                "type": "object"
+                              },
                               "default_currency": {
                                 "description": "The processor's base currency: an upper-case ISO 4217 code that is a key of\n`unit_amounts`. Unset uses the first currency in code order. Changing it\ncreates a new processor price under the same lookup key, because the base\ncurrency is immutable there.",
                                 "type": "string"
@@ -30237,6 +30244,13 @@
                               "archived": {
                                 "description": "Whether checkout may sell this price.",
                                 "type": "boolean"
+                              },
+                              "currency_tax_behaviors": {
+                                "additionalProperties": {
+                                  "type": "string"
+                                },
+                                "description": "Optional tax behavior overrides for upper-case currency codes in\n`unit_amounts` (including the base currency). An omitted currency inherits\n`tax_behavior`; an explicit `unspecified` leaves that currency undeclared\nfor Stripe Tax. Values are `inclusive`, `exclusive`, or `unspecified`.",
+                                "type": "object"
                               },
                               "default_currency": {
                                 "description": "The processor's base currency: an upper-case ISO 4217 code that is a key of\n`unit_amounts`. Unset uses the first currency in code order. Changing it\ncreates a new processor price under the same lookup key, because the base\ncurrency is immutable there.",
@@ -32309,7 +32323,7 @@
                   "description": "A Line Item is one catalog price and its quantity.",
                   "properties": {
                     "price": {
-                      "description": "The price's lookup key.",
+                      "description": "The Money catalog price key.",
                       "type": "string"
                     },
                     "quantity": {
