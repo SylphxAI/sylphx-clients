@@ -207,7 +207,7 @@ pub fn method_command(m: &MethodCmd) -> Command {
     }
     if m.method == "runners.scale_sets.create" {
         cmd = cmd.long_about(concat!(
-            "Creates a hosted CI scale set using a verified GitHub App installation or GitLab project connection. ",
+            "Creates a hosted CI runner pool using a verified GitHub App installation or GitLab project connection. ",
             "Pass its resource name with --connection. The connection and machine class are immutable.",
         ));
     }
