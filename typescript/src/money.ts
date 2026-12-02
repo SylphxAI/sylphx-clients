@@ -369,6 +369,10 @@ export interface CatalogSyncChange {
 	readonly observedUnitAmounts?: Record<string, string>
 	/** Desired minor-unit amounts by ISO currency, unset for archival and product changes. */
 	readonly desiredUnitAmounts?: Record<string, string>
+	/** Existing Stripe tax declarations by ISO currency, for price changes. */
+	readonly observedTaxBehaviors?: Record<string, string>
+	/** Desired tax declarations by ISO currency, unset for archival and product changes. */
+	readonly desiredTaxBehaviors?: Record<string, string>
 }
 
 /** CatalogSyncPlan reports pending outward changes to the connected Stripe account. */
@@ -1692,7 +1696,7 @@ export interface LicenceToken {
 
 /** A Line Item is one catalog price and its quantity. */
 export interface LineItem {
-	/** The price's lookup key. */
+	/** The Money catalog price key. */
 	price?: string
 	/** How many; default 1. Seats for a per-seat or family price. */
 	quantity?: number
@@ -2462,6 +2466,13 @@ export interface Price {
 	 * price. Unset leaves repeat purchases unchanged.
 	 */
 	nonRepeatableSingleSeat?: boolean
+	/**
+	 * Optional tax behavior overrides for upper-case currency codes in
+	 * `unit_amounts` (including the base currency). An omitted currency inherits
+	 * `tax_behavior`; an explicit `unspecified` leaves that currency undeclared
+	 * for Stripe Tax. Values are `inclusive`, `exclusive`, or `unspecified`.
+	 */
+	currencyTaxBehaviors?: Record<string, string>
 }
 
 /**
@@ -4093,6 +4104,8 @@ runtime.registerSchemas({
 		['processorId', 'processor_id'],
 		['observedUnitAmounts', 'observed_unit_amounts', undefined, 'map'],
 		['desiredUnitAmounts', 'desired_unit_amounts', undefined, 'map'],
+		['observedTaxBehaviors', 'observed_tax_behaviors', undefined, 'map'],
+		['desiredTaxBehaviors', 'desired_tax_behaviors', undefined, 'map'],
 	],
 	'sylphx.money.v1.CatalogSyncPlan': [
 		['changes', 'changes', 'sylphx.money.v1.CatalogSyncChange'],
@@ -4691,6 +4704,7 @@ runtime.registerSchemas({
 		['grantCadence', 'grant_cadence'],
 		['portalAnnualPrice', 'portal_annual_price'],
 		['nonRepeatableSingleSeat', 'non_repeatable_single_seat'],
+		['currencyTaxBehaviors', 'currency_tax_behaviors', undefined, 'map'],
 	],
 	'sylphx.money.v1.ProcessorEvent': [
 		['meta', 'meta', 'sylphx.common.v1.ResourceMeta'],

@@ -93372,6 +93372,50 @@
               "scalar": "string"
             }
           }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Existing Stripe tax declarations by ISO currency, for price changes.",
+          "filterable": false,
+          "name": "observed_tax_behaviors",
+          "number": 7,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "map",
+            "value": {
+              "kind": "scalar",
+              "scalar": "string"
+            }
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Desired tax declarations by ISO currency, unset for archival and product changes.",
+          "filterable": false,
+          "name": "desired_tax_behaviors",
+          "number": 8,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "map",
+            "value": {
+              "kind": "scalar",
+              "scalar": "string"
+            }
+          }
         }
       ],
       "name": "sylphx.money.v1.CatalogSyncChange",
@@ -100536,7 +100580,7 @@
             "REQUIRED"
           ],
           "cli_flag": "",
-          "doc": "The price's lookup key.",
+          "doc": "The Money catalog price key.",
           "filterable": false,
           "name": "price",
           "number": 1,
@@ -105171,6 +105215,28 @@
           "type": {
             "kind": "scalar",
             "scalar": "bool"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Optional tax behavior overrides for upper-case currency codes in\n`unit_amounts` (including the base currency). An omitted currency inherits\n`tax_behavior`; an explicit `unspecified` leaves that currency undeclared\nfor Stripe Tax. Values are `inclusive`, `exclusive`, or `unspecified`.",
+          "filterable": false,
+          "name": "currency_tax_behaviors",
+          "number": 15,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "map",
+            "value": {
+              "kind": "scalar",
+              "scalar": "string"
+            }
           }
         }
       ],

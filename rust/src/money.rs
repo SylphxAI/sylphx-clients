@@ -1113,6 +1113,26 @@ pub struct CatalogSyncChange {
         alias = "desiredUnitAmounts"
     )]
     pub desired_unit_amounts: std::collections::BTreeMap<String, String>,
+    /// Existing Stripe tax declarations by ISO currency, for price changes.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "std::collections::BTreeMap::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "observedTaxBehaviors"
+    )]
+    pub observed_tax_behaviors: std::collections::BTreeMap<String, String>,
+    /// Desired tax declarations by ISO currency, unset for archival and product changes.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "std::collections::BTreeMap::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "desiredTaxBehaviors"
+    )]
+    pub desired_tax_behaviors: std::collections::BTreeMap<String, String>,
 }
 
 /// CatalogSyncPlan reports pending outward changes to the connected Stripe account.
@@ -4613,7 +4633,7 @@ pub struct LicenceToken {
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]
 pub struct LineItem {
-    /// The price's lookup key.
+    /// The Money catalog price key.
     ///
     /// Field behavior: `required`.
     #[serde(
@@ -6878,6 +6898,17 @@ pub struct Price {
         alias = "nonRepeatableSingleSeat"
     )]
     pub non_repeatable_single_seat: bool,
+    /// Optional tax behavior overrides for upper-case currency codes in
+    /// `unit_amounts` (including the base currency). An omitted currency inherits
+    /// `tax_behavior`; an explicit `unspecified` leaves that currency undeclared
+    /// for Stripe Tax. Values are `inclusive`, `exclusive`, or `unspecified`.
+    #[serde(
+        default,
+        skip_serializing_if = "std::collections::BTreeMap::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "currencyTaxBehaviors"
+    )]
+    pub currency_tax_behaviors: std::collections::BTreeMap<String, String>,
 }
 
 /// A stored Stripe hint. No payload, customer details, credential or raw error
