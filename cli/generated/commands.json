@@ -8241,7 +8241,7 @@
                 "field": "parent",
                 "pattern": "orgs/{org}"
               },
-              "summary": "Queries usage over any time range, bucketed and grouped: the usage summary the console charts. Reads rollups; never raw events.",
+              "summary": "Queries usage over any time range, bucketed and grouped: the usage summary the console charts. The ai.inference_requests meter counts settled AI Gateway requests and reports their sell value once per request. It can be grouped by model, api_surface, or usage_class (included/metered). Token and auxiliary-unit meters report quantities independently.",
               "verb": "query"
             }
           ],

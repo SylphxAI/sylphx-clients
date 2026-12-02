@@ -12932,8 +12932,14 @@
         "properties": {
           "amount": {
             "$ref": "#/components/schemas/sylphx.billing.v1.Money",
-            "description": "The rated usage charge after included quantities and commercial discounts,\nbefore invoice-level fees, credits, and tax. Charges are allocated over the\ncaller-visible UTC month before query filters and grouping. A peak meter's\ncharge is attributed to the first hour attaining its billing peak. Omitted\nif any usage represented by the row has no matching price.",
+            "description": "The rated usage charge after included quantities and commercial discounts,\nbefore invoice-level fees, credits, and tax. Charges are allocated over the\ncaller-visible UTC month before query filters and grouping. A peak meter's\ncharge is attributed to the first hour attaining its billing peak. Omitted\nif any usage represented by the row has no matching price. For\nai.inference_requests, this is the settled sell value rounded to cents;\nuse amount_picousd for exact values and totals.",
             "readOnly": true
+          },
+          "amount_picousd": {
+            "description": "Exact settled USD sell value in picodollars (1 USD = 10^12 picodollars).\nPresent on ai.inference_requests rows; includes both included-capacity\nand metered requests. This is not a cash debit or supplier cost.",
+            "format": "int64",
+            "readOnly": true,
+            "type": "string"
           },
           "dimensions": {
             "additionalProperties": {
@@ -149274,7 +149280,7 @@
     },
     "/v1/orgs/{org}/usage_reports:query": {
       "post": {
-        "description": "Queries usage over any time range, bucketed and grouped: the usage\nsummary the console charts. Reads rollups; never raw events.",
+        "description": "Queries usage over any time range, bucketed and grouped: the usage\nsummary the console charts. The ai.inference_requests meter counts\nsettled AI Gateway requests and reports their sell value once per request.\nIt can be grouped by model, api_surface, or usage_class (included/metered).\nToken and auxiliary-unit meters report quantities independently.",
         "operationId": "billing_usage_reports_query",
         "parameters": [
           {
@@ -149377,7 +149383,7 @@
             "$ref": "#/components/responses/Problem"
           }
         },
-        "summary": "Queries usage over any time range, bucketed and grouped: the usage summary the console charts. Reads rollups; never raw events.",
+        "summary": "Queries usage over any time range, bucketed and grouped: the usage summary the console charts. The ai.inference_requests meter counts settled AI Gateway requests and reports their sell value once per request. It can be grouped by model, api_surface, or usage_class (included/metered). Token and auxiliary-unit meters report quantities independently.",
         "tags": [
           "billing"
         ],
