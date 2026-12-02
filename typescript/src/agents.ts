@@ -161,6 +161,12 @@ export interface AgentSession {
 	 * returned; organization_context shows the pin.
 	 */
 	organizationLayer?: OrganizationLayer
+	/**
+	 * Default context-window ceiling in tokens for this session. Omit to use
+	 * the selected model's native window. A turn may override this default,
+	 * but neither value can expand the model's native window.
+	 */
+	maxContextTokens?: number
 }
 
 /**
@@ -1685,6 +1691,12 @@ export interface RunAgentRequest {
 	 * The workspace engine owns artifact authorization and publication.
 	 */
 	artifactRefs?: string[]
+	/**
+	 * Context-window ceiling in tokens for this run and the session it creates.
+	 * Omit to use the selected model's native window; a larger value never
+	 * expands that window.
+	 */
+	maxContextTokens?: number
 }
 
 /** Durable acceptance, not task completion or sandbox readiness. */
@@ -1840,6 +1852,12 @@ export interface SessionTurnExecution {
 	 * tool or repository capabilities. Each retains its existing permission gate.
 	 */
 	credentials?: Record<string, CredentialBinding>
+	/**
+	 * Context-window ceiling in tokens for this turn only. Omit to inherit the
+	 * session default or, if absent, the selected model's native window. A
+	 * larger value never expands the model's native window.
+	 */
+	maxContextTokens?: number
 }
 
 /**
@@ -2237,6 +2255,7 @@ runtime.registerSchemas({
 		['archiveTime', 'archive_time'],
 		['organizationContext', 'organization_context', undefined, 'json'],
 		['organizationLayer', 'organization_layer', 'sylphx.agents.v1.OrganizationLayer'],
+		['maxContextTokens', 'max_context_tokens'],
 	],
 	'sylphx.agents.v1.AgentSessionGoal': [
 		['meta', 'meta', 'sylphx.common.v1.ResourceMeta'],
@@ -2646,6 +2665,7 @@ runtime.registerSchemas({
 		['ownerPool', 'owner_pool'],
 		['organizationLayer', 'organization_layer', 'sylphx.agents.v1.OrganizationLayer'],
 		['artifactRefs', 'artifact_refs'],
+		['maxContextTokens', 'max_context_tokens'],
 	],
 	'sylphx.agents.v1.RunAgentResponse': [
 		['session', 'session', 'sylphx.agents.v1.AgentSession'],
@@ -2693,6 +2713,7 @@ runtime.registerSchemas({
 	'sylphx.agents.v1.SessionTurnExecution': [
 		['runtimeCredentialHandle', 'runtime_credential_handle'],
 		['credentials', 'credentials', 'sylphx.agents.v1.CredentialBinding', 'map'],
+		['maxContextTokens', 'max_context_tokens'],
 	],
 	'sylphx.agents.v1.SessionUsage': [
 		['activeTurnDuration', 'active_turn_duration'],
