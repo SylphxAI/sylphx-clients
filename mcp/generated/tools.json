@@ -12589,9 +12589,9 @@
         "idempotentHint": false,
         "openWorldHint": false,
         "readOnlyHint": true,
-        "title": "Queries usage over any time range, bucketed and grouped: the usage summary the console charts. Reads rollups; never raw events."
+        "title": "Queries usage over any time range, bucketed and grouped: the usage summary the console charts. The ai.inference_requests meter counts settled AI Gateway requests and reports their sell value once per request. It can be grouped by model, api_surface, or usage_class (included/metered). Token and auxiliary-unit meters report quantities independently."
       },
-      "description": "Queries usage over any time range, bucketed and grouped: the usage\nsummary the console charts. Reads rollups; never raw events.",
+      "description": "Queries usage over any time range, bucketed and grouped: the usage\nsummary the console charts. The ai.inference_requests meter counts\nsettled AI Gateway requests and reports their sell value once per request.\nIt can be grouped by model, api_surface, or usage_class (included/metered).\nToken and auxiliary-unit meters report quantities independently.",
       "effect": "read",
       "http": "POST /v1/{parent=orgs/*}/usage_reports:query",
       "input_schema": {
@@ -55327,9 +55327,9 @@
         "idempotentHint": false,
         "openWorldHint": false,
         "readOnlyHint": true,
-        "title": "Queries usage over any time range, bucketed and grouped: the usage summary the console charts. Reads rollups; never raw events."
+        "title": "Queries usage over any time range, bucketed and grouped: the usage summary the console charts. The ai.inference_requests meter counts settled AI Gateway requests and reports their sell value once per request. It can be grouped by model, api_surface, or usage_class (included/metered). Token and auxiliary-unit meters report quantities independently."
       },
-      "description": "Queries usage over any time range, bucketed and grouped: the usage\nsummary the console charts. Reads rollups; never raw events.",
+      "description": "Queries usage over any time range, bucketed and grouped: the usage\nsummary the console charts. The ai.inference_requests meter counts\nsettled AI Gateway requests and reports their sell value once per request.\nIt can be grouped by model, api_surface, or usage_class (included/metered).\nToken and auxiliary-unit meters report quantities independently.",
       "inputSchema": {
         "additionalProperties": false,
         "description": "The request of QueryUsageReports.",

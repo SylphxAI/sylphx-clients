@@ -776,9 +776,17 @@ export interface UsageRow {
 	 * before invoice-level fees, credits, and tax. Charges are allocated over the
 	 * caller-visible UTC month before query filters and grouping. A peak meter's
 	 * charge is attributed to the first hour attaining its billing peak. Omitted
-	 * if any usage represented by the row has no matching price.
+	 * if any usage represented by the row has no matching price. For
+	 * ai.inference_requests, this is the settled sell value rounded to cents;
+	 * use amount_picousd for exact values and totals.
 	 */
 	readonly amount?: Money
+	/**
+	 * Exact settled USD sell value in picodollars (1 USD = 10^12 picodollars).
+	 * Present on ai.inference_requests rows; includes both included-capacity
+	 * and metered requests. This is not a cash debit or supplier cost.
+	 */
+	readonly amountPicousd?: string
 }
 
 /** BillingAccountState is an org's payment standing. */
@@ -1029,6 +1037,7 @@ runtime.registerSchemas({
 		['dimensions', 'dimensions', undefined, 'map'],
 		['endCustomer', 'end_customer'],
 		['amount', 'amount', 'sylphx.billing.v1.Money'],
+		['amountPicousd', 'amount_picousd'],
 	],
 })
 
@@ -1391,7 +1400,10 @@ export class UsageReportsCollection {
 
 	/**
 	 * Queries usage over any time range, bucketed and grouped: the usage
-	 * summary the console charts. Reads rollups; never raw events.
+	 * summary the console charts. The ai.inference_requests meter counts
+	 * settled AI Gateway requests and reports their sell value once per request.
+	 * It can be grouped by model, api_surface, or usage_class (included/metered).
+	 * Token and auxiliary-unit meters report quantities independently.
 	 *
 	 * `POST /v1/{parent=orgs/*}/usage_reports:query` · permission `billing:read` · effect `read`
 	 *
