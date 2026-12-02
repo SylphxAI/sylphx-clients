@@ -50,6 +50,48 @@ pub struct ActiveUsersQuery {
     pub event_names: Vec<String>,
 }
 
+/// One acquisition breakdown and currency. No FX conversion is applied.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct AnalyticsAcquisitionMetric {
+    /// The campaign, source, medium or channel; empty means unattributed.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "breakdownValue"
+    )]
+    pub breakdown_value: String,
+    /// Three-letter currency; amounts are in this currency's minor unit.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "currencyCode"
+    )]
+    pub currency_code: String,
+    /// Verified purchases and renewals less posted refunds, excluding assessed tax.
+    /// Unset when no eligible revenue facts were observed.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        with = "crate::runtime::opt_int64",
+        alias = "netRevenueMinor"
+    )]
+    pub net_revenue_minor: Option<i64>,
+    /// Reported ad spend; unset when no spend has been reported.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        with = "crate::runtime::opt_int64",
+        alias = "adSpendMinor"
+    )]
+    pub ad_spend_minor: Option<i64>,
+    /// Net revenue divided by ad spend. Unset if revenue or positive spend is absent.
+    #[serde(default, skip_serializing_if = "Option::is_none", alias = "netRoas")]
+    pub net_roas: Option<f64>,
+}
+
 /// Active users for one bucket and breakdown value.
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]
@@ -872,7 +914,8 @@ pub struct FunnelQuery {
     )]
     pub conversion_window_seconds: i64,
     /// A top-level property key, matching ^[A-Za-z_][A-Za-z0-9_.]{0,63}$.
-    /// Each step in a chain must have the same string value. Missing and
+    /// By default each step must have the same string value. With
+    /// entry_breakdown, later steps inherit the entry group. Missing and
     /// non-string values are grouped with the empty string. Omit for one funnel.
     #[serde(
         default,
@@ -916,6 +959,34 @@ pub struct FunnelQuery {
     /// Step ordering. Omit to require strictly ordered steps.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub order: Option<FunnelOrder>,
+    /// Attribute each ordered attempt to the most recent qualifying entry in its
+    /// counting unit. Later steps need not repeat the entry property. Requires a
+    /// breakdown_property; not supported with exclusions or any-order steps.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "entryBreakdown"
+    )]
+    pub entry_breakdown: bool,
+    /// Require a platform-verified, non-renewal purchase as the final step.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "requireVerifiedPurchase"
+    )]
+    pub require_verified_purchase: bool,
+    /// Return period-based checkout-attributed revenue and reported ad spend.
+    /// Requires an acquisition breakdown (utm_campaign, utm_source, utm_medium,
+    /// or acquisition_channel). Independent of the steps that matched.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "includeAcquisitionMetrics"
+    )]
+    pub include_acquisition_metrics: bool,
 }
 
 /// Exact string property matches required on one funnel step in addition to
@@ -1208,6 +1279,14 @@ pub struct QueryAnalyticsEventsResponse {
         deserialize_with = "crate::runtime::null_default"
     )]
     pub paths: Vec<AnalyticsPath>,
+    /// Currency-separated period totals for the requested acquisition breakdown.
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "acquisitionMetrics"
+    )]
+    pub acquisition_metrics: Vec<AnalyticsAcquisitionMetric>,
 }
 
 /// Subject retention by calendar day, week, or month in the reporting time
