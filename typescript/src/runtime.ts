@@ -40,6 +40,11 @@ function convert(type: string | undefined, value: unknown, toWire: boolean): unk
 			)
 		else out[name] = convert(spec[2], v, toWire)
 	}
+	// ProtoJSON omits the default false. Restore it for both single checks
+	// and entries in a batch without changing the authoritative decision.
+	if (!toWire && type === 'sylphx.money.v1.CheckEntitlementResponse') {
+		out.entitled ??= false
+	}
 	return out
 }
 
