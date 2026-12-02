@@ -148,8 +148,8 @@ export interface ScaleSetSpec {
 	 */
 	runnerClass?: string
 	/**
-	 * The forge runner group to register in; default the installation's default
-	 * group.
+	 * The private forge runner group to register in. Defaults to sylphx-scale-sets.
+	 * Moving a registration between groups requires draining and recreating it.
 	 */
 	runnerGroup?: string
 	/** Concurrent runners at most; 0 means the plan's limit. */

@@ -47718,8 +47718,9 @@
             "x-sylphx-immutable": true
           },
           "runner_group": {
-            "description": "The forge runner group to register in; default the installation's default\ngroup.",
-            "type": "string"
+            "description": "The private forge runner group to register in. Defaults to sylphx-scale-sets.\nMoving a registration between groups requires draining and recreating it.",
+            "type": "string",
+            "x-sylphx-immutable": true
           }
         },
         "required": [
@@ -148009,7 +148010,7 @@
         "x-sylphx-stage": "preview"
       },
       "post": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nCreates a scale set. The Operation is done when the controller settles it.",
+        "description": "Creates a scale set. The Operation is done when the controller settles it.",
         "operationId": "runners_scale_sets_create",
         "parameters": [
           {
@@ -148110,13 +148111,12 @@
         },
         "x-sylphx-method": "runners.scale_sets.create",
         "x-sylphx-permission": "runners:write",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       }
     },
     "/v1/orgs/{org}/scale_sets/{scale_set}": {
       "delete": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nDeletes a scale set.",
+        "description": "Deletes a scale set.",
         "operationId": "runners_scale_sets_delete",
         "parameters": [
           {
@@ -148231,7 +148231,6 @@
         },
         "x-sylphx-method": "runners.scale_sets.delete",
         "x-sylphx-permission": "runners:write",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       },
       "get": {
@@ -148297,7 +148296,7 @@
         "x-sylphx-stage": "preview"
       },
       "patch": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nUpdates a scale set.",
+        "description": "Updates a scale set.",
         "operationId": "runners_scale_sets_update",
         "parameters": [
           {
@@ -148415,7 +148414,6 @@
         },
         "x-sylphx-method": "runners.scale_sets.update",
         "x-sylphx-permission": "runners:write",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       }
     },

@@ -143978,10 +143978,11 @@
         },
         {
           "behaviors": [
-            "OPTIONAL"
+            "OPTIONAL",
+            "IMMUTABLE"
           ],
           "cli_flag": "",
-          "doc": "The forge runner group to register in; default the installation's default\ngroup.",
+          "doc": "The private forge runner group to register in. Defaults to sylphx-scale-sets.\nMoving a registration between groups requires draining and recreating it.",
           "filterable": false,
           "name": "runner_group",
           "number": 3,
@@ -203375,7 +203376,6 @@
               "request": "sylphx.runners.v1.CreateScaleSetRequest",
               "resource_field": "scale_set",
               "response": "sylphx.common.v1.Operation",
-              "served": false,
               "supports_validate_only": false,
               "validate_only_unsupported": false,
               "verb": "create"
@@ -203427,7 +203427,6 @@
               "request": "sylphx.runners.v1.UpdateScaleSetRequest",
               "resource_field": "scale_set",
               "response": "sylphx.common.v1.Operation",
-              "served": false,
               "supports_validate_only": false,
               "validate_only_unsupported": false,
               "verb": "update"
@@ -203479,7 +203478,6 @@
               "request": "sylphx.runners.v1.DeleteScaleSetRequest",
               "resource_field": null,
               "response": "sylphx.common.v1.Operation",
-              "served": false,
               "supports_validate_only": false,
               "validate_only_unsupported": false,
               "verb": "delete"

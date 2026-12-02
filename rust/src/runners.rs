@@ -410,8 +410,10 @@ pub struct ScaleSetSpec {
         alias = "runnerClass"
     )]
     pub runner_class: String,
-    /// The forge runner group to register in; default the installation's default
-    /// group.
+    /// The private forge runner group to register in. Defaults to sylphx-scale-sets.
+    /// Moving a registration between groups requires draining and recreating it.
+    ///
+    /// Field behavior: `immutable`.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
