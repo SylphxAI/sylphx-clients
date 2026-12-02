@@ -717,6 +717,8 @@ func eventsWebhookEndpointSpec() []def.Field {
 		{Name: "event_types", Kind: def.String, Repeated: true, Doc: "Which event types the endpoint receives: an exact type (`order.paid`), a prefix ending in `.*` (`order.*`), or `*` for every type; default `[\"*\"]`."},
 		{Name: "rate_limit_per_second", Kind: def.Int32, Doc: "At most this many attempts start per second; 0 is no limit. Deliveries over the limit wait their turn; none is dropped."},
 		{Name: "consumer", Kind: def.String, Doc: "Optional opaque customer identifier. A nonempty value receives only events whose CloudEvents consumer extension is the same string. Empty receives every consumer, including events without the extension."},
+		{Name: "branded_source", Kind: def.String, Doc: "Public CloudEvent source for black-box delivery. An absolute HTTPS URI without credentials, query, or fragment. Required exactly when opted in."},
+		{Name: "black_box_delivery", Kind: def.Bool, Doc: "Deliver only explicitly targeted service events (and endpoint tests) as signed notifications with no upstream event metadata or data. Default false."},
 	}
 }
 

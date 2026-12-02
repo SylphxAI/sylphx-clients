@@ -3444,6 +3444,8 @@ pub struct PublishServiceEventRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub event: Option<CloudEvent>,
     /// Exact registered https endpoint URI; empty uses ordinary environment fan-out.
+    /// An endpoint configured for black-box delivery sends a branded notification
+    /// instead of the original event. The producer still sends its canonical event.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
@@ -5081,6 +5083,24 @@ pub struct WebhookEndpointSpec {
         deserialize_with = "crate::runtime::null_default"
     )]
     pub consumer: String,
+    /// Public CloudEvent source for black-box delivery. An absolute HTTPS URI
+    /// without credentials, query, or fragment. Required exactly when opted in.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "brandedSource"
+    )]
+    pub branded_source: String,
+    /// Deliver only explicitly targeted service events (and endpoint tests) as
+    /// signed notifications with no upstream event metadata or data. Default false.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "blackBoxDelivery"
+    )]
+    pub black_box_delivery: bool,
 }
 
 /// WebhookEndpointStatus is the observed state of a WebhookEndpoint.

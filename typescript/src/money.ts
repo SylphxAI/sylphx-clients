@@ -808,6 +808,17 @@ export interface ClaimPlatformUsageHoldRequest {
 	preconditions?: PlatformUsageHoldClaimPreconditions
 }
 
+/**
+ * ClaimRecipient restricts redemption to the named Auth identity. When both
+ * fields are present, both must match. Never returned on a receipt.
+ */
+export interface ClaimRecipient {
+	/** Verified primary email, trimmed and case normalized. */
+	email?: string
+	/** Canonical environment Auth end-user identifier. */
+	endUser?: string
+}
+
 /** The request of ClientVerifyStorePurchase. */
 export interface ClientVerifyStorePurchaseRequest {
 	/** The environment the purchase is verified in. */
@@ -1181,6 +1192,15 @@ export interface EntitlementGrant {
 	readonly approver?: string
 	/** Inclusive effective start of a windowed grant; unset for immediate access. */
 	readonly startTime?: string
+	/**
+	 * Authoritative paid cycle when supplied by the source. Its paid-through
+	 * date is expire_time. Not the claim-code expiration date.
+	 */
+	readonly term?: PaidGrantTerm
+	/** Purchased seats, not a feature limit. Unset where the source has no seat count. */
+	readonly seats?: number
+	/** Catalog product that was purchased, when supplied by the source. */
+	readonly productKey?: string
 }
 
 /**
@@ -2189,6 +2209,13 @@ export interface MintClaimCodeRequest {
 	priceKey: string
 	/** Total seats in this receipt. */
 	seats: number
+	/** Omit for a transferable code. */
+	intendedRecipient?: ClaimRecipient
+	/**
+	 * Optional fixed workspace subject. The environment's authorized server
+	 * must attest the redeeming user's billing authority for this exact ID.
+	 */
+	customerOrganization?: string
 }
 
 /** ModifyPartnerEntitlementRequest replaces an active order’s price and seat count. */
@@ -2201,6 +2228,14 @@ export interface ModifyPartnerEntitlementRequest {
 	priceKey: string
 	/** Total seats in this receipt. */
 	seats: number
+}
+
+/** PaidGrantTerm is the catalog billing period purchased for a derived grant. */
+export interface PaidGrantTerm {
+	/** Calendar unit: day, week, month or year. */
+	readonly interval?: string
+	/** Number of intervals purchased. */
+	readonly intervalCount?: number
 }
 
 /** PartnerCatalogPrice is the commercial projection of an offered price. */
@@ -4234,6 +4269,9 @@ runtime.registerSchemas({
 		['executionKey', 'execution_key'],
 		['preconditions', 'preconditions', 'sylphx.money.v1.PlatformUsageHoldClaimPreconditions'],
 	],
+	'sylphx.money.v1.ClaimRecipient': [
+		['endUser', 'end_user'],
+	],
 	'sylphx.money.v1.ClientVerifyStorePurchaseRequest': [
 		['subject', 'subject', 'sylphx.money.v1.Subject'],
 		['signedTransaction', 'signed_transaction'],
@@ -4333,6 +4371,8 @@ runtime.registerSchemas({
 		['expireTime', 'expire_time'],
 		['approvalRef', 'approval_ref'],
 		['startTime', 'start_time'],
+		['term', 'term', 'sylphx.money.v1.PaidGrantTerm'],
+		['productKey', 'product_key'],
 	],
 	'sylphx.money.v1.ExchangeRate': [
 		['meta', 'meta', 'sylphx.common.v1.ResourceMeta'],
@@ -4632,10 +4672,15 @@ runtime.registerSchemas({
 	'sylphx.money.v1.MintClaimCodeRequest': [
 		['partnerOrderId', 'partner_order_id'],
 		['priceKey', 'price_key'],
+		['intendedRecipient', 'intended_recipient', 'sylphx.money.v1.ClaimRecipient'],
+		['customerOrganization', 'customer_organization'],
 	],
 	'sylphx.money.v1.ModifyPartnerEntitlementRequest': [
 		['partnerOrderId', 'partner_order_id'],
 		['priceKey', 'price_key'],
+	],
+	'sylphx.money.v1.PaidGrantTerm': [
+		['intervalCount', 'interval_count'],
 	],
 	'sylphx.money.v1.PartnerCatalogPrice': [
 		['productKey', 'product_key'],

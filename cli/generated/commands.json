@@ -13765,7 +13765,7 @@
                 {
                   "field": "webhook_uri",
                   "flag": "--webhook-uri",
-                  "summary": "Exact registered https endpoint URI; empty uses ordinary environment fan-out.",
+                  "summary": "Exact registered https endpoint URI; empty uses ordinary environment fan-out. An endpoint configured for black-box delivery sends a branded notification instead of the original event. The producer still sends its canonical event.",
                   "type": "string"
                 }
               ],
@@ -14716,6 +14716,18 @@
                   "type": "string"
                 },
                 {
+                  "field": "webhook_endpoint.spec.branded_source",
+                  "flag": "--spec.branded-source",
+                  "summary": "Public CloudEvent source for black-box delivery. An absolute HTTPS URI without credentials, query, or fragment. Required exactly when opted in.",
+                  "type": "string"
+                },
+                {
+                  "field": "webhook_endpoint.spec.black_box_delivery",
+                  "flag": "--spec.black-box-delivery",
+                  "summary": "Deliver only explicitly targeted service events (and endpoint tests) as signed notifications with no upstream event metadata or data. Default false.",
+                  "type": "bool"
+                },
+                {
                   "field": "validate_only",
                   "flag": "--dry-run",
                   "summary": "Validate and print the result without writing (validate_only).",
@@ -14795,6 +14807,18 @@
                   "flag": "--spec.consumer",
                   "summary": "Optional opaque customer identifier. A nonempty value receives only events whose CloudEvents consumer extension is the same string. Empty receives every consumer, including events without the extension.",
                   "type": "string"
+                },
+                {
+                  "field": "webhook_endpoint.spec.branded_source",
+                  "flag": "--spec.branded-source",
+                  "summary": "Public CloudEvent source for black-box delivery. An absolute HTTPS URI without credentials, query, or fragment. Required exactly when opted in.",
+                  "type": "string"
+                },
+                {
+                  "field": "webhook_endpoint.spec.black_box_delivery",
+                  "flag": "--spec.black-box-delivery",
+                  "summary": "Deliver only explicitly targeted service events (and endpoint tests) as signed notifications with no upstream event metadata or data. Default false.",
+                  "type": "bool"
                 },
                 {
                   "field": "allow_missing",
@@ -17823,6 +17847,18 @@
                   "required": true,
                   "summary": "Total seats in this receipt.",
                   "type": "int"
+                },
+                {
+                  "field": "intended_recipient",
+                  "flag": "--intended-recipient",
+                  "summary": "Omit for a transferable code.",
+                  "type": "json"
+                },
+                {
+                  "field": "customer_organization",
+                  "flag": "--customer-organization",
+                  "summary": "Optional fixed workspace subject. The environment's authorized server must attest the redeeming user's billing authority for this exact ID.",
+                  "type": "string"
                 }
               ],
               "http": "POST /v1/{parent=orgs/*/projects/*/envs/*/reseller_channels/*}/claim_codes:mint",

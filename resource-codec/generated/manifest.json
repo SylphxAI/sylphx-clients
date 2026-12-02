@@ -73124,7 +73124,7 @@
             "OPTIONAL"
           ],
           "cli_flag": "",
-          "doc": "Exact registered https endpoint URI; empty uses ordinary environment fan-out.",
+          "doc": "Exact registered https endpoint URI; empty uses ordinary environment fan-out.\nAn endpoint configured for black-box delivery sends a branded notification\ninstead of the original event. The producer still sends its canonical event.",
           "filterable": false,
           "name": "webhook_uri",
           "number": 3,
@@ -76661,6 +76661,44 @@
           "type": {
             "kind": "scalar",
             "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Public CloudEvent source for black-box delivery. An absolute HTTPS URI\nwithout credentials, query, or fragment. Required exactly when opted in.",
+          "filterable": false,
+          "name": "branded_source",
+          "number": 9,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Deliver only explicitly targeted service events (and endpoint tests) as\nsigned notifications with no upstream event metadata or data. Default false.",
+          "filterable": false,
+          "name": "black_box_delivery",
+          "number": 10,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "bool"
           }
         }
       ],
@@ -95874,6 +95912,51 @@
       "package": "sylphx.money.v1"
     },
     {
+      "doc": "ClaimRecipient restricts redemption to the named Auth identity. When both\nfields are present, both must match. Never returned on a receipt.",
+      "fields": [
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Verified primary email, trimmed and case normalized.",
+          "filterable": false,
+          "name": "email",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Canonical environment Auth end-user identifier.",
+          "filterable": false,
+          "name": "end_user",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        }
+      ],
+      "name": "sylphx.money.v1.ClaimRecipient",
+      "package": "sylphx.money.v1"
+    },
+    {
       "doc": "The request of ClientVerifyStorePurchase.",
       "fields": [
         {
@@ -97929,6 +98012,63 @@
           "type": {
             "kind": "well_known",
             "wkt": "timestamp"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Authoritative paid cycle when supplied by the source. Its paid-through\ndate is expire_time. Not the claim-code expiration date.",
+          "filterable": false,
+          "name": "term",
+          "number": 20,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "message",
+            "name": "sylphx.money.v1.PaidGrantTerm"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Purchased seats, not a feature limit. Unset where the source has no seat count.",
+          "filterable": false,
+          "name": "seats",
+          "number": 21,
+          "oneof": null,
+          "optional": true,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "int32"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Catalog product that was purchased, when supplied by the source.",
+          "filterable": false,
+          "name": "product_key",
+          "number": 22,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
           }
         }
       ],
@@ -103500,6 +103640,44 @@
             "kind": "scalar",
             "scalar": "int32"
           }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Omit for a transferable code.",
+          "filterable": false,
+          "name": "intended_recipient",
+          "number": 5,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "message",
+            "name": "sylphx.money.v1.ClaimRecipient"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Optional fixed workspace subject. The environment's authorized server\nmust attest the redeeming user's billing authority for this exact ID.",
+          "filterable": false,
+          "name": "customer_organization",
+          "number": 6,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
         }
       ],
       "name": "sylphx.money.v1.MintClaimCodeRequest",
@@ -103586,6 +103764,51 @@
         }
       ],
       "name": "sylphx.money.v1.ModifyPartnerEntitlementRequest",
+      "package": "sylphx.money.v1"
+    },
+    {
+      "doc": "PaidGrantTerm is the catalog billing period purchased for a derived grant.",
+      "fields": [
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Calendar unit: day, week, month or year.",
+          "filterable": false,
+          "name": "interval",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Number of intervals purchased.",
+          "filterable": false,
+          "name": "interval_count",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "int32"
+          }
+        }
+      ],
+      "name": "sylphx.money.v1.PaidGrantTerm",
       "package": "sylphx.money.v1"
     },
     {

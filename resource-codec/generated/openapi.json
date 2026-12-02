@@ -23436,7 +23436,7 @@
             "type": "string"
           },
           "webhook_uri": {
-            "description": "Exact registered https endpoint URI; empty uses ordinary environment fan-out.",
+            "description": "Exact registered https endpoint URI; empty uses ordinary environment fan-out.\nAn endpoint configured for black-box delivery sends a branded notification\ninstead of the original event. The producer still sends its canonical event.",
             "type": "string"
           }
         },
@@ -24600,6 +24600,14 @@
       "sylphx.events.v1.WebhookEndpointSpec": {
         "description": "WebhookEndpointSpec is the caller-writable state of a WebhookEndpoint.",
         "properties": {
+          "black_box_delivery": {
+            "description": "Deliver only explicitly targeted service events (and endpoint tests) as\nsigned notifications with no upstream event metadata or data. Default false.",
+            "type": "boolean"
+          },
+          "branded_source": {
+            "description": "Public CloudEvent source for black-box delivery. An absolute HTTPS URI\nwithout credentials, query, or fragment. Required exactly when opted in.",
+            "type": "string"
+          },
           "consumer": {
             "description": "Optional opaque customer identifier. A nonempty value receives only\nevents whose CloudEvents consumer extension is the same string. Empty\nreceives every consumer, including events without the extension.",
             "type": "string"
@@ -31317,6 +31325,20 @@
         ],
         "type": "object"
       },
+      "sylphx.money.v1.ClaimRecipient": {
+        "description": "ClaimRecipient restricts redemption to the named Auth identity. When both\nfields are present, both must match. Never returned on a receipt.",
+        "properties": {
+          "email": {
+            "description": "Verified primary email, trimmed and case normalized.",
+            "type": "string"
+          },
+          "end_user": {
+            "description": "Canonical environment Auth end-user identifier.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "sylphx.money.v1.ClientVerifyStorePurchaseRequest": {
         "description": "The request of ClientVerifyStorePurchase.",
         "properties": {
@@ -31973,9 +31995,20 @@
             "description": "`orgs/{org}/projects/{project}/envs/{env}/entitlement_grants/{entitlement_grant}`.",
             "type": "string"
           },
+          "product_key": {
+            "description": "Catalog product that was purchased, when supplied by the source.",
+            "readOnly": true,
+            "type": "string"
+          },
           "reason": {
             "description": "A manual grant's reason (input on create, up to 500 characters).",
             "type": "string"
+          },
+          "seats": {
+            "description": "Purchased seats, not a feature limit. Unset where the source has no seat count.",
+            "format": "int32",
+            "readOnly": true,
+            "type": "integer"
           },
           "source": {
             "description": "The resource that grants it, for example a customer subscription's name.",
@@ -31991,6 +32024,11 @@
           "subject": {
             "$ref": "#/components/schemas/sylphx.money.v1.Subject",
             "description": "Who holds it."
+          },
+          "term": {
+            "$ref": "#/components/schemas/sylphx.money.v1.PaidGrantTerm",
+            "description": "Authoritative paid cycle when supplied by the source. Its paid-through\ndate is expire_time. Not the claim-code expiration date.",
+            "readOnly": true
           },
           "uid": {
             "description": "`egr_<cell><ulid>`; never reused.",
@@ -34012,6 +34050,14 @@
       "sylphx.money.v1.MintClaimCodeRequest": {
         "description": "MintClaimCodeRequest reserves one wholesale order for later redemption.",
         "properties": {
+          "customer_organization": {
+            "description": "Optional fixed workspace subject. The environment's authorized server\nmust attest the redeeming user's billing authority for this exact ID.",
+            "type": "string"
+          },
+          "intended_recipient": {
+            "$ref": "#/components/schemas/sylphx.money.v1.ClaimRecipient",
+            "description": "Omit for a transferable code."
+          },
           "parent": {
             "description": "Reseller channel name.",
             "type": "string",
@@ -34067,6 +34113,23 @@
           "price_key",
           "seats"
         ],
+        "type": "object"
+      },
+      "sylphx.money.v1.PaidGrantTerm": {
+        "description": "PaidGrantTerm is the catalog billing period purchased for a derived grant.",
+        "properties": {
+          "interval": {
+            "description": "Calendar unit: day, week, month or year.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "interval_count": {
+            "description": "Number of intervals purchased.",
+            "format": "int32",
+            "readOnly": true,
+            "type": "integer"
+          }
+        },
         "type": "object"
       },
       "sylphx.money.v1.PartnerCatalogPrice": {
@@ -55434,7 +55497,7 @@
                     "type": "string"
                   },
                   "webhook_uri": {
-                    "description": "Exact registered https endpoint URI; empty uses ordinary environment fan-out.",
+                    "description": "Exact registered https endpoint URI; empty uses ordinary environment fan-out.\nAn endpoint configured for black-box delivery sends a branded notification\ninstead of the original event. The producer still sends its canonical event.",
                     "type": "string"
                   }
                 },
@@ -122814,6 +122877,14 @@
             "application/json": {
               "schema": {
                 "properties": {
+                  "customer_organization": {
+                    "description": "Optional fixed workspace subject. The environment's authorized server\nmust attest the redeeming user's billing authority for this exact ID.",
+                    "type": "string"
+                  },
+                  "intended_recipient": {
+                    "$ref": "#/components/schemas/sylphx.money.v1.ClaimRecipient",
+                    "description": "Omit for a transferable code."
+                  },
                   "partner_order_id": {
                     "description": "Stable reseller-assigned order identifier.",
                     "type": "string"

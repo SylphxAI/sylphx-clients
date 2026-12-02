@@ -2285,6 +2285,28 @@ pub struct ClaimPlatformUsageHoldRequest {
     pub preconditions: Option<PlatformUsageHoldClaimPreconditions>,
 }
 
+/// ClaimRecipient restricts redemption to the named Auth identity. When both
+/// fields are present, both must match. Never returned on a receipt.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct ClaimRecipient {
+    /// Verified primary email, trimmed and case normalized.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub email: String,
+    /// Canonical environment Auth end-user identifier.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "endUser"
+    )]
+    pub end_user: String,
+}
+
 /// The request of ClientVerifyStorePurchase.
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]
@@ -3291,6 +3313,27 @@ pub struct EntitlementGrant {
         alias = "startTime"
     )]
     pub start_time: String,
+    /// Authoritative paid cycle when supplied by the source. Its paid-through
+    /// date is expire_time. Not the claim-code expiration date.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub term: Option<PaidGrantTerm>,
+    /// Purchased seats, not a feature limit. Unset where the source has no seat count.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub seats: Option<i32>,
+    /// Catalog product that was purchased, when supplied by the source.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "productKey"
+    )]
+    pub product_key: String,
 }
 
 /// An Exchange Rate is the units of one currency per US dollar on one day,
@@ -6070,6 +6113,22 @@ pub struct MintClaimCodeRequest {
         deserialize_with = "crate::runtime::null_default"
     )]
     pub seats: i32,
+    /// Omit for a transferable code.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        alias = "intendedRecipient"
+    )]
+    pub intended_recipient: Option<ClaimRecipient>,
+    /// Optional fixed workspace subject. The environment's authorized server
+    /// must attest the redeeming user's billing authority for this exact ID.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "customerOrganization"
+    )]
+    pub customer_organization: String,
 }
 
 /// ModifyPartnerEntitlementRequest replaces an active order’s price and seat count.
@@ -6114,6 +6173,31 @@ pub struct ModifyPartnerEntitlementRequest {
         deserialize_with = "crate::runtime::null_default"
     )]
     pub seats: i32,
+}
+
+/// PaidGrantTerm is the catalog billing period purchased for a derived grant.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct PaidGrantTerm {
+    /// Calendar unit: day, week, month or year.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub interval: String,
+    /// Number of intervals purchased.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "intervalCount"
+    )]
+    pub interval_count: i32,
 }
 
 /// PartnerCatalogPrice is the commercial projection of an offered price.
