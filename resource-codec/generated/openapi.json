@@ -5324,6 +5324,11 @@
       "sylphx.agents.v1.TurnResult": {
         "description": "TurnResult is a completed turn's response, usage and duration.",
         "properties": {
+          "code": {
+            "description": "Stable error code from the AI runtime; absent on success.",
+            "readOnly": true,
+            "type": "string"
+          },
           "cost_micros": {
             "description": "The reported cost, in micro-USD.",
             "format": "int64",
@@ -5346,6 +5351,16 @@
             "description": "Whether the turn ended with an error.",
             "readOnly": true,
             "type": "boolean"
+          },
+          "refusal_reason": {
+            "description": "The structured reason the AI Gateway refused the request, when available.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "request_id": {
+            "description": "The AI Gateway request ID, when available for support and tracing.",
+            "readOnly": true,
+            "type": "string"
           },
           "text": {
             "description": "The final response's text.",

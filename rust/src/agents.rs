@@ -5500,6 +5500,25 @@ pub struct TurnResult {
         alias = "firstDeltaTime"
     )]
     pub first_delta_time: String,
+    /// Stable error code from the AI runtime; absent on success.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub code: Option<String>,
+    /// The AI Gateway request ID, when available for support and tracing.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(default, skip_serializing_if = "Option::is_none", alias = "requestId")]
+    pub request_id: Option<String>,
+    /// The structured reason the AI Gateway refused the request, when available.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        alias = "refusalReason"
+    )]
+    pub refusal_reason: Option<String>,
 }
 
 /// TurnTokenUsage is the model token usage reported for a completed turn.
