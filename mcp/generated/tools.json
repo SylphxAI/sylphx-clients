@@ -7071,7 +7071,7 @@
             "description": "Ordered conversion steps.",
             "properties": {
               "breakdown_property": {
-                "description": "A top-level property key, matching ^[A-Za-z_][A-Za-z0-9_.]{0,63}$.\nEach step in a chain must have the same string value. Missing and\nnon-string values are grouped with the empty string. Omit for one funnel.",
+                "description": "A top-level property key, matching ^[A-Za-z_][A-Za-z0-9_.]{0,63}$.\nBy default each step must have the same string value. With\nentry_breakdown, later steps inherit the entry group. Missing and\nnon-string values are grouped with the empty string. Omit for one funnel.",
                 "type": "string"
               },
               "conversion_window_seconds": {
@@ -7086,6 +7086,10 @@
                   "session"
                 ],
                 "type": "string"
+              },
+              "entry_breakdown": {
+                "description": "Attribute each ordered attempt to the most recent qualifying entry in its\ncounting unit. Later steps need not repeat the entry property. Requires a\nbreakdown_property; not supported with exclusions or any-order steps.",
+                "type": "boolean"
               },
               "exclusions": {
                 "description": "Up to four events that cancel active attempts. Any-order mode only accepts\nwhole-funnel exclusions (from index 0 through the last step).\nExclusion events ignore breakdown and query-wide filters (16 filter pairs total).",
@@ -7126,6 +7130,10 @@
                 },
                 "type": "array"
               },
+              "include_acquisition_metrics": {
+                "description": "Return period-based checkout-attributed revenue and reported ad spend.\nRequires an acquisition breakdown (utm_campaign, utm_source, utm_medium,\nor acquisition_channel). Independent of the steps that matched.",
+                "type": "boolean"
+              },
               "limit": {
                 "description": "Maximum breakdown values returned. Defaults to 50; clamped to 1–200.",
                 "format": "int32",
@@ -7145,6 +7153,10 @@
                 },
                 "description": "Up to four exact string matches, all of which must hold on every step.\nKeys use the same grammar as breakdown_property; values are at most 128 bytes.",
                 "type": "object"
+              },
+              "require_verified_purchase": {
+                "description": "Require a platform-verified, non-renewal purchase as the final step.",
+                "type": "boolean"
               },
               "step_filters": {
                 "description": "Optional per-step property filters, at most one entry per step and at most\n16 total key/value pairs across the funnel.",
@@ -54868,7 +54880,7 @@
             "description": "Ordered conversion steps.",
             "properties": {
               "breakdown_property": {
-                "description": "A top-level property key, matching ^[A-Za-z_][A-Za-z0-9_.]{0,63}$.\nEach step in a chain must have the same string value. Missing and\nnon-string values are grouped with the empty string. Omit for one funnel.",
+                "description": "A top-level property key, matching ^[A-Za-z_][A-Za-z0-9_.]{0,63}$.\nBy default each step must have the same string value. With\nentry_breakdown, later steps inherit the entry group. Missing and\nnon-string values are grouped with the empty string. Omit for one funnel.",
                 "type": "string"
               },
               "conversion_window_seconds": {
@@ -54883,6 +54895,10 @@
                   "session"
                 ],
                 "type": "string"
+              },
+              "entry_breakdown": {
+                "description": "Attribute each ordered attempt to the most recent qualifying entry in its\ncounting unit. Later steps need not repeat the entry property. Requires a\nbreakdown_property; not supported with exclusions or any-order steps.",
+                "type": "boolean"
               },
               "exclusions": {
                 "description": "Up to four events that cancel active attempts. Any-order mode only accepts\nwhole-funnel exclusions (from index 0 through the last step).\nExclusion events ignore breakdown and query-wide filters (16 filter pairs total).",
@@ -54923,6 +54939,10 @@
                 },
                 "type": "array"
               },
+              "include_acquisition_metrics": {
+                "description": "Return period-based checkout-attributed revenue and reported ad spend.\nRequires an acquisition breakdown (utm_campaign, utm_source, utm_medium,\nor acquisition_channel). Independent of the steps that matched.",
+                "type": "boolean"
+              },
               "limit": {
                 "description": "Maximum breakdown values returned. Defaults to 50; clamped to 1–200.",
                 "format": "int32",
@@ -54942,6 +54962,10 @@
                 },
                 "description": "Up to four exact string matches, all of which must hold on every step.\nKeys use the same grammar as breakdown_property; values are at most 128 bytes.",
                 "type": "object"
+              },
+              "require_verified_purchase": {
+                "description": "Require a platform-verified, non-renewal purchase as the final step.",
+                "type": "boolean"
               },
               "step_filters": {
                 "description": "Optional per-step property filters, at most one entry per step and at most\n16 total key/value pairs across the funnel.",

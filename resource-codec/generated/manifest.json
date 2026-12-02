@@ -23026,6 +23026,98 @@
       "package": "sylphx.analytics.v1"
     },
     {
+      "doc": "One acquisition breakdown and currency. No FX conversion is applied.",
+      "fields": [
+        {
+          "behaviors": [],
+          "cli_flag": "",
+          "doc": "The campaign, source, medium or channel; empty means unattributed.",
+          "filterable": false,
+          "name": "breakdown_value",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [],
+          "cli_flag": "",
+          "doc": "Three-letter currency; amounts are in this currency's minor unit.",
+          "filterable": false,
+          "name": "currency_code",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [],
+          "cli_flag": "",
+          "doc": "Verified purchases and renewals less posted refunds, excluding assessed tax.\nUnset when no eligible revenue facts were observed.",
+          "filterable": false,
+          "name": "net_revenue_minor",
+          "number": 3,
+          "oneof": null,
+          "optional": true,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "int64"
+          }
+        },
+        {
+          "behaviors": [],
+          "cli_flag": "",
+          "doc": "Reported ad spend; unset when no spend has been reported.",
+          "filterable": false,
+          "name": "ad_spend_minor",
+          "number": 4,
+          "oneof": null,
+          "optional": true,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "int64"
+          }
+        },
+        {
+          "behaviors": [],
+          "cli_flag": "",
+          "doc": "Net revenue divided by ad spend. Unset if revenue or positive spend is absent.",
+          "filterable": false,
+          "name": "net_roas",
+          "number": 5,
+          "oneof": null,
+          "optional": true,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "double"
+          }
+        }
+      ],
+      "name": "sylphx.analytics.v1.AnalyticsAcquisitionMetric",
+      "package": "sylphx.analytics.v1"
+    },
+    {
       "doc": "Active users for one bucket and breakdown value.",
       "fields": [
         {
@@ -24713,7 +24805,7 @@
             "OPTIONAL"
           ],
           "cli_flag": "",
-          "doc": "A top-level property key, matching ^[A-Za-z_][A-Za-z0-9_.]{0,63}$.\nEach step in a chain must have the same string value. Missing and\nnon-string values are grouped with the empty string. Omit for one funnel.",
+          "doc": "A top-level property key, matching ^[A-Za-z_][A-Za-z0-9_.]{0,63}$.\nBy default each step must have the same string value. With\nentry_breakdown, later steps inherit the entry group. Missing and\nnon-string values are grouped with the empty string. Omit for one funnel.",
           "filterable": false,
           "name": "breakdown_property",
           "number": 3,
@@ -24842,6 +24934,63 @@
           "type": {
             "kind": "enum",
             "name": "sylphx.analytics.v1.FunnelOrder"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Attribute each ordered attempt to the most recent qualifying entry in its\ncounting unit. Later steps need not repeat the entry property. Requires a\nbreakdown_property; not supported with exclusions or any-order steps.",
+          "filterable": false,
+          "name": "entry_breakdown",
+          "number": 10,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "bool"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Require a platform-verified, non-renewal purchase as the final step.",
+          "filterable": false,
+          "name": "require_verified_purchase",
+          "number": 11,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "bool"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Return period-based checkout-attributed revenue and reported ad spend.\nRequires an acquisition breakdown (utm_campaign, utm_source, utm_medium,\nor acquisition_channel). Independent of the steps that matched.",
+          "filterable": false,
+          "name": "include_acquisition_metrics",
+          "number": 12,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "bool"
           }
         }
       ],
@@ -25545,6 +25694,23 @@
           "type": {
             "kind": "message",
             "name": "sylphx.analytics.v1.AnalyticsPath"
+          }
+        },
+        {
+          "behaviors": [],
+          "cli_flag": "",
+          "doc": "Currency-separated period totals for the requested acquisition breakdown.",
+          "filterable": false,
+          "name": "acquisition_metrics",
+          "number": 7,
+          "oneof": null,
+          "optional": false,
+          "repeated": true,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "message",
+            "name": "sylphx.analytics.v1.AnalyticsAcquisitionMetric"
           }
         }
       ],

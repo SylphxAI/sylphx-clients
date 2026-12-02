@@ -37,6 +37,23 @@ export interface ActiveUsersQuery {
 	eventNames?: string[]
 }
 
+/** One acquisition breakdown and currency. No FX conversion is applied. */
+export interface AnalyticsAcquisitionMetric {
+	/** The campaign, source, medium or channel; empty means unattributed. */
+	breakdownValue?: string
+	/** Three-letter currency; amounts are in this currency's minor unit. */
+	currencyCode?: string
+	/**
+	 * Verified purchases and renewals less posted refunds, excluding assessed tax.
+	 * Unset when no eligible revenue facts were observed.
+	 */
+	netRevenueMinor?: string
+	/** Reported ad spend; unset when no spend has been reported. */
+	adSpendMinor?: string
+	/** Net revenue divided by ad spend. Unset if revenue or positive spend is absent. */
+	netRoas?: number
+}
+
 /** Active users for one bucket and breakdown value. */
 export interface AnalyticsActiveUsersBucket {
 	/** The calendar bucket start as a UTC instant, which may precede start_time. */
@@ -397,7 +414,8 @@ export interface FunnelQuery {
 	conversionWindowSeconds?: string
 	/**
 	 * A top-level property key, matching ^[A-Za-z_][A-Za-z0-9_.]{0,63}$.
-	 * Each step in a chain must have the same string value. Missing and
+	 * By default each step must have the same string value. With
+	 * entry_breakdown, later steps inherit the entry group. Missing and
 	 * non-string values are grouped with the empty string. Omit for one funnel.
 	 */
 	breakdownProperty?: string
@@ -423,6 +441,20 @@ export interface FunnelQuery {
 	exclusions?: FunnelExclusion[]
 	/** Step ordering. Omit to require strictly ordered steps. */
 	order?: FunnelOrder
+	/**
+	 * Attribute each ordered attempt to the most recent qualifying entry in its
+	 * counting unit. Later steps need not repeat the entry property. Requires a
+	 * breakdown_property; not supported with exclusions or any-order steps.
+	 */
+	entryBreakdown?: boolean
+	/** Require a platform-verified, non-renewal purchase as the final step. */
+	requireVerifiedPurchase?: boolean
+	/**
+	 * Return period-based checkout-attributed revenue and reported ad spend.
+	 * Requires an acquisition breakdown (utm_campaign, utm_source, utm_medium,
+	 * or acquisition_channel). Independent of the steps that matched.
+	 */
+	includeAcquisitionMetrics?: boolean
 }
 
 /**
@@ -558,6 +590,8 @@ export interface QueryAnalyticsEventsResponse {
 	 * then by breakdown value and step sequence (both ascending).
 	 */
 	paths?: AnalyticsPath[]
+	/** Currency-separated period totals for the requested acquisition breakdown. */
+	acquisitionMetrics?: AnalyticsAcquisitionMetric[]
 }
 
 /**
@@ -708,6 +742,13 @@ runtime.registerSchemas({
 		['propertyFilters', 'property_filters', undefined, 'map'],
 		['eventNames', 'event_names'],
 	],
+	'sylphx.analytics.v1.AnalyticsAcquisitionMetric': [
+		['breakdownValue', 'breakdown_value'],
+		['currencyCode', 'currency_code'],
+		['netRevenueMinor', 'net_revenue_minor'],
+		['adSpendMinor', 'ad_spend_minor'],
+		['netRoas', 'net_roas'],
+	],
 	'sylphx.analytics.v1.AnalyticsActiveUsersBucket': [
 		['bucketStart', 'bucket_start'],
 		['breakdownValue', 'breakdown_value'],
@@ -810,6 +851,9 @@ runtime.registerSchemas({
 		['countBy', 'count_by'],
 		['stepFilters', 'step_filters', 'sylphx.analytics.v1.FunnelStepFilter'],
 		['exclusions', 'exclusions', 'sylphx.analytics.v1.FunnelExclusion'],
+		['entryBreakdown', 'entry_breakdown'],
+		['requireVerifiedPurchase', 'require_verified_purchase'],
+		['includeAcquisitionMetrics', 'include_acquisition_metrics'],
 	],
 	'sylphx.analytics.v1.FunnelStepFilter': [
 		['stepIndex', 'step_index'],
@@ -854,6 +898,7 @@ runtime.registerSchemas({
 		['activeUserBuckets', 'active_user_buckets', 'sylphx.analytics.v1.AnalyticsActiveUsersBucket'],
 		['sessionBuckets', 'session_buckets', 'sylphx.analytics.v1.AnalyticsSessionBucket'],
 		['paths', 'paths', 'sylphx.analytics.v1.AnalyticsPath'],
+		['acquisitionMetrics', 'acquisition_metrics', 'sylphx.analytics.v1.AnalyticsAcquisitionMetric'],
 	],
 	'sylphx.analytics.v1.RetentionQuery': [
 		['cohortEvent', 'cohort_event'],
