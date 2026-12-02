@@ -4821,70 +4821,15 @@
         "idempotentHint": false,
         "openWorldHint": false,
         "readOnlyHint": false,
-        "title": "Sends a message into the running turn; the agent reads it at its next step. On an idle session it is the same as `:send`."
+        "title": "Sends a message into the specified active turn. The agent reads it at its next model step without restarting. Refuses stale, idle or ended turns; send a new message to start another turn. The same Idempotency-Key replays acceptance."
       },
-      "description": "Sends a message into the running turn; the agent reads it at its next\nstep. On an idle session it is the same as `:send`.",
+      "description": "Sends a message into the specified active turn. The agent reads it at its\nnext model step without restarting. Refuses stale, idle or ended turns;\nsend a new message to start another turn. The same Idempotency-Key replays acceptance.",
       "effect": "write",
       "http": "POST /v1/{name=orgs/*/projects/*/envs/*/agent_sessions/*}:steer",
       "input_schema": {
         "additionalProperties": false,
         "description": "The request of SteerAgentSession.",
         "properties": {
-          "execution": {
-            "additionalProperties": false,
-            "description": "Captured authority for a new hosted turn. Required when starting a turn\nwith the hosted runtime; an active-turn steer must omit it. Admission\nchecks the exact turn and pins these inputs atomically with the message.",
-            "properties": {
-              "credentials": {
-                "additionalProperties": {
-                  "additionalProperties": false,
-                  "description": "A CredentialBinding names where the gateway takes a credential from. The\nvalue is resolved at egress only; the model, the event log and traces see\nthe binding, never the value.",
-                  "properties": {
-                    "connection": {
-                      "description": "A Kernel Connection (a third-party OAuth installation), by name.",
-                      "type": "string",
-                      "x-sylphx-resource-reference": "connections.sylphx.com/Connection"
-                    },
-                    "end_user_provider": {
-                      "description": "The end user's own grant in Sylphx Auth's agent token vault, by\nprovider id; the session's end user must hold it.",
-                      "type": "string"
-                    },
-                    "handle": {
-                      "description": "An opaque credential handle issued for this session, resolved only at\negress. This is never a credential value.",
-                      "type": "string",
-                      "x-sylphx-sensitive": true
-                    },
-                    "placement": {
-                      "description": "How the value is sent: `bearer` (default), `header:<Name>` or\n`query:<name>`.",
-                      "type": "string"
-                    },
-                    "secret": {
-                      "description": "A Kernel Secret of this environment, by name.",
-                      "type": "string",
-                      "x-sylphx-resource-reference": "secrets.sylphx.com/Secret"
-                    }
-                  },
-                  "type": "object"
-                },
-                "description": "Same-turn execution handles by alias, including inference and any pinned\ntool or repository capabilities. Each retains its existing permission gate.",
-                "type": "object"
-              },
-              "runtime_credential_handle": {
-                "description": "Same-turn captured caller authority for Workflows and lazy Sandbox APIs.",
-                "type": "string",
-                "x-sylphx-sensitive": true
-              },
-              "turn": {
-                "description": "The expected next turn. A concurrent admission never changes this pin.",
-                "format": "int64",
-                "type": "string"
-              }
-            },
-            "required": [
-              "turn",
-              "runtime_credential_handle"
-            ],
-            "type": "object"
-          },
           "message": {
             "additionalProperties": false,
             "description": "The message, 1 to 64 parts.",
@@ -4936,11 +4881,17 @@
             "description": "The name of the session.",
             "type": "string",
             "x-sylphx-resource-reference": "agents.sylphx.com/AgentSession"
+          },
+          "turn": {
+            "description": "Exact positive turn number reported by the session or its events.",
+            "format": "int64",
+            "type": "string"
           }
         },
         "required": [
           "name",
-          "message"
+          "message",
+          "turn"
         ],
         "type": "object"
       },

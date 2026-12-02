@@ -5032,10 +5032,6 @@
       "sylphx.agents.v1.SteerAgentSessionRequest": {
         "description": "The request of SteerAgentSession.",
         "properties": {
-          "execution": {
-            "$ref": "#/components/schemas/sylphx.agents.v1.SessionTurnExecution",
-            "description": "Captured authority for a new hosted turn. Required when starting a turn\nwith the hosted runtime; an active-turn steer must omit it. Admission\nchecks the exact turn and pins these inputs atomically with the message."
-          },
           "message": {
             "$ref": "#/components/schemas/sylphx.agents.v1.Message",
             "description": "The message, 1 to 64 parts."
@@ -5044,19 +5040,37 @@
             "description": "The name of the session.",
             "type": "string",
             "x-sylphx-resource-reference": "agents.sylphx.com/AgentSession"
+          },
+          "turn": {
+            "description": "Exact positive turn number reported by the session or its events.",
+            "format": "int64",
+            "type": "string"
           }
         },
         "required": [
           "name",
-          "message"
+          "message",
+          "turn"
         ],
         "type": "object"
       },
       "sylphx.agents.v1.StepUsage": {
         "description": "Observed per-step accounting. Exact decimal USD avoids binary rounding.",
         "properties": {
+          "cache_creation_input_tokens": {
+            "description": "Input tokens written to cache, as reported by inference; absent when unknown.",
+            "format": "uint64",
+            "readOnly": true,
+            "type": "string"
+          },
+          "cache_read_input_tokens": {
+            "description": "Input tokens served from cache, as reported by inference; absent when unknown.",
+            "format": "uint64",
+            "readOnly": true,
+            "type": "string"
+          },
           "cached_tokens": {
-            "description": "Input tokens served from the provider cache; absent when unknown.",
+            "description": "Historical cache-read count. New events use cache_read_input_tokens.",
             "format": "uint64",
             "readOnly": true,
             "type": "string"
@@ -5073,7 +5087,7 @@
             "type": "string"
           },
           "input_tokens": {
-            "description": "Uncached input tokens the step was charged for; absent when unknown.",
+            "description": "Input tokens, including the cache subsets below; absent when unknown.",
             "format": "uint64",
             "readOnly": true,
             "type": "string"
@@ -71226,7 +71240,7 @@
     },
     "/v1/orgs/{org}/projects/{project}/envs/{env}/agent_sessions/{agent_session}:steer": {
       "post": {
-        "description": "Sends a message into the running turn; the agent reads it at its next\nstep. On an idle session it is the same as `:send`.",
+        "description": "Sends a message into the specified active turn. The agent reads it at its\nnext model step without restarting. Refuses stale, idle or ended turns;\nsend a new message to start another turn. The same Idempotency-Key replays acceptance.",
         "operationId": "agents_agent_sessions_steer",
         "parameters": [
           {
@@ -71273,17 +71287,19 @@
             "application/json": {
               "schema": {
                 "properties": {
-                  "execution": {
-                    "$ref": "#/components/schemas/sylphx.agents.v1.SessionTurnExecution",
-                    "description": "Captured authority for a new hosted turn. Required when starting a turn\nwith the hosted runtime; an active-turn steer must omit it. Admission\nchecks the exact turn and pins these inputs atomically with the message."
-                  },
                   "message": {
                     "$ref": "#/components/schemas/sylphx.agents.v1.Message",
                     "description": "The message, 1 to 64 parts."
+                  },
+                  "turn": {
+                    "description": "Exact positive turn number reported by the session or its events.",
+                    "format": "int64",
+                    "type": "string"
                   }
                 },
                 "required": [
-                  "message"
+                  "message",
+                  "turn"
                 ],
                 "type": "object"
               }
@@ -71324,7 +71340,7 @@
             "$ref": "#/components/responses/Problem"
           }
         },
-        "summary": "Sends a message into the running turn; the agent reads it at its next step. On an idle session it is the same as `:send`.",
+        "summary": "Sends a message into the specified active turn. The agent reads it at its next model step without restarting. Refuses stale, idle or ended turns; send a new message to start another turn. The same Idempotency-Key replays acceptance.",
         "tags": [
           "agents"
         ],

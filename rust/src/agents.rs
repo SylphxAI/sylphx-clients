@@ -5044,18 +5044,22 @@ pub struct SteerAgentSessionRequest {
     /// Field behavior: `required`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub message: Option<Message>,
-    /// Captured authority for a new hosted turn. Required when starting a turn
-    /// with the hosted runtime; an active-turn steer must omit it. Admission
-    /// checks the exact turn and pins these inputs atomically with the message.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub execution: Option<SessionTurnExecution>,
+    /// Exact positive turn number reported by the session or its events.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        with = "crate::runtime::int64"
+    )]
+    pub turn: i64,
 }
 
 /// Observed per-step accounting. Exact decimal USD avoids binary rounding.
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]
 pub struct StepUsage {
-    /// Uncached input tokens the step was charged for; absent when unknown.
+    /// Input tokens, including the cache subsets below; absent when unknown.
     ///
     /// Field behavior: `output_only`.
     #[serde(
@@ -5065,7 +5069,7 @@ pub struct StepUsage {
         alias = "inputTokens"
     )]
     pub input_tokens: Option<u64>,
-    /// Input tokens served from the provider cache; absent when unknown.
+    /// Historical cache-read count. New events use cache_read_input_tokens.
     ///
     /// Field behavior: `output_only`.
     #[serde(
@@ -5120,6 +5124,26 @@ pub struct StepUsage {
         alias = "firstDeltaTime"
     )]
     pub first_delta_time: String,
+    /// Input tokens served from cache, as reported by inference; absent when unknown.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        with = "crate::runtime::opt_int64",
+        alias = "cacheReadInputTokens"
+    )]
+    pub cache_read_input_tokens: Option<u64>,
+    /// Input tokens written to cache, as reported by inference; absent when unknown.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        with = "crate::runtime::opt_int64",
+        alias = "cacheCreationInputTokens"
+    )]
+    pub cache_creation_input_tokens: Option<u64>,
 }
 
 /// The request of SubmitAgentSessionToolResult.
@@ -7511,8 +7535,9 @@ impl<'a, T: crate::runtime::Transport> AgentSessionsCollection<'a, T> {
         self.client.call(http).await
     }
 
-    /// Sends a message into the running turn; the agent reads it at its next
-    /// step. On an idle session it is the same as `:send`.
+    /// Sends a message into the specified active turn. The agent reads it at its
+    /// next model step without restarting. Refuses stale, idle or ended turns;
+    /// send a new message to start another turn. The same Idempotency-Key replays acceptance.
     ///
     /// `POST /v1/{name=orgs/*/projects/*/envs/*/agent_sessions/*}:steer` · permission `agents:sessions` · effect `write`
     ///
