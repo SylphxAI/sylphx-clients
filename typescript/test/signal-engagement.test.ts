@@ -53,6 +53,7 @@ function setup(engagement?: true, retry = false) {
 			: new Response(null, { status: 202 })
 	}) as typeof fetch
 	const sdk = createSignalBrowser({
+		autocapture: false,
 		engagement,
 		region: 'ROW',
 		ingest: { apiKey: ['sylphx', 'pk', 'test'].join('_'), fetch: send },
@@ -66,7 +67,7 @@ function setup(engagement?: true, retry = false) {
 }
 const advance = (ms: number) => jest.advanceTimersByTime(ms)
 
-test('default configuration retains the regional page-view and custom event stream', async () => {
+test('disabling autocapture retains the regional page-view and custom event stream', async () => {
 	const { sdk, win, visible, bodies, event } = setup()
 	expect(await sdk.pageView()).toBe(true)
 	expect(await sdk.track({ eventName: 'round.start' })).toBe(true)

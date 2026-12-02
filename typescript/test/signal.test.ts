@@ -2110,7 +2110,7 @@ describe('Signal browser foreground heartbeats', () => {
 		[true, false],
 	] as const)('is inactive with heartbeat=%s and ingest=%s', (heartbeat, hasEndpoint) => {
 		const { ingest, calls, advance, win } = foreground()
-		const options = { region: 'US', heartbeat }
+		const options = { region: 'US', heartbeat, autocapture: false }
 		const signal = createSignalBrowser(hasEndpoint ? { ...options, ingest } : options)
 		advance(300_000)
 		win.dispatchEvent(new Event('pagehide'))
@@ -2127,7 +2127,7 @@ describe('Signal browser foreground heartbeats', () => {
 		[{ intervalSeconds: 600 }, 300_000],
 	] as const)('uses the configured, default or clamped interval (%j)', (heartbeat, ms) => {
 		const { ingest, calls, batches, advance } = foreground()
-		const signal = createSignalBrowser({ region: 'US', ingest, heartbeat })
+		const signal = createSignalBrowser({ autocapture: false, region: 'US', ingest, heartbeat })
 		advance(ms - 1)
 		expect(calls).toHaveLength(0)
 		advance(1)
@@ -2141,7 +2141,12 @@ describe('Signal browser foreground heartbeats', () => {
 	})
 	test('flushes once per hide and excludes hidden and suspended time', () => {
 		const { ingest, batches, advance, visibility, win } = foreground()
-		const signal = createSignalBrowser({ region: 'US', ingest, heartbeat: true })
+		const signal = createSignalBrowser({
+			autocapture: false,
+			region: 'US',
+			ingest,
+			heartbeat: true,
+		})
 		advance(1_234, 1_234.6)
 		visibility('hidden')
 		win.dispatchEvent(new Event('pagehide'))
@@ -2160,7 +2165,12 @@ describe('Signal browser foreground heartbeats', () => {
 	})
 	test.each(['denied', 'storage', 'reset', 'dispose'])('discards on %s', (action) => {
 		const { ingest, batches, calls, advance, values, win, visibility } = foreground()
-		const signal = createSignalBrowser({ requireExplicitConsent: true, ingest, heartbeat: true })
+		const signal = createSignalBrowser({
+			autocapture: false,
+			requireExplicitConsent: true,
+			ingest,
+			heartbeat: true,
+		})
 		advance(60_000)
 		expect(jest.getTimerCount()).toBe(0)
 		signal.setConsent('analytics_only')
@@ -2190,7 +2200,7 @@ describe('Signal browser foreground heartbeats', () => {
 		values.set(consentStorageSlot, 'granted')
 		const trace = Promise.withResolvers<Response>()
 		override('fetch', () => trace.promise)
-		const signal = createSignalBrowser({ ingest, heartbeat: true })
+		const signal = createSignalBrowser({ autocapture: false, ingest, heartbeat: true })
 		advance(60_000)
 		expect(calls).toHaveLength(0)
 		trace.resolve(new Response('loc=US\n'))
@@ -2212,6 +2222,7 @@ describe('Signal browser foreground heartbeats', () => {
 			return response
 		}) as typeof fetch
 		const signal = createSignalBrowser({
+			autocapture: false,
 			requireExplicitConsent: true,
 			heartbeat: true,
 			ingest: { ...ingest, fetch: fetcher, linkAnonymousForErasure: true },

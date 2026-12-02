@@ -88,6 +88,7 @@ try {
 			const { createSignalBrowser } = await import('/sdk/signal.js')
 			window.signalSmoke = createSignalBrowser({
 				requireExplicitConsent: true,
+				autocapture: false,
 				gpc,
 				getMetaConsent: () => 'granted',
 				ingest: {

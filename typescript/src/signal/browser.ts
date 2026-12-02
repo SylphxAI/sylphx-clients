@@ -14,6 +14,7 @@ import {
 	type SignalAttribution,
 	stripSignalClickIds,
 } from './attribution.js'
+import { createAutocapture, type SignalAutocaptureOptions } from './autocapture.js'
 import {
 	type BindCheckoutOptions,
 	bindBrowserCheckoutAttribution,
@@ -59,6 +60,8 @@ export interface SignalBrowserOptions {
 	projectAttribution?: (attribution: SignalAttribution) => SignalAttribution
 	google?: SignalGoogleConsent
 	ingest?: SignalIngestOptions
+	/** Automatic pages, interactions and errors after analytics consent. Default: true. */
+	autocapture?: boolean | SignalAutocaptureOptions
 	/** Track visible, active time after an explicit analytics grant. Default: false. */
 	engagement?: boolean
 	/** Opt in to periodic foreground time measurement after analytics consent. Off by default. */
@@ -105,6 +108,14 @@ export interface SignalEventInput {
 	numericValue?: number
 	isError?: boolean
 	latencyMs?: number
+}
+
+export interface SignalHttpError {
+	httpStatus: number
+	/** Redacted as a public pathname. Query strings and fragments are never used. */
+	path?: string
+	/** Public machine code configured in autocapture.errorCodes; otherwise use HTTP_<status>. */
+	errorCode?: string
 }
 
 export interface SignalPageViewOptions {
@@ -420,6 +431,7 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 	// A later grant must not revive events prepared before consent was withdrawn.
 	let collectionEpoch = 0
 	let previous: SignalConsent | undefined
+	let autocapture: ReturnType<typeof createAutocapture> | undefined
 	const pendingRetries = new Set<() => void>()
 
 	function cancelRetries() {
@@ -566,6 +578,7 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 		if ((before === 'granted' || before === 'analytics_only') && privacy.storedChoice === undefined) {
 			engagement?.reset()
 			heartbeat?.reset()
+			autocapture?.reset()
 			// A removed opt-in must not carry identity or prepared events into regional defaults.
 			collectionEpoch++
 			clearMark()
@@ -579,6 +592,7 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 	function forgetCollection() {
 		engagement?.reset()
 		heartbeat?.reset()
+		autocapture?.reset()
 		collectionEpoch++
 		mark = undefined
 		checkoutSessionBeacon = undefined
@@ -841,7 +855,7 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 		events: readonly SignalEventInput[],
 		attribution?: SignalAttribution,
 		path?: string,
-		allowHeartbeat = false,
+		source: 'manual' | 'heartbeat' | 'autocapture' = 'manual',
 	): Promise<boolean> {
 		if (disposed || !ingest || !endpoint) return false
 		let finishMark: (() => void) | undefined
@@ -854,8 +868,8 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 			attribution ??= capture()
 			if (!attribution || !canIngest()) return false
 			const consent = resolveEffectiveConsent(privacy)
-			const ads = allowsAds(consent)
-			const meta = consent.meta_capi === 'granted'
+			const ads = source !== 'autocapture' && allowsAds(consent)
+			const meta = source !== 'autocapture' && consent.meta_capi === 'granted'
 			const { firstSeenAt: _, ...campaign } = project(cleanAttribution(attribution, ads, clickIdMaxAgeMs, Date.now(), meta))
 			const epoch = collectionEpoch
 			const stillAllowed = () => canSend(ads) && (!meta || privacy.meta_capi === 'granted') && epoch === collectionEpoch &&
@@ -867,7 +881,8 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 				if (!event) return false
 				const { eventName, eventId, eventTime, properties, numericValue, isError, latencyMs } = event
 				if (
-					(!isEventIdentifier(eventName) && !(allowHeartbeat && eventName === heartbeatEventName)) ||
+					(!isEventIdentifier(eventName) &&
+						!(source === 'heartbeat' && eventName === heartbeatEventName) && source !== 'autocapture') ||
 					(eventId !== undefined && !isEventIdentifier(eventId)) ||
 					(numericValue !== undefined && !Number.isFinite(numericValue)) ||
 					(latencyMs !== undefined && (!Number.isFinite(latencyMs) || latencyMs < 0))
@@ -891,7 +906,7 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 				session_id: ingest.sessionId ?? session.next(now, persist),
 			}
 			const currentMark = anonymousId === undefined ? undefined : beaconMark(anonymousId, now)
-			const checkoutCandidate = !allowHeartbeat && ingest.sessionId === undefined && (distinctId !== undefined || currentMark)
+			const checkoutCandidate = source !== 'heartbeat' && ingest.sessionId === undefined && (distinctId !== undefined || currentMark)
 				? { id: identity.session_id, epoch, subject: identifyEpoch, guest: currentMark }
 				: undefined
 			if (currentMark) {
@@ -924,7 +939,8 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 			let body: BodyInit = json
 			const headers: Record<string, string> = {}
 			try {
-				if (ingest.compression !== 'none' && typeof CompressionStream === 'function') {
+				// These payloads are intentionally small. Start the page-exit fetch without an async gzip step.
+				if (source !== 'autocapture' && ingest.compression !== 'none' && typeof CompressionStream === 'function') {
 					const utf8 = new Blob([json])
 					if (utf8.size >= gzipMinBytes) {
 						const stream = utf8.stream().pipeThrough(new CompressionStream('gzip'))
@@ -947,7 +963,7 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 				// Replay the same prepared body, including its event IDs for server-side dedupe.
 				response = await post(body, headers)
 			}
-			const accepted = !allowHeartbeat && (
+			const accepted = source !== 'heartbeat' && (
 				(checkoutCandidate && (!currentMark || commitment)) || (commitment && currentMark && !currentMark.acknowledged)
 			)
 				? await confirmsAcceptedEvents(response, inputs.length)
@@ -1013,6 +1029,7 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 			void emitPage(new URL(window.location.href), attribution)
 		}
 		heartbeat?.sync()
+		autocapture?.sync()
 	}
 
 	const engagement =
@@ -1027,11 +1044,38 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 			? trackHeartbeat(
 					typeof options.heartbeat === 'object' ? options.heartbeat.intervalSeconds : undefined,
 					() => !regionPending && canSend(false),
-					(fgMs) => void emitEvents([{ eventName: heartbeatEventName, properties: { fg_ms: fgMs } }], {}, undefined, true),
+					(fgMs) => void emitEvents([{ eventName: heartbeatEventName, properties: { fg_ms: fgMs } }], {}, undefined, 'heartbeat'),
 				)
 			: undefined
-	capture()
-	heartbeat?.sync()
+	if (endpoint && options.autocapture !== false &&
+		typeof document !== 'undefined' && typeof document.visibilityState === 'string') {
+		autocapture = createAutocapture(
+			typeof options.autocapture === 'object' ? options.autocapture : {},
+			() => canSend(false),
+			(eventName, properties, utm = {}) => {
+				// Do not inherit checkout attribution or click IDs, even with ad consent.
+				// Removing a stale touch must apply equally to a URL still open after logout.
+				for (const field of Object.keys(utm) as (keyof Omit<SignalAttribution, 'firstSeenAt'>)[]) {
+					const value = utm[field]
+					if (value !== undefined && preResetQuery?.getAll(field).includes(value)) delete utm[field]
+				}
+				void emitEvents([{ eventName, properties, isError: eventName === '$exception' }], utm, undefined, 'autocapture')
+			},
+			() => { capture() },
+		)
+	}
+	function destroy() {
+		if (disposed) return
+		disposed = true
+		autocapture?.dispose()
+		engagement?.dispose()
+		heartbeat?.dispose()
+		clearMark()
+		cancelRetries()
+		pendingPath = undefined
+		window.removeEventListener('storage', onStorage)
+	}
+	refresh()
 	const ready = regionPending
 		? detectSignalRegion().then((region) => {
 				if (disposed) return
@@ -1107,6 +1151,13 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 		/** Send 1–500 events in one request. Invalid identifiers reject the entire batch. */
 		trackBatch(events: readonly SignalEventInput[]): Promise<boolean> {
 			return emitEvents(events)
+		},
+		/** Report a failed response without reading its body, status text, headers or request URL. */
+		reportHttpError({ httpStatus, path, errorCode }: SignalHttpError): Promise<boolean> {
+			const properties = autocapture?.httpError(httpStatus, path, errorCode)
+			return properties
+				? emitEvents([{ eventName: '$error', properties, isError: true }], {}, undefined, 'autocapture')
+				: Promise.resolve(false)
 		},
 		/** Emit once per route. Before consent, only default mode can keep the path; neither keeps properties or the ID. */
 		async pageView(
@@ -1188,14 +1239,8 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 					(!managed || managed.isCurrent(Date.now())),
 			})
 		},
-		dispose() {
-			engagement?.dispose()
-			heartbeat?.dispose()
-			disposed = true
-			clearMark()
-			cancelRetries()
-			pendingPath = undefined
-			window.removeEventListener('storage', onStorage)
-		},
+		/** Remove all listeners and stop collection. This instance cannot be restarted. */
+		destroy,
+		dispose: destroy,
 	}
 }
