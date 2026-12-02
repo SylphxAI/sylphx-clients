@@ -76,6 +76,8 @@ export const es = {
 		verification_failed:
 			'No se pudo usar este enlace de confirmación. Comprueba que abriste el más reciente.',
 		invalid_code: 'El código no es válido. Revísalo e inténtalo de nuevo.',
+		invalid_redirect_url:
+			'No se puede volver a este sitio tras iniciar sesión. Contacta con su administrador.',
 		method_unavailable: 'Este método no está disponible ahora. Prueba otro.',
 		signup_failed: 'No pudimos iniciar el registro. Comprueba tus datos e inténtalo de nuevo.',
 		invalid_input: 'Comprueba tus datos e inténtalo de nuevo.',
@@ -158,6 +160,8 @@ export const ptBR = {
 		verification_failed:
 			'Não foi possível usar este link de confirmação. Confira se você abriu o mais recente.',
 		invalid_code: 'O código não funcionou. Confira e tente novamente.',
+		invalid_redirect_url:
+			'Não é possível voltar a este site após entrar. Fale com o administrador do site.',
 		method_unavailable: 'Este método de login não está disponível no momento. Tente outro.',
 		signup_failed: 'Não foi possível iniciar o cadastro. Confira seus dados e tente novamente.',
 		invalid_input: 'Confira seus dados e tente novamente.',

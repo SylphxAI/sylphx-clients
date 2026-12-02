@@ -69,6 +69,7 @@ export type SignInMessages = {
 		acceptance_required: string
 		verification_failed: string
 		invalid_code: string
+		invalid_redirect_url: string
 		method_unavailable: string
 		signup_failed: string
 		invalid_input: string
@@ -154,6 +155,7 @@ export const catalogs = {
 			verification_failed:
 				'This confirmation link couldn’t be used. Check that you opened the latest link.',
 			invalid_code: 'That code didn’t work. Check it and try again.',
+			invalid_redirect_url: 'Sign-in cannot return to this site. Contact the site administrator.',
 			method_unavailable: 'That sign-in method isn’t available right now. Try another one.',
 			signup_failed: 'We couldn’t start your account. Check your details and try again.',
 			invalid_input: 'Check your details and try again.',
@@ -232,6 +234,7 @@ export const catalogs = {
 			verify_email: '請先開啟確認電郵內的連結，確認電郵地址後再登入。',
 			verification_failed: '此連結無法使用。請開啟最新一封確認電郵內的連結。',
 			invalid_code: '驗證碼無法使用。請核對後再試。',
+			invalid_redirect_url: '登入無法返回此網站。請聯絡網站管理員。',
 			method_unavailable: '暫時無法使用此登入方式。請選擇其他方式。',
 			signup_failed: '未能建立帳戶。請核對資料後再試。',
 			invalid_input: '請核對資料後再試。',
@@ -310,6 +313,7 @@ export const catalogs = {
 			verify_email: '請先開啟確認信中的連結，確認電子郵件地址後再登入。',
 			verification_failed: '這個確認連結無法使用。請確認你開啟的是最新一封確認信中的連結。',
 			invalid_code: '這組驗證碼無法使用。請檢查後再試一次。',
+			invalid_redirect_url: '登入無法返回此網站。請聯絡網站管理員。',
 			method_unavailable: '這個登入方式目前無法使用。請改用其他方式。',
 			signup_failed: '無法建立帳號。請檢查輸入的資料後再試一次。',
 			invalid_input: '請檢查輸入的資料後再試一次。',
@@ -388,6 +392,7 @@ export const catalogs = {
 			verify_email: '请先打开确认邮件中的链接，确认邮箱地址后再登录。',
 			verification_failed: '此链接无法使用。请打开最新一封确认邮件中的链接。',
 			invalid_code: '此验证码无法使用。请检查后重试。',
+			invalid_redirect_url: '登录无法返回此网站。请联系网站管理员。',
 			method_unavailable: '此登录方式暂不可用，请改用其他方式。',
 			signup_failed: '无法创建账号。请检查填写的信息后重试。',
 			invalid_input: '请检查填写的信息后重试。',
@@ -469,6 +474,8 @@ export const catalogs = {
 				'確認メール内のリンクを開き、メールアドレスを確認してからログインしてください。',
 			verification_failed: 'この確認リンクは使えません。最新の確認メールのリンクをお試しください。',
 			invalid_code: 'このコードは使えません。入力内容を確認して、もう一度お試しください。',
+			invalid_redirect_url:
+				'このサイトに戻れないため、ログインできません。サイト管理者にお問い合わせください。',
 			method_unavailable: '現在この方法ではログインできません。別のログイン方法をお選びください。',
 			signup_failed:
 				'アカウントを作成できませんでした。入力内容を確認して、もう一度お試しください。',
@@ -551,6 +558,8 @@ export const catalogs = {
 			verification_failed:
 				'이 확인 링크를 사용할 수 없습니다. 가장 최근에 받은 링크를 열어 보세요.',
 			invalid_code: '인증 코드가 올바르지 않습니다. 코드를 확인한 뒤 다시 시도하세요.',
+			invalid_redirect_url:
+				'로그인 후 이 사이트로 돌아갈 수 없습니다. 사이트 관리자에게 문의하세요.',
 			method_unavailable: '지금은 이 방법으로 로그인할 수 없습니다. 다른 방법을 선택하세요.',
 			signup_failed: '계정을 만들지 못했습니다. 입력 내용을 확인한 뒤 다시 시도하세요.',
 			invalid_input: '입력 내용을 확인한 뒤 다시 시도하세요.',

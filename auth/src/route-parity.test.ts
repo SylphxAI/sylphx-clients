@@ -139,6 +139,27 @@ test('discovery and start admit the same social providers and omit gated entries
 	}
 })
 
+test('OAuth start distinguishes a refused return URL from an upstream outage', async () => {
+	for (const [status, code, expectedStatus, error] of [
+		[400, 'invalid_redirect_url', 400, 'invalid_redirect_url'],
+		[400, 'invalid_request', 503, 'method_unavailable'],
+		[503, 'store_unavailable', 503, 'method_unavailable'],
+	] as const) {
+		const auth = create(
+			async (url) => {
+				if (url.pathname === '/v1/client/config') return Response.json(config)
+				expect(url.pathname).toBe('/v1/client/oauth/google/start')
+				return Response.json({ code, error: 'upstream detail' }, { status })
+			},
+			{ publishableKey },
+		)
+		const res = await auth(post({}, 'start/google'))
+		expect(res.status).toBe(expectedStatus)
+		expect(await res.json()).toEqual({ error })
+		expect(res.headers.getSetCookie()).toEqual([])
+	}
+})
+
 test('a rejected key or a different tuple is not retried as an anonymous slug', async () => {
 	for (const [body, status] of [
 		[{}, 401],
