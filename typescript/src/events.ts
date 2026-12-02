@@ -1193,7 +1193,11 @@ export interface PublishServiceEventRequest {
 	parent: string
 	/** source must be sylphx.<service> and type must start with <service>. */
 	event: CloudEvent
-	/** Exact registered https endpoint URI; empty uses ordinary environment fan-out. */
+	/**
+	 * Exact registered https endpoint URI; empty uses ordinary environment fan-out.
+	 * An endpoint configured for black-box delivery sends a branded notification
+	 * instead of the original event. The producer still sends its canonical event.
+	 */
 	webhookUri?: string
 }
 
@@ -1806,6 +1810,16 @@ export interface WebhookEndpointSpec {
 	 * receives every consumer, including events without the extension.
 	 */
 	consumer?: string
+	/**
+	 * Public CloudEvent source for black-box delivery. An absolute HTTPS URI
+	 * without credentials, query, or fragment. Required exactly when opted in.
+	 */
+	brandedSource?: string
+	/**
+	 * Deliver only explicitly targeted service events (and endpoint tests) as
+	 * signed notifications with no upstream event metadata or data. Default false.
+	 */
+	blackBoxDelivery?: boolean
 }
 
 /** WebhookEndpointStatus is the observed state of a WebhookEndpoint. */
@@ -2438,6 +2452,8 @@ runtime.registerSchemas({
 		['maxConcurrentDeliveries', 'max_concurrent_deliveries'],
 		['eventTypes', 'event_types'],
 		['rateLimitPerSecond', 'rate_limit_per_second'],
+		['brandedSource', 'branded_source'],
+		['blackBoxDelivery', 'black_box_delivery'],
 	],
 	'sylphx.events.v1.WebhookEndpointStatus': [
 		['observedGeneration', 'observed_generation'],

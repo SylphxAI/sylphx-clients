@@ -19567,7 +19567,7 @@
             "type": "string"
           },
           "webhook_uri": {
-            "description": "Exact registered https endpoint URI; empty uses ordinary environment fan-out.",
+            "description": "Exact registered https endpoint URI; empty uses ordinary environment fan-out.\nAn endpoint configured for black-box delivery sends a branded notification\ninstead of the original event. The producer still sends its canonical event.",
             "type": "string"
           }
         },
@@ -20902,6 +20902,14 @@
                 "additionalProperties": false,
                 "description": "Desired state.",
                 "properties": {
+                  "black_box_delivery": {
+                    "description": "Deliver only explicitly targeted service events (and endpoint tests) as\nsigned notifications with no upstream event metadata or data. Default false.",
+                    "type": "boolean"
+                  },
+                  "branded_source": {
+                    "description": "Public CloudEvent source for black-box delivery. An absolute HTTPS URI\nwithout credentials, query, or fragment. Required exactly when opted in.",
+                    "type": "string"
+                  },
                   "consumer": {
                     "description": "Optional opaque customer identifier. A nonempty value receives only\nevents whose CloudEvents consumer extension is the same string. Empty\nreceives every consumer, including events without the extension.",
                     "type": "string"
@@ -21027,6 +21035,14 @@
                 "additionalProperties": false,
                 "description": "Desired state.",
                 "properties": {
+                  "black_box_delivery": {
+                    "description": "Deliver only explicitly targeted service events (and endpoint tests) as\nsigned notifications with no upstream event metadata or data. Default false.",
+                    "type": "boolean"
+                  },
+                  "branded_source": {
+                    "description": "Public CloudEvent source for black-box delivery. An absolute HTTPS URI\nwithout credentials, query, or fragment. Required exactly when opted in.",
+                    "type": "string"
+                  },
                   "consumer": {
                     "description": "Optional opaque customer identifier. A nonempty value receives only\nevents whose CloudEvents consumer extension is the same string. Empty\nreceives every consumer, including events without the extension.",
                     "type": "string"
