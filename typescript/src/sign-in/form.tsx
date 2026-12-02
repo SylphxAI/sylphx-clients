@@ -5,9 +5,9 @@ import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState } from 'r
 import { oauthProviderIcon } from './provider-icons.js'
 import {
 	type SignInFactorProof,
-	type ContinueChallenge,
 	type ContinueSignInOptions,
 	SignInRequestError,
+	beginContinueSignIn,
 	codeDigits,
 	maskSignInEmail,
 	signInRequest,
@@ -108,7 +108,7 @@ function localizedError(problem: unknown, copy: ContinueSignInCopy, fallback: st
 }
 
 /** The one form, shared by embedded pages and the Account Portal. No SDK context required. */
-export function ContinueSignInForm(options: ContinueSignInOptions & { copy?: ContinueSignInCopy; emailFirst?: boolean; signInHeading?: string }) {
+export function ContinueSignInForm(options: ContinueSignInOptions & { copy?: ContinueSignInCopy; emailFirst?: boolean; signInHeading?: string; takeSignupBinding?: () => string | undefined }) {
 	const copy = options.copy ?? englishCopy
 	const { productName, endpoints, next, termsUrl, privacyUrl, emailOtpEnabled = true } = options
 	/* Only documents the product set are linked; an unset one is never filled in. */
@@ -308,11 +308,11 @@ export function ContinueSignInForm(options: ContinueSignInOptions & { copy?: Con
 	}
 	async function begin(resend = false) {
 		await run(async () => {
-			let answer = await signInRequest<ContinueChallenge>(endpoints.begin, {
+			let answer = await beginContinueSignIn(endpoints.begin, {
 				email: email.trim(),
 				next,
 				...(resend ? { method: 'email_otp' } : {}),
-			})
+			}, options.takeSignupBinding)
 			let passwordAvailable = hasPassword
 			if (answer.step === 'password') {
 				if (!emailOtpEnabled) {
@@ -321,11 +321,11 @@ export function ContinueSignInForm(options: ContinueSignInOptions & { copy?: Con
 				}
 				passwordAvailable = true
 				try {
-					answer = await signInRequest<ContinueChallenge>(endpoints.begin, {
+					answer = await beginContinueSignIn(endpoints.begin, {
 						email: email.trim(),
 						next,
 						method: 'email_otp',
-					})
+					}, options.takeSignupBinding)
 					if (answer.step !== 'email_otp') throw new Error('Code unavailable')
 				} catch (problem) {
 					// The first answer already established the existing password route.

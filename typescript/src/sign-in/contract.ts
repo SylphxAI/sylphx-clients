@@ -92,6 +92,17 @@ export async function signInRequest<T>(
 	return data as T
 }
 
+export function beginContinueSignIn(
+	path: string,
+	body: { email: string; next: string; method?: 'email_otp' },
+	takeSignupBinding?: () => string | undefined,
+): Promise<ContinueChallenge> {
+	const pathname = new URL(signInEndpoint(path), 'https://localhost').pathname
+	const unsupported = /\/authorize\/?$|^\/v1\/client\/sign-in\/magic-link(?:\/|$)/.test(pathname)
+	const binding = unsupported ? undefined : takeSignupBinding?.()
+	return signInRequest(path, { ...body, signal_signup_binding_id: binding })
+}
+
 export function maskSignInEmail(email: string): string {
 	const at = email.lastIndexOf('@')
 	return at > 0 ? `${email[0]}•••${email.slice(at)}` : email
