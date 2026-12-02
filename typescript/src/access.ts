@@ -145,6 +145,24 @@ export interface CreateProjectRequest {
 	syntheticTtl?: string
 }
 
+/** Values for a key at an exact workload tenant's live environment. */
+export interface CreateWorkloadTenantKeyRequest {
+	/** Workspace ID in the calling workload's namespace. */
+	externalTenantId: string
+	/** Display label for the key. */
+	label: string
+	/** Nonempty scope set. Any scope outside the grant's ceiling is refused. */
+	scopes: string[]
+}
+
+/** Metadata and, on first issuance only, the plaintext credential. */
+export interface CreateWorkloadTenantKeyResponse {
+	/** Issued key's metadata. */
+	key?: WorkloadTenantKey
+	/** Plaintext credential (never returned on replay). */
+	secret?: string
+}
+
 /** The request of DeleteApiKey. */
 export interface DeleteApiKeyRequest {
 	/** The name of the API key to delete. */
@@ -371,6 +389,24 @@ export interface ListServiceEnablementsResponse {
 	nextPageToken?: string
 }
 
+/** Page selector for the workload tenant's key inventory. */
+export interface ListWorkloadTenantKeysRequest {
+	/** Workspace ID in the calling workload's namespace. */
+	externalTenantId: string
+	/** Defaults to 50. Values above 100 are capped. */
+	pageSize?: number
+	/** Continuation bound to the workload grant and tenant. */
+	pageToken?: string
+}
+
+/** A page of key metadata, newest first. */
+export interface ListWorkloadTenantKeysResponse {
+	/** Keys issued by the workload, including revoked keys. */
+	keys?: WorkloadTenantKey[]
+	/** Continuation, absent after the last result. */
+	nextPageToken?: string
+}
+
 /** An Org is the one Sylphx account: created once, billed once. */
 export interface Org {
 	/** `orgs/{org}`. */
@@ -454,6 +490,24 @@ export interface ProjectStatus {
 	readonly expireTime?: string
 }
 
+/** Identifies and names the new tenant in the workload's namespace. */
+export interface ProvisionWorkloadTenantRequest {
+	/** Immutable, URL-safe workspace ID in the calling workload's namespace. */
+	externalTenantId: string
+	/** Initial workspace display name. Replays do not rename a workspace. */
+	displayName: string
+}
+
+/** The canonical Access home of the workspace. */
+export interface ProvisionWorkloadTenantResponse {
+	/** Workspace's Access organization ID and Money payer ID. */
+	orgId?: string
+	/** Workspace's Access project ID. */
+	projectId?: string
+	/** Workspace's live Access environment ID. */
+	envId?: string
+}
+
 /** The request of RevokeApiKey. */
 export interface RevokeApiKeyRequest {
 	/** The name of the API key to revoke. */
@@ -462,6 +516,14 @@ export interface RevokeApiKeyRequest {
 	etag?: string
 	/** Validate without revoking. */
 	validateOnly?: boolean
+}
+
+/** Identifies the key and its workspace within the workload's namespace. */
+export interface RevokeWorkloadTenantKeyRequest {
+	/** Workspace ID in the calling workload's namespace. */
+	externalTenantId: string
+	/** Credential ID returned by create or list. */
+	keyId: string
 }
 
 /** The request of RollApiKey. */
@@ -616,6 +678,20 @@ export interface WhoamiResponse {
 	readonly resources?: string[]
 }
 
+/** Metadata for a workload-issued credential. No secret is included. */
+export interface WorkloadTenantKey {
+	/** Credential ID, not its secret value. */
+	keyId?: string
+	/** Caller-supplied label. */
+	label?: string
+	/** Exact scopes the key carries (including a registered aggregate, if requested). */
+	scopes?: string[]
+	/** Key issuance time. */
+	createdAt?: string
+	/** Key revocation time, absent for a live key. */
+	revokedAt?: string
+}
+
 /** ApiKeyKind is whether a key may be shipped to a browser. */
 export type ApiKeyKind = 'secret' | 'publishable' | (string & {})
 
@@ -670,6 +746,12 @@ runtime.registerSchemas({
 		['project', 'project', 'sylphx.access.v1.Project'],
 		['validateOnly', 'validate_only'],
 		['syntheticTtl', 'synthetic_ttl'],
+	],
+	'sylphx.access.v1.CreateWorkloadTenantKeyRequest': [
+		['externalTenantId', 'external_tenant_id'],
+	],
+	'sylphx.access.v1.CreateWorkloadTenantKeyResponse': [
+		['key', 'key', 'sylphx.access.v1.WorkloadTenantKey'],
 	],
 	'sylphx.access.v1.DeleteApiKeyRequest': [
 		['validateOnly', 'validate_only'],
@@ -743,6 +825,15 @@ runtime.registerSchemas({
 		['serviceEnablements', 'service_enablements', 'sylphx.access.v1.ServiceEnablement'],
 		['nextPageToken', 'next_page_token'],
 	],
+	'sylphx.access.v1.ListWorkloadTenantKeysRequest': [
+		['externalTenantId', 'external_tenant_id'],
+		['pageSize', 'page_size'],
+		['pageToken', 'page_token'],
+	],
+	'sylphx.access.v1.ListWorkloadTenantKeysResponse': [
+		['keys', 'keys', 'sylphx.access.v1.WorkloadTenantKey'],
+		['nextPageToken', 'next_page_token'],
+	],
 	'sylphx.access.v1.Org': [
 		['meta', 'meta', 'sylphx.common.v1.ResourceMeta'],
 		['spec', 'spec', 'sylphx.access.v1.OrgSpec'],
@@ -771,8 +862,21 @@ runtime.registerSchemas({
 		['conditions', 'conditions', 'sylphx.common.v1.Condition'],
 		['expireTime', 'expire_time'],
 	],
+	'sylphx.access.v1.ProvisionWorkloadTenantRequest': [
+		['externalTenantId', 'external_tenant_id'],
+		['displayName', 'display_name'],
+	],
+	'sylphx.access.v1.ProvisionWorkloadTenantResponse': [
+		['orgId', 'org_id'],
+		['projectId', 'project_id'],
+		['envId', 'env_id'],
+	],
 	'sylphx.access.v1.RevokeApiKeyRequest': [
 		['validateOnly', 'validate_only'],
+	],
+	'sylphx.access.v1.RevokeWorkloadTenantKeyRequest': [
+		['externalTenantId', 'external_tenant_id'],
+		['keyId', 'key_id'],
 	],
 	'sylphx.access.v1.RollApiKeyRequest': [
 		['gracePeriod', 'grace_period'],
@@ -823,6 +927,11 @@ runtime.registerSchemas({
 		['apiKey', 'api_key'],
 		['apiVersion', 'api_version'],
 	],
+	'sylphx.access.v1.WorkloadTenantKey': [
+		['keyId', 'key_id'],
+		['createdAt', 'created_at'],
+		['revokedAt', 'revoked_at'],
+	],
 })
 
 /**
@@ -843,6 +952,8 @@ export class AccessApi {
 	readonly serviceEnablements: ServiceEnablementsCollection
 	/** The `api_keys` collection. */
 	readonly apiKeys: ApiKeysCollection
+	/** The `workload_tenants` collection. */
+	readonly workloadTenants: WorkloadTenantsCollection
 
 	constructor(client: runtime.Client) {
 		this.client = client
@@ -851,6 +962,7 @@ export class AccessApi {
 		this.envs = new EnvsCollection(client)
 		this.serviceEnablements = new ServiceEnablementsCollection(client)
 		this.apiKeys = new ApiKeysCollection(client)
+		this.workloadTenants = new WorkloadTenantsCollection(client)
 	}
 
 	/**
@@ -1411,6 +1523,90 @@ export class ApiKeysCollection {
 			body: runtime.omit(request, ['name']),
 			bodyType: 'sylphx.access.v1.RollApiKeyRequest',
 			responseType: 'sylphx.access.v1.ApiKey',
+			mutation: true,
+		})
+	}
+}
+
+/** `workload_tenants` of Sylphx Access: served at `https://api.sylphx.com`. */
+export class WorkloadTenantsCollection {
+	private readonly client: runtime.Client
+
+	constructor(client: runtime.Client) {
+		this.client = client
+	}
+
+	/**
+	 * Provisions a managed tenant and its production environment without a
+	 * Cloud user. Repeating an external ID returns its original canonical IDs.
+	 *
+	 * `POST /v1/access/workload/tenants` · permission `access:whoami` · effect `write`
+	 *
+	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `UNAVAILABLE`.
+	 */
+	async provision(request: ProvisionWorkloadTenantRequest): Promise<ProvisionWorkloadTenantResponse> {
+		return this.client.call<ProvisionWorkloadTenantResponse>({
+			method: 'POST',
+			path: `/v1/access/workload/tenants`,
+			body: runtime.omit(request, []),
+			bodyType: 'sylphx.access.v1.ProvisionWorkloadTenantRequest',
+			responseType: 'sylphx.access.v1.ProvisionWorkloadTenantResponse',
+			origin: 'https://api.sylphx.com',
+			mutation: true,
+		})
+	}
+
+	/**
+	 * Lists keys issued by this workload in its named tenant, without secrets.
+	 *
+	 * `GET /v1/access/workload/tenants/{external_tenant_id}/keys` · permission `access:whoami` · effect `read`
+	 *
+	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `PAGE_TOKEN_MISMATCH`.
+	 */
+	async listKeys(request: ListWorkloadTenantKeysRequest): Promise<ListWorkloadTenantKeysResponse> {
+		return this.client.call<ListWorkloadTenantKeysResponse>({
+			method: 'GET',
+			path: `/v1/access/workload/tenants/${runtime.protocolParam(request.externalTenantId, false, 'external_tenant_id')}/keys`,
+			query: { page_size: request.pageSize, page_token: request.pageToken },
+			responseType: 'sylphx.access.v1.ListWorkloadTenantKeysResponse',
+			origin: 'https://api.sylphx.com',
+			mutation: false,
+		})
+	}
+
+	/**
+	 * Creates an environment key and returns HTTP 201. Idempotency-Key is
+	 * required. A replay within 24 hours returns key metadata without plaintext.
+	 *
+	 * `POST /v1/access/workload/tenants/{external_tenant_id}/keys` · permission `access:whoami` · effect `write`
+	 *
+	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `IDEMPOTENCY_KEY_REUSED`.
+	 */
+	async createKey(request: CreateWorkloadTenantKeyRequest): Promise<CreateWorkloadTenantKeyResponse> {
+		return this.client.call<CreateWorkloadTenantKeyResponse>({
+			method: 'POST',
+			path: `/v1/access/workload/tenants/${runtime.protocolParam(request.externalTenantId, false, 'external_tenant_id')}/keys`,
+			body: runtime.omit(request, ['externalTenantId']),
+			bodyType: 'sylphx.access.v1.CreateWorkloadTenantKeyRequest',
+			responseType: 'sylphx.access.v1.CreateWorkloadTenantKeyResponse',
+			origin: 'https://api.sylphx.com',
+			mutation: true,
+		})
+	}
+
+	/**
+	 * Revokes a key issued by this workload. An already revoked key also
+	 * returns HTTP 204.
+	 *
+	 * `DELETE /v1/access/workload/tenants/{external_tenant_id}/keys/{key_id}` · permission `access:whoami` · effect `destructive`
+	 *
+	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
+	 */
+	async revokeKey(request: RevokeWorkloadTenantKeyRequest): Promise<Record<string, never>> {
+		return this.client.call<Record<string, never>>({
+			method: 'DELETE',
+			path: `/v1/access/workload/tenants/${runtime.protocolParam(request.externalTenantId, false, 'external_tenant_id')}/keys/${runtime.protocolParam(request.keyId, false, 'key_id')}`,
+			origin: 'https://api.sylphx.com',
 			mutation: true,
 		})
 	}

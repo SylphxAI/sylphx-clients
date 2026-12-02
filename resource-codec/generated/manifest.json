@@ -7307,6 +7307,111 @@
       "package": "sylphx.access.v1"
     },
     {
+      "doc": "Values for a key at an exact workload tenant's live environment.",
+      "fields": [
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Workspace ID in the calling workload's namespace.",
+          "filterable": false,
+          "name": "external_tenant_id",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Display label for the key.",
+          "filterable": false,
+          "name": "label",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Nonempty scope set. Any scope outside the grant's ceiling is refused.",
+          "filterable": false,
+          "name": "scopes",
+          "number": 3,
+          "oneof": null,
+          "optional": false,
+          "repeated": true,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        }
+      ],
+      "name": "sylphx.access.v1.CreateWorkloadTenantKeyRequest",
+      "package": "sylphx.access.v1"
+    },
+    {
+      "doc": "Metadata and, on first issuance only, the plaintext credential.",
+      "fields": [
+        {
+          "behaviors": [],
+          "cli_flag": "",
+          "doc": "Issued key's metadata.",
+          "filterable": false,
+          "name": "key",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "message",
+            "name": "sylphx.access.v1.WorkloadTenantKey"
+          }
+        },
+        {
+          "behaviors": [],
+          "cli_flag": "",
+          "doc": "Plaintext credential (never returned on replay).",
+          "filterable": false,
+          "name": "secret",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": true,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        }
+      ],
+      "name": "sylphx.access.v1.CreateWorkloadTenantKeyResponse",
+      "package": "sylphx.access.v1"
+    },
+    {
       "doc": "The request of DeleteApiKey.",
       "fields": [
         {
@@ -8639,6 +8744,111 @@
       "package": "sylphx.access.v1"
     },
     {
+      "doc": "Page selector for the workload tenant's key inventory.",
+      "fields": [
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Workspace ID in the calling workload's namespace.",
+          "filterable": false,
+          "name": "external_tenant_id",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Defaults to 50. Values above 100 are capped.",
+          "filterable": false,
+          "name": "page_size",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "int32"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Continuation bound to the workload grant and tenant.",
+          "filterable": false,
+          "name": "page_token",
+          "number": 3,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        }
+      ],
+      "name": "sylphx.access.v1.ListWorkloadTenantKeysRequest",
+      "package": "sylphx.access.v1"
+    },
+    {
+      "doc": "A page of key metadata, newest first.",
+      "fields": [
+        {
+          "behaviors": [],
+          "cli_flag": "",
+          "doc": "Keys issued by the workload, including revoked keys.",
+          "filterable": false,
+          "name": "keys",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": true,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "message",
+            "name": "sylphx.access.v1.WorkloadTenantKey"
+          }
+        },
+        {
+          "behaviors": [],
+          "cli_flag": "",
+          "doc": "Continuation, absent after the last result.",
+          "filterable": false,
+          "name": "next_page_token",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        }
+      ],
+      "name": "sylphx.access.v1.ListWorkloadTenantKeysResponse",
+      "package": "sylphx.access.v1"
+    },
+    {
       "doc": "An Org is the one Sylphx account: created once, billed once.",
       "fields": [
         {
@@ -9156,6 +9366,109 @@
       "package": "sylphx.access.v1"
     },
     {
+      "doc": "Identifies and names the new tenant in the workload's namespace.",
+      "fields": [
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Immutable, URL-safe workspace ID in the calling workload's namespace.",
+          "filterable": false,
+          "name": "external_tenant_id",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Initial workspace display name. Replays do not rename a workspace.",
+          "filterable": false,
+          "name": "display_name",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        }
+      ],
+      "name": "sylphx.access.v1.ProvisionWorkloadTenantRequest",
+      "package": "sylphx.access.v1"
+    },
+    {
+      "doc": "The canonical Access home of the workspace.",
+      "fields": [
+        {
+          "behaviors": [],
+          "cli_flag": "",
+          "doc": "Workspace's Access organization ID and Money payer ID.",
+          "filterable": false,
+          "name": "org_id",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [],
+          "cli_flag": "",
+          "doc": "Workspace's Access project ID.",
+          "filterable": false,
+          "name": "project_id",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [],
+          "cli_flag": "",
+          "doc": "Workspace's live Access environment ID.",
+          "filterable": false,
+          "name": "env_id",
+          "number": 3,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        }
+      ],
+      "name": "sylphx.access.v1.ProvisionWorkloadTenantResponse",
+      "package": "sylphx.access.v1"
+    },
+    {
       "doc": "The request of RevokeApiKey.",
       "fields": [
         {
@@ -9217,6 +9530,51 @@
         }
       ],
       "name": "sylphx.access.v1.RevokeApiKeyRequest",
+      "package": "sylphx.access.v1"
+    },
+    {
+      "doc": "Identifies the key and its workspace within the workload's namespace.",
+      "fields": [
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Workspace ID in the calling workload's namespace.",
+          "filterable": false,
+          "name": "external_tenant_id",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Credential ID returned by create or list.",
+          "filterable": false,
+          "name": "key_id",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        }
+      ],
+      "name": "sylphx.access.v1.RevokeWorkloadTenantKeyRequest",
       "package": "sylphx.access.v1"
     },
     {
@@ -10047,6 +10405,98 @@
         }
       ],
       "name": "sylphx.access.v1.WhoamiResponse",
+      "package": "sylphx.access.v1"
+    },
+    {
+      "doc": "Metadata for a workload-issued credential. No secret is included.",
+      "fields": [
+        {
+          "behaviors": [],
+          "cli_flag": "",
+          "doc": "Credential ID, not its secret value.",
+          "filterable": false,
+          "name": "key_id",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [],
+          "cli_flag": "",
+          "doc": "Caller-supplied label.",
+          "filterable": false,
+          "name": "label",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [],
+          "cli_flag": "",
+          "doc": "Exact scopes the key carries (including a registered aggregate, if requested).",
+          "filterable": false,
+          "name": "scopes",
+          "number": 3,
+          "oneof": null,
+          "optional": false,
+          "repeated": true,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [],
+          "cli_flag": "",
+          "doc": "Key issuance time.",
+          "filterable": false,
+          "name": "created_at",
+          "number": 4,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "well_known",
+            "wkt": "timestamp"
+          }
+        },
+        {
+          "behaviors": [],
+          "cli_flag": "",
+          "doc": "Key revocation time, absent for a live key.",
+          "filterable": false,
+          "name": "revoked_at",
+          "number": 5,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "well_known",
+            "wkt": "timestamp"
+          }
+        }
+      ],
+      "name": "sylphx.access.v1.WorkloadTenantKey",
       "package": "sylphx.access.v1"
     },
     {
@@ -168972,6 +169422,178 @@
           ],
           "name": "api_keys",
           "resource_type": "access.sylphx.com/ApiKey"
+        },
+        {
+          "methods": [
+            {
+              "cancellable": false,
+              "cli_verb": "",
+              "doc": "Provisions a managed tenant and its production environment without a\nCloud user. Repeating an external ID returns its original canonical IDs.",
+              "effect": "write",
+              "errors": [
+                "UNAUTHENTICATED",
+                "PERMISSION_DENIED",
+                "INVALID_FIELD",
+                "UNAVAILABLE"
+              ],
+              "http": {
+                "body": "*",
+                "method": "POST",
+                "path_params": [],
+                "query_params": [],
+                "template": "/v1/access/workload/tenants"
+              },
+              "id": "access.workload_tenants.provision",
+              "kind": "custom",
+              "lro": null,
+              "mcp": "hidden",
+              "origin": "https://api.sylphx.com",
+              "page": null,
+              "permission": "access:whoami",
+              "proto": "sylphx.access.v1.WorkloadTenantService.ProvisionWorkloadTenant",
+              "publishable_ok": false,
+              "rate_class": "default",
+              "request": "sylphx.access.v1.ProvisionWorkloadTenantRequest",
+              "resource_field": null,
+              "response": "sylphx.access.v1.ProvisionWorkloadTenantResponse",
+              "supports_validate_only": false,
+              "validate_only_unsupported": false,
+              "verb": "provision"
+            },
+            {
+              "cancellable": false,
+              "cli_verb": "",
+              "doc": "Lists keys issued by this workload in its named tenant, without secrets.",
+              "effect": "read",
+              "errors": [
+                "UNAUTHENTICATED",
+                "PERMISSION_DENIED",
+                "RESOURCE_NOT_FOUND",
+                "PAGE_TOKEN_MISMATCH"
+              ],
+              "http": {
+                "body": null,
+                "method": "GET",
+                "path_params": [
+                  {
+                    "field": "external_tenant_id",
+                    "named_pattern": "{external_tenant_id}",
+                    "pattern": "*"
+                  }
+                ],
+                "query_params": [
+                  "page_size",
+                  "page_token"
+                ],
+                "template": "/v1/access/workload/tenants/{external_tenant_id}/keys"
+              },
+              "id": "access.workload_tenants.list_keys",
+              "kind": "custom",
+              "lro": null,
+              "mcp": "hidden",
+              "origin": "https://api.sylphx.com",
+              "page": null,
+              "permission": "access:whoami",
+              "proto": "sylphx.access.v1.WorkloadTenantService.ListWorkloadTenantKeys",
+              "publishable_ok": false,
+              "rate_class": "default",
+              "request": "sylphx.access.v1.ListWorkloadTenantKeysRequest",
+              "resource_field": null,
+              "response": "sylphx.access.v1.ListWorkloadTenantKeysResponse",
+              "supports_validate_only": false,
+              "validate_only_unsupported": false,
+              "verb": "list_keys"
+            },
+            {
+              "cancellable": false,
+              "cli_verb": "",
+              "doc": "Creates an environment key and returns HTTP 201. Idempotency-Key is\nrequired. A replay within 24 hours returns key metadata without plaintext.",
+              "effect": "write",
+              "errors": [
+                "UNAUTHENTICATED",
+                "PERMISSION_DENIED",
+                "RESOURCE_NOT_FOUND",
+                "INVALID_FIELD",
+                "IDEMPOTENCY_KEY_REUSED"
+              ],
+              "http": {
+                "body": "*",
+                "method": "POST",
+                "path_params": [
+                  {
+                    "field": "external_tenant_id",
+                    "named_pattern": "{external_tenant_id}",
+                    "pattern": "*"
+                  }
+                ],
+                "query_params": [],
+                "template": "/v1/access/workload/tenants/{external_tenant_id}/keys"
+              },
+              "id": "access.workload_tenants.create_key",
+              "kind": "custom",
+              "lro": null,
+              "mcp": "hidden",
+              "origin": "https://api.sylphx.com",
+              "page": null,
+              "permission": "access:whoami",
+              "proto": "sylphx.access.v1.WorkloadTenantService.CreateWorkloadTenantKey",
+              "publishable_ok": false,
+              "rate_class": "default",
+              "request": "sylphx.access.v1.CreateWorkloadTenantKeyRequest",
+              "resource_field": null,
+              "response": "sylphx.access.v1.CreateWorkloadTenantKeyResponse",
+              "supports_validate_only": false,
+              "validate_only_unsupported": false,
+              "verb": "create_key"
+            },
+            {
+              "cancellable": false,
+              "cli_verb": "",
+              "doc": "Revokes a key issued by this workload. An already revoked key also\nreturns HTTP 204.",
+              "effect": "destructive",
+              "errors": [
+                "UNAUTHENTICATED",
+                "PERMISSION_DENIED",
+                "RESOURCE_NOT_FOUND"
+              ],
+              "http": {
+                "body": null,
+                "method": "DELETE",
+                "path_params": [
+                  {
+                    "field": "external_tenant_id",
+                    "named_pattern": "{external_tenant_id}",
+                    "pattern": "*"
+                  },
+                  {
+                    "field": "key_id",
+                    "named_pattern": "{key_id}",
+                    "pattern": "*"
+                  }
+                ],
+                "query_params": [],
+                "template": "/v1/access/workload/tenants/{external_tenant_id}/keys/{key_id}"
+              },
+              "id": "access.workload_tenants.revoke_key",
+              "kind": "custom",
+              "lro": null,
+              "mcp": "hidden",
+              "origin": "https://api.sylphx.com",
+              "page": null,
+              "permission": "access:whoami",
+              "proto": "sylphx.access.v1.WorkloadTenantService.RevokeWorkloadTenantKey",
+              "publishable_ok": false,
+              "rate_class": "default",
+              "request": "sylphx.access.v1.RevokeWorkloadTenantKeyRequest",
+              "resource_field": null,
+              "response": "google.protobuf.Empty",
+              "supports_validate_only": false,
+              "validate_only_unsupported": false,
+              "verb": "revoke_key"
+            }
+          ],
+          "name": "workload_tenants",
+          "resource_type": ""
         }
       ],
       "display_name": "Sylphx Access",
@@ -169012,7 +169634,8 @@
       "name": "access",
       "package": "sylphx.access.v1",
       "proto_services": [
-        "sylphx.access.v1.AccessService"
+        "sylphx.access.v1.AccessService",
+        "sylphx.access.v1.WorkloadTenantService"
       ],
       "stage": "preview"
     },

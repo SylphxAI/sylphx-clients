@@ -348,6 +348,58 @@ pub struct CreateProjectRequest {
     pub synthetic_ttl: String,
 }
 
+/// Values for a key at an exact workload tenant's live environment.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct CreateWorkloadTenantKeyRequest {
+    /// Workspace ID in the calling workload's namespace.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "externalTenantId"
+    )]
+    pub external_tenant_id: String,
+    /// Display label for the key.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub label: String,
+    /// Nonempty scope set. Any scope outside the grant's ceiling is refused.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub scopes: Vec<String>,
+}
+
+/// Metadata and, on first issuance only, the plaintext credential.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct CreateWorkloadTenantKeyResponse {
+    /// Issued key's metadata.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub key: Option<WorkloadTenantKey>,
+    /// Plaintext credential (never returned on replay).
+    ///
+    /// Field behavior: `sensitive`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub secret: String,
+}
+
 /// The request of DeleteApiKey.
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]
@@ -978,6 +1030,59 @@ pub struct ListServiceEnablementsResponse {
     pub next_page_token: String,
 }
 
+/// Page selector for the workload tenant's key inventory.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct ListWorkloadTenantKeysRequest {
+    /// Workspace ID in the calling workload's namespace.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "externalTenantId"
+    )]
+    pub external_tenant_id: String,
+    /// Defaults to 50. Values above 100 are capped.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "pageSize"
+    )]
+    pub page_size: i32,
+    /// Continuation bound to the workload grant and tenant.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "pageToken"
+    )]
+    pub page_token: String,
+}
+
+/// A page of key metadata, newest first.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct ListWorkloadTenantKeysResponse {
+    /// Keys issued by the workload, including revoked keys.
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub keys: Vec<WorkloadTenantKey>,
+    /// Continuation, absent after the last result.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "nextPageToken"
+    )]
+    pub next_page_token: String,
+}
+
 /// An Org is the one Sylphx account: created once, billed once.
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]
@@ -1205,6 +1310,62 @@ pub struct ProjectStatus {
     pub expire_time: String,
 }
 
+/// Identifies and names the new tenant in the workload's namespace.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct ProvisionWorkloadTenantRequest {
+    /// Immutable, URL-safe workspace ID in the calling workload's namespace.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "externalTenantId"
+    )]
+    pub external_tenant_id: String,
+    /// Initial workspace display name. Replays do not rename a workspace.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "displayName"
+    )]
+    pub display_name: String,
+}
+
+/// The canonical Access home of the workspace.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct ProvisionWorkloadTenantResponse {
+    /// Workspace's Access organization ID and Money payer ID.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "orgId"
+    )]
+    pub org_id: String,
+    /// Workspace's Access project ID.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "projectId"
+    )]
+    pub project_id: String,
+    /// Workspace's live Access environment ID.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "envId"
+    )]
+    pub env_id: String,
+}
+
 /// The request of RevokeApiKey.
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]
@@ -1233,6 +1394,32 @@ pub struct RevokeApiKeyRequest {
         alias = "validateOnly"
     )]
     pub validate_only: bool,
+}
+
+/// Identifies the key and its workspace within the workload's namespace.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct RevokeWorkloadTenantKeyRequest {
+    /// Workspace ID in the calling workload's namespace.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "externalTenantId"
+    )]
+    pub external_tenant_id: String,
+    /// Credential ID returned by create or list.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "keyId"
+    )]
+    pub key_id: String,
 }
 
 /// The request of RollApiKey.
@@ -1622,6 +1809,50 @@ pub struct WhoamiResponse {
     pub resources: Vec<String>,
 }
 
+/// Metadata for a workload-issued credential. No secret is included.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct WorkloadTenantKey {
+    /// Credential ID, not its secret value.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "keyId"
+    )]
+    pub key_id: String,
+    /// Caller-supplied label.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub label: String,
+    /// Exact scopes the key carries (including a registered aggregate, if requested).
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub scopes: Vec<String>,
+    /// Key issuance time.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "createdAt"
+    )]
+    pub created_at: String,
+    /// Key revocation time, absent for a live key.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "revokedAt"
+    )]
+    pub revoked_at: String,
+}
+
 /// ApiKeyKind is whether a key may be shipped to a browser.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 #[non_exhaustive]
@@ -1985,6 +2216,13 @@ impl<'a, T: crate::runtime::Transport> AccessApi<'a, T> {
     /// The `api_keys` collection.
     pub fn api_keys(&self) -> ApiKeysCollection<'a, T> {
         ApiKeysCollection {
+            client: self.client,
+        }
+    }
+
+    /// The `workload_tenants` collection.
+    pub fn workload_tenants(&self) -> WorkloadTenantsCollection<'a, T> {
+        WorkloadTenantsCollection {
             client: self.client,
         }
     }
@@ -2823,6 +3061,135 @@ impl<'a, T: crate::runtime::Transport> ApiKeysCollection<'a, T> {
             body: Some(crate::runtime::body_without(&request, &["name"])?),
             mutation: true,
             origin: None,
+            effect_ids: false,
+        };
+        self.client.call(http).await
+    }
+}
+
+/// `workload_tenants` of Sylphx Access: served at `https://api.sylphx.com`.
+pub struct WorkloadTenantsCollection<'a, T> {
+    client: &'a crate::runtime::Client<T>,
+}
+
+impl<'a, T: crate::runtime::Transport> WorkloadTenantsCollection<'a, T> {
+    /// Provisions a managed tenant and its production environment without a
+    /// Cloud user. Repeating an external ID returns its original canonical IDs.
+    ///
+    /// `POST /v1/access/workload/tenants` · permission `access:whoami` · effect `write`
+    ///
+    /// Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `UNAVAILABLE`.
+    pub async fn provision(
+        &self,
+        request: ProvisionWorkloadTenantRequest,
+    ) -> Result<ProvisionWorkloadTenantResponse, crate::runtime::Error> {
+        let path = "/v1/access/workload/tenants".to_string();
+        let query = crate::runtime::Query::default();
+        let http = crate::runtime::HttpRequest {
+            method: "POST",
+            path,
+            query: query.0,
+            body: Some(crate::runtime::body_without(&request, &[])?),
+            mutation: true,
+            origin: Some("https://api.sylphx.com"),
+            effect_ids: false,
+        };
+        self.client.call(http).await
+    }
+
+    /// Lists keys issued by this workload in its named tenant, without secrets.
+    ///
+    /// `GET /v1/access/workload/tenants/{external_tenant_id}/keys` · permission `access:whoami` · effect `read`
+    ///
+    /// Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `PAGE_TOKEN_MISMATCH`.
+    pub async fn list_keys(
+        &self,
+        request: ListWorkloadTenantKeysRequest,
+    ) -> Result<ListWorkloadTenantKeysResponse, crate::runtime::Error> {
+        let path = format!(
+            "/v1/access/workload/tenants/{}/keys",
+            crate::runtime::protocol_param(
+                &request.external_tenant_id,
+                false,
+                "external_tenant_id"
+            )?
+        );
+        let mut query = crate::runtime::Query::default();
+        query.push("page_size", &request.page_size);
+        query.push("page_token", &request.page_token);
+        let http = crate::runtime::HttpRequest {
+            method: "GET",
+            path,
+            query: query.0,
+            body: None,
+            mutation: false,
+            origin: Some("https://api.sylphx.com"),
+            effect_ids: false,
+        };
+        self.client.call(http).await
+    }
+
+    /// Creates an environment key and returns HTTP 201. Idempotency-Key is
+    /// required. A replay within 24 hours returns key metadata without plaintext.
+    ///
+    /// `POST /v1/access/workload/tenants/{external_tenant_id}/keys` · permission `access:whoami` · effect `write`
+    ///
+    /// Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `IDEMPOTENCY_KEY_REUSED`.
+    pub async fn create_key(
+        &self,
+        request: CreateWorkloadTenantKeyRequest,
+    ) -> Result<CreateWorkloadTenantKeyResponse, crate::runtime::Error> {
+        let path = format!(
+            "/v1/access/workload/tenants/{}/keys",
+            crate::runtime::protocol_param(
+                &request.external_tenant_id,
+                false,
+                "external_tenant_id"
+            )?
+        );
+        let query = crate::runtime::Query::default();
+        let http = crate::runtime::HttpRequest {
+            method: "POST",
+            path,
+            query: query.0,
+            body: Some(crate::runtime::body_without(
+                &request,
+                &["external_tenant_id"],
+            )?),
+            mutation: true,
+            origin: Some("https://api.sylphx.com"),
+            effect_ids: false,
+        };
+        self.client.call(http).await
+    }
+
+    /// Revokes a key issued by this workload. An already revoked key also
+    /// returns HTTP 204.
+    ///
+    /// `DELETE /v1/access/workload/tenants/{external_tenant_id}/keys/{key_id}` · permission `access:whoami` · effect `destructive`
+    ///
+    /// Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
+    pub async fn revoke_key(
+        &self,
+        request: RevokeWorkloadTenantKeyRequest,
+    ) -> Result<crate::runtime::Empty, crate::runtime::Error> {
+        let path = format!(
+            "/v1/access/workload/tenants/{}/keys/{}",
+            crate::runtime::protocol_param(
+                &request.external_tenant_id,
+                false,
+                "external_tenant_id"
+            )?,
+            crate::runtime::protocol_param(&request.key_id, false, "key_id")?
+        );
+        let query = crate::runtime::Query::default();
+        let http = crate::runtime::HttpRequest {
+            method: "DELETE",
+            path,
+            query: query.0,
+            body: None,
+            mutation: true,
+            origin: Some("https://api.sylphx.com"),
             effect_ids: false,
         };
         self.client.call(http).await

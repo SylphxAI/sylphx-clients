@@ -294,6 +294,47 @@
         ],
         "type": "object"
       },
+      "sylphx.access.v1.CreateWorkloadTenantKeyRequest": {
+        "description": "Values for a key at an exact workload tenant's live environment.",
+        "properties": {
+          "external_tenant_id": {
+            "description": "Workspace ID in the calling workload's namespace.",
+            "type": "string"
+          },
+          "label": {
+            "description": "Display label for the key.",
+            "type": "string"
+          },
+          "scopes": {
+            "description": "Nonempty scope set. Any scope outside the grant's ceiling is refused.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "external_tenant_id",
+          "label",
+          "scopes"
+        ],
+        "type": "object"
+      },
+      "sylphx.access.v1.CreateWorkloadTenantKeyResponse": {
+        "description": "Metadata and, on first issuance only, the plaintext credential.",
+        "properties": {
+          "key": {
+            "$ref": "#/components/schemas/sylphx.access.v1.WorkloadTenantKey",
+            "description": "Issued key's metadata."
+          },
+          "secret": {
+            "description": "Plaintext credential (never returned on replay).",
+            "type": "string",
+            "x-sylphx-sensitive": true
+          }
+        },
+        "type": "object"
+      },
       "sylphx.access.v1.DeleteApiKeyRequest": {
         "description": "The request of DeleteApiKey.",
         "properties": {
@@ -774,6 +815,45 @@
         },
         "type": "object"
       },
+      "sylphx.access.v1.ListWorkloadTenantKeysRequest": {
+        "description": "Page selector for the workload tenant's key inventory.",
+        "properties": {
+          "external_tenant_id": {
+            "description": "Workspace ID in the calling workload's namespace.",
+            "type": "string"
+          },
+          "page_size": {
+            "description": "Defaults to 50. Values above 100 are capped.",
+            "format": "int32",
+            "type": "integer"
+          },
+          "page_token": {
+            "description": "Continuation bound to the workload grant and tenant.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "external_tenant_id"
+        ],
+        "type": "object"
+      },
+      "sylphx.access.v1.ListWorkloadTenantKeysResponse": {
+        "description": "A page of key metadata, newest first.",
+        "properties": {
+          "keys": {
+            "description": "Keys issued by the workload, including revoked keys.",
+            "items": {
+              "$ref": "#/components/schemas/sylphx.access.v1.WorkloadTenantKey"
+            },
+            "type": "array"
+          },
+          "next_page_token": {
+            "description": "Continuation, absent after the last result.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "sylphx.access.v1.Org": {
         "description": "An Org is the one Sylphx account: created once, billed once.",
         "properties": {
@@ -965,6 +1045,42 @@
         },
         "type": "object"
       },
+      "sylphx.access.v1.ProvisionWorkloadTenantRequest": {
+        "description": "Identifies and names the new tenant in the workload's namespace.",
+        "properties": {
+          "display_name": {
+            "description": "Initial workspace display name. Replays do not rename a workspace.",
+            "type": "string"
+          },
+          "external_tenant_id": {
+            "description": "Immutable, URL-safe workspace ID in the calling workload's namespace.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "external_tenant_id",
+          "display_name"
+        ],
+        "type": "object"
+      },
+      "sylphx.access.v1.ProvisionWorkloadTenantResponse": {
+        "description": "The canonical Access home of the workspace.",
+        "properties": {
+          "env_id": {
+            "description": "Workspace's live Access environment ID.",
+            "type": "string"
+          },
+          "org_id": {
+            "description": "Workspace's Access organization ID and Money payer ID.",
+            "type": "string"
+          },
+          "project_id": {
+            "description": "Workspace's Access project ID.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "sylphx.access.v1.RevokeApiKeyRequest": {
         "description": "The request of RevokeApiKey.",
         "properties": {
@@ -1001,6 +1117,24 @@
           "logout"
         ],
         "type": "string"
+      },
+      "sylphx.access.v1.RevokeWorkloadTenantKeyRequest": {
+        "description": "Identifies the key and its workspace within the workload's namespace.",
+        "properties": {
+          "external_tenant_id": {
+            "description": "Workspace ID in the calling workload's namespace.",
+            "type": "string"
+          },
+          "key_id": {
+            "description": "Credential ID returned by create or list.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "external_tenant_id",
+          "key_id"
+        ],
+        "type": "object"
       },
       "sylphx.access.v1.RollApiKeyRequest": {
         "description": "The request of RollApiKey.",
@@ -1280,6 +1414,37 @@
               "type": "string"
             },
             "readOnly": true,
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "sylphx.access.v1.WorkloadTenantKey": {
+        "description": "Metadata for a workload-issued credential. No secret is included.",
+        "properties": {
+          "created_at": {
+            "description": "Key issuance time.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "key_id": {
+            "description": "Credential ID, not its secret value.",
+            "type": "string"
+          },
+          "label": {
+            "description": "Caller-supplied label.",
+            "type": "string"
+          },
+          "revoked_at": {
+            "description": "Key revocation time, absent for a live key.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "scopes": {
+            "description": "Exact scopes the key carries (including a registered aggregate, if requested).",
+            "items": {
+              "type": "string"
+            },
             "type": "array"
           }
         },
@@ -54727,6 +54892,347 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/v1/access/workload/tenants": {
+      "post": {
+        "description": "Provisions a managed tenant and its production environment without a\nCloud user. Repeating an external ID returns its original canonical IDs.",
+        "operationId": "access_workload_tenants_provision",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SylphxVersion"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "display_name": {
+                    "description": "Initial workspace display name. Replays do not rename a workspace.",
+                    "type": "string"
+                  },
+                  "external_tenant_id": {
+                    "description": "Immutable, URL-safe workspace ID in the calling workload's namespace.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "external_tenant_id",
+                  "display_name"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/sylphx.access.v1.ProvisionWorkloadTenantResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "servers": [
+          {
+            "url": "https://api.sylphx.com"
+          }
+        ],
+        "summary": "Provisions a managed tenant and its production environment without a Cloud user. Repeating an external ID returns its original canonical IDs.",
+        "tags": [
+          "access"
+        ],
+        "x-sylphx-effect": "write",
+        "x-sylphx-errors": [
+          "UNAUTHENTICATED",
+          "PERMISSION_DENIED",
+          "INVALID_FIELD",
+          "UNAVAILABLE"
+        ],
+        "x-sylphx-method": "access.workload_tenants.provision",
+        "x-sylphx-origin": "https://api.sylphx.com",
+        "x-sylphx-permission": "access:whoami",
+        "x-sylphx-stage": "preview"
+      }
+    },
+    "/v1/access/workload/tenants/{external_tenant_id}/keys": {
+      "get": {
+        "description": "Lists keys issued by this workload in its named tenant, without secrets.",
+        "operationId": "access_workload_tenants_list_keys",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "external_tenant_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Defaults to 50. Values above 100 are capped.",
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Continuation bound to the workload grant and tenant.",
+            "in": "query",
+            "name": "page_token",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/SylphxVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/sylphx.access.v1.ListWorkloadTenantKeysResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "servers": [
+          {
+            "url": "https://api.sylphx.com"
+          }
+        ],
+        "summary": "Lists keys issued by this workload in its named tenant, without secrets.",
+        "tags": [
+          "access"
+        ],
+        "x-sylphx-effect": "read",
+        "x-sylphx-errors": [
+          "UNAUTHENTICATED",
+          "PERMISSION_DENIED",
+          "RESOURCE_NOT_FOUND",
+          "PAGE_TOKEN_MISMATCH"
+        ],
+        "x-sylphx-method": "access.workload_tenants.list_keys",
+        "x-sylphx-origin": "https://api.sylphx.com",
+        "x-sylphx-permission": "access:whoami",
+        "x-sylphx-stage": "preview"
+      },
+      "post": {
+        "description": "Creates an environment key and returns HTTP 201. Idempotency-Key is\nrequired. A replay within 24 hours returns key metadata without plaintext.",
+        "operationId": "access_workload_tenants_create_key",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "external_tenant_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/SylphxVersion"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "label": {
+                    "description": "Display label for the key.",
+                    "type": "string"
+                  },
+                  "scopes": {
+                    "description": "Nonempty scope set. Any scope outside the grant's ceiling is refused.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "label",
+                  "scopes"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/sylphx.access.v1.CreateWorkloadTenantKeyResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "servers": [
+          {
+            "url": "https://api.sylphx.com"
+          }
+        ],
+        "summary": "Creates an environment key and returns HTTP 201. Idempotency-Key is required. A replay within 24 hours returns key metadata without plaintext.",
+        "tags": [
+          "access"
+        ],
+        "x-sylphx-effect": "write",
+        "x-sylphx-errors": [
+          "UNAUTHENTICATED",
+          "PERMISSION_DENIED",
+          "RESOURCE_NOT_FOUND",
+          "INVALID_FIELD",
+          "IDEMPOTENCY_KEY_REUSED"
+        ],
+        "x-sylphx-method": "access.workload_tenants.create_key",
+        "x-sylphx-origin": "https://api.sylphx.com",
+        "x-sylphx-permission": "access:whoami",
+        "x-sylphx-stage": "preview"
+      }
+    },
+    "/v1/access/workload/tenants/{external_tenant_id}/keys/{key_id}": {
+      "delete": {
+        "description": "Revokes a key issued by this workload. An already revoked key also\nreturns HTTP 204.",
+        "operationId": "access_workload_tenants_revoke_key",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "external_tenant_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "key_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/SylphxVersion"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "servers": [
+          {
+            "url": "https://api.sylphx.com"
+          }
+        ],
+        "summary": "Revokes a key issued by this workload. An already revoked key also returns HTTP 204.",
+        "tags": [
+          "access"
+        ],
+        "x-sylphx-effect": "destructive",
+        "x-sylphx-errors": [
+          "UNAUTHENTICATED",
+          "PERMISSION_DENIED",
+          "RESOURCE_NOT_FOUND"
+        ],
+        "x-sylphx-method": "access.workload_tenants.revoke_key",
+        "x-sylphx-origin": "https://api.sylphx.com",
+        "x-sylphx-permission": "access:whoami",
+        "x-sylphx-stage": "preview"
+      }
+    },
     "/v1/ai_models": {
       "get": {
         "description": "Lists the admitted catalog; filter by `brand`, `modality`, or `model`.",
