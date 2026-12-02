@@ -2088,6 +2088,12 @@ export interface TurnResult {
 	 * earliest `first_delta_time` of its recorded model steps.
 	 */
 	readonly firstDeltaTime?: string
+	/** Stable error code from the AI runtime; absent on success. */
+	readonly code?: string
+	/** The AI Gateway request ID, when available for support and tracing. */
+	readonly requestId?: string
+	/** The structured reason the AI Gateway refused the request, when available. */
+	readonly refusalReason?: string
 }
 
 /** TurnTokenUsage is the model token usage reported for a completed turn. */
@@ -2751,6 +2757,8 @@ runtime.registerSchemas({
 		['usage', 'usage', 'sylphx.agents.v1.TurnTokenUsage'],
 		['costMicros', 'cost_micros'],
 		['firstDeltaTime', 'first_delta_time'],
+		['requestId', 'request_id'],
+		['refusalReason', 'refusal_reason'],
 	],
 	'sylphx.agents.v1.TurnTokenUsage': [
 		['inputTokens', 'input_tokens'],
