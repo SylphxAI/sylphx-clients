@@ -46,12 +46,11 @@ for await (const project of sylphx.access.projects.listAll({ parent: me.org })) 
   	}),
   )
   ```
-- Some services also have a data plane served at their own host, with the same
-  key: Sylphx Data's objects, key-value entries, and search documents are
+- Data-plane calls use the same platform API and key: Sylphx Data's objects, key-value entries, and search documents are
   `sylphx.data.objects`, `sylphx.data.kv` (strings and counters, plus
   `getMany`, hashes, lists, sorted sets, `scan`, and `expire`),
   `sylphx.data.documents`, and `sylphx.data.search` (at
-  `https://api.data.sylphx.com`). Every such call
+  `https://api.sylphx.com`). Every such call
   carries one `Sylphx-Effect-Id`, reused on its retries, so a retried write is
   applied once.
 - `SYLPHX_URL` and `SYLPHX_SECRET_URL` (per-project `<project>.api.sylphx.com`

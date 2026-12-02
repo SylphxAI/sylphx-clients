@@ -2904,7 +2904,7 @@ export const METHODS: Readonly<Record<string, MethodSpec>> = {
 		longRunning: false,
 		effect: 'destructive',
 		permission: 'data:write',
-		origin: 'https://api.data.sylphx.com',
+		origin: 'https://api.sylphx.com',
 		effectIds: true,
 	},
 	'data.documents.get': {
@@ -2916,7 +2916,7 @@ export const METHODS: Readonly<Record<string, MethodSpec>> = {
 		longRunning: false,
 		effect: 'read',
 		permission: 'data:read',
-		origin: 'https://api.data.sylphx.com',
+		origin: 'https://api.sylphx.com',
 		effectIds: true,
 	},
 	'data.documents.patch': {
@@ -2929,7 +2929,7 @@ export const METHODS: Readonly<Record<string, MethodSpec>> = {
 		longRunning: false,
 		effect: 'write',
 		permission: 'data:write',
-		origin: 'https://api.data.sylphx.com',
+		origin: 'https://api.sylphx.com',
 		effectIds: true,
 	},
 	'data.documents.put': {
@@ -2942,7 +2942,7 @@ export const METHODS: Readonly<Record<string, MethodSpec>> = {
 		longRunning: false,
 		effect: 'write',
 		permission: 'data:write',
-		origin: 'https://api.data.sylphx.com',
+		origin: 'https://api.sylphx.com',
 		effectIds: true,
 	},
 	'data.kv.delete': {
@@ -2954,7 +2954,7 @@ export const METHODS: Readonly<Record<string, MethodSpec>> = {
 		longRunning: false,
 		effect: 'destructive',
 		permission: 'data:write',
-		origin: 'https://api.data.sylphx.com',
+		origin: 'https://api.sylphx.com',
 		effectIds: true,
 	},
 	'data.kv.expire': {
@@ -2967,7 +2967,7 @@ export const METHODS: Readonly<Record<string, MethodSpec>> = {
 		longRunning: false,
 		effect: 'write',
 		permission: 'data:write',
-		origin: 'https://api.data.sylphx.com',
+		origin: 'https://api.sylphx.com',
 		effectIds: true,
 	},
 	'data.kv.get': {
@@ -2979,7 +2979,7 @@ export const METHODS: Readonly<Record<string, MethodSpec>> = {
 		longRunning: false,
 		effect: 'read',
 		permission: 'data:read',
-		origin: 'https://api.data.sylphx.com',
+		origin: 'https://api.sylphx.com',
 		effectIds: true,
 	},
 	'data.kv.get_many': {
@@ -2992,7 +2992,7 @@ export const METHODS: Readonly<Record<string, MethodSpec>> = {
 		longRunning: false,
 		effect: 'read',
 		permission: 'data:read',
-		origin: 'https://api.data.sylphx.com',
+		origin: 'https://api.sylphx.com',
 		effectIds: true,
 	},
 	'data.kv.hash_get': {
@@ -3005,7 +3005,7 @@ export const METHODS: Readonly<Record<string, MethodSpec>> = {
 		longRunning: false,
 		effect: 'read',
 		permission: 'data:read',
-		origin: 'https://api.data.sylphx.com',
+		origin: 'https://api.sylphx.com',
 		effectIds: true,
 	},
 	'data.kv.hash_get_all': {
@@ -3018,7 +3018,7 @@ export const METHODS: Readonly<Record<string, MethodSpec>> = {
 		longRunning: false,
 		effect: 'read',
 		permission: 'data:read',
-		origin: 'https://api.data.sylphx.com',
+		origin: 'https://api.sylphx.com',
 		effectIds: true,
 	},
 	'data.kv.hash_get_many': {
@@ -3031,7 +3031,7 @@ export const METHODS: Readonly<Record<string, MethodSpec>> = {
 		longRunning: false,
 		effect: 'read',
 		permission: 'data:read',
-		origin: 'https://api.data.sylphx.com',
+		origin: 'https://api.sylphx.com',
 		effectIds: true,
 	},
 	'data.kv.hash_set': {
@@ -3044,7 +3044,7 @@ export const METHODS: Readonly<Record<string, MethodSpec>> = {
 		longRunning: false,
 		effect: 'write',
 		permission: 'data:write',
-		origin: 'https://api.data.sylphx.com',
+		origin: 'https://api.sylphx.com',
 		effectIds: true,
 	},
 	'data.kv.increment': {
@@ -3057,7 +3057,7 @@ export const METHODS: Readonly<Record<string, MethodSpec>> = {
 		longRunning: false,
 		effect: 'write',
 		permission: 'data:write',
-		origin: 'https://api.data.sylphx.com',
+		origin: 'https://api.sylphx.com',
 		effectIds: true,
 	},
 	'data.kv.list': {
@@ -3069,7 +3069,7 @@ export const METHODS: Readonly<Record<string, MethodSpec>> = {
 		longRunning: false,
 		effect: 'read',
 		permission: 'data:read',
-		origin: 'https://api.data.sylphx.com',
+		origin: 'https://api.sylphx.com',
 		effectIds: true,
 	},
 	'data.kv.list_length': {
@@ -3082,7 +3082,7 @@ export const METHODS: Readonly<Record<string, MethodSpec>> = {
 		longRunning: false,
 		effect: 'read',
 		permission: 'data:read',
-		origin: 'https://api.data.sylphx.com',
+		origin: 'https://api.sylphx.com',
 		effectIds: true,
 	},
 	'data.kv.list_pop': {
@@ -3095,7 +3095,7 @@ export const METHODS: Readonly<Record<string, MethodSpec>> = {
 		longRunning: false,
 		effect: 'write',
 		permission: 'data:write',
-		origin: 'https://api.data.sylphx.com',
+		origin: 'https://api.sylphx.com',
 		effectIds: true,
 	},
 	'data.kv.list_push': {
@@ -3108,7 +3108,7 @@ export const METHODS: Readonly<Record<string, MethodSpec>> = {
 		longRunning: false,
 		effect: 'write',
 		permission: 'data:write',
-		origin: 'https://api.data.sylphx.com',
+		origin: 'https://api.sylphx.com',
 		effectIds: true,
 	},
 	'data.kv.list_range': {
@@ -3121,7 +3121,7 @@ export const METHODS: Readonly<Record<string, MethodSpec>> = {
 		longRunning: false,
 		effect: 'read',
 		permission: 'data:read',
-		origin: 'https://api.data.sylphx.com',
+		origin: 'https://api.sylphx.com',
 		effectIds: true,
 	},
 	'data.kv.put': {
@@ -3134,7 +3134,7 @@ export const METHODS: Readonly<Record<string, MethodSpec>> = {
 		longRunning: false,
 		effect: 'write',
 		permission: 'data:write',
-		origin: 'https://api.data.sylphx.com',
+		origin: 'https://api.sylphx.com',
 		effectIds: true,
 	},
 	'data.kv.scan': {
@@ -3147,7 +3147,7 @@ export const METHODS: Readonly<Record<string, MethodSpec>> = {
 		longRunning: false,
 		effect: 'read',
 		permission: 'data:read',
-		origin: 'https://api.data.sylphx.com',
+		origin: 'https://api.sylphx.com',
 		effectIds: true,
 	},
 	'data.kv.zset_add': {
@@ -3160,7 +3160,7 @@ export const METHODS: Readonly<Record<string, MethodSpec>> = {
 		longRunning: false,
 		effect: 'write',
 		permission: 'data:write',
-		origin: 'https://api.data.sylphx.com',
+		origin: 'https://api.sylphx.com',
 		effectIds: true,
 	},
 	'data.kv.zset_length': {
@@ -3173,7 +3173,7 @@ export const METHODS: Readonly<Record<string, MethodSpec>> = {
 		longRunning: false,
 		effect: 'read',
 		permission: 'data:read',
-		origin: 'https://api.data.sylphx.com',
+		origin: 'https://api.sylphx.com',
 		effectIds: true,
 	},
 	'data.kv.zset_range': {
@@ -3186,7 +3186,7 @@ export const METHODS: Readonly<Record<string, MethodSpec>> = {
 		longRunning: false,
 		effect: 'read',
 		permission: 'data:read',
-		origin: 'https://api.data.sylphx.com',
+		origin: 'https://api.sylphx.com',
 		effectIds: true,
 	},
 	'data.kv.zset_score': {
@@ -3199,7 +3199,7 @@ export const METHODS: Readonly<Record<string, MethodSpec>> = {
 		longRunning: false,
 		effect: 'read',
 		permission: 'data:read',
-		origin: 'https://api.data.sylphx.com',
+		origin: 'https://api.sylphx.com',
 		effectIds: true,
 	},
 	'data.kv_namespaces.connect': {
@@ -3285,7 +3285,7 @@ export const METHODS: Readonly<Record<string, MethodSpec>> = {
 		longRunning: false,
 		effect: 'destructive',
 		permission: 'data:write',
-		origin: 'https://api.data.sylphx.com',
+		origin: 'https://api.sylphx.com',
 		effectIds: true,
 	},
 	'data.objects.get': {
@@ -3297,7 +3297,7 @@ export const METHODS: Readonly<Record<string, MethodSpec>> = {
 		longRunning: false,
 		effect: 'read',
 		permission: 'data:read',
-		origin: 'https://api.data.sylphx.com',
+		origin: 'https://api.sylphx.com',
 		effectIds: true,
 	},
 	'data.objects.list': {
@@ -3309,7 +3309,7 @@ export const METHODS: Readonly<Record<string, MethodSpec>> = {
 		longRunning: false,
 		effect: 'read',
 		permission: 'data:read',
-		origin: 'https://api.data.sylphx.com',
+		origin: 'https://api.sylphx.com',
 		effectIds: true,
 	},
 	'data.objects.put': {
@@ -3322,7 +3322,7 @@ export const METHODS: Readonly<Record<string, MethodSpec>> = {
 		longRunning: false,
 		effect: 'write',
 		permission: 'data:write',
-		origin: 'https://api.data.sylphx.com',
+		origin: 'https://api.sylphx.com',
 		effectIds: true,
 	},
 	'data.search.multi': {
@@ -3335,7 +3335,7 @@ export const METHODS: Readonly<Record<string, MethodSpec>> = {
 		longRunning: false,
 		effect: 'read',
 		permission: 'data:read',
-		origin: 'https://api.data.sylphx.com',
+		origin: 'https://api.sylphx.com',
 		effectIds: true,
 	},
 	'data.search.query': {
@@ -3348,7 +3348,7 @@ export const METHODS: Readonly<Record<string, MethodSpec>> = {
 		longRunning: false,
 		effect: 'read',
 		permission: 'data:read',
-		origin: 'https://api.data.sylphx.com',
+		origin: 'https://api.sylphx.com',
 		effectIds: true,
 	},
 	'data.search_indexes.connect': {
@@ -7853,7 +7853,7 @@ export const METHODS: Readonly<Record<string, MethodSpec>> = {
 		longRunning: false,
 		effect: 'write',
 		permission: 'realtime:write',
-		origin: 'https://api.realtime.sylphx.com',
+		origin: 'https://api.sylphx.com',
 		effectIds: true,
 	},
 	'realtime.channels.history': {
@@ -7865,7 +7865,7 @@ export const METHODS: Readonly<Record<string, MethodSpec>> = {
 		longRunning: false,
 		effect: 'read',
 		permission: 'realtime:read',
-		origin: 'https://api.realtime.sylphx.com',
+		origin: 'https://api.sylphx.com',
 		effectIds: true,
 	},
 	'realtime.channels.presence': {
@@ -7877,7 +7877,7 @@ export const METHODS: Readonly<Record<string, MethodSpec>> = {
 		longRunning: false,
 		effect: 'read',
 		permission: 'realtime:read',
-		origin: 'https://api.realtime.sylphx.com',
+		origin: 'https://api.sylphx.com',
 		effectIds: true,
 	},
 	'realtime.channels.publish': {
@@ -7890,7 +7890,7 @@ export const METHODS: Readonly<Record<string, MethodSpec>> = {
 		longRunning: false,
 		effect: 'write',
 		permission: 'realtime:publish',
-		origin: 'https://api.realtime.sylphx.com',
+		origin: 'https://api.sylphx.com',
 		effectIds: true,
 	},
 	'realtime.namespaces.delete': {
@@ -7902,7 +7902,7 @@ export const METHODS: Readonly<Record<string, MethodSpec>> = {
 		longRunning: false,
 		effect: 'destructive',
 		permission: 'realtime:write',
-		origin: 'https://api.realtime.sylphx.com',
+		origin: 'https://api.sylphx.com',
 		effectIds: true,
 	},
 	'realtime.namespaces.get': {
@@ -7914,7 +7914,7 @@ export const METHODS: Readonly<Record<string, MethodSpec>> = {
 		longRunning: false,
 		effect: 'read',
 		permission: 'realtime:read',
-		origin: 'https://api.realtime.sylphx.com',
+		origin: 'https://api.sylphx.com',
 		effectIds: true,
 	},
 	'realtime.namespaces.list': {
@@ -7926,7 +7926,7 @@ export const METHODS: Readonly<Record<string, MethodSpec>> = {
 		longRunning: false,
 		effect: 'read',
 		permission: 'realtime:read',
-		origin: 'https://api.realtime.sylphx.com',
+		origin: 'https://api.sylphx.com',
 		effectIds: true,
 	},
 	'realtime.namespaces.put': {
@@ -7939,7 +7939,7 @@ export const METHODS: Readonly<Record<string, MethodSpec>> = {
 		longRunning: false,
 		effect: 'write',
 		permission: 'realtime:write',
-		origin: 'https://api.realtime.sylphx.com',
+		origin: 'https://api.sylphx.com',
 		effectIds: true,
 	},
 	'realtime.tokens.issue': {
@@ -7952,7 +7952,7 @@ export const METHODS: Readonly<Record<string, MethodSpec>> = {
 		longRunning: false,
 		effect: 'write',
 		permission: 'realtime:token',
-		origin: 'https://api.realtime.sylphx.com',
+		origin: 'https://api.sylphx.com',
 		effectIds: true,
 	},
 	'release.build_attempts.list': {

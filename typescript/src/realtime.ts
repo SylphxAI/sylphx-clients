@@ -373,8 +373,8 @@ runtime.registerSchemas({
 /**
  * ChannelService is the Channel API of Sylphx Realtime: the server side that
  * configures namespaces, publishes, reads history, lists presence, and mints
- * the tokens clients connect with. It is served by the Events service at the
- * Realtime origin, not by the Resource API, and is called with the
+ * the tokens clients connect with. It is served by the
+ * Events service through the platform API front door, and is called with the
  * environment's secret key (`SYLPHX_API_KEY`); the key's org, project and
  * environment are the tenant. Clients connect with a token over the Sylphx
  * channel protocol v1 (`protocol.proto`).
@@ -402,7 +402,7 @@ export class RealtimeApi {
 	}
 }
 
-/** `namespaces` of Sylphx Realtime: served at `https://api.realtime.sylphx.com`. */
+/** `namespaces` of Sylphx Realtime: served at `https://api.sylphx.com`. */
 export class NamespacesCollection {
 	private readonly client: runtime.Client
 
@@ -426,7 +426,7 @@ export class NamespacesCollection {
 			body: runtime.omit(request, ['name']),
 			bodyType: 'sylphx.realtime.v1.PutNamespaceRequest',
 			responseType: 'sylphx.realtime.v1.Namespace',
-			origin: 'https://api.realtime.sylphx.com',
+			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
 		})
@@ -444,7 +444,7 @@ export class NamespacesCollection {
 			method: 'GET',
 			path: `/v1/namespaces/${runtime.protocolParam(request.name, false, 'name')}`,
 			responseType: 'sylphx.realtime.v1.Namespace',
-			origin: 'https://api.realtime.sylphx.com',
+			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: false,
 		})
@@ -463,7 +463,7 @@ export class NamespacesCollection {
 			path: `/v1/namespaces`,
 			query: { page_size: request.pageSize, page_token: request.pageToken },
 			responseType: 'sylphx.realtime.v1.ListNamespacesResponse',
-			origin: 'https://api.realtime.sylphx.com',
+			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: false,
 		})
@@ -482,14 +482,14 @@ export class NamespacesCollection {
 			method: 'DELETE',
 			path: `/v1/namespaces/${runtime.protocolParam(request.name, false, 'name')}`,
 			responseType: 'sylphx.realtime.v1.DeleteNamespaceResponse',
-			origin: 'https://api.realtime.sylphx.com',
+			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
 		})
 	}
 }
 
-/** `channels` of Sylphx Realtime: served at `https://api.realtime.sylphx.com`. */
+/** `channels` of Sylphx Realtime: served at `https://api.sylphx.com`. */
 export class ChannelsCollection {
 	private readonly client: runtime.Client
 
@@ -513,7 +513,7 @@ export class ChannelsCollection {
 			body: runtime.omit(request, []),
 			bodyType: 'sylphx.realtime.v1.PublishRequest',
 			responseType: 'sylphx.realtime.v1.PublishResponse',
-			origin: 'https://api.realtime.sylphx.com',
+			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
 		})
@@ -535,7 +535,7 @@ export class ChannelsCollection {
 			path: `/v1/channels/${runtime.protocolParam(request.channel, false, 'channel')}/messages`,
 			query: { cursor: request.cursor, page_size: request.pageSize, wait_seconds: request.waitSeconds },
 			responseType: 'sylphx.realtime.v1.ListMessagesResponse',
-			origin: 'https://api.realtime.sylphx.com',
+			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: false,
 		})
@@ -554,14 +554,14 @@ export class ChannelsCollection {
 			path: `/v1/channels/${runtime.protocolParam(request.channel, false, 'channel')}/presence`,
 			query: { page_size: request.pageSize, page_token: request.pageToken },
 			responseType: 'sylphx.realtime.v1.ListPresenceResponse',
-			origin: 'https://api.realtime.sylphx.com',
+			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: false,
 		})
 	}
 }
 
-/** `tokens` of Sylphx Realtime: served at `https://api.realtime.sylphx.com`. */
+/** `tokens` of Sylphx Realtime: served at `https://api.sylphx.com`. */
 export class TokensCollection {
 	private readonly client: runtime.Client
 
@@ -585,14 +585,14 @@ export class TokensCollection {
 			body: runtime.omit(request, []),
 			bodyType: 'sylphx.realtime.v1.IssueTokenRequest',
 			responseType: 'sylphx.realtime.v1.IssueTokenResponse',
-			origin: 'https://api.realtime.sylphx.com',
+			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
 		})
 	}
 }
 
-/** `bindings` of Sylphx Realtime: served at `https://api.realtime.sylphx.com`. */
+/** `bindings` of Sylphx Realtime: served at `https://api.sylphx.com`. */
 export class BindingsCollection {
 	private readonly client: runtime.Client
 
@@ -619,7 +619,7 @@ export class BindingsCollection {
 			body: runtime.omit(request, []),
 			bodyType: 'sylphx.realtime.v1.BindSubscriptionRequest',
 			responseType: 'sylphx.realtime.v1.BindSubscriptionResponse',
-			origin: 'https://api.realtime.sylphx.com',
+			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
 		})

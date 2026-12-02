@@ -1431,7 +1431,7 @@ pub struct ServiceSource {
     /// Build from this SourceLink's repository on every push to `branch`.
     #[serde(default, skip_serializing_if = "Option::is_none", alias = "sourceLink")]
     pub source_link: Option<String>,
-    /// Run this Artifact, by digest: `registry.sylphx.net/<path>@sha256:<hex>`.
+    /// Run this Artifact, by digest: `registry.sylphx.com/<path>@sha256:<hex>`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub image: Option<String>,
     /// The branch that ships to this Service; default the SourceLink's production

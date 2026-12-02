@@ -184,12 +184,14 @@ pub const CALLBACK_RECEIPT_TYP: &str = "compute-tick-receipt+jwt";
 /// Clock skew a callback verifier tolerates; a [`ReplayGuard`] keeps each
 /// `jti` this much past `exp`, so a receipt cannot be replayed inside it.
 pub const CALLBACK_LEEWAY_SECONDS: u64 = 30;
-pub const CALLBACK_RECEIPT_ISSUER: &str = "https://api.compute.sylphx.com";
+pub const CALLBACK_RECEIPT_ISSUER: &str = "https://api.sylphx.com";
+// Remove after Workflows emits the canonical issuer and its last pre-cutover receipt expires.
+const TRANSITIONAL_CALLBACK_RECEIPT_ISSUER: &str = "https://api.compute.sylphx.com";
 /// Where the receipt keys are published. Two keys overlap during a rotation;
 /// the token's `kid` picks one, so a verifier that refetches on an unknown
 /// `kid` (as [`Verifier`] does) never needs a change at rotation.
 pub const CALLBACK_RECEIPT_JWKS_URL: &str =
-    "https://api.compute.sylphx.com/.well-known/compute-tick-receipt-jwks.json";
+    "https://api.sylphx.com/.well-known/compute-tick-receipt-jwks.json";
 
 /// A JSON Web Key Set (RFC 7517), the keys this module can use.
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -327,7 +329,11 @@ pub fn verify_with_keys(
         .get("iss")
         .and_then(Value::as_str)
         .unwrap_or_default();
-    if iss.trim_end_matches('/') != expect.issuer {
+    let issuer = iss.trim_end_matches('/');
+    let transitional_callback = expect.issuer == CALLBACK_RECEIPT_ISSUER
+        && expect.typ.as_deref() == Some(CALLBACK_RECEIPT_TYP)
+        && issuer == TRANSITIONAL_CALLBACK_RECEIPT_ISSUER;
+    if issuer != expect.issuer && !transitional_callback {
         return Err(VerifyError::Issuer(iss.to_string()));
     }
     let auds: Vec<&str> = match claims.get("aud") {
@@ -636,11 +642,30 @@ mod tests {
         jti: &str,
         exp: i64,
     ) -> String {
+        receipt_from(sk, kid, aud, jti, exp, CALLBACK_RECEIPT_ISSUER)
+    }
+
+    fn receipt_from(
+        sk: &ed25519_dalek::SigningKey,
+        kid: &str,
+        aud: &str,
+        jti: &str,
+        exp: i64,
+        issuer: &str,
+    ) -> String {
         use ed25519_dalek::Signer as _;
         let signed = format!(
             "{}.{}",
-            b64(json!({"alg": "EdDSA", "typ": "compute-tick-receipt+jwt", "kid": kid}).to_string().as_bytes()),
-            b64(json!({"iss": CALLBACK_RECEIPT_ISSUER, "aud": aud, "jti": jti, "iat": NOW, "nbf": NOW, "exp": exp}).to_string().as_bytes())
+            b64(
+                json!({"alg": "EdDSA", "typ": "compute-tick-receipt+jwt", "kid": kid})
+                    .to_string()
+                    .as_bytes()
+            ),
+            b64(
+                json!({"iss": issuer, "aud": aud, "jti": jti, "iat": NOW, "nbf": NOW, "exp": exp})
+                    .to_string()
+                    .as_bytes()
+            )
         );
         format!("{signed}.{}", b64(&sk.sign(signed.as_bytes()).to_bytes()))
     }
@@ -666,6 +691,36 @@ mod tests {
             verify_callback_with_keys(&t, &keys, url, &guard, NOW + 5),
             Err(VerifyError::Replayed)
         );
+        let transitional = receipt_from(
+            &sk,
+            "cb-1",
+            url,
+            "s:2026:transitional",
+            NOW + 300,
+            TRANSITIONAL_CALLBACK_RECEIPT_ISSUER,
+        );
+        assert!(verify_callback_with_keys(&transitional, &keys, url, &guard, NOW).is_ok());
+        assert!(matches!(
+            verify_with_keys(
+                &transitional,
+                &keys,
+                &Expect::issuer(CALLBACK_RECEIPT_ISSUER).audience(url),
+                NOW
+            ),
+            Err(VerifyError::Issuer(_))
+        ));
+        let foreign = receipt_from(
+            &sk,
+            "cb-1",
+            url,
+            "foreign",
+            NOW + 300,
+            "https://other.example.com",
+        );
+        assert!(matches!(
+            verify_callback_with_keys(&foreign, &keys, url, &guard, NOW),
+            Err(VerifyError::Issuer(_))
+        ));
         // A receipt for another URL is not for this receiver.
         let other = receipt(
             &sk,

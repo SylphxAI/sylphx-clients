@@ -112,7 +112,7 @@ export interface BuildLogLine {
  * verified static site manifest and its build inputs.
  */
 export interface BuildOutput {
-	/** The image reference: `registry.sylphx.net/<path>@sha256:<hex>`. */
+	/** The image reference: `registry.sylphx.com/<path>@sha256:<hex>`. */
 	readonly image?: string
 	/** The image manifest digest. */
 	readonly imageDigest?: string

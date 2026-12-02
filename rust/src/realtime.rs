@@ -819,8 +819,8 @@ impl<T: crate::runtime::Transport> crate::runtime::Client<T> {
 
 /// ChannelService is the Channel API of Sylphx Realtime: the server side that
 /// configures namespaces, publishes, reads history, lists presence, and mints
-/// the tokens clients connect with. It is served by the Events service at the
-/// Realtime origin, not by the Resource API, and is called with the
+/// the tokens clients connect with. It is served by the
+/// Events service through the platform API front door, and is called with the
 /// environment's secret key (`SYLPHX_API_KEY`); the key's org, project and
 /// environment are the tenant. Clients connect with a token over the Sylphx
 /// channel protocol v1 (`protocol.proto`).
@@ -863,7 +863,7 @@ impl<'a, T: crate::runtime::Transport> RealtimeApi<'a, T> {
     }
 }
 
-/// `namespaces` of Sylphx Realtime: served at `https://api.realtime.sylphx.com`.
+/// `namespaces` of Sylphx Realtime: served at `https://api.sylphx.com`.
 pub struct NamespacesCollection<'a, T> {
     client: &'a crate::runtime::Client<T>,
 }
@@ -891,7 +891,7 @@ impl<'a, T: crate::runtime::Transport> NamespacesCollection<'a, T> {
             query: query.0,
             body: Some(crate::runtime::body_without(&request, &["name"])?),
             mutation: true,
-            origin: Some("https://api.realtime.sylphx.com"),
+            origin: Some("https://api.sylphx.com"),
             effect_ids: true,
         };
         self.client.call(http).await
@@ -917,7 +917,7 @@ impl<'a, T: crate::runtime::Transport> NamespacesCollection<'a, T> {
             query: query.0,
             body: None,
             mutation: false,
-            origin: Some("https://api.realtime.sylphx.com"),
+            origin: Some("https://api.sylphx.com"),
             effect_ids: true,
         };
         self.client.call(http).await
@@ -942,7 +942,7 @@ impl<'a, T: crate::runtime::Transport> NamespacesCollection<'a, T> {
             query: query.0,
             body: None,
             mutation: false,
-            origin: Some("https://api.realtime.sylphx.com"),
+            origin: Some("https://api.sylphx.com"),
             effect_ids: true,
         };
         self.client.call(http).await
@@ -969,14 +969,14 @@ impl<'a, T: crate::runtime::Transport> NamespacesCollection<'a, T> {
             query: query.0,
             body: None,
             mutation: true,
-            origin: Some("https://api.realtime.sylphx.com"),
+            origin: Some("https://api.sylphx.com"),
             effect_ids: true,
         };
         self.client.call(http).await
     }
 }
 
-/// `channels` of Sylphx Realtime: served at `https://api.realtime.sylphx.com`.
+/// `channels` of Sylphx Realtime: served at `https://api.sylphx.com`.
 pub struct ChannelsCollection<'a, T> {
     client: &'a crate::runtime::Client<T>,
 }
@@ -1001,7 +1001,7 @@ impl<'a, T: crate::runtime::Transport> ChannelsCollection<'a, T> {
             query: query.0,
             body: Some(crate::runtime::body_without(&request, &[])?),
             mutation: true,
-            origin: Some("https://api.realtime.sylphx.com"),
+            origin: Some("https://api.sylphx.com"),
             effect_ids: true,
         };
         self.client.call(http).await
@@ -1033,7 +1033,7 @@ impl<'a, T: crate::runtime::Transport> ChannelsCollection<'a, T> {
             query: query.0,
             body: None,
             mutation: false,
-            origin: Some("https://api.realtime.sylphx.com"),
+            origin: Some("https://api.sylphx.com"),
             effect_ids: true,
         };
         self.client.call(http).await
@@ -1061,14 +1061,14 @@ impl<'a, T: crate::runtime::Transport> ChannelsCollection<'a, T> {
             query: query.0,
             body: None,
             mutation: false,
-            origin: Some("https://api.realtime.sylphx.com"),
+            origin: Some("https://api.sylphx.com"),
             effect_ids: true,
         };
         self.client.call(http).await
     }
 }
 
-/// `tokens` of Sylphx Realtime: served at `https://api.realtime.sylphx.com`.
+/// `tokens` of Sylphx Realtime: served at `https://api.sylphx.com`.
 pub struct TokensCollection<'a, T> {
     client: &'a crate::runtime::Client<T>,
 }
@@ -1093,14 +1093,14 @@ impl<'a, T: crate::runtime::Transport> TokensCollection<'a, T> {
             query: query.0,
             body: Some(crate::runtime::body_without(&request, &[])?),
             mutation: true,
-            origin: Some("https://api.realtime.sylphx.com"),
+            origin: Some("https://api.sylphx.com"),
             effect_ids: true,
         };
         self.client.call(http).await
     }
 }
 
-/// `bindings` of Sylphx Realtime: served at `https://api.realtime.sylphx.com`.
+/// `bindings` of Sylphx Realtime: served at `https://api.sylphx.com`.
 pub struct BindingsCollection<'a, T> {
     client: &'a crate::runtime::Client<T>,
 }
@@ -1128,7 +1128,7 @@ impl<'a, T: crate::runtime::Transport> BindingsCollection<'a, T> {
             query: query.0,
             body: Some(crate::runtime::body_without(&request, &[])?),
             mutation: true,
-            origin: Some("https://api.realtime.sylphx.com"),
+            origin: Some("https://api.sylphx.com"),
             effect_ids: true,
         };
         self.client.call(http).await

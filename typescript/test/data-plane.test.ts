@@ -1,5 +1,5 @@
 // Sylphx Data's object and KV data plane through the generated SDK: served at
-// https://api.data.sylphx.com from SYLPHX_API_KEY alone, one Sylphx-Effect-Id
+// https://api.sylphx.com from SYLPHX_API_KEY alone, one Sylphx-Effect-Id
 // per call (reused on retries), ProtoJSON (camelCase) answers decoded, and
 // Data's error body mapped to a SylphxError.
 
@@ -65,7 +65,7 @@ describe('data plane', () => {
 		})
 		const s = f.sent[0]!
 		expect(s.method).toBe('PUT')
-		expect(s.url).toBe('https://api.data.sylphx.com/v1/objects/uploads/org_1/cv%202026%2Bfinal.pdf')
+		expect(s.url).toBe('https://api.sylphx.com/v1/objects/uploads/org_1/cv%202026%2Bfinal.pdf')
 		expect(s.headers.authorization).toBe('Bearer sylphx_sk_live_env')
 		expect(s.headers['sylphx-effect-id']).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-/)
 		expect(s.headers['idempotency-key']).toBeUndefined()
@@ -73,6 +73,18 @@ describe('data plane', () => {
 		// Data answers ProtoJSON: camelCase names decode like snake_case ones.
 		expect(out.object?.contentType).toBe('application/pdf')
 		expect(out.object?.updatedAtUnixMs).toBe('1790000000000')
+	})
+
+	test('a custom Auth origin does not redirect Data requests or their key', async () => {
+		const f = fake([{ status: 200, body: { object: OBJECT } }])
+		const sx = new Sylphx({
+			apiKey: 'sylphx_sk_test',
+			baseUrl: 'https://platform.example',
+			origins: { 'https://api.sylphx.com': 'https://auth.example' },
+			fetch: f.fetch,
+		})
+		await sx.data.objects.get({ bucketId: 'uploads', key: 'k' })
+		expect(f.sent[0]!.url).toBe('https://platform.example/v1/objects/uploads/k')
 	})
 
 	test('a retried call reuses its effect id; each call gets a new one', async () => {
@@ -88,7 +100,7 @@ describe('data plane', () => {
 		const [first, retry, next] = f.sent.map((s) => s.headers['sylphx-effect-id'])
 		expect(retry).toBe(first)
 		expect(next).not.toBe(first)
-		expect(f.sent[0]!.url).toBe('https://api.data.sylphx.com/v1/objects/uploads/a/b.txt')
+		expect(f.sent[0]!.url).toBe('https://api.sylphx.com/v1/objects/uploads/a/b.txt')
 	})
 
 	test('a mutation on the data plane is retried with the same effect id', async () => {
@@ -104,7 +116,7 @@ describe('data plane', () => {
 		expect(atob(out.value?.value ?? '')).toBe('1')
 		expect(f.sent).toHaveLength(2)
 		expect(f.sent[1]!.headers['sylphx-effect-id']).toBe(f.sent[0]!.headers['sylphx-effect-id'])
-		expect(f.sent[0]!.url).toBe('https://api.data.sylphx.com/v1/kv-increments')
+		expect(f.sent[0]!.url).toBe('https://api.sylphx.com/v1/kv-increments')
 		expect(f.sent[0]!.body).toEqual({ namespace_id: 'ratelimit', key: 'ip:1' })
 	})
 
@@ -121,10 +133,10 @@ describe('data plane', () => {
 		const page = await sx.data.kv.list({ namespaceId: 'cache', prefix: 'k', pageSize: 10 })
 		const del = await sx.data.kv.delete({ namespaceId: 'cache', key: 'k' })
 		expect(f.sent.map((s) => `${s.method} ${s.url}`)).toEqual([
-			'PUT https://api.data.sylphx.com/v1/kv/cache/k',
-			'GET https://api.data.sylphx.com/v1/kv/cache/k',
-			'GET https://api.data.sylphx.com/v1/kv/cache?prefix=k&page_size=10',
-			'DELETE https://api.data.sylphx.com/v1/kv/cache/k',
+			'PUT https://api.sylphx.com/v1/kv/cache/k',
+			'GET https://api.sylphx.com/v1/kv/cache/k',
+			'GET https://api.sylphx.com/v1/kv/cache?prefix=k&page_size=10',
+			'DELETE https://api.sylphx.com/v1/kv/cache/k',
 		])
 		// An explicit zero TTL (never expire) is sent, not dropped.
 		expect(f.sent[0]!.body).toEqual({ value: 'dg==', ttl_seconds: '0' })
@@ -174,7 +186,7 @@ describe('data plane', () => {
 			await sx.access.apiKeys.list({ parent: 'orgs/org_a/projects/prj_a/envs/env_a' })
 			await sx.data.objects.get({ bucketId: 'uploads', key: 'k' })
 			expect(new URL(f.sent[0]!.url).origin).toBe('https://api.sylphx.com')
-			expect(new URL(f.sent[1]!.url).origin).toBe('https://api.data.sylphx.com')
+			expect(new URL(f.sent[1]!.url).origin).toBe('https://api.sylphx.com')
 			expect(warnings.some((w) => w.includes('gold-time-8ea5.api.sylphx.com'))).toBe(true)
 			expect(warnings.some((w) => w.includes('SYLPHX_URL is retired'))).toBe(true)
 		} finally {
@@ -184,7 +196,7 @@ describe('data plane', () => {
 })
 
 describe('data plane: the full KV profile', () => {
-	const DATA = 'https://api.data.sylphx.com'
+	const DATA = 'https://api.sylphx.com'
 
 	test('every KV call goes to its path with its body, snake_case, and an effect id', async () => {
 		const ok = (body: unknown) => ({ status: 200, body })
@@ -369,9 +381,9 @@ describe('data plane: search documents', () => {
 			expectedVersion: '1',
 		})
 		expect(f.sent.map((s) => `${s.method} ${s.url}`)).toEqual([
-			'PUT https://api.data.sylphx.com/v1/documents/articles/post%201',
-			'GET https://api.data.sylphx.com/v1/documents/articles/post%201',
-			'DELETE https://api.data.sylphx.com/v1/documents/articles/post%201?expected_version=1',
+			'PUT https://api.sylphx.com/v1/documents/articles/post%201',
+			'GET https://api.sylphx.com/v1/documents/articles/post%201',
+			'DELETE https://api.sylphx.com/v1/documents/articles/post%201?expected_version=1',
 		])
 		expect(f.sent[0]!.body).toEqual({
 			document_json: btoa('{"title":"hello"}'),
@@ -400,7 +412,7 @@ describe('data plane: search documents', () => {
 		})
 		expect(f.sent).toHaveLength(2)
 		expect(f.sent[0]!.method).toBe('POST')
-		expect(f.sent[0]!.url).toBe('https://api.data.sylphx.com/v1/search/articles')
+		expect(f.sent[0]!.url).toBe('https://api.sylphx.com/v1/search/articles')
 		expect(f.sent[0]!.body).toEqual({ query: 'hello', vector: [0.1, 0.2], limit: 5 })
 		expect(f.sent[1]!.headers['sylphx-effect-id']).toBe(f.sent[0]!.headers['sylphx-effect-id'])
 		expect(out.hits?.[0]?.score).toBe(1.9)

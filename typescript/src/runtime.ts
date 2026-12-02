@@ -76,7 +76,8 @@ export interface ClientOptions {
 	/**
 	 * Replaces a protocol surface's default origin, e.g.
 	 * `{ 'https://api.sylphx.com': 'https://auth.example.com' }`
-	 * for an Auth instance on a custom domain.
+	 * for an Auth instance on a custom domain. Platform effect-ID methods use
+	 * baseUrl instead, even when they share the default Auth host.
 	 */
 	origins?: Record<string, string>
 }
@@ -327,9 +328,10 @@ export class Client {
 
 	async call<T>(call: Call): Promise<T> {
 		const protocol = call.origin !== undefined
-		const base = protocol
-			? (this.origins[call.origin as string] ?? (call.origin as string)).replace(/\/$/, '')
-			: this.baseUrl
+		// A white-label Auth origin never handles the platform's Data/Realtime calls.
+		const base = call.origin === undefined || (call.effectIds && call.origin === 'https://api.sylphx.com')
+			? this.baseUrl
+			: (this.origins[call.origin] ?? call.origin).replace(/\/$/, '')
 		const url = new URL(base + call.path)
 		for (const [key, value] of Object.entries(call.query ?? {})) {
 			if (value === undefined || value === null || value === '' || value === false || value === 0) continue

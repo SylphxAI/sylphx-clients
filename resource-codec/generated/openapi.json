@@ -14334,7 +14334,7 @@
             "type": "integer"
           },
           "image": {
-            "description": "The image reference: `registry.sylphx.net/<path>@sha256:<hex>`.",
+            "description": "The image reference: `registry.sylphx.com/<path>@sha256:<hex>`.",
             "readOnly": true,
             "type": "string"
           },
@@ -25844,7 +25844,7 @@
             "description": "How Build turns the source into an image. Ignored for `image`."
           },
           "image": {
-            "description": "Run this Artifact, by digest: `registry.sylphx.net/<path>@sha256:<hex>`.",
+            "description": "Run this Artifact, by digest: `registry.sylphx.com/<path>@sha256:<hex>`.",
             "type": "string"
           },
           "image_reference": {
@@ -54912,7 +54912,7 @@
         },
         "servers": [
           {
-            "url": "https://api.realtime.sylphx.com"
+            "url": "https://api.sylphx.com"
           }
         ],
         "summary": "Lists a channel's messages after a cursor, oldest first. With `wait_seconds`, an empty result waits up to that long for the first new message and answers as soon as one arrives: this is how an agent subscribes.",
@@ -54927,7 +54927,7 @@
           "RESOURCE_NOT_FOUND"
         ],
         "x-sylphx-method": "realtime.channels.history",
-        "x-sylphx-origin": "https://api.realtime.sylphx.com",
+        "x-sylphx-origin": "https://api.sylphx.com",
         "x-sylphx-permission": "realtime:read",
         "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
@@ -54998,7 +54998,7 @@
         },
         "servers": [
           {
-            "url": "https://api.realtime.sylphx.com"
+            "url": "https://api.sylphx.com"
           }
         ],
         "summary": "Lists who is present on a channel.",
@@ -55013,7 +55013,7 @@
           "RESOURCE_NOT_FOUND"
         ],
         "x-sylphx-method": "realtime.channels.presence",
-        "x-sylphx-origin": "https://api.realtime.sylphx.com",
+        "x-sylphx-origin": "https://api.sylphx.com",
         "x-sylphx-permission": "realtime:read",
         "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
@@ -55087,7 +55087,7 @@
         },
         "servers": [
           {
-            "url": "https://api.realtime.sylphx.com"
+            "url": "https://api.sylphx.com"
           }
         ],
         "summary": "Publishes a message to a channel. The namespace must exist. The server publishes regardless of `client_publish`. A repeated Sylphx-Effect-Id publishes once.",
@@ -55102,7 +55102,7 @@
           "RESOURCE_NOT_FOUND"
         ],
         "x-sylphx-method": "realtime.channels.publish",
-        "x-sylphx-origin": "https://api.realtime.sylphx.com",
+        "x-sylphx-origin": "https://api.sylphx.com",
         "x-sylphx-permission": "realtime:publish",
         "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
@@ -55175,7 +55175,7 @@
         },
         "servers": [
           {
-            "url": "https://api.data.sylphx.com"
+            "url": "https://api.sylphx.com"
           }
         ],
         "summary": "Deletes a document.",
@@ -55190,7 +55190,7 @@
           "ETAG_MISMATCH"
         ],
         "x-sylphx-method": "data.documents.delete",
-        "x-sylphx-origin": "https://api.data.sylphx.com",
+        "x-sylphx-origin": "https://api.sylphx.com",
         "x-sylphx-permission": "data:write",
         "x-sylphx-stage": "preview"
       },
@@ -55244,7 +55244,7 @@
         },
         "servers": [
           {
-            "url": "https://api.data.sylphx.com"
+            "url": "https://api.sylphx.com"
           }
         ],
         "summary": "Reads a document.",
@@ -55258,7 +55258,7 @@
           "RESOURCE_NOT_FOUND"
         ],
         "x-sylphx-method": "data.documents.get",
-        "x-sylphx-origin": "https://api.data.sylphx.com",
+        "x-sylphx-origin": "https://api.sylphx.com",
         "x-sylphx-permission": "data:read",
         "x-sylphx-stage": "preview"
       },
@@ -55353,7 +55353,7 @@
         },
         "servers": [
           {
-            "url": "https://api.data.sylphx.com"
+            "url": "https://api.sylphx.com"
           }
         ],
         "summary": "Changes some fields of a document and keeps the rest: a JSON merge patch (RFC 7396). The version goes up by one.",
@@ -55369,7 +55369,7 @@
           "ETAG_MISMATCH"
         ],
         "x-sylphx-method": "data.documents.patch",
-        "x-sylphx-origin": "https://api.data.sylphx.com",
+        "x-sylphx-origin": "https://api.sylphx.com",
         "x-sylphx-permission": "data:write",
         "x-sylphx-stage": "preview"
       },
@@ -55461,7 +55461,7 @@
         },
         "servers": [
           {
-            "url": "https://api.data.sylphx.com"
+            "url": "https://api.sylphx.com"
           }
         ],
         "summary": "Writes a document to a search index, replacing the current version.",
@@ -55477,7 +55477,7 @@
           "ETAG_MISMATCH"
         ],
         "x-sylphx-method": "data.documents.put",
-        "x-sylphx-origin": "https://api.data.sylphx.com",
+        "x-sylphx-origin": "https://api.sylphx.com",
         "x-sylphx-permission": "data:write",
         "x-sylphx-stage": "preview"
       }
@@ -55644,7 +55644,7 @@
         },
         "servers": [
           {
-            "url": "https://api.data.sylphx.com"
+            "url": "https://api.sylphx.com"
           }
         ],
         "summary": "Sets a key's time to live (EXPIRE) without rewriting its value; zero makes it persistent.",
@@ -55659,7 +55659,7 @@
           "RESOURCE_NOT_FOUND"
         ],
         "x-sylphx-method": "data.kv.expire",
-        "x-sylphx-origin": "https://api.data.sylphx.com",
+        "x-sylphx-origin": "https://api.sylphx.com",
         "x-sylphx-permission": "data:write",
         "x-sylphx-stage": "preview"
       }
@@ -55729,7 +55729,7 @@
         },
         "servers": [
           {
-            "url": "https://api.data.sylphx.com"
+            "url": "https://api.sylphx.com"
           }
         ],
         "summary": "Reads every field of a hash (HGETALL).",
@@ -55744,7 +55744,7 @@
           "RESOURCE_NOT_FOUND"
         ],
         "x-sylphx-method": "data.kv.hash_get_all",
-        "x-sylphx-origin": "https://api.data.sylphx.com",
+        "x-sylphx-origin": "https://api.sylphx.com",
         "x-sylphx-permission": "data:read",
         "x-sylphx-stage": "preview"
       }
@@ -55819,7 +55819,7 @@
         },
         "servers": [
           {
-            "url": "https://api.data.sylphx.com"
+            "url": "https://api.sylphx.com"
           }
         ],
         "summary": "Reads one field of a hash (HGET); an absent field has no `value`.",
@@ -55834,7 +55834,7 @@
           "RESOURCE_NOT_FOUND"
         ],
         "x-sylphx-method": "data.kv.hash_get",
-        "x-sylphx-origin": "https://api.data.sylphx.com",
+        "x-sylphx-origin": "https://api.sylphx.com",
         "x-sylphx-permission": "data:read",
         "x-sylphx-stage": "preview"
       }
@@ -55912,7 +55912,7 @@
         },
         "servers": [
           {
-            "url": "https://api.data.sylphx.com"
+            "url": "https://api.sylphx.com"
           }
         ],
         "summary": "Reads several fields of a hash (HMGET), one per field, in order; an absent field has no `value`.",
@@ -55927,7 +55927,7 @@
           "RESOURCE_NOT_FOUND"
         ],
         "x-sylphx-method": "data.kv.hash_get_many",
-        "x-sylphx-origin": "https://api.data.sylphx.com",
+        "x-sylphx-origin": "https://api.sylphx.com",
         "x-sylphx-permission": "data:read",
         "x-sylphx-stage": "preview"
       }
@@ -56005,7 +56005,7 @@
         },
         "servers": [
           {
-            "url": "https://api.data.sylphx.com"
+            "url": "https://api.sylphx.com"
           }
         ],
         "summary": "Sets fields of a hash (HSET), creating it.",
@@ -56020,7 +56020,7 @@
           "RESOURCE_NOT_FOUND"
         ],
         "x-sylphx-method": "data.kv.hash_set",
-        "x-sylphx-origin": "https://api.data.sylphx.com",
+        "x-sylphx-origin": "https://api.sylphx.com",
         "x-sylphx-permission": "data:write",
         "x-sylphx-stage": "preview"
       }
@@ -56095,7 +56095,7 @@
         },
         "servers": [
           {
-            "url": "https://api.data.sylphx.com"
+            "url": "https://api.sylphx.com"
           }
         ],
         "summary": "Adds `delta` (default 1) to an integer value, creating it at zero.",
@@ -56110,7 +56110,7 @@
           "RESOURCE_NOT_FOUND"
         ],
         "x-sylphx-method": "data.kv.increment",
-        "x-sylphx-origin": "https://api.data.sylphx.com",
+        "x-sylphx-origin": "https://api.sylphx.com",
         "x-sylphx-permission": "data:write",
         "x-sylphx-stage": "preview"
       }
@@ -56180,7 +56180,7 @@
         },
         "servers": [
           {
-            "url": "https://api.data.sylphx.com"
+            "url": "https://api.sylphx.com"
           }
         ],
         "summary": "Reads the length of a list (LLEN); an absent key has length zero.",
@@ -56195,7 +56195,7 @@
           "RESOURCE_NOT_FOUND"
         ],
         "x-sylphx-method": "data.kv.list_length",
-        "x-sylphx-origin": "https://api.data.sylphx.com",
+        "x-sylphx-origin": "https://api.sylphx.com",
         "x-sylphx-permission": "data:read",
         "x-sylphx-stage": "preview"
       }
@@ -56270,7 +56270,7 @@
         },
         "servers": [
           {
-            "url": "https://api.data.sylphx.com"
+            "url": "https://api.sylphx.com"
           }
         ],
         "summary": "Pops values from the head of a list (LPOP); an emptied list is removed.",
@@ -56285,7 +56285,7 @@
           "RESOURCE_NOT_FOUND"
         ],
         "x-sylphx-method": "data.kv.list_pop",
-        "x-sylphx-origin": "https://api.data.sylphx.com",
+        "x-sylphx-origin": "https://api.sylphx.com",
         "x-sylphx-permission": "data:write",
         "x-sylphx-stage": "preview"
       }
@@ -56364,7 +56364,7 @@
         },
         "servers": [
           {
-            "url": "https://api.data.sylphx.com"
+            "url": "https://api.sylphx.com"
           }
         ],
         "summary": "Pushes values onto the head of a list (LPUSH), creating it.",
@@ -56379,7 +56379,7 @@
           "RESOURCE_NOT_FOUND"
         ],
         "x-sylphx-method": "data.kv.list_push",
-        "x-sylphx-origin": "https://api.data.sylphx.com",
+        "x-sylphx-origin": "https://api.sylphx.com",
         "x-sylphx-permission": "data:write",
         "x-sylphx-stage": "preview"
       }
@@ -56459,7 +56459,7 @@
         },
         "servers": [
           {
-            "url": "https://api.data.sylphx.com"
+            "url": "https://api.sylphx.com"
           }
         ],
         "summary": "Reads a range of a list (LRANGE); negative indexes count from the end.",
@@ -56474,7 +56474,7 @@
           "RESOURCE_NOT_FOUND"
         ],
         "x-sylphx-method": "data.kv.list_range",
-        "x-sylphx-origin": "https://api.data.sylphx.com",
+        "x-sylphx-origin": "https://api.sylphx.com",
         "x-sylphx-permission": "data:read",
         "x-sylphx-stage": "preview"
       }
@@ -56547,7 +56547,7 @@
         },
         "servers": [
           {
-            "url": "https://api.data.sylphx.com"
+            "url": "https://api.sylphx.com"
           }
         ],
         "summary": "Reads up to 1000 keys at once (MGET). Answers one entry per key, in order; an absent or expired key keeps its key and has no `value`.",
@@ -56562,7 +56562,7 @@
           "RESOURCE_NOT_FOUND"
         ],
         "x-sylphx-method": "data.kv.get_many",
-        "x-sylphx-origin": "https://api.data.sylphx.com",
+        "x-sylphx-origin": "https://api.sylphx.com",
         "x-sylphx-permission": "data:read",
         "x-sylphx-stage": "preview"
       }
@@ -56641,7 +56641,7 @@
         },
         "servers": [
           {
-            "url": "https://api.data.sylphx.com"
+            "url": "https://api.sylphx.com"
           }
         ],
         "summary": "Walks a namespace's keys that match a glob (SCAN). Call again with the returned `cursor` until it is empty.",
@@ -56656,7 +56656,7 @@
           "RESOURCE_NOT_FOUND"
         ],
         "x-sylphx-method": "data.kv.scan",
-        "x-sylphx-origin": "https://api.data.sylphx.com",
+        "x-sylphx-origin": "https://api.sylphx.com",
         "x-sylphx-permission": "data:read",
         "x-sylphx-stage": "preview"
       }
@@ -56726,7 +56726,7 @@
         },
         "servers": [
           {
-            "url": "https://api.data.sylphx.com"
+            "url": "https://api.sylphx.com"
           }
         ],
         "summary": "Reads the size of a sorted set (ZCARD); an absent key has size zero.",
@@ -56741,7 +56741,7 @@
           "RESOURCE_NOT_FOUND"
         ],
         "x-sylphx-method": "data.kv.zset_length",
-        "x-sylphx-origin": "https://api.data.sylphx.com",
+        "x-sylphx-origin": "https://api.sylphx.com",
         "x-sylphx-permission": "data:read",
         "x-sylphx-stage": "preview"
       }
@@ -56825,7 +56825,7 @@
         },
         "servers": [
           {
-            "url": "https://api.data.sylphx.com"
+            "url": "https://api.sylphx.com"
           }
         ],
         "summary": "Reads a range of a sorted set by rank, lowest score first (ZRANGE); negative indexes count from the end.",
@@ -56840,7 +56840,7 @@
           "RESOURCE_NOT_FOUND"
         ],
         "x-sylphx-method": "data.kv.zset_range",
-        "x-sylphx-origin": "https://api.data.sylphx.com",
+        "x-sylphx-origin": "https://api.sylphx.com",
         "x-sylphx-permission": "data:read",
         "x-sylphx-stage": "preview"
       }
@@ -56915,7 +56915,7 @@
         },
         "servers": [
           {
-            "url": "https://api.data.sylphx.com"
+            "url": "https://api.sylphx.com"
           }
         ],
         "summary": "Reads a member's score (ZSCORE); an absent member has no `score`.",
@@ -56930,7 +56930,7 @@
           "RESOURCE_NOT_FOUND"
         ],
         "x-sylphx-method": "data.kv.zset_score",
-        "x-sylphx-origin": "https://api.data.sylphx.com",
+        "x-sylphx-origin": "https://api.sylphx.com",
         "x-sylphx-permission": "data:read",
         "x-sylphx-stage": "preview"
       }
@@ -57008,7 +57008,7 @@
         },
         "servers": [
           {
-            "url": "https://api.data.sylphx.com"
+            "url": "https://api.sylphx.com"
           }
         ],
         "summary": "Adds members to a sorted set or updates their scores (ZADD), creating it.",
@@ -57023,7 +57023,7 @@
           "RESOURCE_NOT_FOUND"
         ],
         "x-sylphx-method": "data.kv.zset_add",
-        "x-sylphx-origin": "https://api.data.sylphx.com",
+        "x-sylphx-origin": "https://api.sylphx.com",
         "x-sylphx-permission": "data:write",
         "x-sylphx-stage": "preview"
       }
@@ -57103,7 +57103,7 @@
         },
         "servers": [
           {
-            "url": "https://api.data.sylphx.com"
+            "url": "https://api.sylphx.com"
           }
         ],
         "summary": "Lists a namespace's values in key order.",
@@ -57118,7 +57118,7 @@
           "INVALID_FIELD"
         ],
         "x-sylphx-method": "data.kv.list",
-        "x-sylphx-origin": "https://api.data.sylphx.com",
+        "x-sylphx-origin": "https://api.sylphx.com",
         "x-sylphx-permission": "data:read",
         "x-sylphx-stage": "preview"
       }
@@ -57190,7 +57190,7 @@
         },
         "servers": [
           {
-            "url": "https://api.data.sylphx.com"
+            "url": "https://api.sylphx.com"
           }
         ],
         "summary": "Deletes a value.",
@@ -57205,7 +57205,7 @@
           "ETAG_MISMATCH"
         ],
         "x-sylphx-method": "data.kv.delete",
-        "x-sylphx-origin": "https://api.data.sylphx.com",
+        "x-sylphx-origin": "https://api.sylphx.com",
         "x-sylphx-permission": "data:write",
         "x-sylphx-stage": "preview"
       },
@@ -57259,7 +57259,7 @@
         },
         "servers": [
           {
-            "url": "https://api.data.sylphx.com"
+            "url": "https://api.sylphx.com"
           }
         ],
         "summary": "Reads a value.",
@@ -57273,7 +57273,7 @@
           "RESOURCE_NOT_FOUND"
         ],
         "x-sylphx-method": "data.kv.get",
-        "x-sylphx-origin": "https://api.data.sylphx.com",
+        "x-sylphx-origin": "https://api.sylphx.com",
         "x-sylphx-permission": "data:read",
         "x-sylphx-stage": "preview"
       },
@@ -57371,7 +57371,7 @@
         },
         "servers": [
           {
-            "url": "https://api.data.sylphx.com"
+            "url": "https://api.sylphx.com"
           }
         ],
         "summary": "Writes a value. Without `ttl_seconds` the namespace default applies; zero means no expiry.",
@@ -57387,7 +57387,7 @@
           "ETAG_MISMATCH"
         ],
         "x-sylphx-method": "data.kv.put",
-        "x-sylphx-origin": "https://api.data.sylphx.com",
+        "x-sylphx-origin": "https://api.sylphx.com",
         "x-sylphx-permission": "data:write",
         "x-sylphx-stage": "preview"
       }
@@ -57607,7 +57607,7 @@
         },
         "servers": [
           {
-            "url": "https://api.data.sylphx.com"
+            "url": "https://api.sylphx.com"
           }
         ],
         "summary": "Runs several searches of one index in one request, 1 to 10, and answers each in request order.",
@@ -57622,7 +57622,7 @@
           "RESOURCE_NOT_FOUND"
         ],
         "x-sylphx-method": "data.search.multi",
-        "x-sylphx-origin": "https://api.data.sylphx.com",
+        "x-sylphx-origin": "https://api.sylphx.com",
         "x-sylphx-permission": "data:read",
         "x-sylphx-stage": "preview"
       }
@@ -57681,7 +57681,7 @@
         },
         "servers": [
           {
-            "url": "https://api.realtime.sylphx.com"
+            "url": "https://api.sylphx.com"
           }
         ],
         "summary": "Lists the environment's namespaces.",
@@ -57695,7 +57695,7 @@
           "INVALID_FIELD"
         ],
         "x-sylphx-method": "realtime.namespaces.list",
-        "x-sylphx-origin": "https://api.realtime.sylphx.com",
+        "x-sylphx-origin": "https://api.sylphx.com",
         "x-sylphx-permission": "realtime:read",
         "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
@@ -57747,7 +57747,7 @@
         },
         "servers": [
           {
-            "url": "https://api.realtime.sylphx.com"
+            "url": "https://api.sylphx.com"
           }
         ],
         "summary": "Deletes a namespace, its channels' history and presence, and closes the subscriptions on them.",
@@ -57761,7 +57761,7 @@
           "RESOURCE_NOT_FOUND"
         ],
         "x-sylphx-method": "realtime.namespaces.delete",
-        "x-sylphx-origin": "https://api.realtime.sylphx.com",
+        "x-sylphx-origin": "https://api.sylphx.com",
         "x-sylphx-permission": "realtime:write",
         "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
@@ -57808,7 +57808,7 @@
         },
         "servers": [
           {
-            "url": "https://api.realtime.sylphx.com"
+            "url": "https://api.sylphx.com"
           }
         ],
         "summary": "Reads a namespace.",
@@ -57822,7 +57822,7 @@
           "RESOURCE_NOT_FOUND"
         ],
         "x-sylphx-method": "realtime.namespaces.get",
-        "x-sylphx-origin": "https://api.realtime.sylphx.com",
+        "x-sylphx-origin": "https://api.sylphx.com",
         "x-sylphx-permission": "realtime:read",
         "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
@@ -57899,7 +57899,7 @@
         },
         "servers": [
           {
-            "url": "https://api.realtime.sylphx.com"
+            "url": "https://api.sylphx.com"
           }
         ],
         "summary": "Creates or replaces a namespace's rules. Existing channels follow the new rules from their next message; shortening history trims at the next publish.",
@@ -57914,7 +57914,7 @@
           "PLAN_LIMIT_REACHED"
         ],
         "x-sylphx-method": "realtime.namespaces.put",
-        "x-sylphx-origin": "https://api.realtime.sylphx.com",
+        "x-sylphx-origin": "https://api.sylphx.com",
         "x-sylphx-permission": "realtime:write",
         "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
@@ -57995,7 +57995,7 @@
         },
         "servers": [
           {
-            "url": "https://api.data.sylphx.com"
+            "url": "https://api.sylphx.com"
           }
         ],
         "summary": "Lists a bucket's objects in key order.",
@@ -58010,7 +58010,7 @@
           "INVALID_FIELD"
         ],
         "x-sylphx-method": "data.objects.list",
-        "x-sylphx-origin": "https://api.data.sylphx.com",
+        "x-sylphx-origin": "https://api.sylphx.com",
         "x-sylphx-permission": "data:read",
         "x-sylphx-stage": "preview"
       }
@@ -58082,7 +58082,7 @@
         },
         "servers": [
           {
-            "url": "https://api.data.sylphx.com"
+            "url": "https://api.sylphx.com"
           }
         ],
         "summary": "Deletes an object's current version (history is kept).",
@@ -58097,7 +58097,7 @@
           "ETAG_MISMATCH"
         ],
         "x-sylphx-method": "data.objects.delete",
-        "x-sylphx-origin": "https://api.data.sylphx.com",
+        "x-sylphx-origin": "https://api.sylphx.com",
         "x-sylphx-permission": "data:write",
         "x-sylphx-stage": "preview"
       },
@@ -58161,7 +58161,7 @@
         },
         "servers": [
           {
-            "url": "https://api.data.sylphx.com"
+            "url": "https://api.sylphx.com"
           }
         ],
         "summary": "Reads an object and its bytes (`body`, base64).",
@@ -58175,7 +58175,7 @@
           "RESOURCE_NOT_FOUND"
         ],
         "x-sylphx-method": "data.objects.get",
-        "x-sylphx-origin": "https://api.data.sylphx.com",
+        "x-sylphx-origin": "https://api.sylphx.com",
         "x-sylphx-permission": "data:read",
         "x-sylphx-stage": "preview"
       },
@@ -58264,7 +58264,7 @@
         },
         "servers": [
           {
-            "url": "https://api.data.sylphx.com"
+            "url": "https://api.sylphx.com"
           }
         ],
         "summary": "Writes an object's bytes, replacing the current version. `body` is the base64 of the bytes.",
@@ -58280,7 +58280,7 @@
           "ETAG_MISMATCH"
         ],
         "x-sylphx-method": "data.objects.put",
-        "x-sylphx-origin": "https://api.data.sylphx.com",
+        "x-sylphx-origin": "https://api.sylphx.com",
         "x-sylphx-permission": "data:write",
         "x-sylphx-stage": "preview"
       }
@@ -149783,7 +149783,7 @@
         },
         "servers": [
           {
-            "url": "https://api.data.sylphx.com"
+            "url": "https://api.sylphx.com"
           }
         ],
         "summary": "Searches an index by text, by vector, or both, best match first, with filters and paging.",
@@ -149798,7 +149798,7 @@
           "RESOURCE_NOT_FOUND"
         ],
         "x-sylphx-method": "data.search.query",
-        "x-sylphx-origin": "https://api.data.sylphx.com",
+        "x-sylphx-origin": "https://api.sylphx.com",
         "x-sylphx-permission": "data:read",
         "x-sylphx-stage": "preview"
       }
@@ -149868,7 +149868,7 @@
         },
         "servers": [
           {
-            "url": "https://api.realtime.sylphx.com"
+            "url": "https://api.sylphx.com"
           }
         ],
         "summary": "Binds a bus Subscription's matching events to a channel: each event the Subscription matches is published to the channel, with the event's CloudEvents `type` as the message event and its `data` as the payload. The Subscription itself is an Events Resource (`sylphx.events.v1`); this call only names the channel it feeds, and replaces the Subscription's earlier binding.",
@@ -149883,7 +149883,7 @@
           "RESOURCE_NOT_FOUND"
         ],
         "x-sylphx-method": "realtime.bindings.create",
-        "x-sylphx-origin": "https://api.realtime.sylphx.com",
+        "x-sylphx-origin": "https://api.sylphx.com",
         "x-sylphx-permission": "realtime:write",
         "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
@@ -149963,7 +149963,7 @@
         },
         "servers": [
           {
-            "url": "https://api.realtime.sylphx.com"
+            "url": "https://api.sylphx.com"
           }
         ],
         "summary": "Mints a connection or channel token for an end user. The customer's server calls it with the secret key after authenticating the user, and hands the token to the client.",
@@ -149977,7 +149977,7 @@
           "INVALID_FIELD"
         ],
         "x-sylphx-method": "realtime.tokens.issue",
-        "x-sylphx-origin": "https://api.realtime.sylphx.com",
+        "x-sylphx-origin": "https://api.sylphx.com",
         "x-sylphx-permission": "realtime:token",
         "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
@@ -150085,7 +150085,7 @@
       "name": "connections"
     },
     {
-      "description": "Sylphx Data (preview). DataPlaneService is the data plane of Sylphx Data: object bytes, key-value\nentries (strings, counters, hashes, lists, and sorted sets), and search\ndocuments in an environment's buckets, KV namespaces, and search indexes. It is\nserved by Data itself at its origin, not by the Resource API, and is called\nwith the environment's secret key (`SYLPHX_API_KEY`); the key's org,\nproject, and environment are the tenant. Every call carries a new\n`Sylphx-Effect-Id`, which the SDK sends and reuses on retries.\n\nThe buckets, namespaces, and indexes themselves are Resources of\nDataService. The\nmessages here are Data's wire format\n(`services/data/proto/sylphx/data/v1/data.proto`), field for field; Data\nanswers ProtoJSON (camelCase names, 64-bit integers and bytes as strings).",
+      "description": "Sylphx Data (preview). DataPlaneService is the data plane of Sylphx Data: object bytes, key-value\nentries (strings, counters, hashes, lists, and sorted sets), and search\ndocuments in an environment's buckets, KV namespaces, and search indexes. It is\nserved by Data through the platform API front door and is called\nwith the environment's secret key (`SYLPHX_API_KEY`); the key's org,\nproject, and environment are the tenant. Every call carries a new\n`Sylphx-Effect-Id`, which the SDK sends and reuses on retries.\n\nThe buckets, namespaces, and indexes themselves are Resources of\nDataService. The\nmessages here are Data's wire format\n(`services/data/proto/sylphx/data/v1/data.proto`), field for field; Data\nanswers ProtoJSON (camelCase names, 64-bit integers and bytes as strings).",
       "name": "data"
     },
     {
@@ -150129,7 +150129,7 @@
       "name": "observability"
     },
     {
-      "description": "Sylphx Realtime (preview). ChannelService is the Channel API of Sylphx Realtime: the server side that\nconfigures namespaces, publishes, reads history, lists presence, and mints\nthe tokens clients connect with. It is served by the Events service at the\nRealtime origin, not by the Resource API, and is called with the\nenvironment's secret key (`SYLPHX_API_KEY`); the key's org, project and\nenvironment are the tenant. Clients connect with a token over the Sylphx\nchannel protocol v1 (`protocol.proto`).\n\nThe same calls become MCP tools. An agent cannot hold a socket, so\nListMessages with `wait_seconds` is its subscribe.",
+      "description": "Sylphx Realtime (preview). ChannelService is the Channel API of Sylphx Realtime: the server side that\nconfigures namespaces, publishes, reads history, lists presence, and mints\nthe tokens clients connect with. It is served by the\nEvents service through the platform API front door, and is called with the\nenvironment's secret key (`SYLPHX_API_KEY`); the key's org, project and\nenvironment are the tenant. Clients connect with a token over the Sylphx\nchannel protocol v1 (`protocol.proto`).\n\nThe same calls become MCP tools. An agent cannot hold a socket, so\nListMessages with `wait_seconds` is its subscribe.",
       "name": "realtime"
     },
     {

@@ -3866,7 +3866,7 @@ pub static METHODS: &[MethodSpec] = &[
         server_streaming: false,
         effect: "destructive",
         permission: "data:write",
-        origin: Some("https://api.data.sylphx.com"),
+        origin: Some("https://api.sylphx.com"),
         effect_ids: true,
     },
     MethodSpec {
@@ -3880,7 +3880,7 @@ pub static METHODS: &[MethodSpec] = &[
         server_streaming: false,
         effect: "read",
         permission: "data:read",
-        origin: Some("https://api.data.sylphx.com"),
+        origin: Some("https://api.sylphx.com"),
         effect_ids: true,
     },
     MethodSpec {
@@ -3894,7 +3894,7 @@ pub static METHODS: &[MethodSpec] = &[
         server_streaming: false,
         effect: "write",
         permission: "data:write",
-        origin: Some("https://api.data.sylphx.com"),
+        origin: Some("https://api.sylphx.com"),
         effect_ids: true,
     },
     MethodSpec {
@@ -3908,7 +3908,7 @@ pub static METHODS: &[MethodSpec] = &[
         server_streaming: false,
         effect: "write",
         permission: "data:write",
-        origin: Some("https://api.data.sylphx.com"),
+        origin: Some("https://api.sylphx.com"),
         effect_ids: true,
     },
     MethodSpec {
@@ -3922,7 +3922,7 @@ pub static METHODS: &[MethodSpec] = &[
         server_streaming: false,
         effect: "destructive",
         permission: "data:write",
-        origin: Some("https://api.data.sylphx.com"),
+        origin: Some("https://api.sylphx.com"),
         effect_ids: true,
     },
     MethodSpec {
@@ -3936,7 +3936,7 @@ pub static METHODS: &[MethodSpec] = &[
         server_streaming: false,
         effect: "write",
         permission: "data:write",
-        origin: Some("https://api.data.sylphx.com"),
+        origin: Some("https://api.sylphx.com"),
         effect_ids: true,
     },
     MethodSpec {
@@ -3950,7 +3950,7 @@ pub static METHODS: &[MethodSpec] = &[
         server_streaming: false,
         effect: "read",
         permission: "data:read",
-        origin: Some("https://api.data.sylphx.com"),
+        origin: Some("https://api.sylphx.com"),
         effect_ids: true,
     },
     MethodSpec {
@@ -3964,7 +3964,7 @@ pub static METHODS: &[MethodSpec] = &[
         server_streaming: false,
         effect: "read",
         permission: "data:read",
-        origin: Some("https://api.data.sylphx.com"),
+        origin: Some("https://api.sylphx.com"),
         effect_ids: true,
     },
     MethodSpec {
@@ -3978,7 +3978,7 @@ pub static METHODS: &[MethodSpec] = &[
         server_streaming: false,
         effect: "read",
         permission: "data:read",
-        origin: Some("https://api.data.sylphx.com"),
+        origin: Some("https://api.sylphx.com"),
         effect_ids: true,
     },
     MethodSpec {
@@ -3992,7 +3992,7 @@ pub static METHODS: &[MethodSpec] = &[
         server_streaming: false,
         effect: "read",
         permission: "data:read",
-        origin: Some("https://api.data.sylphx.com"),
+        origin: Some("https://api.sylphx.com"),
         effect_ids: true,
     },
     MethodSpec {
@@ -4006,7 +4006,7 @@ pub static METHODS: &[MethodSpec] = &[
         server_streaming: false,
         effect: "read",
         permission: "data:read",
-        origin: Some("https://api.data.sylphx.com"),
+        origin: Some("https://api.sylphx.com"),
         effect_ids: true,
     },
     MethodSpec {
@@ -4020,7 +4020,7 @@ pub static METHODS: &[MethodSpec] = &[
         server_streaming: false,
         effect: "write",
         permission: "data:write",
-        origin: Some("https://api.data.sylphx.com"),
+        origin: Some("https://api.sylphx.com"),
         effect_ids: true,
     },
     MethodSpec {
@@ -4034,7 +4034,7 @@ pub static METHODS: &[MethodSpec] = &[
         server_streaming: false,
         effect: "write",
         permission: "data:write",
-        origin: Some("https://api.data.sylphx.com"),
+        origin: Some("https://api.sylphx.com"),
         effect_ids: true,
     },
     MethodSpec {
@@ -4048,7 +4048,7 @@ pub static METHODS: &[MethodSpec] = &[
         server_streaming: false,
         effect: "read",
         permission: "data:read",
-        origin: Some("https://api.data.sylphx.com"),
+        origin: Some("https://api.sylphx.com"),
         effect_ids: true,
     },
     MethodSpec {
@@ -4062,7 +4062,7 @@ pub static METHODS: &[MethodSpec] = &[
         server_streaming: false,
         effect: "read",
         permission: "data:read",
-        origin: Some("https://api.data.sylphx.com"),
+        origin: Some("https://api.sylphx.com"),
         effect_ids: true,
     },
     MethodSpec {
@@ -4076,7 +4076,7 @@ pub static METHODS: &[MethodSpec] = &[
         server_streaming: false,
         effect: "write",
         permission: "data:write",
-        origin: Some("https://api.data.sylphx.com"),
+        origin: Some("https://api.sylphx.com"),
         effect_ids: true,
     },
     MethodSpec {
@@ -4090,7 +4090,7 @@ pub static METHODS: &[MethodSpec] = &[
         server_streaming: false,
         effect: "write",
         permission: "data:write",
-        origin: Some("https://api.data.sylphx.com"),
+        origin: Some("https://api.sylphx.com"),
         effect_ids: true,
     },
     MethodSpec {
@@ -4104,7 +4104,7 @@ pub static METHODS: &[MethodSpec] = &[
         server_streaming: false,
         effect: "read",
         permission: "data:read",
-        origin: Some("https://api.data.sylphx.com"),
+        origin: Some("https://api.sylphx.com"),
         effect_ids: true,
     },
     MethodSpec {
@@ -4118,7 +4118,7 @@ pub static METHODS: &[MethodSpec] = &[
         server_streaming: false,
         effect: "write",
         permission: "data:write",
-        origin: Some("https://api.data.sylphx.com"),
+        origin: Some("https://api.sylphx.com"),
         effect_ids: true,
     },
     MethodSpec {
@@ -4132,7 +4132,7 @@ pub static METHODS: &[MethodSpec] = &[
         server_streaming: false,
         effect: "read",
         permission: "data:read",
-        origin: Some("https://api.data.sylphx.com"),
+        origin: Some("https://api.sylphx.com"),
         effect_ids: true,
     },
     MethodSpec {
@@ -4146,7 +4146,7 @@ pub static METHODS: &[MethodSpec] = &[
         server_streaming: false,
         effect: "write",
         permission: "data:write",
-        origin: Some("https://api.data.sylphx.com"),
+        origin: Some("https://api.sylphx.com"),
         effect_ids: true,
     },
     MethodSpec {
@@ -4160,7 +4160,7 @@ pub static METHODS: &[MethodSpec] = &[
         server_streaming: false,
         effect: "read",
         permission: "data:read",
-        origin: Some("https://api.data.sylphx.com"),
+        origin: Some("https://api.sylphx.com"),
         effect_ids: true,
     },
     MethodSpec {
@@ -4174,7 +4174,7 @@ pub static METHODS: &[MethodSpec] = &[
         server_streaming: false,
         effect: "read",
         permission: "data:read",
-        origin: Some("https://api.data.sylphx.com"),
+        origin: Some("https://api.sylphx.com"),
         effect_ids: true,
     },
     MethodSpec {
@@ -4188,7 +4188,7 @@ pub static METHODS: &[MethodSpec] = &[
         server_streaming: false,
         effect: "read",
         permission: "data:read",
-        origin: Some("https://api.data.sylphx.com"),
+        origin: Some("https://api.sylphx.com"),
         effect_ids: true,
     },
     MethodSpec {
@@ -4300,7 +4300,7 @@ pub static METHODS: &[MethodSpec] = &[
         server_streaming: false,
         effect: "destructive",
         permission: "data:write",
-        origin: Some("https://api.data.sylphx.com"),
+        origin: Some("https://api.sylphx.com"),
         effect_ids: true,
     },
     MethodSpec {
@@ -4314,7 +4314,7 @@ pub static METHODS: &[MethodSpec] = &[
         server_streaming: false,
         effect: "read",
         permission: "data:read",
-        origin: Some("https://api.data.sylphx.com"),
+        origin: Some("https://api.sylphx.com"),
         effect_ids: true,
     },
     MethodSpec {
@@ -4328,7 +4328,7 @@ pub static METHODS: &[MethodSpec] = &[
         server_streaming: false,
         effect: "read",
         permission: "data:read",
-        origin: Some("https://api.data.sylphx.com"),
+        origin: Some("https://api.sylphx.com"),
         effect_ids: true,
     },
     MethodSpec {
@@ -4342,7 +4342,7 @@ pub static METHODS: &[MethodSpec] = &[
         server_streaming: false,
         effect: "write",
         permission: "data:write",
-        origin: Some("https://api.data.sylphx.com"),
+        origin: Some("https://api.sylphx.com"),
         effect_ids: true,
     },
     MethodSpec {
@@ -4356,7 +4356,7 @@ pub static METHODS: &[MethodSpec] = &[
         server_streaming: false,
         effect: "read",
         permission: "data:read",
-        origin: Some("https://api.data.sylphx.com"),
+        origin: Some("https://api.sylphx.com"),
         effect_ids: true,
     },
     MethodSpec {
@@ -4370,7 +4370,7 @@ pub static METHODS: &[MethodSpec] = &[
         server_streaming: false,
         effect: "read",
         permission: "data:read",
-        origin: Some("https://api.data.sylphx.com"),
+        origin: Some("https://api.sylphx.com"),
         effect_ids: true,
     },
     MethodSpec {
@@ -10376,7 +10376,7 @@ pub static METHODS: &[MethodSpec] = &[
         server_streaming: false,
         effect: "write",
         permission: "realtime:write",
-        origin: Some("https://api.realtime.sylphx.com"),
+        origin: Some("https://api.sylphx.com"),
         effect_ids: true,
     },
     MethodSpec {
@@ -10390,7 +10390,7 @@ pub static METHODS: &[MethodSpec] = &[
         server_streaming: false,
         effect: "read",
         permission: "realtime:read",
-        origin: Some("https://api.realtime.sylphx.com"),
+        origin: Some("https://api.sylphx.com"),
         effect_ids: true,
     },
     MethodSpec {
@@ -10404,7 +10404,7 @@ pub static METHODS: &[MethodSpec] = &[
         server_streaming: false,
         effect: "read",
         permission: "realtime:read",
-        origin: Some("https://api.realtime.sylphx.com"),
+        origin: Some("https://api.sylphx.com"),
         effect_ids: true,
     },
     MethodSpec {
@@ -10418,7 +10418,7 @@ pub static METHODS: &[MethodSpec] = &[
         server_streaming: false,
         effect: "write",
         permission: "realtime:publish",
-        origin: Some("https://api.realtime.sylphx.com"),
+        origin: Some("https://api.sylphx.com"),
         effect_ids: true,
     },
     MethodSpec {
@@ -10432,7 +10432,7 @@ pub static METHODS: &[MethodSpec] = &[
         server_streaming: false,
         effect: "destructive",
         permission: "realtime:write",
-        origin: Some("https://api.realtime.sylphx.com"),
+        origin: Some("https://api.sylphx.com"),
         effect_ids: true,
     },
     MethodSpec {
@@ -10446,7 +10446,7 @@ pub static METHODS: &[MethodSpec] = &[
         server_streaming: false,
         effect: "read",
         permission: "realtime:read",
-        origin: Some("https://api.realtime.sylphx.com"),
+        origin: Some("https://api.sylphx.com"),
         effect_ids: true,
     },
     MethodSpec {
@@ -10460,7 +10460,7 @@ pub static METHODS: &[MethodSpec] = &[
         server_streaming: false,
         effect: "read",
         permission: "realtime:read",
-        origin: Some("https://api.realtime.sylphx.com"),
+        origin: Some("https://api.sylphx.com"),
         effect_ids: true,
     },
     MethodSpec {
@@ -10474,7 +10474,7 @@ pub static METHODS: &[MethodSpec] = &[
         server_streaming: false,
         effect: "write",
         permission: "realtime:write",
-        origin: Some("https://api.realtime.sylphx.com"),
+        origin: Some("https://api.sylphx.com"),
         effect_ids: true,
     },
     MethodSpec {
@@ -10488,7 +10488,7 @@ pub static METHODS: &[MethodSpec] = &[
         server_streaming: false,
         effect: "write",
         permission: "realtime:token",
-        origin: Some("https://api.realtime.sylphx.com"),
+        origin: Some("https://api.sylphx.com"),
         effect_ids: true,
     },
     MethodSpec {

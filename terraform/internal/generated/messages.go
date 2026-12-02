@@ -797,7 +797,7 @@ func hostingServiceScaling() []def.Field {
 func hostingServiceSource() []def.Field {
 	return []def.Field{
 		{Name: "source_link", Kind: def.String, Flags: def.Presence, Doc: "Build from this SourceLink's repository on every push to `branch`."},
-		{Name: "image", Kind: def.String, Flags: def.Presence, Doc: "Run this Artifact, by digest: `registry.sylphx.net/<path>@sha256:<hex>`."},
+		{Name: "image", Kind: def.String, Flags: def.Presence, Doc: "Run this Artifact, by digest: `registry.sylphx.com/<path>@sha256:<hex>`."},
 		{Name: "branch", Kind: def.String, Doc: "The branch that ships to this Service; default the SourceLink's production branch. Ignored for `image`."},
 		{Name: "build", Kind: def.Message, Msg: hostingServiceBuild, Doc: "How Build turns the source into an image. Ignored for `image`."},
 		{Name: "mode", Kind: def.String, Flags: def.OutputOnly, Doc: "Hosting authoring mode: git or image."},

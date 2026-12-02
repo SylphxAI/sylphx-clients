@@ -19,7 +19,7 @@ test('object PUT uses authenticated JSON, never a typed Blob against a presigned
 	try {
 		const client = new sdk.Sylphx({
 			apiKey: 'test-api-key',
-			origins: { 'https://api.data.sylphx.com': server.url.origin },
+			baseUrl: server.url.origin,
 			maxRetries: 0,
 		})
 		const file = new Blob(['payload'], { type: 'image/png' })

@@ -522,6 +522,7 @@ mod http {
         Client::new(
             HttpTransport::builder()
                 .base_url(url)
+                .origin("https://api.sylphx.com", "https://auth.example.invalid")
                 .api_key("sylphx_sk_test")
                 .build()
                 .unwrap(),
@@ -1218,7 +1219,6 @@ mod http {
                         let (url, seen) = serve_script(vec![reply]).await;
                         let mut builder = HttpTransport::builder()
                             .base_url(&url)
-                            .origin("https://api.data.sylphx.com", &url)
                             .api_key("sylphx_sk_test")
                             .api_version("2026-10-01")
                             .max_retries(0);
@@ -1328,7 +1328,6 @@ mod http {
             let client = Client::new(
                 HttpTransport::builder()
                     .base_url(&url)
-                    .origin("https://api.data.sylphx.com", &url)
                     .http_client(reqwest::Client::builder().no_proxy().build().unwrap())
                     .timeout(Duration::from_millis(1200))
                     .max_retries(1)
@@ -1373,7 +1372,7 @@ mod http {
         .await;
         let client = Client::new(
             HttpTransport::builder()
-                .origin("https://api.data.sylphx.com", &url)
+                .base_url(&url)
                 .timeout(Duration::from_millis(100))
                 .max_retries(3)
                 .build()
@@ -1390,7 +1389,8 @@ mod http {
     fn data_client(url: &str, retries: u32) -> Client {
         Client::new(
             HttpTransport::builder()
-                .origin("https://api.data.sylphx.com", url)
+                .base_url(url)
+                .origin("https://api.sylphx.com", "https://auth.example.invalid")
                 .api_key("sylphx_sk_test")
                 .max_retries(retries)
                 .build()
