@@ -1902,19 +1902,15 @@ export interface SteerAgentSessionRequest {
 	name: string
 	/** The message, 1 to 64 parts. */
 	message: Message
-	/**
-	 * Captured authority for a new hosted turn. Required when starting a turn
-	 * with the hosted runtime; an active-turn steer must omit it. Admission
-	 * checks the exact turn and pins these inputs atomically with the message.
-	 */
-	execution?: SessionTurnExecution
+	/** Exact positive turn number reported by the session or its events. */
+	turn: string
 }
 
 /** Observed per-step accounting. Exact decimal USD avoids binary rounding. */
 export interface StepUsage {
-	/** Uncached input tokens the step was charged for; absent when unknown. */
+	/** Input tokens, including the cache subsets below; absent when unknown. */
 	readonly inputTokens?: string
-	/** Input tokens served from the provider cache; absent when unknown. */
+	/** Historical cache-read count. New events use cache_read_input_tokens. */
 	readonly cachedTokens?: string
 	/** Output tokens; absent when unknown. */
 	readonly outputTokens?: string
@@ -1930,6 +1926,10 @@ export interface StepUsage {
 	 * the runtime's clock, from the attempt that produced the recorded step.
 	 */
 	readonly firstDeltaTime?: string
+	/** Input tokens served from cache, as reported by inference; absent when unknown. */
+	readonly cacheReadInputTokens?: string
+	/** Input tokens written to cache, as reported by inference; absent when unknown. */
+	readonly cacheCreationInputTokens?: string
 }
 
 /** The request of SubmitAgentSessionToolResult. */
@@ -2705,7 +2705,6 @@ runtime.registerSchemas({
 	'sylphx.agents.v1.StatusChange': [],
 	'sylphx.agents.v1.SteerAgentSessionRequest': [
 		['message', 'message', 'sylphx.agents.v1.Message'],
-		['execution', 'execution', 'sylphx.agents.v1.SessionTurnExecution'],
 	],
 	'sylphx.agents.v1.StepUsage': [
 		['inputTokens', 'input_tokens'],
@@ -2713,6 +2712,8 @@ runtime.registerSchemas({
 		['outputTokens', 'output_tokens'],
 		['costUsd', 'cost_usd'],
 		['firstDeltaTime', 'first_delta_time'],
+		['cacheReadInputTokens', 'cache_read_input_tokens'],
+		['cacheCreationInputTokens', 'cache_creation_input_tokens'],
 	],
 	'sylphx.agents.v1.SubmitAgentSessionToolResultRequest': [
 		['callId', 'call_id'],
@@ -3491,8 +3492,9 @@ export class AgentSessionsCollection {
 	}
 
 	/**
-	 * Sends a message into the running turn; the agent reads it at its next
-	 * step. On an idle session it is the same as `:send`.
+	 * Sends a message into the specified active turn. The agent reads it at its
+	 * next model step without restarting. Refuses stale, idle or ended turns;
+	 * send a new message to start another turn. The same Idempotency-Key replays acceptance.
 	 *
 	 * `POST /v1/{name=orgs/*\/projects/*\/envs/*\/agent_sessions/*}:steer` · permission `agents:sessions` · effect `write`
 	 *

@@ -2811,10 +2811,11 @@
                   "type": "json"
                 },
                 {
-                  "field": "execution",
-                  "flag": "--execution",
-                  "summary": "Captured authority for a new hosted turn. Required when starting a turn with the hosted runtime; an active-turn steer must omit it. Admission checks the exact turn and pins these inputs atomically with the message.",
-                  "type": "json"
+                  "field": "turn",
+                  "flag": "--turn",
+                  "required": true,
+                  "summary": "Exact positive turn number reported by the session or its events.",
+                  "type": "int"
                 }
               ],
               "http": "POST /v1/{name=orgs/*/projects/*/envs/*/agent_sessions/*}:steer",
@@ -2826,7 +2827,7 @@
                 "field": "name",
                 "pattern": "orgs/{org}/projects/{project}/envs/{env}/agent_sessions/{agent_session}"
               },
-              "summary": "Sends a message into the running turn; the agent reads it at its next step. On an idle session it is the same as `:send`.",
+              "summary": "Sends a message into the specified active turn. The agent reads it at its next model step without restarting. Refuses stale, idle or ended turns; send a new message to start another turn. The same Idempotency-Key replays acceptance.",
               "verb": "steer"
             },
             {

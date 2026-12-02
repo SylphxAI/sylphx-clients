@@ -20781,21 +20781,21 @@
         },
         {
           "behaviors": [
-            "OPTIONAL"
+            "REQUIRED"
           ],
           "cli_flag": "",
-          "doc": "Captured authority for a new hosted turn. Required when starting a turn\nwith the hosted runtime; an active-turn steer must omit it. Admission\nchecks the exact turn and pins these inputs atomically with the message.",
+          "doc": "Exact positive turn number reported by the session or its events.",
           "filterable": false,
-          "name": "execution",
-          "number": 3,
+          "name": "turn",
+          "number": 4,
           "oneof": null,
           "optional": false,
           "repeated": false,
           "resource_reference": null,
           "sensitive": false,
           "type": {
-            "kind": "message",
-            "name": "sylphx.agents.v1.SessionTurnExecution"
+            "kind": "scalar",
+            "scalar": "int64"
           }
         }
       ],
@@ -20810,7 +20810,7 @@
             "OUTPUT_ONLY"
           ],
           "cli_flag": "",
-          "doc": "Uncached input tokens the step was charged for; absent when unknown.",
+          "doc": "Input tokens, including the cache subsets below; absent when unknown.",
           "filterable": false,
           "name": "input_tokens",
           "number": 1,
@@ -20829,7 +20829,7 @@
             "OUTPUT_ONLY"
           ],
           "cli_flag": "",
-          "doc": "Input tokens served from the provider cache; absent when unknown.",
+          "doc": "Historical cache-read count. New events use cache_read_input_tokens.",
           "filterable": false,
           "name": "cached_tokens",
           "number": 2,
@@ -20936,6 +20936,44 @@
           "type": {
             "kind": "well_known",
             "wkt": "timestamp"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Input tokens served from cache, as reported by inference; absent when unknown.",
+          "filterable": false,
+          "name": "cache_read_input_tokens",
+          "number": 8,
+          "oneof": null,
+          "optional": true,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "uint64"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Input tokens written to cache, as reported by inference; absent when unknown.",
+          "filterable": false,
+          "name": "cache_creation_input_tokens",
+          "number": 9,
+          "oneof": null,
+          "optional": true,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "uint64"
           }
         }
       ],
@@ -169679,7 +169717,7 @@
             {
               "cancellable": false,
               "cli_verb": "",
-              "doc": "Sends a message into the running turn; the agent reads it at its next\nstep. On an idle session it is the same as `:send`.",
+              "doc": "Sends a message into the specified active turn. The agent reads it at its\nnext model step without restarting. Refuses stale, idle or ended turns;\nsend a new message to start another turn. The same Idempotency-Key replays acceptance.",
               "effect": "write",
               "errors": [
                 "UNAUTHENTICATED",
