@@ -524,7 +524,7 @@ export interface ServiceScaling {
 export interface ServiceSource {
 	/** Build from this SourceLink's repository on every push to `branch`. */
 	sourceLink?: string
-	/** Run this Artifact, by digest: `registry.sylphx.net/<path>@sha256:<hex>`. */
+	/** Run this Artifact, by digest: `registry.sylphx.com/<path>@sha256:<hex>`. */
 	image?: string
 	/**
 	 * The branch that ships to this Service; default the SourceLink's production

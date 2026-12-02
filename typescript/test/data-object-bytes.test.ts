@@ -3,7 +3,6 @@ import { getObjectBytes, putObjectBytes } from '../src/data/objects.js'
 import { Sylphx, SylphxError } from '../src/index.js'
 
 const target = { bucketId: 'uploads', key: 'files/space +.bin' }
-const origin = 'https://api.data.sylphx.com'
 
 test('byte helpers round-trip a typed array view over the existing HTTP API', async () => {
 	// Across a base64 chunk boundary, with a nonzero byte offset and padding.
@@ -40,7 +39,7 @@ test('byte helpers round-trip a typed array view over the existing HTTP API', as
 			data: { objects },
 		} = new Sylphx({
 			apiKey: 'fixture-key',
-			origins: { [origin]: server.url.origin },
+			baseUrl: server.url.origin,
 			maxRetries: 0,
 		})
 		const request = {

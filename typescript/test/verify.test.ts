@@ -143,6 +143,7 @@ describe('auth/verify', () => {
 
 describe('auth/verify callback receipts', () => {
 	const URL_ = 'https://hooks.example.com/task'
+	const TRANSITIONAL_CALLBACK_RECEIPT_ISSUER = 'https://api.compute.sylphx.com'
 	test('a receipt verifies for its URL once; replay, other URL and expiry are refused', async () => {
 		const pair = (await crypto.subtle.generateKey({ name: 'Ed25519' }, true, [
 			'sign',
@@ -153,10 +154,15 @@ describe('auth/verify callback receipts', () => {
 			keys: [{ kid: 'cb-1', kty: 'OKP', crv: 'Ed25519', x: jwk.x, alg: 'EdDSA', use: 'sig' }],
 		}
 		const now = Math.floor(Date.now() / 1000)
-		const mint = async (aud: string, jti: string, exp = now + 300) => {
+		const mint = async (
+			aud: string,
+			jti: string,
+			exp = now + 300,
+			iss = 'https://api.sylphx.com',
+		) => {
 			const signed = `${b64(JSON.stringify({ alg: 'EdDSA', typ: 'compute-tick-receipt+jwt', kid: 'cb-1' }))}.${b64(
 				JSON.stringify({
-					iss: 'https://api.compute.sylphx.com',
+					iss,
 					aud,
 					jti,
 					iat: now,
@@ -171,13 +177,38 @@ describe('auth/verify callback receipts', () => {
 			)
 			return `${signed}.${b64(new Uint8Array(sig))}`
 		}
+		const fetches: string[] = []
 		const verify = createCallbackVerifier(URL_, {
 			guard: createReplayGuard(),
-			fetch: (async () => new Response(JSON.stringify(keys))) as unknown as typeof fetch,
+			fetch: (async (input: string) => {
+				fetches.push(input)
+				return Response.json(keys)
+			}) as unknown as typeof fetch,
 		})
 		const t = await mint(URL_, 's:1:t1')
 		expect((await verify(t)).jti).toBe('s:1:t1')
 		expect(await code(verify(t))).toBe('replayed')
+		const transitional = await mint(
+			URL_,
+			'transitional',
+			now + 300,
+			TRANSITIONAL_CALLBACK_RECEIPT_ISSUER,
+		)
+		expect((await verify(transitional)).jti).toBe('transitional')
+		expect(
+			await code(
+				verifyWithKeys(
+					transitional,
+					keys,
+					{ issuer: 'https://api.sylphx.com', audience: URL_ },
+					now,
+				),
+			),
+		).toBe('issuer')
+		expect(
+			await code(verify(await mint(URL_, 'foreign', now + 300, 'https://other.example.com'))),
+		).toBe('issuer')
+		expect(fetches).toEqual(['https://api.sylphx.com/.well-known/compute-tick-receipt-jwks.json'])
 		expect(await code(verify(await mint('https://evil.example.com/x', 's:1:t2')))).toBe('audience')
 		expect(await code(verify(await mint(URL_, 's:1:t3', now - 120)))).toBe('expired')
 		// A jti stays remembered through exp + leeway.

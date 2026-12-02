@@ -150,7 +150,12 @@ export async function verifyWithKeys(token: string, keys: Jwks, expect: Expect, 
 	if ((nbf !== undefined && nbf - leeway > now) || (iat !== undefined && iat - leeway > now))
 		throw new VerifyError('expired', 'the token is not yet valid')
 	const iss = typeof claims.iss === 'string' ? claims.iss : ''
-	if (iss.replace(/\/+$/, '') !== expect.issuer.replace(/\/+$/, ''))
+	const expectedIssuer = expect.issuer.replace(/\/+$/, '')
+	const issuer = iss.replace(/\/+$/, '')
+	const transitionalCallback = expectedIssuer === CALLBACK_RECEIPT_ISSUER
+		&& expect.typ === CALLBACK_RECEIPT_TYP
+		&& issuer === TRANSITIONAL_CALLBACK_RECEIPT_ISSUER
+	if (issuer !== expectedIssuer && !transitionalCallback)
 		throw new VerifyError('issuer', `unexpected issuer ${iss}`)
 	const want = (expect.audience === undefined ? [] : [expect.audience].flat()).filter((a) => a !== '')
 	const aud = claims.aud
@@ -164,14 +169,16 @@ export async function verifyWithKeys(token: string, keys: Jwks, expect: Expect, 
 export const CALLBACK_RECEIPT_TYP = 'compute-tick-receipt+jwt'
 /** Clock skew a callback verifier tolerates; the replay guard keeps each `jti` this much past `exp`. */
 export const CALLBACK_LEEWAY_SECONDS = 30
-export const CALLBACK_RECEIPT_ISSUER = 'https://api.compute.sylphx.com'
+export const CALLBACK_RECEIPT_ISSUER = 'https://api.sylphx.com'
+// Remove after Workflows emits the canonical issuer and its last pre-cutover receipt expires.
+const TRANSITIONAL_CALLBACK_RECEIPT_ISSUER = 'https://api.compute.sylphx.com'
 /**
  * Where the receipt keys are published. Two keys overlap during a rotation and
  * the token's `kid` picks one; `createVerifier` refetches on an unknown `kid`,
  * so a rotation needs no change on the receiver.
  */
 export const CALLBACK_RECEIPT_JWKS_URL =
-	'https://api.compute.sylphx.com/.well-known/compute-tick-receipt-jwks.json'
+	'https://api.sylphx.com/.well-known/compute-tick-receipt-jwks.json'
 
 /** Remembers admitted receipt ids (`jti`) until they expire. In memory; a fleet shares a store instead. */
 export interface ReplayGuard {

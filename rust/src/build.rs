@@ -279,7 +279,7 @@ pub struct BuildLogLine {
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]
 pub struct BuildOutput {
-    /// The image reference: `registry.sylphx.net/<path>@sha256:<hex>`.
+    /// The image reference: `registry.sylphx.com/<path>@sha256:<hex>`.
     ///
     /// Field behavior: `output_only`.
     #[serde(

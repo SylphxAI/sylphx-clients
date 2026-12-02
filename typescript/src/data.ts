@@ -2089,7 +2089,7 @@ runtime.registerSchemas({
  * DataPlaneService is the data plane of Sylphx Data: object bytes, key-value
  * entries (strings, counters, hashes, lists, and sorted sets), and search
  * documents in an environment's buckets, KV namespaces, and search indexes. It is
- * served by Data itself at its origin, not by the Resource API, and is called
+ * served by Data through the platform API front door and is called
  * with the environment's secret key (`SYLPHX_API_KEY`); the key's org,
  * project, and environment are the tenant. Every call carries a new
  * `Sylphx-Effect-Id`, which the SDK sends and reuses on retries.
@@ -2132,7 +2132,7 @@ export class DataApi {
 	}
 }
 
-/** `objects` of Sylphx Data: served at `https://api.data.sylphx.com`. */
+/** `objects` of Sylphx Data: served at `https://api.sylphx.com`. */
 export class ObjectsCollection {
 	private readonly client: runtime.Client
 
@@ -2155,7 +2155,7 @@ export class ObjectsCollection {
 			body: runtime.omit(request, ['bucketId', 'key']),
 			bodyType: 'sylphx.data.v1.PutObjectRequest',
 			responseType: 'sylphx.data.v1.PutObjectResponse',
-			origin: 'https://api.data.sylphx.com',
+			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
 		})
@@ -2174,7 +2174,7 @@ export class ObjectsCollection {
 			path: `/v1/objects/${runtime.protocolParam(request.bucketId, false, 'bucket_id')}/${runtime.protocolParam(request.key, true, 'key')}`,
 			query: { version: request.version },
 			responseType: 'sylphx.data.v1.GetObjectResponse',
-			origin: 'https://api.data.sylphx.com',
+			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: false,
 		})
@@ -2193,7 +2193,7 @@ export class ObjectsCollection {
 			path: `/v1/objects/${runtime.protocolParam(request.bucketId, false, 'bucket_id')}`,
 			query: { prefix: request.prefix, page_size: request.pageSize, page_token: request.pageToken },
 			responseType: 'sylphx.data.v1.ListObjectsResponse',
-			origin: 'https://api.data.sylphx.com',
+			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: false,
 		})
@@ -2212,14 +2212,14 @@ export class ObjectsCollection {
 			path: `/v1/objects/${runtime.protocolParam(request.bucketId, false, 'bucket_id')}/${runtime.protocolParam(request.key, true, 'key')}`,
 			query: { expected_version: request.expectedVersion },
 			responseType: 'sylphx.data.v1.DeleteObjectResponse',
-			origin: 'https://api.data.sylphx.com',
+			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
 		})
 	}
 }
 
-/** `kv` of Sylphx Data: served at `https://api.data.sylphx.com`. */
+/** `kv` of Sylphx Data: served at `https://api.sylphx.com`. */
 export class KvCollection {
 	private readonly client: runtime.Client
 
@@ -2242,7 +2242,7 @@ export class KvCollection {
 			body: runtime.omit(request, ['key', 'namespaceId']),
 			bodyType: 'sylphx.data.v1.PutValueRequest',
 			responseType: 'sylphx.data.v1.PutValueResponse',
-			origin: 'https://api.data.sylphx.com',
+			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
 		})
@@ -2260,7 +2260,7 @@ export class KvCollection {
 			method: 'GET',
 			path: `/v1/kv/${runtime.protocolParam(request.namespaceId, false, 'namespace_id')}/${runtime.protocolParam(request.key, true, 'key')}`,
 			responseType: 'sylphx.data.v1.GetValueResponse',
-			origin: 'https://api.data.sylphx.com',
+			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: false,
 		})
@@ -2279,7 +2279,7 @@ export class KvCollection {
 			path: `/v1/kv/${runtime.protocolParam(request.namespaceId, false, 'namespace_id')}`,
 			query: { prefix: request.prefix, page_size: request.pageSize, page_token: request.pageToken },
 			responseType: 'sylphx.data.v1.ListValuesResponse',
-			origin: 'https://api.data.sylphx.com',
+			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: false,
 		})
@@ -2298,7 +2298,7 @@ export class KvCollection {
 			path: `/v1/kv/${runtime.protocolParam(request.namespaceId, false, 'namespace_id')}/${runtime.protocolParam(request.key, true, 'key')}`,
 			query: { expected_version: request.expectedVersion },
 			responseType: 'sylphx.data.v1.DeleteValueResponse',
-			origin: 'https://api.data.sylphx.com',
+			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
 		})
@@ -2318,7 +2318,7 @@ export class KvCollection {
 			body: runtime.omit(request, []),
 			bodyType: 'sylphx.data.v1.IncrementValueRequest',
 			responseType: 'sylphx.data.v1.IncrementValueResponse',
-			origin: 'https://api.data.sylphx.com',
+			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
 		})
@@ -2339,7 +2339,7 @@ export class KvCollection {
 			body: runtime.omit(request, []),
 			bodyType: 'sylphx.data.v1.GetValuesRequest',
 			responseType: 'sylphx.data.v1.GetValuesResponse',
-			origin: 'https://api.data.sylphx.com',
+			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
 		})
@@ -2359,7 +2359,7 @@ export class KvCollection {
 			body: runtime.omit(request, []),
 			bodyType: 'sylphx.data.v1.HashSetValueRequest',
 			responseType: 'sylphx.data.v1.HashSetValueResponse',
-			origin: 'https://api.data.sylphx.com',
+			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
 		})
@@ -2379,7 +2379,7 @@ export class KvCollection {
 			body: runtime.omit(request, []),
 			bodyType: 'sylphx.data.v1.HashGetValueRequest',
 			responseType: 'sylphx.data.v1.HashGetValueResponse',
-			origin: 'https://api.data.sylphx.com',
+			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
 		})
@@ -2399,7 +2399,7 @@ export class KvCollection {
 			body: runtime.omit(request, []),
 			bodyType: 'sylphx.data.v1.HashGetAllRequest',
 			responseType: 'sylphx.data.v1.HashGetAllResponse',
-			origin: 'https://api.data.sylphx.com',
+			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
 		})
@@ -2420,7 +2420,7 @@ export class KvCollection {
 			body: runtime.omit(request, []),
 			bodyType: 'sylphx.data.v1.HashGetFieldsRequest',
 			responseType: 'sylphx.data.v1.HashGetFieldsResponse',
-			origin: 'https://api.data.sylphx.com',
+			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
 		})
@@ -2440,7 +2440,7 @@ export class KvCollection {
 			body: runtime.omit(request, []),
 			bodyType: 'sylphx.data.v1.ListPushValueRequest',
 			responseType: 'sylphx.data.v1.ListPushValueResponse',
-			origin: 'https://api.data.sylphx.com',
+			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
 		})
@@ -2460,7 +2460,7 @@ export class KvCollection {
 			body: runtime.omit(request, []),
 			bodyType: 'sylphx.data.v1.ListRangeValueRequest',
 			responseType: 'sylphx.data.v1.ListRangeValueResponse',
-			origin: 'https://api.data.sylphx.com',
+			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
 		})
@@ -2480,7 +2480,7 @@ export class KvCollection {
 			body: runtime.omit(request, []),
 			bodyType: 'sylphx.data.v1.ListPopValueRequest',
 			responseType: 'sylphx.data.v1.ListPopValueResponse',
-			origin: 'https://api.data.sylphx.com',
+			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
 		})
@@ -2500,7 +2500,7 @@ export class KvCollection {
 			body: runtime.omit(request, []),
 			bodyType: 'sylphx.data.v1.ListLenValueRequest',
 			responseType: 'sylphx.data.v1.ListLenValueResponse',
-			origin: 'https://api.data.sylphx.com',
+			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
 		})
@@ -2520,7 +2520,7 @@ export class KvCollection {
 			body: runtime.omit(request, []),
 			bodyType: 'sylphx.data.v1.ZSetAddValueRequest',
 			responseType: 'sylphx.data.v1.ZSetAddValueResponse',
-			origin: 'https://api.data.sylphx.com',
+			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
 		})
@@ -2541,7 +2541,7 @@ export class KvCollection {
 			body: runtime.omit(request, []),
 			bodyType: 'sylphx.data.v1.ZSetRangeValueRequest',
 			responseType: 'sylphx.data.v1.ZSetRangeValueResponse',
-			origin: 'https://api.data.sylphx.com',
+			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
 		})
@@ -2561,7 +2561,7 @@ export class KvCollection {
 			body: runtime.omit(request, []),
 			bodyType: 'sylphx.data.v1.ZSetScoreValueRequest',
 			responseType: 'sylphx.data.v1.ZSetScoreValueResponse',
-			origin: 'https://api.data.sylphx.com',
+			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
 		})
@@ -2581,7 +2581,7 @@ export class KvCollection {
 			body: runtime.omit(request, []),
 			bodyType: 'sylphx.data.v1.ZSetLenValueRequest',
 			responseType: 'sylphx.data.v1.ZSetLenValueResponse',
-			origin: 'https://api.data.sylphx.com',
+			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
 		})
@@ -2602,7 +2602,7 @@ export class KvCollection {
 			body: runtime.omit(request, []),
 			bodyType: 'sylphx.data.v1.ScanValuesRequest',
 			responseType: 'sylphx.data.v1.ScanValuesResponse',
-			origin: 'https://api.data.sylphx.com',
+			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
 		})
@@ -2623,14 +2623,14 @@ export class KvCollection {
 			body: runtime.omit(request, []),
 			bodyType: 'sylphx.data.v1.ExpireValueRequest',
 			responseType: 'sylphx.data.v1.ExpireValueResponse',
-			origin: 'https://api.data.sylphx.com',
+			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
 		})
 	}
 }
 
-/** `documents` of Sylphx Data: served at `https://api.data.sylphx.com`. */
+/** `documents` of Sylphx Data: served at `https://api.sylphx.com`. */
 export class DocumentsCollection {
 	private readonly client: runtime.Client
 
@@ -2652,7 +2652,7 @@ export class DocumentsCollection {
 			body: runtime.omit(request, ['documentId', 'indexId']),
 			bodyType: 'sylphx.data.v1.PutDocumentRequest',
 			responseType: 'sylphx.data.v1.PutDocumentResponse',
-			origin: 'https://api.data.sylphx.com',
+			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
 		})
@@ -2673,7 +2673,7 @@ export class DocumentsCollection {
 			body: runtime.omit(request, ['documentId', 'indexId']),
 			bodyType: 'sylphx.data.v1.PatchDocumentRequest',
 			responseType: 'sylphx.data.v1.PatchDocumentResponse',
-			origin: 'https://api.data.sylphx.com',
+			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
 		})
@@ -2691,7 +2691,7 @@ export class DocumentsCollection {
 			method: 'GET',
 			path: `/v1/documents/${runtime.protocolParam(request.indexId, false, 'index_id')}/${runtime.protocolParam(request.documentId, false, 'document_id')}`,
 			responseType: 'sylphx.data.v1.GetDocumentResponse',
-			origin: 'https://api.data.sylphx.com',
+			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: false,
 		})
@@ -2710,14 +2710,14 @@ export class DocumentsCollection {
 			path: `/v1/documents/${runtime.protocolParam(request.indexId, false, 'index_id')}/${runtime.protocolParam(request.documentId, false, 'document_id')}`,
 			query: { expected_version: request.expectedVersion },
 			responseType: 'sylphx.data.v1.DeleteDocumentResponse',
-			origin: 'https://api.data.sylphx.com',
+			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
 		})
 	}
 }
 
-/** `search` of Sylphx Data: served at `https://api.data.sylphx.com`. */
+/** `search` of Sylphx Data: served at `https://api.sylphx.com`. */
 export class SearchCollection {
 	private readonly client: runtime.Client
 
@@ -2740,7 +2740,7 @@ export class SearchCollection {
 			body: runtime.omit(request, ['indexId']),
 			bodyType: 'sylphx.data.v1.SearchRequest',
 			responseType: 'sylphx.data.v1.SearchResponse',
-			origin: 'https://api.data.sylphx.com',
+			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
 		})
@@ -2761,7 +2761,7 @@ export class SearchCollection {
 			body: runtime.omit(request, ['indexId']),
 			bodyType: 'sylphx.data.v1.MultiSearchRequest',
 			responseType: 'sylphx.data.v1.MultiSearchResponse',
-			origin: 'https://api.data.sylphx.com',
+			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
 		})

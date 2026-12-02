@@ -4573,7 +4573,7 @@ impl<T: crate::runtime::Transport> crate::runtime::Client<T> {
 /// DataPlaneService is the data plane of Sylphx Data: object bytes, key-value
 /// entries (strings, counters, hashes, lists, and sorted sets), and search
 /// documents in an environment's buckets, KV namespaces, and search indexes. It is
-/// served by Data itself at its origin, not by the Resource API, and is called
+/// served by Data through the platform API front door and is called
 /// with the environment's secret key (`SYLPHX_API_KEY`); the key's org,
 /// project, and environment are the tenant. Every call carries a new
 /// `Sylphx-Effect-Id`, which the SDK sends and reuses on retries.
@@ -4647,7 +4647,7 @@ impl<'a, T: crate::runtime::Transport> DataApi<'a, T> {
     }
 }
 
-/// `objects` of Sylphx Data: served at `https://api.data.sylphx.com`.
+/// `objects` of Sylphx Data: served at `https://api.sylphx.com`.
 pub struct ObjectsCollection<'a, T> {
     client: &'a crate::runtime::Client<T>,
 }
@@ -4678,7 +4678,7 @@ impl<'a, T: crate::runtime::Transport> ObjectsCollection<'a, T> {
                 &["bucket_id", "key"],
             )?),
             mutation: true,
-            origin: Some("https://api.data.sylphx.com"),
+            origin: Some("https://api.sylphx.com"),
             effect_ids: true,
         };
         self.client.call(http).await
@@ -4706,7 +4706,7 @@ impl<'a, T: crate::runtime::Transport> ObjectsCollection<'a, T> {
             query: query.0,
             body: None,
             mutation: false,
-            origin: Some("https://api.data.sylphx.com"),
+            origin: Some("https://api.sylphx.com"),
             effect_ids: true,
         };
         self.client.call(http).await
@@ -4735,7 +4735,7 @@ impl<'a, T: crate::runtime::Transport> ObjectsCollection<'a, T> {
             query: query.0,
             body: None,
             mutation: false,
-            origin: Some("https://api.data.sylphx.com"),
+            origin: Some("https://api.sylphx.com"),
             effect_ids: true,
         };
         self.client.call(http).await
@@ -4763,14 +4763,14 @@ impl<'a, T: crate::runtime::Transport> ObjectsCollection<'a, T> {
             query: query.0,
             body: None,
             mutation: true,
-            origin: Some("https://api.data.sylphx.com"),
+            origin: Some("https://api.sylphx.com"),
             effect_ids: true,
         };
         self.client.call(http).await
     }
 }
 
-/// `kv` of Sylphx Data: served at `https://api.data.sylphx.com`.
+/// `kv` of Sylphx Data: served at `https://api.sylphx.com`.
 pub struct KvCollection<'a, T> {
     client: &'a crate::runtime::Client<T>,
 }
@@ -4801,7 +4801,7 @@ impl<'a, T: crate::runtime::Transport> KvCollection<'a, T> {
                 &["namespace_id", "key"],
             )?),
             mutation: true,
-            origin: Some("https://api.data.sylphx.com"),
+            origin: Some("https://api.sylphx.com"),
             effect_ids: true,
         };
         self.client.call(http).await
@@ -4828,7 +4828,7 @@ impl<'a, T: crate::runtime::Transport> KvCollection<'a, T> {
             query: query.0,
             body: None,
             mutation: false,
-            origin: Some("https://api.data.sylphx.com"),
+            origin: Some("https://api.sylphx.com"),
             effect_ids: true,
         };
         self.client.call(http).await
@@ -4857,7 +4857,7 @@ impl<'a, T: crate::runtime::Transport> KvCollection<'a, T> {
             query: query.0,
             body: None,
             mutation: false,
-            origin: Some("https://api.data.sylphx.com"),
+            origin: Some("https://api.sylphx.com"),
             effect_ids: true,
         };
         self.client.call(http).await
@@ -4885,7 +4885,7 @@ impl<'a, T: crate::runtime::Transport> KvCollection<'a, T> {
             query: query.0,
             body: None,
             mutation: true,
-            origin: Some("https://api.data.sylphx.com"),
+            origin: Some("https://api.sylphx.com"),
             effect_ids: true,
         };
         self.client.call(http).await
@@ -4908,7 +4908,7 @@ impl<'a, T: crate::runtime::Transport> KvCollection<'a, T> {
             query: query.0,
             body: Some(crate::runtime::body_without(&request, &[])?),
             mutation: true,
-            origin: Some("https://api.data.sylphx.com"),
+            origin: Some("https://api.sylphx.com"),
             effect_ids: true,
         };
         self.client.call(http).await
@@ -4932,7 +4932,7 @@ impl<'a, T: crate::runtime::Transport> KvCollection<'a, T> {
             query: query.0,
             body: Some(crate::runtime::body_without(&request, &[])?),
             mutation: true,
-            origin: Some("https://api.data.sylphx.com"),
+            origin: Some("https://api.sylphx.com"),
             effect_ids: true,
         };
         self.client.call(http).await
@@ -4955,7 +4955,7 @@ impl<'a, T: crate::runtime::Transport> KvCollection<'a, T> {
             query: query.0,
             body: Some(crate::runtime::body_without(&request, &[])?),
             mutation: true,
-            origin: Some("https://api.data.sylphx.com"),
+            origin: Some("https://api.sylphx.com"),
             effect_ids: true,
         };
         self.client.call(http).await
@@ -4978,7 +4978,7 @@ impl<'a, T: crate::runtime::Transport> KvCollection<'a, T> {
             query: query.0,
             body: Some(crate::runtime::body_without(&request, &[])?),
             mutation: true,
-            origin: Some("https://api.data.sylphx.com"),
+            origin: Some("https://api.sylphx.com"),
             effect_ids: true,
         };
         self.client.call(http).await
@@ -5001,7 +5001,7 @@ impl<'a, T: crate::runtime::Transport> KvCollection<'a, T> {
             query: query.0,
             body: Some(crate::runtime::body_without(&request, &[])?),
             mutation: true,
-            origin: Some("https://api.data.sylphx.com"),
+            origin: Some("https://api.sylphx.com"),
             effect_ids: true,
         };
         self.client.call(http).await
@@ -5025,7 +5025,7 @@ impl<'a, T: crate::runtime::Transport> KvCollection<'a, T> {
             query: query.0,
             body: Some(crate::runtime::body_without(&request, &[])?),
             mutation: true,
-            origin: Some("https://api.data.sylphx.com"),
+            origin: Some("https://api.sylphx.com"),
             effect_ids: true,
         };
         self.client.call(http).await
@@ -5048,7 +5048,7 @@ impl<'a, T: crate::runtime::Transport> KvCollection<'a, T> {
             query: query.0,
             body: Some(crate::runtime::body_without(&request, &[])?),
             mutation: true,
-            origin: Some("https://api.data.sylphx.com"),
+            origin: Some("https://api.sylphx.com"),
             effect_ids: true,
         };
         self.client.call(http).await
@@ -5071,7 +5071,7 @@ impl<'a, T: crate::runtime::Transport> KvCollection<'a, T> {
             query: query.0,
             body: Some(crate::runtime::body_without(&request, &[])?),
             mutation: true,
-            origin: Some("https://api.data.sylphx.com"),
+            origin: Some("https://api.sylphx.com"),
             effect_ids: true,
         };
         self.client.call(http).await
@@ -5094,7 +5094,7 @@ impl<'a, T: crate::runtime::Transport> KvCollection<'a, T> {
             query: query.0,
             body: Some(crate::runtime::body_without(&request, &[])?),
             mutation: true,
-            origin: Some("https://api.data.sylphx.com"),
+            origin: Some("https://api.sylphx.com"),
             effect_ids: true,
         };
         self.client.call(http).await
@@ -5117,7 +5117,7 @@ impl<'a, T: crate::runtime::Transport> KvCollection<'a, T> {
             query: query.0,
             body: Some(crate::runtime::body_without(&request, &[])?),
             mutation: true,
-            origin: Some("https://api.data.sylphx.com"),
+            origin: Some("https://api.sylphx.com"),
             effect_ids: true,
         };
         self.client.call(http).await
@@ -5140,7 +5140,7 @@ impl<'a, T: crate::runtime::Transport> KvCollection<'a, T> {
             query: query.0,
             body: Some(crate::runtime::body_without(&request, &[])?),
             mutation: true,
-            origin: Some("https://api.data.sylphx.com"),
+            origin: Some("https://api.sylphx.com"),
             effect_ids: true,
         };
         self.client.call(http).await
@@ -5164,7 +5164,7 @@ impl<'a, T: crate::runtime::Transport> KvCollection<'a, T> {
             query: query.0,
             body: Some(crate::runtime::body_without(&request, &[])?),
             mutation: true,
-            origin: Some("https://api.data.sylphx.com"),
+            origin: Some("https://api.sylphx.com"),
             effect_ids: true,
         };
         self.client.call(http).await
@@ -5187,7 +5187,7 @@ impl<'a, T: crate::runtime::Transport> KvCollection<'a, T> {
             query: query.0,
             body: Some(crate::runtime::body_without(&request, &[])?),
             mutation: true,
-            origin: Some("https://api.data.sylphx.com"),
+            origin: Some("https://api.sylphx.com"),
             effect_ids: true,
         };
         self.client.call(http).await
@@ -5210,7 +5210,7 @@ impl<'a, T: crate::runtime::Transport> KvCollection<'a, T> {
             query: query.0,
             body: Some(crate::runtime::body_without(&request, &[])?),
             mutation: true,
-            origin: Some("https://api.data.sylphx.com"),
+            origin: Some("https://api.sylphx.com"),
             effect_ids: true,
         };
         self.client.call(http).await
@@ -5234,7 +5234,7 @@ impl<'a, T: crate::runtime::Transport> KvCollection<'a, T> {
             query: query.0,
             body: Some(crate::runtime::body_without(&request, &[])?),
             mutation: true,
-            origin: Some("https://api.data.sylphx.com"),
+            origin: Some("https://api.sylphx.com"),
             effect_ids: true,
         };
         self.client.call(http).await
@@ -5258,14 +5258,14 @@ impl<'a, T: crate::runtime::Transport> KvCollection<'a, T> {
             query: query.0,
             body: Some(crate::runtime::body_without(&request, &[])?),
             mutation: true,
-            origin: Some("https://api.data.sylphx.com"),
+            origin: Some("https://api.sylphx.com"),
             effect_ids: true,
         };
         self.client.call(http).await
     }
 }
 
-/// `documents` of Sylphx Data: served at `https://api.data.sylphx.com`.
+/// `documents` of Sylphx Data: served at `https://api.sylphx.com`.
 pub struct DocumentsCollection<'a, T> {
     client: &'a crate::runtime::Client<T>,
 }
@@ -5295,7 +5295,7 @@ impl<'a, T: crate::runtime::Transport> DocumentsCollection<'a, T> {
                 &["index_id", "document_id"],
             )?),
             mutation: true,
-            origin: Some("https://api.data.sylphx.com"),
+            origin: Some("https://api.sylphx.com"),
             effect_ids: true,
         };
         self.client.call(http).await
@@ -5326,7 +5326,7 @@ impl<'a, T: crate::runtime::Transport> DocumentsCollection<'a, T> {
                 &["index_id", "document_id"],
             )?),
             mutation: true,
-            origin: Some("https://api.data.sylphx.com"),
+            origin: Some("https://api.sylphx.com"),
             effect_ids: true,
         };
         self.client.call(http).await
@@ -5353,7 +5353,7 @@ impl<'a, T: crate::runtime::Transport> DocumentsCollection<'a, T> {
             query: query.0,
             body: None,
             mutation: false,
-            origin: Some("https://api.data.sylphx.com"),
+            origin: Some("https://api.sylphx.com"),
             effect_ids: true,
         };
         self.client.call(http).await
@@ -5381,14 +5381,14 @@ impl<'a, T: crate::runtime::Transport> DocumentsCollection<'a, T> {
             query: query.0,
             body: None,
             mutation: true,
-            origin: Some("https://api.data.sylphx.com"),
+            origin: Some("https://api.sylphx.com"),
             effect_ids: true,
         };
         self.client.call(http).await
     }
 }
 
-/// `search` of Sylphx Data: served at `https://api.data.sylphx.com`.
+/// `search` of Sylphx Data: served at `https://api.sylphx.com`.
 pub struct SearchCollection<'a, T> {
     client: &'a crate::runtime::Client<T>,
 }
@@ -5415,7 +5415,7 @@ impl<'a, T: crate::runtime::Transport> SearchCollection<'a, T> {
             query: query.0,
             body: Some(crate::runtime::body_without(&request, &["index_id"])?),
             mutation: true,
-            origin: Some("https://api.data.sylphx.com"),
+            origin: Some("https://api.sylphx.com"),
             effect_ids: true,
         };
         self.client.call(http).await
@@ -5442,7 +5442,7 @@ impl<'a, T: crate::runtime::Transport> SearchCollection<'a, T> {
             query: query.0,
             body: Some(crate::runtime::body_without(&request, &["index_id"])?),
             mutation: true,
-            origin: Some("https://api.data.sylphx.com"),
+            origin: Some("https://api.sylphx.com"),
             effect_ids: true,
         };
         self.client.call(http).await

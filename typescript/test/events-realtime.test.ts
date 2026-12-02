@@ -70,7 +70,7 @@ describe('subscribeRealtime', () => {
 		const { sockets, FakeSocket } = fakeSockets()
 		const got: RealtimeMessage[] = []
 		const sub = subscribeRealtime(
-			'wss://api.events.sylphx.com/v1/realtime/env_a.chat/subscribe',
+			'wss://api.sylphx.com/v1/realtime/env_a.chat/subscribe',
 			{ token: 'rtt_abc', webSocket: FakeSocket },
 			(message) => got.push(message),
 		)

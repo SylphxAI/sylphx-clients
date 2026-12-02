@@ -807,6 +807,7 @@ impl HttpTransportBuilder {
 
     /// Replaces a protocol surface's default origin, e.g. an Auth instance on
     /// a custom domain: `.origin("https://api.sylphx.com", "https://auth.example.com")`.
+    /// Platform effect-ID methods use the base URL instead.
     pub fn origin(mut self, default: impl Into<String>, replacement: impl Into<String>) -> Self {
         self.origins.insert(default.into(), replacement.into());
         self
@@ -937,6 +938,20 @@ impl HttpTransport {
         &self.base_url
     }
 
+    fn request_base(&self, request: &HttpRequest) -> &str {
+        match request.origin {
+            // A white-label Auth origin never handles the platform's Data/Realtime calls.
+            None => &self.base_url,
+            Some(DEFAULT_BASE_URL) if request.effect_ids => &self.base_url,
+            Some(origin) => self
+                .origins
+                .get(origin)
+                .map(String::as_str)
+                .unwrap_or(origin)
+                .trim_end_matches('/'),
+        }
+    }
+
     /// A copy of this transport whose calls share `deadline` (see
     /// [`Client::with_deadline`]).
     pub fn with_deadline(&self, deadline: std::time::Instant) -> Self {
@@ -954,15 +969,7 @@ impl HttpTransport {
     ) -> Result<(HttpResponse, Option<std::time::Duration>), Error> {
         let method = reqwest::Method::from_bytes(request.method.as_bytes())
             .map_err(|e| Error::InvalidArgument(e.to_string()))?;
-        let base = match request.origin {
-            Some(origin) => self
-                .origins
-                .get(origin)
-                .map(String::as_str)
-                .unwrap_or(origin)
-                .trim_end_matches('/'),
-            None => self.base_url.as_str(),
-        };
+        let base = self.request_base(request);
         let protocol = request.origin.is_some();
         let mut rb = self
             .http
@@ -1203,15 +1210,7 @@ impl StreamTransport for HttpTransport {
         &self,
         request: HttpRequest,
     ) -> Result<ResponseStream<serde_json::Value>, Error> {
-        let base = request
-            .origin
-            .map(|origin| {
-                self.origins
-                    .get(origin)
-                    .map(String::as_str)
-                    .unwrap_or(origin)
-            })
-            .unwrap_or(&self.base_url);
+        let base = self.request_base(&request);
         let method = reqwest::Method::from_bytes(request.method.as_bytes())
             .map_err(|e| Error::InvalidArgument(e.to_string()))?;
         let mut rb = self
