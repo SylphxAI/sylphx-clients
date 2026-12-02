@@ -31168,6 +31168,11 @@
             "type": "string",
             "x-sylphx-immutable": true
           },
+          "tax_id_collection": {
+            "$ref": "#/components/schemas/sylphx.money.v1.CheckoutTaxIdCollection",
+            "description": "Whether to offer tax ID collection. Omit to keep collection enabled.\nThis does not change automatic tax or the billing-address policy.",
+            "x-sylphx-immutable": true
+          },
           "transaction_id": {
             "description": "The purchase's one transaction id once the checkout is paid: a\nsubscription checkout's processor invoice, else the processor payment\n(else invoice, else session). It equals `checkout_sessions:redeem`\n`transaction_id` and `money.checkout.settled` `order_id`, so browser and\nserver conversions deduplicate. Empty before the checkout is paid.",
             "readOnly": true,
@@ -31188,6 +31193,19 @@
           "subject",
           "line_items",
           "success_url"
+        ],
+        "type": "object"
+      },
+      "sylphx.money.v1.CheckoutTaxIdCollection": {
+        "description": "Tax ID collection on a hosted checkout page.",
+        "properties": {
+          "enabled": {
+            "description": "Explicit choice; false hides the tax ID prompt.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled"
         ],
         "type": "object"
       },

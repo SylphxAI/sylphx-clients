@@ -748,6 +748,17 @@ export interface CheckoutSession {
 	readonly amountShipping?: string
 	/** Settled processor lines, not the items requested at checkout creation. */
 	readonly settledItems?: SettledCheckoutItem[]
+	/**
+	 * Whether to offer tax ID collection. Omit to keep collection enabled.
+	 * This does not change automatic tax or the billing-address policy.
+	 */
+	taxIdCollection?: CheckoutTaxIdCollection
+}
+
+/** Tax ID collection on a hosted checkout page. */
+export interface CheckoutTaxIdCollection {
+	/** Explicit choice; false hides the tax ID prompt. */
+	enabled?: boolean
 }
 
 /** ClaimCodeReceipt records one code and its exact seat disposition. */
@@ -4205,7 +4216,9 @@ runtime.registerSchemas({
 		['amountSubtotal', 'amount_subtotal'],
 		['amountShipping', 'amount_shipping'],
 		['settledItems', 'settled_items', 'sylphx.money.v1.SettledCheckoutItem'],
+		['taxIdCollection', 'tax_id_collection', 'sylphx.money.v1.CheckoutTaxIdCollection'],
 	],
+	'sylphx.money.v1.CheckoutTaxIdCollection': [],
 	'sylphx.money.v1.ClaimCodeReceipt': [
 		['meta', 'meta', 'sylphx.common.v1.ResourceMeta'],
 		['codeId', 'code_id'],

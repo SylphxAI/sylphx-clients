@@ -20421,6 +20421,12 @@
                   "flag": "--payment-method",
                   "summary": "`stripe` (default) or `bank_transfer`. Bank transfers never contact Stripe.",
                   "type": "string"
+                },
+                {
+                  "field": "checkout_session.tax_id_collection.enabled",
+                  "flag": "--tax-id-collection.enabled",
+                  "summary": "Explicit choice; false hides the tax ID prompt.",
+                  "type": "bool"
                 }
               ],
               "http": "POST /v1/{parent=orgs/*/projects/*/envs/*}/checkout_sessions",
