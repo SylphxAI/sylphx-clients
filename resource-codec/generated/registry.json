@@ -95465,9 +95465,55 @@
             "kind": "message",
             "name": "sylphx.money.v1.SettledCheckoutItem"
           }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL",
+            "IMMUTABLE"
+          ],
+          "cli_flag": "",
+          "doc": "Whether to offer tax ID collection. Omit to keep collection enabled.\nThis does not change automatic tax or the billing-address policy.",
+          "filterable": false,
+          "name": "tax_id_collection",
+          "number": 53,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "message",
+            "name": "sylphx.money.v1.CheckoutTaxIdCollection"
+          }
         }
       ],
       "name": "sylphx.money.v1.CheckoutSession",
+      "package": "sylphx.money.v1"
+    },
+    {
+      "doc": "Tax ID collection on a hosted checkout page.",
+      "fields": [
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Explicit choice; false hides the tax ID prompt.",
+          "filterable": false,
+          "name": "enabled",
+          "number": 1,
+          "oneof": null,
+          "optional": true,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "bool"
+          }
+        }
+      ],
+      "name": "sylphx.money.v1.CheckoutTaxIdCollection",
       "package": "sylphx.money.v1"
     },
     {

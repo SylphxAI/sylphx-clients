@@ -32417,6 +32417,21 @@
                 "description": "Where the buyer lands after paying; `{CHECKOUT_SESSION_ID}` is replaced\nby the processor's session id. HTTPS only.",
                 "type": "string",
                 "x-sylphx-immutable": true
+              },
+              "tax_id_collection": {
+                "additionalProperties": false,
+                "description": "Whether to offer tax ID collection. Omit to keep collection enabled.\nThis does not change automatic tax or the billing-address policy.",
+                "properties": {
+                  "enabled": {
+                    "description": "Explicit choice; false hides the tax ID prompt.",
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "enabled"
+                ],
+                "type": "object",
+                "x-sylphx-immutable": true
               }
             },
             "required": [

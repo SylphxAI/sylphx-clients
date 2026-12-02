@@ -2092,6 +2092,27 @@ pub struct CheckoutSession {
         alias = "settledItems"
     )]
     pub settled_items: Vec<SettledCheckoutItem>,
+    /// Whether to offer tax ID collection. Omit to keep collection enabled.
+    /// This does not change automatic tax or the billing-address policy.
+    ///
+    /// Field behavior: `immutable`.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        alias = "taxIdCollection"
+    )]
+    pub tax_id_collection: Option<CheckoutTaxIdCollection>,
+}
+
+/// Tax ID collection on a hosted checkout page.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct CheckoutTaxIdCollection {
+    /// Explicit choice; false hides the tax ID prompt.
+    ///
+    /// Field behavior: `required`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub enabled: Option<bool>,
 }
 
 /// ClaimCodeReceipt records one code and its exact seat disposition.
