@@ -32,6 +32,8 @@
  * when a route, field or error code here differs from it.
  */
 
+import { prepareSignupAttribution, signupAttributionSlot, takeSignupAttribution } from './signup-attribution.js'
+
 export type AuthClientErrorCode =
 	| 'invalid_request'
 	| 'unauthorized'
@@ -292,6 +294,8 @@ export function createAuthClient(options: AuthClientOptions) {
 	const reference: ['publishable_key' | 'instance', string] =
 		publishableKey !== undefined ? ['publishable_key', publishableKey] : ['instance', instance as string]
 	let token = options.sessionToken
+	const signupAttribution = signupAttributionSlot(publishableKey, base)
+	prepareSignupAttribution(signupAttribution)
 
 	function url(
 		path: string,
@@ -360,6 +364,7 @@ export function createAuthClient(options: AuthClientOptions) {
 					method: input.method,
 					captcha_token: input.captchaToken,
 					session_mode: input.sessionMode ?? 'server',
+					signal_signup_binding_id: takeSignupAttribution(signupAttribution),
 				},
 			}))
 			return w.step === 'password' ? { step: 'password' }
@@ -441,6 +446,7 @@ export function createAuthClient(options: AuthClientOptions) {
 					name: input.name ?? '',
 					redirect_url: input.redirectUrl ?? '',
 					captcha_token: input.captchaToken ?? '',
+					signal_signup_binding_id: takeSignupAttribution(signupAttribution),
 				},
 			})
 			return { accepted: true }
@@ -455,6 +461,7 @@ export function createAuthClient(options: AuthClientOptions) {
 			return url(`/v1/client/oauth/${encodeURIComponent(provider)}/start`, {
 				redirect_url: input.redirectUrl,
 				session_mode: 'browser',
+				signal_signup_binding_id: takeSignupAttribution(signupAttribution),
 			})
 		},
 
