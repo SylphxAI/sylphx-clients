@@ -40,7 +40,8 @@
     },
     {
       "behaviors": [
-        "OPTIONAL"
+        "OPTIONAL",
+        "IMMUTABLE"
       ],
       "cli_flag": "",
       "filterable": false,

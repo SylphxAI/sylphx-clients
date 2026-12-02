@@ -1151,7 +1151,7 @@ func runnersScaleSetSpec() []def.Field {
 	return []def.Field{
 		{Name: "connection", Kind: def.String, Flags: def.Required | def.Immutable, Doc: "The Sylphx Runners installation Connection."},
 		{Name: "runner_class", Kind: def.String, Flags: def.Required | def.Immutable, Doc: "The class, `sylphx-<os>-<size>`, for example `sylphx-linux-standard`. It is the label workflows ask for."},
-		{Name: "runner_group", Kind: def.String, Doc: "The forge runner group to register in; default the installation's default group."},
+		{Name: "runner_group", Kind: def.String, Flags: def.Immutable, Doc: "The private forge runner group to register in. Defaults to sylphx-scale-sets. Moving a registration between groups requires draining and recreating it."},
 		{Name: "max_runners", Kind: def.Int32, Doc: "Concurrent runners at most; 0 means the plan's limit."},
 	}
 }

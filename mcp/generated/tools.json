@@ -45126,7 +45126,7 @@
         "readOnlyHint": false,
         "title": "Creates a scale set. The Operation is done when the controller settles it."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Creates a scale set. The Operation is done when the controller settles it.",
+      "description": "Creates a scale set. The Operation is done when the controller settles it.",
       "effect": "write",
       "http": "POST /v1/{parent=orgs/*}/scale_sets",
       "input_schema": {
@@ -45194,8 +45194,9 @@
                     "x-sylphx-immutable": true
                   },
                   "runner_group": {
-                    "description": "The forge runner group to register in; default the installation's default\ngroup.",
-                    "type": "string"
+                    "description": "The private forge runner group to register in. Defaults to sylphx-scale-sets.\nMoving a registration between groups requires draining and recreating it.",
+                    "type": "string",
+                    "x-sylphx-immutable": true
                   }
                 },
                 "required": [
@@ -45228,7 +45229,6 @@
       "long_running": true,
       "method_id": "runners.scale_sets.create",
       "permission": "runners:write",
-      "served": false,
       "tool": "runners_scale_sets_create"
     },
     {
@@ -45239,7 +45239,7 @@
         "readOnlyHint": false,
         "title": "Updates a scale set."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Updates a scale set.",
+      "description": "Updates a scale set.",
       "effect": "write",
       "http": "PATCH /v1/{scale_set.name=orgs/*/scale_sets/*}",
       "input_schema": {
@@ -45306,8 +45306,9 @@
                     "x-sylphx-immutable": true
                   },
                   "runner_group": {
-                    "description": "The forge runner group to register in; default the installation's default\ngroup.",
-                    "type": "string"
+                    "description": "The private forge runner group to register in. Defaults to sylphx-scale-sets.\nMoving a registration between groups requires draining and recreating it.",
+                    "type": "string",
+                    "x-sylphx-immutable": true
                   }
                 },
                 "required": [
@@ -45339,7 +45340,6 @@
       "long_running": true,
       "method_id": "runners.scale_sets.update",
       "permission": "runners:write",
-      "served": false,
       "tool": "runners_scale_sets_update"
     },
     {
@@ -45350,7 +45350,7 @@
         "readOnlyHint": false,
         "title": "Deletes a scale set."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Deletes a scale set.",
+      "description": "Deletes a scale set.",
       "effect": "destructive",
       "http": "DELETE /v1/{name=orgs/*/scale_sets/*}",
       "input_schema": {
@@ -45393,7 +45393,6 @@
       "long_running": true,
       "method_id": "runners.scale_sets.delete",
       "permission": "runners:write",
-      "served": false,
       "tool": "runners_scale_sets_delete"
     },
     {

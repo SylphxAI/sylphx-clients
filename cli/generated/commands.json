@@ -28810,6 +28810,196 @@
               },
               "summary": "Lists scale sets in a org.",
               "verb": "list"
+            },
+            {
+              "effect": "write",
+              "flags": [
+                {
+                  "default_from_context": true,
+                  "field": "parent",
+                  "flag": "--parent",
+                  "pattern": "orgs/{org}",
+                  "summary": "The parent to create in; defaults to the linked project or the key's scope.",
+                  "type": "string"
+                },
+                {
+                  "field": "scale_set.meta.labels",
+                  "flag": "--meta.labels",
+                  "repeated": true,
+                  "summary": "Caller-writable, indexed labels (AIP-122 label rules).",
+                  "type": "key=value"
+                },
+                {
+                  "field": "scale_set.meta.annotations",
+                  "flag": "--meta.annotations",
+                  "repeated": true,
+                  "summary": "Caller-writable, unindexed annotations.",
+                  "type": "key=value"
+                },
+                {
+                  "field": "scale_set.meta.display_name",
+                  "flag": "--meta.display-name",
+                  "summary": "Caller-writable human-readable name.",
+                  "type": "string"
+                },
+                {
+                  "field": "scale_set.spec.connection",
+                  "flag": "--spec.connection",
+                  "required": true,
+                  "summary": "The Sylphx Runners installation Connection.",
+                  "type": "string"
+                },
+                {
+                  "field": "scale_set.spec.runner_class",
+                  "flag": "--spec.runner-class",
+                  "required": true,
+                  "summary": "The class, `sylphx-<os>-<size>`, for example `sylphx-linux-standard`. It is the label workflows ask for.",
+                  "type": "string"
+                },
+                {
+                  "field": "scale_set.spec.runner_group",
+                  "flag": "--spec.runner-group",
+                  "summary": "The private forge runner group to register in. Defaults to sylphx-scale-sets. Moving a registration between groups requires draining and recreating it.",
+                  "type": "string"
+                },
+                {
+                  "field": "scale_set.spec.max_runners",
+                  "flag": "--spec.max-runners",
+                  "summary": "Concurrent runners at most; 0 means the plan's limit.",
+                  "type": "int"
+                },
+                {
+                  "field": "validate_only",
+                  "flag": "--dry-run",
+                  "summary": "Validate and print the result without writing (validate_only).",
+                  "type": "bool"
+                }
+              ],
+              "http": "POST /v1/{parent=orgs/*}/scale_sets",
+              "method": "runners.scale_sets.create",
+              "permission": "runners:write",
+              "positional": {
+                "arg": "ID",
+                "field": "scale_set_id",
+                "optional": true,
+                "summary": "The id segment of the new Resource's name; the server assigns one when omitted."
+              },
+              "resource_field": "scale_set",
+              "summary": "Creates a scale set. The Operation is done when the controller settles it.",
+              "verb": "create",
+              "waits": {
+                "default": true,
+                "skip_flag": "--no-wait"
+              }
+            },
+            {
+              "effect": "write",
+              "flags": [
+                {
+                  "field": "scale_set.meta.labels",
+                  "flag": "--meta.labels",
+                  "repeated": true,
+                  "summary": "Caller-writable, indexed labels (AIP-122 label rules).",
+                  "type": "key=value"
+                },
+                {
+                  "field": "scale_set.meta.annotations",
+                  "flag": "--meta.annotations",
+                  "repeated": true,
+                  "summary": "Caller-writable, unindexed annotations.",
+                  "type": "key=value"
+                },
+                {
+                  "field": "scale_set.meta.display_name",
+                  "flag": "--meta.display-name",
+                  "summary": "Caller-writable human-readable name.",
+                  "type": "string"
+                },
+                {
+                  "field": "scale_set.spec.max_runners",
+                  "flag": "--spec.max-runners",
+                  "summary": "Concurrent runners at most; 0 means the plan's limit.",
+                  "type": "int"
+                },
+                {
+                  "field": "allow_missing",
+                  "flag": "--allow-missing",
+                  "summary": "Create the Resource when it does not exist (declarative upsert).",
+                  "type": "bool"
+                },
+                {
+                  "field": "validate_only",
+                  "flag": "--dry-run",
+                  "summary": "Validate and print the result without writing (validate_only).",
+                  "type": "bool"
+                }
+              ],
+              "http": "PATCH /v1/{scale_set.name=orgs/*/scale_sets/*}",
+              "method": "runners.scale_sets.update",
+              "permission": "runners:write",
+              "positional": {
+                "arg": "NAME",
+                "default_from_context": false,
+                "field": "scale_set.name",
+                "pattern": "orgs/{org}/scale_sets/{scale_set}"
+              },
+              "resource_field": "scale_set",
+              "sends_etag": true,
+              "summary": "Updates a scale set.",
+              "update_mask": "from-flags",
+              "verb": "update",
+              "waits": {
+                "default": true,
+                "skip_flag": "--no-wait"
+              }
+            },
+            {
+              "confirm": {
+                "prompt": true,
+                "skip_flag": "--yes"
+              },
+              "effect": "destructive",
+              "flags": [
+                {
+                  "field": "etag",
+                  "flag": "--etag",
+                  "summary": "Delete only if the current etag matches.",
+                  "type": "string"
+                },
+                {
+                  "field": "allow_missing",
+                  "flag": "--allow-missing",
+                  "summary": "Succeed when the Resource does not exist.",
+                  "type": "bool"
+                },
+                {
+                  "field": "validate_only",
+                  "flag": "--dry-run",
+                  "summary": "Validate and print the result without writing (validate_only).",
+                  "type": "bool"
+                },
+                {
+                  "field": "force",
+                  "flag": "--force",
+                  "summary": "Also delete every child Resource; without it a parent with children fails with FAILED_PRECONDITION.",
+                  "type": "bool"
+                }
+              ],
+              "http": "DELETE /v1/{name=orgs/*/scale_sets/*}",
+              "method": "runners.scale_sets.delete",
+              "permission": "runners:write",
+              "positional": {
+                "arg": "NAME",
+                "default_from_context": false,
+                "field": "name",
+                "pattern": "orgs/{org}/scale_sets/{scale_set}"
+              },
+              "summary": "Deletes a scale set.",
+              "verb": "delete",
+              "waits": {
+                "default": true,
+                "skip_flag": "--no-wait"
+              }
             }
           ],
           "noun": "scale-sets",
