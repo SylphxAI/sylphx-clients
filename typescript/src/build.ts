@@ -172,7 +172,8 @@ export interface BuildSpec {
 
 /**
  * BuildStaticPreviewRequest selects a Hosting binding and immutable revision.
- * Source authorization, the build plan, and the lease pin are server-owned.
+ * Source authorization and the build plan are server-owned. Only the
+ * configured Hosting automation can assert the verified stock lease pin.
  */
 export interface BuildStaticPreviewRequest {
 	/** The canonical Access project name. */
@@ -185,6 +186,11 @@ export interface BuildStaticPreviewRequest {
 	serviceId: string
 	/** The exact service name in the checked-out manifest. */
 	service: string
+	/**
+	 * Exact stock Build digest selected by Hosting from the verified native
+	 * Release. The Cell independently checks its approved image before leasing.
+	 */
+	templateDigest: string
 }
 
 /** BuildStatus is the observed state of a Build. */
@@ -548,6 +554,7 @@ runtime.registerSchemas({
 	'sylphx.build.v1.BuildStaticPreviewRequest': [
 		['environmentId', 'environment_id'],
 		['serviceId', 'service_id'],
+		['templateDigest', 'template_digest'],
 	],
 	'sylphx.build.v1.BuildStatus': [
 		['observedGeneration', 'observed_generation'],

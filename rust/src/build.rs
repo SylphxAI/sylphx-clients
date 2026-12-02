@@ -452,7 +452,8 @@ pub struct BuildSpec {
 }
 
 /// BuildStaticPreviewRequest selects a Hosting binding and immutable revision.
-/// Source authorization, the build plan, and the lease pin are server-owned.
+/// Source authorization and the build plan are server-owned. Only the
+/// configured Hosting automation can assert the verified stock lease pin.
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]
 pub struct BuildStaticPreviewRequest {
@@ -503,6 +504,17 @@ pub struct BuildStaticPreviewRequest {
         deserialize_with = "crate::runtime::null_default"
     )]
     pub service: String,
+    /// Exact stock Build digest selected by Hosting from the verified native
+    /// Release. The Cell independently checks its approved image before leasing.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "templateDigest"
+    )]
+    pub template_digest: String,
 }
 
 /// BuildStatus is the observed state of a Build.
