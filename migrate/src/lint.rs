@@ -567,6 +567,10 @@ pub(super) fn check(m: &Migration) -> Checked<'_> {
             if !create_sequence(&t[2..]) {
                 rules.push(UNSUPPORTED);
             }
+        } else if word("grant") {
+            if !static_ddl::grant(&t[1..]) {
+                rules.push(UNSUPPORTED);
+            }
         } else if word("revoke") {
             if !static_ddl::revoke(&t[1..]) {
                 rules.push(UNSUPPORTED);

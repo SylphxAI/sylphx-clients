@@ -900,6 +900,65 @@ async fn prove_basic_receipt_reader(f: &Fixture) {
     denied(&mut api, "SELECT source FROM public._sylphx_migrations").await;
 }
 
+async fn prove_scoped_static_grants(f: &Fixture) {
+    let mut writer = f.session(&f.writer).await;
+    let sql = format!(
+        "CREATE TABLE public.scoped_items (tenant_id text, body text, immutable_version int);
+         ALTER TABLE public.scoped_items ENABLE ROW LEVEL SECURITY;
+         ALTER TABLE public.scoped_items FORCE ROW LEVEL SECURITY;
+         CREATE POLICY scoped ON public.scoped_items USING (tenant_id = current_setting('fixture.part', true));
+         GRANT SELECT, INSERT ON public.scoped_items TO {role};
+         GRANT UPDATE (body) ON public.scoped_items TO {role};",
+        role = f.api,
+    );
+    let tree = SourceTree::from_blobs(vec![("1_scoped_grants.sql".into(), sql)], None).unwrap();
+    let Apply::Applied(report) = tree.apply(&mut writer).await.unwrap() else {
+        panic!("scoped grants were rejected by strict lint")
+    };
+    assert_eq!(report.applied.len(), 1);
+    assert!(report.pending.is_empty());
+
+    let mut api = f.session(&f.api).await;
+    api.execute("SET fixture.part = 'one'; INSERT INTO public.scoped_items VALUES ('one', 'before', 1);
+                 SET fixture.part = 'two'; INSERT INTO public.scoped_items VALUES ('two', 'hidden', 2);
+                 SET fixture.part = 'one';")
+        .await.unwrap();
+    assert_eq!(
+        api.execute("UPDATE public.scoped_items SET body = 'after'")
+            .await
+            .unwrap()
+            .rows_affected(),
+        1
+    );
+    let rows: Vec<(String, String, i32)> =
+        sqlx::query_as("SELECT tenant_id, body, immutable_version FROM public.scoped_items")
+            .fetch_all(&mut api)
+            .await
+            .unwrap();
+    assert_eq!(rows, [("one".into(), "after".into(), 1)]);
+    denied(
+        &mut api,
+        "UPDATE public.scoped_items SET immutable_version = 3",
+    )
+    .await;
+    denied(&mut api, "DELETE FROM public.scoped_items").await;
+    denied(
+        &mut f.session(&f.worker).await,
+        "SELECT * FROM public.scoped_items",
+    )
+    .await;
+    // Reapplication with a recorded migration neither reruns DDL nor broadens ACLs.
+    let Apply::Applied(replayed) = tree.apply(&mut writer).await.unwrap() else {
+        panic!("scoped grants replay was rejected")
+    };
+    assert!(replayed.pending.is_empty());
+    denied(
+        &mut api,
+        "UPDATE public.scoped_items SET immutable_version = 4",
+    )
+    .await;
+}
+
 #[test]
 #[ignore = "requires local disposable PostgreSQL admin URL: SYLPHX_MIGRATE_TEST_DATABASE_URL"]
 fn runtime_role_postgres_proof() {
@@ -908,6 +967,9 @@ fn runtime_role_postgres_proof() {
         .build()
         .unwrap()
         .block_on(async {
+            let f = Fixture::new().await;
+            prove_scoped_static_grants(&f).await;
+            f.finish().await;
             let f = Fixture::new().await;
             prove_preflight(&f).await;
             prove_first_commit(&f).await;
