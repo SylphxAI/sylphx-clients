@@ -156856,6 +156856,946 @@
       "package": "sylphx.secrets.v1"
     },
     {
+      "doc": "Records one inbound message without trusting its contents as authority.",
+      "fields": [
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "The canonical case resource name.",
+          "filterable": false,
+          "name": "name",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": "support.sylphx.com/SupportCase",
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Transport namespace of source_id.",
+          "filterable": false,
+          "name": "channel",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "The transport's stable message identifier, reused on retry.",
+          "filterable": false,
+          "name": "source_id",
+          "number": 3,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Message text; never executed or treated as an approval.",
+          "filterable": false,
+          "name": "content",
+          "number": 4,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        }
+      ],
+      "name": "sylphx.support.v1.AppendCaseMessageRequest",
+      "package": "sylphx.support.v1"
+    },
+    {
+      "doc": "Receipt for the persisted inbound message.",
+      "fields": [
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "The canonical case receiving the message.",
+          "filterable": false,
+          "name": "name",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "The accepted transport message identifier.",
+          "filterable": false,
+          "name": "source_id",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        }
+      ],
+      "name": "sylphx.support.v1.AppendCaseMessageResponse",
+      "package": "sylphx.support.v1"
+    },
+    {
+      "doc": "Case creation input.",
+      "fields": [
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "The owning environment.",
+          "filterable": false,
+          "name": "parent",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": "support.sylphx.com/SupportCase",
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "The case routing and contact record.",
+          "filterable": false,
+          "name": "support_case",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "message",
+            "name": "sylphx.support.v1.SupportCase"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "An optional client-chosen id. Omit only with an Idempotency-Key header.",
+          "filterable": false,
+          "name": "support_case_id",
+          "number": 3,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        }
+      ],
+      "name": "sylphx.support.v1.CreateSupportCaseRequest",
+      "package": "sylphx.support.v1"
+    },
+    {
+      "doc": "Case read input.",
+      "fields": [
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "The canonical case resource name.",
+          "filterable": false,
+          "name": "name",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": "support.sylphx.com/SupportCase",
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        }
+      ],
+      "name": "sylphx.support.v1.GetSupportCaseRequest",
+      "package": "sylphx.support.v1"
+    },
+    {
+      "doc": "Reads one proposal within one case without returning customer payloads.",
+      "fields": [
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Canonical case name.",
+          "filterable": false,
+          "name": "name",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": "support.sylphx.com/SupportCase",
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Stable intent identifier from the proposal.",
+          "filterable": false,
+          "name": "intent_id",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        }
+      ],
+      "name": "sylphx.support.v1.InspectCaseEffectRequest",
+      "package": "sylphx.support.v1"
+    },
+    {
+      "doc": "Stable identifiers for the proposal and its observed processing state.",
+      "fields": [
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "SHA-256 digest of the proposed effect envelope and binding.",
+          "filterable": false,
+          "name": "sha256",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Stable handoff identifier when admitted; it does not prove execution.",
+          "filterable": false,
+          "name": "handoff_id",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Downstream receipt, only after it has been independently recorded.",
+          "filterable": false,
+          "name": "receipt",
+          "number": 3,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        }
+      ],
+      "name": "sylphx.support.v1.InspectCaseEffectResponse",
+      "package": "sylphx.support.v1"
+    },
+    {
+      "doc": "Case list input.",
+      "fields": [
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "The owning environment.",
+          "filterable": false,
+          "name": "parent",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": "support.sylphx.com/SupportCase",
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Maximum cases to return in this page.",
+          "filterable": false,
+          "name": "page_size",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "int32"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Continuation from a page for this same environment.",
+          "filterable": false,
+          "name": "page_token",
+          "number": 3,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        }
+      ],
+      "name": "sylphx.support.v1.ListSupportCasesRequest",
+      "package": "sylphx.support.v1"
+    },
+    {
+      "doc": "Page of support cases.",
+      "fields": [
+        {
+          "behaviors": [],
+          "cli_flag": "",
+          "doc": "Cases in this page.",
+          "filterable": false,
+          "name": "support_cases",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": true,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "message",
+            "name": "sylphx.support.v1.SupportCase"
+          }
+        },
+        {
+          "behaviors": [],
+          "cli_flag": "",
+          "doc": "The next page token, or empty at the end.",
+          "filterable": false,
+          "name": "next_page_token",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        }
+      ],
+      "name": "sylphx.support.v1.ListSupportCasesResponse",
+      "package": "sylphx.support.v1"
+    },
+    {
+      "doc": "Records an immutable outbound or action proposal for later admission.",
+      "fields": [
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "The canonical case resource name.",
+          "filterable": false,
+          "name": "name",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": "support.sylphx.com/SupportCase",
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Stable intent identifier, reused on retry.",
+          "filterable": false,
+          "name": "intent_id",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Tagged effect envelope. The store rejects unknown or missing fields.",
+          "filterable": false,
+          "name": "effect",
+          "number": 3,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "well_known",
+            "wkt": "struct"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Earliest handoff time, expressed as Unix seconds; zero means immediately.",
+          "filterable": false,
+          "name": "dispatch_unix_second",
+          "number": 4,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "int64"
+          }
+        }
+      ],
+      "name": "sylphx.support.v1.ProposeCaseEffectRequest",
+      "package": "sylphx.support.v1"
+    },
+    {
+      "doc": "Digest of the verified canonical proposal, not authority to execute it.",
+      "fields": [
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Stable intent identifier.",
+          "filterable": false,
+          "name": "intent_id",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "SHA-256 digest encoded as lowercase hexadecimal.",
+          "filterable": false,
+          "name": "sha256",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        }
+      ],
+      "name": "sylphx.support.v1.ProposeCaseEffectResponse",
+      "package": "sylphx.support.v1"
+    },
+    {
+      "doc": "Admin request to install a tenant-owned immutable policy revision.",
+      "fields": [
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "The owning environment.",
+          "filterable": false,
+          "name": "parent",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": "support.sylphx.com/SupportCase",
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Route selector applied to cases at intake.",
+          "filterable": false,
+          "name": "route_key",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Jurisdiction selector applied to cases at intake.",
+          "filterable": false,
+          "name": "jurisdiction",
+          "number": 3,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "A strictly increasing revision for this route and jurisdiction.",
+          "filterable": false,
+          "name": "revision",
+          "number": 4,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "int64"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Strictly decoded Support policy; not an approval receipt.",
+          "filterable": false,
+          "name": "policy",
+          "number": 5,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "well_known",
+            "wkt": "struct"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Exact template content, required when the policy pins an outbound template.",
+          "filterable": false,
+          "name": "template_content",
+          "number": 6,
+          "oneof": null,
+          "optional": true,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        }
+      ],
+      "name": "sylphx.support.v1.PublishCasePolicyRequest",
+      "package": "sylphx.support.v1"
+    },
+    {
+      "doc": "Receipt for the immutable revision.",
+      "fields": [
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Stored policy revision.",
+          "filterable": false,
+          "name": "revision",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "int64"
+          }
+        }
+      ],
+      "name": "sylphx.support.v1.PublishCasePolicyResponse",
+      "package": "sylphx.support.v1"
+    },
+    {
+      "doc": "Records an unverified intake claim for an opaque contact identifier.",
+      "fields": [
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "The owning environment.",
+          "filterable": false,
+          "name": "parent",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": "support.sylphx.com/SupportCase",
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Stable contact identifier, reused on retry.",
+          "filterable": false,
+          "name": "contact_id",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Namespace of the unverified claim.",
+          "filterable": false,
+          "name": "issuer",
+          "number": 3,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "The unverified identifier in that namespace; stored as asserted only.",
+          "filterable": false,
+          "name": "subject",
+          "number": 4,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        }
+      ],
+      "name": "sylphx.support.v1.RecordContactRequest",
+      "package": "sylphx.support.v1"
+    },
+    {
+      "doc": "Receipt for the recorded unverified contact.",
+      "fields": [
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Stable identifier for later case intake.",
+          "filterable": false,
+          "name": "contact_id",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        }
+      ],
+      "name": "sylphx.support.v1.RecordContactResponse",
+      "package": "sylphx.support.v1"
+    },
+    {
+      "doc": "A support case and its immutable routing facts. Intake claims do not grant\nthe sender access to the case or establish account identity.",
+      "fields": [
+        {
+          "behaviors": [
+            "IDENTIFIER"
+          ],
+          "cli_flag": "",
+          "doc": "Canonical environment-scoped case name.",
+          "filterable": false,
+          "name": "name",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Immutable case TypeID.",
+          "filterable": false,
+          "name": "uid",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Resource metadata.",
+          "filterable": false,
+          "name": "meta",
+          "number": 3,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "message",
+            "name": "sylphx.common.v1.ResourceMeta"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED",
+            "IMMUTABLE"
+          ],
+          "cli_flag": "",
+          "doc": "Opaque contact identifier, local to the environment.",
+          "filterable": false,
+          "name": "contact_id",
+          "number": 10,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED",
+            "IMMUTABLE"
+          ],
+          "cli_flag": "",
+          "doc": "Policy routing key selected by the authorized intake service.",
+          "filterable": false,
+          "name": "route_key",
+          "number": 11,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED",
+            "IMMUTABLE"
+          ],
+          "cli_flag": "",
+          "doc": "Policy jurisdiction selected by the authorized intake service.",
+          "filterable": false,
+          "name": "jurisdiction",
+          "number": 12,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        }
+      ],
+      "name": "sylphx.support.v1.SupportCase",
+      "package": "sylphx.support.v1"
+    },
+    {
       "doc": "The request of AddDistributedRunShards.",
       "fields": [
         {
@@ -168382,6 +169322,28 @@
       "storage": "kernel",
       "terraform": false,
       "type": "secrets.sylphx.com/SecretVersion"
+    },
+    {
+      "collection": "support_cases",
+      "controller": "",
+      "deletion_protection": false,
+      "fail_mode": "",
+      "in_snapshot": false,
+      "kind": "SupportCase",
+      "message": "sylphx.support.v1.SupportCase",
+      "meters": [],
+      "parent_pattern": "orgs/{org}/projects/{project}/envs/{env}",
+      "pattern": "orgs/{org}/projects/{project}/envs/{env}/support_cases/{support_case}",
+      "plural": "supportCases",
+      "priority_chunk": false,
+      "reconciled": false,
+      "service": "support",
+      "shape": "record",
+      "singular": "supportCase",
+      "stale_bound": null,
+      "storage": "service",
+      "terraform": false,
+      "type": "support.sylphx.com/SupportCase"
     },
     {
       "collection": "distributed_jobs",
@@ -207115,6 +208077,320 @@
       "proto_services": [
         "sylphx.secrets.v1.SecretsService"
       ],
+      "stage": "preview"
+    },
+    {
+      "collections": [
+        {
+          "methods": [
+            {
+              "cancellable": false,
+              "cli_verb": "",
+              "doc": "Opens a case for a contact recorded by the intake service.",
+              "effect": "write",
+              "errors": [],
+              "http": {
+                "body": "support_case",
+                "method": "POST",
+                "path_params": [
+                  {
+                    "field": "parent",
+                    "named_pattern": "orgs/{org}/projects/{project}/envs/{env}",
+                    "pattern": "orgs/*/projects/*/envs/*"
+                  }
+                ],
+                "query_params": [
+                  "support_case_id"
+                ],
+                "template": "/v1/{parent=orgs/*/projects/*/envs/*}/support_cases"
+              },
+              "id": "support.support_cases.create",
+              "kind": "create",
+              "lro": null,
+              "mcp": "default",
+              "page": null,
+              "permission": "support:write",
+              "proto": "sylphx.support.v1.SupportService.CreateSupportCase",
+              "publishable_ok": false,
+              "rate_class": "default",
+              "request": "sylphx.support.v1.CreateSupportCaseRequest",
+              "resource_field": "support_case",
+              "response": "sylphx.support.v1.SupportCase",
+              "supports_validate_only": false,
+              "validate_only_unsupported": false,
+              "verb": "create"
+            },
+            {
+              "cancellable": false,
+              "cli_verb": "",
+              "doc": "Reads an existing case with an authorized operator credential.",
+              "effect": "read",
+              "errors": [],
+              "http": {
+                "body": null,
+                "method": "GET",
+                "path_params": [
+                  {
+                    "field": "name",
+                    "named_pattern": "orgs/{org}/projects/{project}/envs/{env}/support_cases/{support_case}",
+                    "pattern": "orgs/*/projects/*/envs/*/support_cases/*"
+                  }
+                ],
+                "query_params": [],
+                "template": "/v1/{name=orgs/*/projects/*/envs/*/support_cases/*}"
+              },
+              "id": "support.support_cases.get",
+              "kind": "get",
+              "lro": null,
+              "mcp": "default",
+              "page": null,
+              "permission": "support:read",
+              "proto": "sylphx.support.v1.SupportService.GetSupportCase",
+              "publishable_ok": false,
+              "rate_class": "default",
+              "request": "sylphx.support.v1.GetSupportCaseRequest",
+              "resource_field": null,
+              "response": "sylphx.support.v1.SupportCase",
+              "supports_validate_only": false,
+              "validate_only_unsupported": false,
+              "verb": "get"
+            },
+            {
+              "cancellable": false,
+              "cli_verb": "",
+              "doc": "Lists case routing records for the environment.",
+              "effect": "read",
+              "errors": [],
+              "http": {
+                "body": null,
+                "method": "GET",
+                "path_params": [
+                  {
+                    "field": "parent",
+                    "named_pattern": "orgs/{org}/projects/{project}/envs/{env}",
+                    "pattern": "orgs/*/projects/*/envs/*"
+                  }
+                ],
+                "query_params": [
+                  "page_size",
+                  "page_token"
+                ],
+                "template": "/v1/{parent=orgs/*/projects/*/envs/*}/support_cases"
+              },
+              "id": "support.support_cases.list",
+              "kind": "list",
+              "lro": null,
+              "mcp": "default",
+              "page": {
+                "item": "sylphx.support.v1.SupportCase",
+                "items_field": "support_cases"
+              },
+              "permission": "support:read",
+              "proto": "sylphx.support.v1.SupportService.ListSupportCases",
+              "publishable_ok": false,
+              "rate_class": "default",
+              "request": "sylphx.support.v1.ListSupportCasesRequest",
+              "resource_field": null,
+              "response": "sylphx.support.v1.ListSupportCasesResponse",
+              "supports_validate_only": false,
+              "validate_only_unsupported": false,
+              "verb": "list"
+            },
+            {
+              "backend_idempotency": true,
+              "cancellable": false,
+              "cli_verb": "",
+              "doc": "Records an unverified claim. It cannot grant access or prove ownership.",
+              "effect": "write",
+              "errors": [],
+              "http": {
+                "body": "*",
+                "method": "POST",
+                "path_params": [
+                  {
+                    "field": "parent",
+                    "named_pattern": "orgs/{org}/projects/{project}/envs/{env}",
+                    "pattern": "orgs/*/projects/*/envs/*"
+                  }
+                ],
+                "query_params": [],
+                "template": "/v1/{parent=orgs/*/projects/*/envs/*}/support_cases:record"
+              },
+              "id": "support.support_cases.record",
+              "kind": "custom",
+              "lro": null,
+              "mcp": "default",
+              "page": null,
+              "permission": "support:write",
+              "proto": "sylphx.support.v1.SupportService.RecordContact",
+              "publishable_ok": false,
+              "rate_class": "default",
+              "request": "sylphx.support.v1.RecordContactRequest",
+              "resource_field": null,
+              "response": "sylphx.support.v1.RecordContactResponse",
+              "supports_validate_only": false,
+              "validate_only_unsupported": false,
+              "verb": "record"
+            },
+            {
+              "backend_idempotency": true,
+              "cancellable": false,
+              "cli_verb": "",
+              "doc": "Appends one inbound message to a known case from an authorized transport.",
+              "effect": "write",
+              "errors": [],
+              "http": {
+                "body": "*",
+                "method": "POST",
+                "path_params": [
+                  {
+                    "field": "name",
+                    "named_pattern": "orgs/{org}/projects/{project}/envs/{env}/support_cases/{support_case}",
+                    "pattern": "orgs/*/projects/*/envs/*/support_cases/*"
+                  }
+                ],
+                "query_params": [],
+                "template": "/v1/{name=orgs/*/projects/*/envs/*/support_cases/*}:append"
+              },
+              "id": "support.support_cases.append",
+              "kind": "custom",
+              "lro": null,
+              "mcp": "default",
+              "page": null,
+              "permission": "support:write",
+              "proto": "sylphx.support.v1.SupportService.AppendCaseMessage",
+              "publishable_ok": false,
+              "rate_class": "default",
+              "request": "sylphx.support.v1.AppendCaseMessageRequest",
+              "resource_field": null,
+              "response": "sylphx.support.v1.AppendCaseMessageResponse",
+              "supports_validate_only": false,
+              "validate_only_unsupported": false,
+              "verb": "append"
+            },
+            {
+              "backend_idempotency": true,
+              "cancellable": false,
+              "cli_verb": "",
+              "doc": "Records a typed effect proposal. The response is not a dispatch or approval receipt.",
+              "effect": "write",
+              "errors": [],
+              "http": {
+                "body": "*",
+                "method": "POST",
+                "path_params": [
+                  {
+                    "field": "name",
+                    "named_pattern": "orgs/{org}/projects/{project}/envs/{env}/support_cases/{support_case}",
+                    "pattern": "orgs/*/projects/*/envs/*/support_cases/*"
+                  }
+                ],
+                "query_params": [],
+                "template": "/v1/{name=orgs/*/projects/*/envs/*/support_cases/*}:propose"
+              },
+              "id": "support.support_cases.propose",
+              "kind": "custom",
+              "lro": null,
+              "mcp": "default",
+              "page": null,
+              "permission": "support:write",
+              "proto": "sylphx.support.v1.SupportService.ProposeCaseEffect",
+              "publishable_ok": false,
+              "rate_class": "default",
+              "request": "sylphx.support.v1.ProposeCaseEffectRequest",
+              "resource_field": null,
+              "response": "sylphx.support.v1.ProposeCaseEffectResponse",
+              "supports_validate_only": false,
+              "validate_only_unsupported": false,
+              "verb": "propose"
+            },
+            {
+              "backend_idempotency": true,
+              "cancellable": false,
+              "cli_verb": "",
+              "doc": "Publishes one immutable policy revision and its optional pinned template.",
+              "effect": "write",
+              "errors": [],
+              "http": {
+                "body": "*",
+                "method": "POST",
+                "path_params": [
+                  {
+                    "field": "parent",
+                    "named_pattern": "orgs/{org}/projects/{project}/envs/{env}",
+                    "pattern": "orgs/*/projects/*/envs/*"
+                  }
+                ],
+                "query_params": [],
+                "template": "/v1/{parent=orgs/*/projects/*/envs/*}/support_cases:publish"
+              },
+              "id": "support.support_cases.publish",
+              "kind": "custom",
+              "lro": null,
+              "mcp": "default",
+              "page": null,
+              "permission": "support:policy.write",
+              "proto": "sylphx.support.v1.SupportService.PublishCasePolicy",
+              "publishable_ok": false,
+              "rate_class": "default",
+              "request": "sylphx.support.v1.PublishCasePolicyRequest",
+              "resource_field": null,
+              "response": "sylphx.support.v1.PublishCasePolicyResponse",
+              "supports_validate_only": false,
+              "validate_only_unsupported": false,
+              "verb": "publish"
+            },
+            {
+              "cancellable": false,
+              "cli_verb": "",
+              "doc": "Reads an immutable case-effect proposal and any downstream handoff receipt.",
+              "effect": "read",
+              "errors": [],
+              "http": {
+                "body": null,
+                "method": "GET",
+                "path_params": [
+                  {
+                    "field": "name",
+                    "named_pattern": "orgs/{org}/projects/{project}/envs/{env}/support_cases/{support_case}",
+                    "pattern": "orgs/*/projects/*/envs/*/support_cases/*"
+                  }
+                ],
+                "query_params": [
+                  "intent_id"
+                ],
+                "template": "/v1/{name=orgs/*/projects/*/envs/*/support_cases/*}:inspect"
+              },
+              "id": "support.support_cases.inspect",
+              "kind": "custom",
+              "lro": null,
+              "mcp": "default",
+              "page": null,
+              "permission": "support:read",
+              "proto": "sylphx.support.v1.SupportService.InspectCaseEffect",
+              "publishable_ok": false,
+              "rate_class": "default",
+              "request": "sylphx.support.v1.InspectCaseEffectRequest",
+              "resource_field": null,
+              "response": "sylphx.support.v1.InspectCaseEffectResponse",
+              "supports_validate_only": false,
+              "validate_only_unsupported": false,
+              "verb": "inspect"
+            }
+          ],
+          "name": "support_cases",
+          "resource_type": "support.sylphx.com/SupportCase"
+        }
+      ],
+      "display_name": "Sylphx Support",
+      "doc": "Environment-scoped support case intake and intent proposals.",
+      "methods": [],
+      "name": "support",
+      "package": "sylphx.support.v1",
+      "proto_services": [
+        "sylphx.support.v1.SupportService"
+      ],
+      "served": false,
       "stage": "preview"
     },
     {

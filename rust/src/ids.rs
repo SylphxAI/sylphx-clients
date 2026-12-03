@@ -786,8 +786,8 @@ pub const BTA: Prefix = Prefix::new(
 pub const BRC: Prefix = Prefix::new("brc", "BankReceipt", "money", Some("bank_receipts"));
 /// SupportInbox (`sinb`, notify).
 pub const SINB: Prefix = Prefix::new("sinb", "SupportInbox", "notify", None);
-/// SupportCase (`scas`, notify).
-pub const SCAS: Prefix = Prefix::new("scas", "SupportCase", "notify", None);
+/// SupportCase (`scas`, support).
+pub const SCAS: Prefix = Prefix::new("scas", "SupportCase", "support", Some("support_cases"));
 /// SupportThreadMessage (`smsg`, notify).
 pub const SMSG: Prefix = Prefix::new("smsg", "SupportThreadMessage", "notify", None);
 /// SupportAction (`sact`, notify).

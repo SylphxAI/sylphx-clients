@@ -30,11 +30,12 @@ import * as release from './release.js'
 import * as runners from './runners.js'
 import * as sandboxes from './sandboxes.js'
 import * as secrets from './secrets.js'
+import * as support from './support.js'
 import * as workflows from './workflows.js'
 import { METHODS } from './methods.js'
 import { Client, type ClientOptions, requestFor } from './runtime.js'
 
-export { access, agents, ai, analytics, artifacts, assets, auth, billing, broker, build, common, config, connections, data, entitlement, events, hosting, keys, knowledge, localization, money, network, notify, observability, realtime, release, runners, sandboxes, secrets, workflows }
+export { access, agents, ai, analytics, artifacts, assets, auth, billing, broker, build, common, config, connections, data, entitlement, events, hosting, keys, knowledge, localization, money, network, notify, observability, realtime, release, runners, sandboxes, secrets, support, workflows }
 export {
 	Client,
 	type ClientOptions,
@@ -113,6 +114,8 @@ export class Sylphx extends Client {
 	readonly sandboxes: sandboxes.SandboxesApi
 	/** Sylphx Secrets (`preview`). */
 	readonly secrets: secrets.SecretsApi
+	/** Sylphx Support (`preview`). */
+	readonly support: support.SupportApi
 	/** Sylphx Workflows (`preview`). */
 	readonly workflows: workflows.WorkflowsApi
 
@@ -146,6 +149,7 @@ export class Sylphx extends Client {
 		this.runners = new runners.RunnersApi(this)
 		this.sandboxes = new sandboxes.SandboxesApi(this)
 		this.secrets = new secrets.SecretsApi(this)
+		this.support = new support.SupportApi(this)
 		this.workflows = new workflows.WorkflowsApi(this)
 	}
 

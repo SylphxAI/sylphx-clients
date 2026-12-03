@@ -45,6 +45,7 @@ pub mod runners;
 pub mod runtime;
 pub mod sandboxes;
 pub mod secrets;
+pub mod support;
 pub mod workflows;
 
 pub use runtime::{Client, Error, HttpRequest, HttpResponse, MethodSpec, Operation, Transport};

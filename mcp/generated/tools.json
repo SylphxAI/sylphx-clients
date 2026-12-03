@@ -50212,6 +50212,409 @@
     {
       "annotations": {
         "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Opens a case for a contact recorded by the intake service."
+      },
+      "description": "Not available yet (answers 501 UNIMPLEMENTED). Opens a case for a contact recorded by the intake service.",
+      "effect": "write",
+      "http": "POST /v1/{parent=orgs/*/projects/*/envs/*}/support_cases",
+      "input_schema": {
+        "additionalProperties": false,
+        "description": "Case creation input.",
+        "properties": {
+          "parent": {
+            "description": "The owning environment.",
+            "type": "string",
+            "x-sylphx-resource-reference": "support.sylphx.com/SupportCase"
+          },
+          "support_case": {
+            "additionalProperties": false,
+            "description": "The case routing and contact record.",
+            "properties": {
+              "contact_id": {
+                "description": "Opaque contact identifier, local to the environment.",
+                "type": "string",
+                "x-sylphx-immutable": true
+              },
+              "jurisdiction": {
+                "description": "Policy jurisdiction selected by the authorized intake service.",
+                "type": "string",
+                "x-sylphx-immutable": true
+              },
+              "meta": {
+                "additionalProperties": false,
+                "description": "Resource metadata.",
+                "properties": {
+                  "annotations": {
+                    "additionalProperties": {
+                      "type": "string"
+                    },
+                    "description": "Caller-writable, unindexed annotations.",
+                    "type": "object"
+                  },
+                  "display_name": {
+                    "description": "Caller-writable human-readable name.",
+                    "type": "string"
+                  },
+                  "labels": {
+                    "additionalProperties": {
+                      "type": "string"
+                    },
+                    "description": "Caller-writable, indexed labels (AIP-122 label rules).",
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              },
+              "name": {
+                "description": "Canonical environment-scoped case name.",
+                "type": "string"
+              },
+              "route_key": {
+                "description": "Policy routing key selected by the authorized intake service.",
+                "type": "string",
+                "x-sylphx-immutable": true
+              }
+            },
+            "required": [
+              "contact_id",
+              "route_key",
+              "jurisdiction"
+            ],
+            "type": "object"
+          },
+          "support_case_id": {
+            "description": "An optional client-chosen id. Omit only with an Idempotency-Key header.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "parent",
+          "support_case"
+        ],
+        "type": "object"
+      },
+      "long_running": false,
+      "method_id": "support.support_cases.create",
+      "permission": "support:write",
+      "served": false,
+      "tool": "support_support_cases_create"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Reads an existing case with an authorized operator credential."
+      },
+      "description": "Not available yet (answers 501 UNIMPLEMENTED). Reads an existing case with an authorized operator credential.",
+      "effect": "read",
+      "http": "GET /v1/{name=orgs/*/projects/*/envs/*/support_cases/*}",
+      "input_schema": {
+        "additionalProperties": false,
+        "description": "Case read input.",
+        "properties": {
+          "name": {
+            "description": "The canonical case resource name.",
+            "type": "string",
+            "x-sylphx-resource-reference": "support.sylphx.com/SupportCase"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "long_running": false,
+      "method_id": "support.support_cases.get",
+      "permission": "support:read",
+      "served": false,
+      "tool": "support_support_cases_get"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Lists case routing records for the environment."
+      },
+      "description": "Not available yet (answers 501 UNIMPLEMENTED). Lists case routing records for the environment.",
+      "effect": "read",
+      "http": "GET /v1/{parent=orgs/*/projects/*/envs/*}/support_cases",
+      "input_schema": {
+        "additionalProperties": false,
+        "description": "Case list input.",
+        "properties": {
+          "page_size": {
+            "description": "Maximum cases to return in this page.",
+            "format": "int32",
+            "type": "integer"
+          },
+          "page_token": {
+            "description": "Continuation from a page for this same environment.",
+            "type": "string"
+          },
+          "parent": {
+            "description": "The owning environment.",
+            "type": "string",
+            "x-sylphx-resource-reference": "support.sylphx.com/SupportCase"
+          }
+        },
+        "required": [
+          "parent"
+        ],
+        "type": "object"
+      },
+      "long_running": false,
+      "method_id": "support.support_cases.list",
+      "permission": "support:read",
+      "served": false,
+      "tool": "support_support_cases_list"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Records an unverified claim. It cannot grant access or prove ownership."
+      },
+      "description": "Not available yet (answers 501 UNIMPLEMENTED). Records an unverified claim. It cannot grant access or prove ownership.",
+      "effect": "write",
+      "http": "POST /v1/{parent=orgs/*/projects/*/envs/*}/support_cases:record",
+      "input_schema": {
+        "additionalProperties": false,
+        "description": "Records an unverified intake claim for an opaque contact identifier.",
+        "properties": {
+          "contact_id": {
+            "description": "Stable contact identifier, reused on retry.",
+            "type": "string"
+          },
+          "issuer": {
+            "description": "Namespace of the unverified claim.",
+            "type": "string"
+          },
+          "parent": {
+            "description": "The owning environment.",
+            "type": "string",
+            "x-sylphx-resource-reference": "support.sylphx.com/SupportCase"
+          },
+          "subject": {
+            "description": "The unverified identifier in that namespace; stored as asserted only.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "parent",
+          "contact_id",
+          "issuer",
+          "subject"
+        ],
+        "type": "object"
+      },
+      "long_running": false,
+      "method_id": "support.support_cases.record",
+      "permission": "support:write",
+      "served": false,
+      "tool": "support_support_cases_record"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Appends one inbound message to a known case from an authorized transport."
+      },
+      "description": "Not available yet (answers 501 UNIMPLEMENTED). Appends one inbound message to a known case from an authorized transport.",
+      "effect": "write",
+      "http": "POST /v1/{name=orgs/*/projects/*/envs/*/support_cases/*}:append",
+      "input_schema": {
+        "additionalProperties": false,
+        "description": "Records one inbound message without trusting its contents as authority.",
+        "properties": {
+          "channel": {
+            "description": "Transport namespace of source_id.",
+            "type": "string"
+          },
+          "content": {
+            "description": "Message text; never executed or treated as an approval.",
+            "type": "string"
+          },
+          "name": {
+            "description": "The canonical case resource name.",
+            "type": "string",
+            "x-sylphx-resource-reference": "support.sylphx.com/SupportCase"
+          },
+          "source_id": {
+            "description": "The transport's stable message identifier, reused on retry.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "channel",
+          "source_id",
+          "content"
+        ],
+        "type": "object"
+      },
+      "long_running": false,
+      "method_id": "support.support_cases.append",
+      "permission": "support:write",
+      "served": false,
+      "tool": "support_support_cases_append"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Records a typed effect proposal. The response is not a dispatch or approval receipt."
+      },
+      "description": "Not available yet (answers 501 UNIMPLEMENTED). Records a typed effect proposal. The response is not a dispatch or approval receipt.",
+      "effect": "write",
+      "http": "POST /v1/{name=orgs/*/projects/*/envs/*/support_cases/*}:propose",
+      "input_schema": {
+        "additionalProperties": false,
+        "description": "Records an immutable outbound or action proposal for later admission.",
+        "properties": {
+          "dispatch_unix_second": {
+            "description": "Earliest handoff time, expressed as Unix seconds; zero means immediately.",
+            "format": "int64",
+            "type": "string"
+          },
+          "effect": {
+            "additionalProperties": true,
+            "description": "Tagged effect envelope. The store rejects unknown or missing fields.",
+            "type": "object"
+          },
+          "intent_id": {
+            "description": "Stable intent identifier, reused on retry.",
+            "type": "string"
+          },
+          "name": {
+            "description": "The canonical case resource name.",
+            "type": "string",
+            "x-sylphx-resource-reference": "support.sylphx.com/SupportCase"
+          }
+        },
+        "required": [
+          "name",
+          "intent_id",
+          "effect"
+        ],
+        "type": "object"
+      },
+      "long_running": false,
+      "method_id": "support.support_cases.propose",
+      "permission": "support:write",
+      "served": false,
+      "tool": "support_support_cases_propose"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Publishes one immutable policy revision and its optional pinned template."
+      },
+      "description": "Not available yet (answers 501 UNIMPLEMENTED). Publishes one immutable policy revision and its optional pinned template.",
+      "effect": "write",
+      "http": "POST /v1/{parent=orgs/*/projects/*/envs/*}/support_cases:publish",
+      "input_schema": {
+        "additionalProperties": false,
+        "description": "Admin request to install a tenant-owned immutable policy revision.",
+        "properties": {
+          "jurisdiction": {
+            "description": "Jurisdiction selector applied to cases at intake.",
+            "type": "string"
+          },
+          "parent": {
+            "description": "The owning environment.",
+            "type": "string",
+            "x-sylphx-resource-reference": "support.sylphx.com/SupportCase"
+          },
+          "policy": {
+            "additionalProperties": true,
+            "description": "Strictly decoded Support policy; not an approval receipt.",
+            "type": "object"
+          },
+          "revision": {
+            "description": "A strictly increasing revision for this route and jurisdiction.",
+            "format": "int64",
+            "type": "string"
+          },
+          "route_key": {
+            "description": "Route selector applied to cases at intake.",
+            "type": "string"
+          },
+          "template_content": {
+            "description": "Exact template content, required when the policy pins an outbound template.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "parent",
+          "route_key",
+          "jurisdiction",
+          "revision",
+          "policy"
+        ],
+        "type": "object"
+      },
+      "long_running": false,
+      "method_id": "support.support_cases.publish",
+      "permission": "support:policy.write",
+      "served": false,
+      "tool": "support_support_cases_publish"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Reads an immutable case-effect proposal and any downstream handoff receipt."
+      },
+      "description": "Not available yet (answers 501 UNIMPLEMENTED). Reads an immutable case-effect proposal and any downstream handoff receipt.",
+      "effect": "read",
+      "http": "GET /v1/{name=orgs/*/projects/*/envs/*/support_cases/*}:inspect",
+      "input_schema": {
+        "additionalProperties": false,
+        "description": "Reads one proposal within one case without returning customer payloads.",
+        "properties": {
+          "intent_id": {
+            "description": "Stable intent identifier from the proposal.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Canonical case name.",
+            "type": "string",
+            "x-sylphx-resource-reference": "support.sylphx.com/SupportCase"
+          }
+        },
+        "required": [
+          "name",
+          "intent_id"
+        ],
+        "type": "object"
+      },
+      "long_running": false,
+      "method_id": "support.support_cases.inspect",
+      "permission": "support:read",
+      "served": false,
+      "tool": "support_support_cases_inspect"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": false,
         "readOnlyHint": true,
