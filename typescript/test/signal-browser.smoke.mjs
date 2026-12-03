@@ -68,13 +68,21 @@ try {
 					if (payload.events.some((event) => event.event_name === 'hold_ack')) delayedAck(ack)
 					else ack()
 				}
-			} else if (pathname && /^\/sdk\/signal(?:\/[a-z]+)?\.js$/.test(pathname)) {
+			} else if (
+				pathname &&
+				/^\/sdk\/(?:signal(?:\/[a-z]+)?|auth\/signup-attribution)\.js$/.test(pathname)
+			) {
 				res.writeHead(200, { 'Content-Type': 'text/javascript' })
 				res.end(await readFile(new URL(`../dist/${pathname.slice(5)}`, import.meta.url)))
 			} else {
 				res
-					.writeHead(200, { 'Content-Type': 'text/html' })
-					.end('<!doctype html><title>Signal HTTPS smoke</title>')
+					.writeHead(200, {
+						'Content-Type': 'text/html',
+						'Content-Security-Policy': "connect-src 'self'",
+					})
+					.end(
+						'<!doctype html><base href="https://unused.example.test/"><title>Signal HTTPS smoke</title>',
+					)
 			}
 		},
 	)
@@ -85,7 +93,7 @@ try {
 	const page = await context.newPage()
 	const init = async (tab, gpc = false) =>
 		tab.evaluate(async (gpc) => {
-			const { createSignalBrowser } = await import('/sdk/signal.js')
+			const { createSignalBrowser } = await import(new URL('/sdk/signal.js', location.origin).href)
 			window.signalSmoke = createSignalBrowser({
 				requireExplicitConsent: true,
 				autocapture: false,
@@ -93,7 +101,6 @@ try {
 				getMetaConsent: () => 'granted',
 				ingest: {
 					apiKey: ['sylphx', 'pk', 'test'].join('_'),
-					baseUrl: location.origin,
 					linkAnonymousForErasure: true,
 				},
 			})
@@ -142,7 +149,6 @@ try {
 					{ checkoutSessionId: 'checkout' },
 					{
 						apiKey: ['sylphx', 'pk', 'test'].join('_'),
-						baseUrl: location.origin,
 						bindingMode,
 						gaMeasurementId: 'G-TEST',
 						pageLocation: new URL('/landing', location.origin),

@@ -57,7 +57,15 @@ function transport() {
 		if (init) inits.push(init)
 		return Response.json(receipt, { status: 201 })
 	}) as typeof fetch
-	return { requests, inits, options: { apiKey: key, fetch: fetcher } }
+	return {
+		requests,
+		inits,
+		options: {
+			apiKey: key,
+			fetch: fetcher,
+			baseUrl: typeof window === 'undefined' ? 'https://measurement.example.test' : undefined,
+		},
+	}
 }
 
 describe('Signal consent policy', () => {
@@ -326,7 +334,7 @@ test.each([
 	expect(resolveEffectiveConsent(privacy)).toEqual(consent)
 	await bindCheckoutAttribution(ids, { ...options, privacy })
 	expect(requests[0]?.method).toBe('POST')
-	expect(requests[0]?.url).toBe('https://api.sylphx.com/v1/events/attribution_bindings')
+	expect(requests[0]?.url).toBe('https://measurement.example.test/v1/events/attribution_bindings')
 	expect(await requests[0]?.json()).toEqual({ checkout_session_id: 'checkout_123', consent })
 })
 
@@ -428,7 +436,7 @@ test('posts the exact canonical binding payload and transport after opt-in', asy
 	)
 	expect(result).toEqual(receipt)
 	const request = requests[0]!
-	expect(request.url).toBe('https://api.sylphx.com/v1/events/attribution_bindings')
+	expect(request.url).toBe('https://measurement.example.test/v1/events/attribution_bindings')
 	expect(inits[0]).toMatchObject({
 		method: 'POST',
 		credentials: 'omit',
@@ -502,9 +510,16 @@ test('rejects requests without a valid checkout key and surfaces endpoint failur
 	await expect(bindCheckoutAttribution({ checkoutSessionId: '' }, options)).rejects.toThrow(
 		'checkout session ID',
 	)
-	await expect(
-		bindCheckoutAttribution(ids, { ...options, baseUrl: 'http://example.com' }),
-	).rejects.toThrow('HTTPS API origin')
+	for (const baseUrl of [
+		undefined,
+		'http://example.com',
+		'//other.example',
+		'https://example.com/?',
+	]) {
+		await expect(bindCheckoutAttribution(ids, { ...options, baseUrl })).rejects.toThrow(
+			'HTTPS measurement origin',
+		)
+	}
 	expect(requests).toHaveLength(0)
 	await expect(
 		bindCheckoutAttribution(
@@ -1073,7 +1088,7 @@ test('track sends the exact Signal wire payload and authenticated keepalive requ
 	expect(await signal.track(event)).toBe(true)
 	expect(calls).toEqual([
 		{
-			url: 'https://api.sylphx.com/v1/analytics/events:batch',
+			url: 'https://example.com/v1/analytics/events:batch',
 			init: {
 				method: 'POST',
 				keepalive: true,
@@ -1124,7 +1139,7 @@ test('trackBatch sends ordered events once with shared identity and per-event at
 	] as const satisfies readonly SignalEventInput[]
 	expect(await signal.trackBatch(events)).toBe(true)
 	expect(calls).toHaveLength(1)
-	expect(calls[0]?.url).toBe('https://api.sylphx.com/v1/analytics/events:batch')
+	expect(calls[0]?.url).toBe('https://example.com/v1/analytics/events:batch')
 	expect(calls[0]?.init?.method).toBe('POST')
 	const [first, second] = batches()[0].events
 	const session = first.session_id
@@ -1728,7 +1743,7 @@ test('pageView sends the caller event ID and rejects invalid IDs without marking
 	expect(calls).toHaveLength(0)
 	const options: SignalPageViewOptions = { eventId: 'pv_pricing_1' }
 	expect(await signal.pageView('/pricing', { plan: 'pro' }, options)).toBe(true)
-	expect(calls[0]?.url).toBe('https://api.sylphx.com/v1/analytics/events:batch')
+	expect(calls[0]?.url).toBe('https://example.com/v1/analytics/events:batch')
 	expect(batches()[0].events[0]).toMatchObject({
 		event_id: 'pv_pricing_1',
 		event_name: 'page_view',
@@ -1766,6 +1781,7 @@ test('ingest fails closed for absent configuration, unsafe endpoints and invalid
 			'https://api.example.com/?',
 			'https://api.example.com/#',
 			'not-a-url',
+			'//api.example.com',
 		].map((baseUrl) => ({ ...ingest, baseUrl })),
 	]) {
 		const disabled = createSignalBrowser({ region: 'ROW', ingest: invalid })
@@ -1854,7 +1870,7 @@ test('uses gzip at exactly 1024 UTF-8 bytes and reuses the same buffered request
 	expect(body.byteLength).toBeLessThan(1024)
 	expect(gunzipSync(new Uint8Array(body)).toString('utf8')).toBe(json)
 	expect(calls[0]).toEqual({
-		url: 'https://api.sylphx.com/v1/analytics/events:batch',
+		url: 'https://example.com/v1/analytics/events:batch',
 		init: {
 			method: 'POST',
 			keepalive: true,
@@ -2571,11 +2587,15 @@ test('BFF hashes decoded proof bytes and submits the verified alias envelope wit
 	const { ingest, calls, batches } = ingestTransport()
 	const options = {
 		...ingest,
+		baseUrl: 'https://measurement.example.test',
 		consent: 'granted' as const,
 		anonymousId: 'visitor',
 		userId: 'account',
 		proof,
 	}
+	await expect(captureSignalAlias({ ...options, baseUrl: undefined })).rejects.toThrow(
+		'HTTPS measurement origin',
+	)
 	for (const apiKey of [key, secretKey]) await captureSignalAlias({ ...options, apiKey })
 	for (const body of batches()) {
 		expect(body).toEqual({
@@ -2583,7 +2603,7 @@ test('BFF hashes decoded proof bytes and submits the verified alias envelope wit
 			identify: { anonymous_id: 'visitor', user_id: 'account', proof },
 		})
 	}
-	expect(calls[0]?.url).toBe('https://api.sylphx.com/v1/analytics/events:batch')
+	expect(calls[0]?.url).toBe('https://measurement.example.test/v1/analytics/events:batch')
 	expect(new Headers(calls[0]?.init?.headers).get('X-Sylphx-Key')).toBe(key)
 	expect(new Headers(calls[1]?.init?.headers).get('Authorization')).toBe('Bearer ' + secretKey)
 	expect(new Headers(calls[1]?.init?.headers).has('X-Sylphx-Key')).toBe(false)

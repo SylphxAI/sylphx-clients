@@ -77,6 +77,18 @@ Use `@sylphx/sdk/signal` for browser consent, campaign capture and the Events
 checkout binding. The subpath has no runtime dependencies and can also be
 imported on the server.
 
+Browser measurement defaults to your page's HTTPS origin. Serve or forward
+`POST /v1/analytics/events:batch` (events and aliases) and
+`POST /v1/events/attribution_bindings` (checkout and signup) on that origin.
+Forward these exact routes to the measurement API from your server; preserve
+response status, publishable key, request body (including gzip), and original
+privacy signals. Do not redirect the browser or forward application cookies.
+To use a separate first-party measurement origin, set `ingest.baseUrl` to its
+HTTPS origin and configure CORS and CSP for that origin. The browser checkout
+helper uses the configured ingest origin unless explicitly overridden.
+Server-side `bindCheckoutAttribution` and `captureSignalAlias` callers must pass
+a trusted, explicit HTTPS `baseUrl`.
+
 ```ts
 import { createSignalBrowser } from '@sylphx/sdk/signal'
 
@@ -329,8 +341,11 @@ await auth.redeemTicket(new URLSearchParams(location.search).get('auth_ticket')!
 ### Consent-gated signup attribution with Signal
 
 On sign-in entry, initialize `createSignalBrowser({ ingest: { apiKey: publishableKey } })`
-and `createAuthClient({ publishableKey })` in the same browser document. Use the
-same HTTPS API origin on both if overriding the default. Initialize before the
+and `createAuthClient({ publishableKey })` in the same browser document. Both use the page origin as the default Signal
+rendezvous scope. If you set an explicit Auth `baseUrl` different from the Signal
+measurement origin, set Auth's `signalBaseUrl` to the Signal origin (including the
+page origin when Signal uses the default). This does not change Auth's own API
+routing. Initialize before the
 user starts signing in so the SDK can prepare a binding in the background. The
 first eligible `continue`, `signUp`, or `oauthStartUrl` call can use the prepared
 binding. Build the OAuth URL when starting navigation, not during render.
@@ -338,8 +353,9 @@ Missing consent, Global Privacy Control, and unavailable attribution leave Auth
 unchanged. Only Auth emits `sign_up`, after account creation.
 
 For `ContinueSignInForm`, pass `signalSignupAttribution={{ publishableKey }}` only
-if the same-origin `begin` adapter accepts the optional `signal_signup_binding_id`
-and forwards it to Auth's `POST /v1/client/continue`. Do not forward it on verify,
+if the same-origin `begin` adapter accepts the optional `signal_signup_binding_id`.
+If Signal uses a custom `ingest.baseUrl`, pass it as `signalSignupAttribution.baseUrl`.
+The adapter forwards the binding to Auth's `POST /v1/client/continue`. Do not forward it on verify,
 password sign-in, standalone magic-link sign-in, or generic `/authorize`.
 
 ### The session is a bearer token in JavaScript (XSS trade-off)

@@ -211,6 +211,8 @@ export interface AuthClientOptions {
 	instance?: string
 	/** Default `https://api.sylphx.com`. */
 	baseUrl?: string
+	/** Signal's measurement origin when different from the explicitly configured Auth origin. */
+	signalBaseUrl?: string
 	fetch?: FetchFn
 	/** Default `'omit'` (the service never needs cookies). `'include'` is opt-in. */
 	credentials?: RequestCredentials
@@ -294,7 +296,7 @@ export function createAuthClient(options: AuthClientOptions) {
 	const reference: ['publishable_key' | 'instance', string] =
 		publishableKey !== undefined ? ['publishable_key', publishableKey] : ['instance', instance as string]
 	let token = options.sessionToken
-	const signupAttribution = signupAttributionSlot(publishableKey, base)
+	const signupAttribution = signupAttributionSlot(publishableKey, options.signalBaseUrl ?? options.baseUrl)
 	prepareSignupAttribution(signupAttribution)
 
 	function url(

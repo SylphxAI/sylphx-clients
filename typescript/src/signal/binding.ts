@@ -9,6 +9,7 @@ import {
 	signalPageLocation,
 } from './attribution.js'
 import { allowsSignalAds, resolveSignalPrivacy, type SignalConsent, type SignalPrivacy } from './consent.js'
+import { signalBindingPath, signalOrigin } from './transport.js'
 
 export type CheckoutIdentifiers = (
 	| { checkoutSessionId: string; processorSessionId?: string }
@@ -59,7 +60,7 @@ export interface BindCheckoutOptions {
 	gpc?: true
 	/** Browser callers must use an environment-scoped publishable key. */
 	apiKey: string
-	/** HTTPS API origin; defaults to https://api.sylphx.com. */
+	/** First-party HTTPS measurement origin. Defaults to the page origin; required on the server. */
 	baseUrl?: string
 	fetch?: typeof fetch
 	signal?: AbortSignal
@@ -148,18 +149,9 @@ async function postCheckoutAttribution(
 	) {
 		throw new TypeError('Attribution binding requires an API key (publishable in browsers)')
 	}
-	const endpoint = new URL(options.baseUrl ?? 'https://api.sylphx.com')
-	if (
-		endpoint.protocol !== 'https:' ||
-		endpoint.username ||
-		endpoint.password ||
-		endpoint.pathname !== '/' ||
-		endpoint.search ||
-		endpoint.hash
-	) {
-		throw new TypeError('Attribution binding requires an HTTPS API origin')
-	}
-	endpoint.pathname = '/v1/events/attribution_bindings'
+	const origin = signalOrigin(options.baseUrl)
+	if (!origin) throw new TypeError('Attribution binding requires an HTTPS measurement origin')
+	const endpoint = origin + signalBindingPath
 
 	const privacy = { ...options.privacy }
 	const { consent, gpc } = resolvePrivacy(privacy)
