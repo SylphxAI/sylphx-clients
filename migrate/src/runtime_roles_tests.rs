@@ -961,6 +961,60 @@ async fn prove_scoped_static_grants(f: &Fixture) {
 
 #[test]
 #[ignore = "requires local disposable PostgreSQL admin URL: SYLPHX_MIGRATE_TEST_DATABASE_URL"]
+fn postgres_closed_desk_report_owner_and_acl() {
+    tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .unwrap()
+        .block_on(prove_closed_desk_report_owner_and_acl());
+}
+
+async fn prove_closed_desk_report_owner_and_acl() {
+    let fixture = Fixture::new().await;
+    let mut setup = PgConnection::connect_with(&fixture.options).await.unwrap();
+    // The test prepares a schema the owner already controls. Release identity
+    // is not granted database CREATE or access to this schema by this feature.
+    setup.execute(format!("CREATE SCHEMA desk_report AUTHORIZATION {}; GRANT USAGE ON SCHEMA desk_report TO {}", fixture.writer, fixture.api).as_str()).await.unwrap();
+    let mut owner = fixture.session(&fixture.writer).await;
+    // The blanket default in Fixture::new would mask a missing report revoke.
+    owner
+        .execute("ALTER DEFAULT PRIVILEGES GRANT EXECUTE ON ROUTINES TO PUBLIC")
+        .await
+        .unwrap();
+    let report = "CREATE FUNCTION desk_report.state() RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $$ SELECT pg_catalog.jsonb_build_object('owner', current_user) $$;
+REVOKE EXECUTE ON FUNCTION desk_report.state() FROM PUBLIC;";
+    let tree = SourceTree::from_blobs(vec![("1_closed.sql".into(), report.into())], None).unwrap();
+    assert!(
+        matches!(tree.apply(&mut owner).await.unwrap(), Apply::Applied(r) if r.applied.len() == 1)
+    );
+    let mut reader = fixture.session(&fixture.api).await;
+    denied(&mut reader, "SELECT desk_report.state()").await;
+    owner
+        .execute(
+            format!(
+                "GRANT EXECUTE ON FUNCTION desk_report.state() TO {}",
+                fixture.api
+            )
+            .as_str(),
+        )
+        .await
+        .unwrap();
+    let result: serde_json::Value = sqlx::query_scalar("SELECT desk_report.state()")
+        .fetch_one(&mut reader)
+        .await
+        .unwrap();
+    assert_eq!(result, json!({"owner": fixture.writer}));
+    assert!(
+        matches!(tree.apply(&mut owner).await.unwrap(), Apply::Applied(r) if r.applied.len() == 1 && r.pending.is_empty())
+    );
+    owner.close().await.unwrap();
+    reader.close().await.unwrap();
+    setup.close().await.unwrap();
+    fixture.finish().await;
+}
+
+#[test]
+#[ignore = "requires local disposable PostgreSQL admin URL: SYLPHX_MIGRATE_TEST_DATABASE_URL"]
 fn runtime_role_postgres_proof() {
     tokio::runtime::Builder::new_current_thread()
         .enable_all()

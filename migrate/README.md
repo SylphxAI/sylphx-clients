@@ -7,6 +7,16 @@ A native ledger left empty by an unsuccessful first attempt does not block
 verified import. If any native receipt exists, the runner refuses conflicting
 or newly discovered legacy revisions.
 
+## Closed desk reports
+
+The static SQL checker accepts a fresh, zero-argument JSONB report in
+the reserved desk_report schema when it is a single SQL SELECT declared STABLE or IMMUTABLE with
+search_path fixed to pg_catalog, pg_temp and the next statement revokes PUBLIC
+EXECUTE on that exact signature. The migration applies the pair atomically.
+This changes lint admission only: it does not grant schema CREATE, change
+function ownership, or publish a reader credential. Use the existing
+aggregate-reader policy to register and verify a tenant-owned report.
+
 - **Drizzle:** Keep the original SQL bytes and give the files increasing
   native IDs in Drizzle journal order. The runner verifies the SHA-256 of each
   file against `drizzle.__drizzle_migrations`. The history must be an exact

@@ -386,7 +386,7 @@ pub(super) fn check(m: &Migration) -> Checked<'_> {
     let mut fresh = BTreeSet::new();
     let mut fresh_indexes = BTreeSet::new();
     let mut tenant = BTreeMap::new();
-    for s in &statements {
+    for (i, s) in statements.iter().enumerate() {
         let t = &s.tokens[..];
         let mut rules = Vec::new();
         let mut destructive = false;
@@ -578,7 +578,11 @@ pub(super) fn check(m: &Migration) -> Checked<'_> {
         } else if word("create") && starts(skip(&t[1..], &["or", "replace"]), &["function"]) {
             let (supported, reserved) =
                 static_ddl::function(&skip(&t[1..], &["or", "replace"])[1..]);
-            if !supported {
+            let closed_report = starts(t, &["create", "function"])
+                && statements
+                    .get(i + 1)
+                    .is_some_and(|next| static_ddl::closed_desk_report(&t[2..], &next.tokens));
+            if !supported && !closed_report {
                 rules.push(UNSUPPORTED);
             }
             if reserved {
