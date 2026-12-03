@@ -1,0 +1,72 @@
+{
+  "collections": [
+    {
+      "methods": [
+        {
+          "http": {
+            "query_params": [
+              "support_case_id"
+            ]
+          },
+          "id": "support.support_cases.create",
+          "kind": "create"
+        },
+        {
+          "http": {
+            "query_params": []
+          },
+          "id": "support.support_cases.get",
+          "kind": "get"
+        },
+        {
+          "http": {
+            "query_params": [
+              "page_size",
+              "page_token"
+            ]
+          },
+          "id": "support.support_cases.list",
+          "kind": "list"
+        },
+        {
+          "http": {
+            "query_params": []
+          },
+          "id": "support.support_cases.record",
+          "kind": "custom"
+        },
+        {
+          "http": {
+            "query_params": []
+          },
+          "id": "support.support_cases.append",
+          "kind": "custom"
+        },
+        {
+          "http": {
+            "query_params": []
+          },
+          "id": "support.support_cases.propose",
+          "kind": "custom"
+        },
+        {
+          "http": {
+            "query_params": []
+          },
+          "id": "support.support_cases.publish",
+          "kind": "custom"
+        },
+        {
+          "http": {
+            "query_params": [
+              "intent_id"
+            ]
+          },
+          "id": "support.support_cases.inspect",
+          "kind": "custom"
+        }
+      ],
+      "resource_type": "support.sylphx.com/SupportCase"
+    }
+  ]
+}
