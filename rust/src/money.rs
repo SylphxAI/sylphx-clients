@@ -500,6 +500,73 @@ pub struct BatchCheckEntitlementsResponse {
     pub results: Vec<CheckEntitlementResponse>,
 }
 
+/// Expires open checkouts for an exact subject and scope, never customer-wide.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct BatchExpireCheckoutSessionsRequest {
+    /// The environment whose sessions are eligible to expire.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub parent: String,
+    /// The exact subject and immutable metadata selector; never customer-wide.
+    ///
+    /// Field behavior: `required`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub scope: Option<CheckoutSessionScope>,
+}
+
+/// Provider and Money readback for scoped expiration.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct BatchExpireCheckoutSessionsResponse {
+    /// Money resource names independently confirmed expired.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "expiredCheckoutSessions"
+    )]
+    pub expired_checkout_sessions: Vec<String>,
+    /// Materialized Stripe recovery sessions independently confirmed expired.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "expiredRecoveredSessionIds"
+    )]
+    pub expired_recovered_session_ids: Vec<String>,
+    /// Original Money resources whose Stripe recovery was enabled or could not be
+    /// proven disabled. Stripe-issued recovery URLs are NOT revoked by this call.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "recoveryNotRevokedCheckoutSessions"
+    )]
+    pub recovery_not_revoked_checkout_sessions: Vec<String>,
+    /// Checkouts that completed before expiry; their payments must still settle.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "completedCheckoutSessions"
+    )]
+    pub completed_checkout_sessions: Vec<String>,
+}
+
 /// The request of BatchIngestUsageEvents.
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]
@@ -2102,6 +2169,47 @@ pub struct CheckoutSession {
         alias = "taxIdCollection"
     )]
     pub tax_id_collection: Option<CheckoutTaxIdCollection>,
+    /// Opt out of Stripe-hosted recovery when an application needs revocable checkout.
+    ///
+    /// Field behavior: `immutable`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "disableProcessorRecovery"
+    )]
+    pub disable_processor_recovery: bool,
+}
+
+/// The exact immutable scope captured by Money at checkout creation.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct CheckoutSessionScope {
+    /// The payer subject recorded by Money, not a mutable processor customer field.
+    ///
+    /// Field behavior: `required`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub subject: Option<Subject>,
+    /// Exact key in the checkout's immutable Money metadata, e.g. workspace_id.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "metadataKey"
+    )]
+    pub metadata_key: String,
+    /// Exact non-empty metadata value.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "metadataValue"
+    )]
+    pub metadata_value: String,
 }
 
 /// Tax ID collection on a hosted checkout page.
@@ -4766,6 +4874,70 @@ pub struct ListBankReceiptsResponse {
     )]
     pub bank_receipts: Vec<BankReceipt>,
     /// Empty on the last page.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "nextPageToken"
+    )]
+    pub next_page_token: String,
+}
+
+/// Lists open and potentially recoverable checkouts recorded in Money.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct ListCheckoutSessionsRequest {
+    /// The environment whose sessions are listed.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub parent: String,
+    /// An exact conjunction of subject_kind, subject_id, metadata_key, and metadata_value equality terms.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub filter: String,
+    /// The maximum number of matching sessions on this page.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "pageSize"
+    )]
+    pub page_size: i32,
+    /// Continue from the previous page for the same environment, mode and filter.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "pageToken"
+    )]
+    pub page_token: String,
+}
+
+/// A page of matching Money checkout sessions.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct ListCheckoutSessionsResponse {
+    /// The sessions in this page.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "checkoutSessions"
+    )]
+    pub checkout_sessions: Vec<CheckoutSession>,
+    /// The continuation token, or empty at the end of the list.
+    ///
+    /// Field behavior: `output_only`.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
@@ -14312,6 +14484,77 @@ impl<'a, T: crate::runtime::Transport> CheckoutSessionsCollection<'a, T> {
             query: query.0,
             body: None,
             mutation: false,
+            origin: None,
+            effect_ids: false,
+        };
+        self.client.call(http).await
+    }
+
+    /// Lists open or potentially recoverable checkouts for one exact subject and scope.
+    ///
+    /// `GET /v1/{parent=orgs/*/projects/*/envs/*}/checkout_sessions` · permission `billing:read` · effect `read`
+    ///
+    /// Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
+    pub async fn list(
+        &self,
+        request: ListCheckoutSessionsRequest,
+    ) -> Result<ListCheckoutSessionsResponse, crate::runtime::Error> {
+        let path = format!(
+            "/v1/{}/checkout_sessions",
+            crate::runtime::path_param(&request.parent, "orgs/*/projects/*/envs/*", "parent")?
+        );
+        let mut query = crate::runtime::Query::default();
+        query.push("filter", &request.filter);
+        query.push("page_size", &request.page_size);
+        query.push("page_token", &request.page_token);
+        let http = crate::runtime::HttpRequest {
+            method: "GET",
+            path,
+            query: query.0,
+            body: None,
+            mutation: false,
+            origin: None,
+            effect_ids: false,
+        };
+        self.client.call(http).await
+    }
+
+    /// Every page of [`Self::list`], collected.
+    pub async fn list_all(
+        &self,
+        mut request: ListCheckoutSessionsRequest,
+    ) -> Result<Vec<CheckoutSession>, crate::runtime::Error> {
+        let mut items = Vec::new();
+        loop {
+            let page = self.list(request.clone()).await?;
+            items.extend(page.checkout_sessions);
+            if page.next_page_token.is_empty() {
+                return Ok(items);
+            }
+            request.page_token = page.next_page_token;
+        }
+    }
+
+    /// Expires open checkouts and materialized recoveries of one subject and scope.
+    ///
+    /// `POST /v1/{parent=orgs/*/projects/*/envs/*}/checkout_sessions:batchExpire` · permission `billing:write` · effect `write`
+    ///
+    /// Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `INVALID_STATE`, `UNAVAILABLE`.
+    pub async fn batch_expire(
+        &self,
+        request: BatchExpireCheckoutSessionsRequest,
+    ) -> Result<BatchExpireCheckoutSessionsResponse, crate::runtime::Error> {
+        let path = format!(
+            "/v1/{}/checkout_sessions:batchExpire",
+            crate::runtime::path_param(&request.parent, "orgs/*/projects/*/envs/*", "parent")?
+        );
+        let query = crate::runtime::Query::default();
+        let http = crate::runtime::HttpRequest {
+            method: "POST",
+            path,
+            query: query.0,
+            body: Some(crate::runtime::body_without(&request, &["parent"])?),
+            mutation: true,
             origin: None,
             effect_ids: false,
         };

@@ -156,6 +156,29 @@ export interface BatchCheckEntitlementsResponse {
 	results?: CheckEntitlementResponse[]
 }
 
+/** Expires open checkouts for an exact subject and scope, never customer-wide. */
+export interface BatchExpireCheckoutSessionsRequest {
+	/** The environment whose sessions are eligible to expire. */
+	parent: string
+	/** The exact subject and immutable metadata selector; never customer-wide. */
+	scope: CheckoutSessionScope
+}
+
+/** Provider and Money readback for scoped expiration. */
+export interface BatchExpireCheckoutSessionsResponse {
+	/** Money resource names independently confirmed expired. */
+	readonly expiredCheckoutSessions?: string[]
+	/** Materialized Stripe recovery sessions independently confirmed expired. */
+	readonly expiredRecoveredSessionIds?: string[]
+	/**
+	 * Original Money resources whose Stripe recovery was enabled or could not be
+	 * proven disabled. Stripe-issued recovery URLs are NOT revoked by this call.
+	 */
+	readonly recoveryNotRevokedCheckoutSessions?: string[]
+	/** Checkouts that completed before expiry; their payments must still settle. */
+	readonly completedCheckoutSessions?: string[]
+}
+
 /** The request of BatchIngestUsageEvents. */
 export interface BatchIngestUsageEventsRequest {
 	/** The environment to record in. */
@@ -753,6 +776,18 @@ export interface CheckoutSession {
 	 * This does not change automatic tax or the billing-address policy.
 	 */
 	taxIdCollection?: CheckoutTaxIdCollection
+	/** Opt out of Stripe-hosted recovery when an application needs revocable checkout. */
+	disableProcessorRecovery?: boolean
+}
+
+/** The exact immutable scope captured by Money at checkout creation. */
+export interface CheckoutSessionScope {
+	/** The payer subject recorded by Money, not a mutable processor customer field. */
+	subject?: Subject
+	/** Exact key in the checkout's immutable Money metadata, e.g. workspace_id. */
+	metadataKey?: string
+	/** Exact non-empty metadata value. */
+	metadataValue?: string
 }
 
 /** Tax ID collection on a hosted checkout page. */
@@ -1751,6 +1786,26 @@ export interface ListBankReceiptsResponse {
 	bankReceipts?: BankReceipt[]
 	/** Empty on the last page. */
 	nextPageToken?: string
+}
+
+/** Lists open and potentially recoverable checkouts recorded in Money. */
+export interface ListCheckoutSessionsRequest {
+	/** The environment whose sessions are listed. */
+	parent: string
+	/** An exact conjunction of subject_kind, subject_id, metadata_key, and metadata_value equality terms. */
+	filter?: string
+	/** The maximum number of matching sessions on this page. */
+	pageSize?: number
+	/** Continue from the previous page for the same environment, mode and filter. */
+	pageToken?: string
+}
+
+/** A page of matching Money checkout sessions. */
+export interface ListCheckoutSessionsResponse {
+	/** The sessions in this page. */
+	readonly checkoutSessions?: CheckoutSession[]
+	/** The continuation token, or empty at the end of the list. */
+	readonly nextPageToken?: string
 }
 
 /** The request of ListCreditGrants. */
@@ -4081,6 +4136,15 @@ runtime.registerSchemas({
 	'sylphx.money.v1.BatchCheckEntitlementsResponse': [
 		['results', 'results', 'sylphx.money.v1.CheckEntitlementResponse'],
 	],
+	'sylphx.money.v1.BatchExpireCheckoutSessionsRequest': [
+		['scope', 'scope', 'sylphx.money.v1.CheckoutSessionScope'],
+	],
+	'sylphx.money.v1.BatchExpireCheckoutSessionsResponse': [
+		['expiredCheckoutSessions', 'expired_checkout_sessions'],
+		['expiredRecoveredSessionIds', 'expired_recovered_session_ids'],
+		['recoveryNotRevokedCheckoutSessions', 'recovery_not_revoked_checkout_sessions'],
+		['completedCheckoutSessions', 'completed_checkout_sessions'],
+	],
 	'sylphx.money.v1.BatchIngestUsageEventsRequest': [
 		['usageEvents', 'usage_events', 'sylphx.money.v1.IngestedUsageEvent'],
 	],
@@ -4252,6 +4316,12 @@ runtime.registerSchemas({
 		['amountShipping', 'amount_shipping'],
 		['settledItems', 'settled_items', 'sylphx.money.v1.SettledCheckoutItem'],
 		['taxIdCollection', 'tax_id_collection', 'sylphx.money.v1.CheckoutTaxIdCollection'],
+		['disableProcessorRecovery', 'disable_processor_recovery'],
+	],
+	'sylphx.money.v1.CheckoutSessionScope': [
+		['subject', 'subject', 'sylphx.money.v1.Subject'],
+		['metadataKey', 'metadata_key'],
+		['metadataValue', 'metadata_value'],
 	],
 	'sylphx.money.v1.CheckoutTaxIdCollection': [],
 	'sylphx.money.v1.ClaimCodeReceipt': [
@@ -4501,6 +4571,14 @@ runtime.registerSchemas({
 	],
 	'sylphx.money.v1.ListBankReceiptsResponse': [
 		['bankReceipts', 'bank_receipts', 'sylphx.money.v1.BankReceipt'],
+		['nextPageToken', 'next_page_token'],
+	],
+	'sylphx.money.v1.ListCheckoutSessionsRequest': [
+		['pageSize', 'page_size'],
+		['pageToken', 'page_token'],
+	],
+	'sylphx.money.v1.ListCheckoutSessionsResponse': [
+		['checkoutSessions', 'checkout_sessions', 'sylphx.money.v1.CheckoutSession'],
 		['nextPageToken', 'next_page_token'],
 	],
 	'sylphx.money.v1.ListCreditGrantsRequest': [
@@ -6763,6 +6841,52 @@ export class CheckoutSessionsCollection {
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/checkout_sessions/*', 'name')}`,
 			responseType: 'sylphx.money.v1.CheckoutSession',
 			mutation: false,
+		})
+	}
+
+	/**
+	 * Lists open or potentially recoverable checkouts for one exact subject and scope.
+	 *
+	 * `GET /v1/{parent=orgs/*\/projects/*\/envs/*}/checkout_sessions` · permission `billing:read` · effect `read`
+	 *
+	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
+	 */
+	async list(request: ListCheckoutSessionsRequest): Promise<ListCheckoutSessionsResponse> {
+		return this.client.call<ListCheckoutSessionsResponse>({
+			method: 'GET',
+			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/checkout_sessions`,
+			query: { filter: request.filter, page_size: request.pageSize, page_token: request.pageToken },
+			responseType: 'sylphx.money.v1.ListCheckoutSessionsResponse',
+			mutation: false,
+		})
+	}
+
+	/** Every item of every page of `list`. */
+	async *listAll(request: ListCheckoutSessionsRequest): AsyncGenerator<CheckoutSession> {
+		let next: ListCheckoutSessionsRequest = request
+		for (;;) {
+			const page = await this.list(next)
+			yield* page.checkoutSessions ?? []
+			if (page.nextPageToken === undefined || page.nextPageToken === '') return
+			next = { ...request, pageToken: page.nextPageToken }
+		}
+	}
+
+	/**
+	 * Expires open checkouts and materialized recoveries of one subject and scope.
+	 *
+	 * `POST /v1/{parent=orgs/*\/projects/*\/envs/*}/checkout_sessions:batchExpire` · permission `billing:write` · effect `write`
+	 *
+	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `INVALID_STATE`, `UNAVAILABLE`.
+	 */
+	async batchExpire(request: BatchExpireCheckoutSessionsRequest): Promise<BatchExpireCheckoutSessionsResponse> {
+		return this.client.call<BatchExpireCheckoutSessionsResponse>({
+			method: 'POST',
+			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/checkout_sessions:batchExpire`,
+			body: runtime.omit(request, ['parent']),
+			bodyType: 'sylphx.money.v1.BatchExpireCheckoutSessionsRequest',
+			responseType: 'sylphx.money.v1.BatchExpireCheckoutSessionsResponse',
+			mutation: true,
 		})
 	}
 
