@@ -20522,6 +20522,12 @@
                   "flag": "--tax-id-collection.enabled",
                   "summary": "Explicit choice; false hides the tax ID prompt.",
                   "type": "bool"
+                },
+                {
+                  "field": "checkout_session.disable_processor_recovery",
+                  "flag": "--disable-processor-recovery",
+                  "summary": "Opt out of Stripe-hosted recovery when an application needs revocable checkout.",
+                  "type": "bool"
                 }
               ],
               "http": "POST /v1/{parent=orgs/*/projects/*/envs/*}/checkout_sessions",
@@ -20551,6 +20557,65 @@
               },
               "summary": "Gets a checkout session.",
               "verb": "get"
+            },
+            {
+              "effect": "read",
+              "flags": [
+                {
+                  "field": "filter",
+                  "flag": "--filter",
+                  "summary": "An exact conjunction of subject_kind, subject_id, metadata_key, and metadata_value equality terms.",
+                  "type": "string"
+                },
+                {
+                  "field": "page_size",
+                  "flag": "--page-size",
+                  "summary": "The maximum number of matching sessions on this page.",
+                  "type": "int"
+                },
+                {
+                  "field": "page_token",
+                  "flag": "--page-token",
+                  "summary": "Continue from the previous page for the same environment, mode and filter.",
+                  "type": "string"
+                }
+              ],
+              "http": "GET /v1/{parent=orgs/*/projects/*/envs/*}/checkout_sessions",
+              "method": "money.checkout_sessions.list",
+              "paginates": true,
+              "permission": "billing:read",
+              "positional": {
+                "arg": "PARENT",
+                "default_from_context": true,
+                "field": "parent",
+                "optional": true,
+                "pattern": "orgs/{org}/projects/{project}/envs/{env}"
+              },
+              "summary": "Lists open or potentially recoverable checkouts for one exact subject and scope.",
+              "verb": "list"
+            },
+            {
+              "effect": "write",
+              "flags": [
+                {
+                  "field": "scope",
+                  "flag": "--scope",
+                  "required": true,
+                  "summary": "The exact subject and immutable metadata selector; never customer-wide.",
+                  "type": "json"
+                }
+              ],
+              "http": "POST /v1/{parent=orgs/*/projects/*/envs/*}/checkout_sessions:batchExpire",
+              "method": "money.checkout_sessions.batch_expire",
+              "permission": "billing:write",
+              "positional": {
+                "arg": "NAME",
+                "default_from_context": false,
+                "field": "parent",
+                "pattern": "orgs/{org}/projects/{project}/envs/{env}"
+              },
+              "summary": "Expires open checkouts and materialized recoveries of one subject and scope.",
+              "verb": "batch-expire"
             },
             {
               "effect": "write",

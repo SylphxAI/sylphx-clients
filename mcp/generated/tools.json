@@ -32368,6 +32368,11 @@
                 "type": "string",
                 "x-sylphx-immutable": true
               },
+              "disable_processor_recovery": {
+                "description": "Opt out of Stripe-hosted recovery when an application needs revocable checkout.",
+                "type": "boolean",
+                "x-sylphx-immutable": true
+              },
               "line_items": {
                 "description": "What is bought: catalog prices by lookup key. One recurring price makes a\nsubscription; one-time prices make an order.",
                 "items": {
@@ -32544,6 +32549,117 @@
       "method_id": "money.checkout_sessions.get",
       "permission": "billing:read",
       "tool": "money_checkout_sessions_get"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Lists open or potentially recoverable checkouts for one exact subject and scope."
+      },
+      "description": "Lists open or potentially recoverable checkouts for one exact subject and scope.",
+      "effect": "read",
+      "http": "GET /v1/{parent=orgs/*/projects/*/envs/*}/checkout_sessions",
+      "input_schema": {
+        "additionalProperties": false,
+        "description": "Lists open and potentially recoverable checkouts recorded in Money.",
+        "properties": {
+          "filter": {
+            "description": "An exact conjunction of subject_kind, subject_id, metadata_key, and metadata_value equality terms.",
+            "type": "string"
+          },
+          "page_size": {
+            "description": "The maximum number of matching sessions on this page.",
+            "format": "int32",
+            "type": "integer"
+          },
+          "page_token": {
+            "description": "Continue from the previous page for the same environment, mode and filter.",
+            "type": "string"
+          },
+          "parent": {
+            "description": "The environment whose sessions are listed.",
+            "type": "string",
+            "x-sylphx-resource-reference": "money.sylphx.com/CheckoutSession"
+          }
+        },
+        "required": [
+          "parent"
+        ],
+        "type": "object"
+      },
+      "long_running": false,
+      "method_id": "money.checkout_sessions.list",
+      "permission": "billing:read",
+      "tool": "money_checkout_sessions_list"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Expires open checkouts and materialized recoveries of one subject and scope."
+      },
+      "description": "Expires open checkouts and materialized recoveries of one subject and scope.",
+      "effect": "write",
+      "http": "POST /v1/{parent=orgs/*/projects/*/envs/*}/checkout_sessions:batchExpire",
+      "input_schema": {
+        "additionalProperties": false,
+        "description": "Expires open checkouts for an exact subject and scope, never customer-wide.",
+        "properties": {
+          "parent": {
+            "description": "The environment whose sessions are eligible to expire.",
+            "type": "string",
+            "x-sylphx-resource-reference": "money.sylphx.com/CheckoutSession"
+          },
+          "scope": {
+            "additionalProperties": false,
+            "description": "The exact subject and immutable metadata selector; never customer-wide.",
+            "properties": {
+              "metadata_key": {
+                "description": "Exact key in the checkout's immutable Money metadata, e.g. workspace_id.",
+                "type": "string"
+              },
+              "metadata_value": {
+                "description": "Exact non-empty metadata value.",
+                "type": "string"
+              },
+              "subject": {
+                "additionalProperties": false,
+                "description": "The payer subject recorded by Money, not a mutable processor customer field.",
+                "properties": {
+                  "customer_organization": {
+                    "description": "A customer organization's id.",
+                    "type": "string"
+                  },
+                  "end_user": {
+                    "description": "An end user's id (Sylphx Auth, or the app's own OIDC issuer).",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "required": [
+              "subject",
+              "metadata_key",
+              "metadata_value"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "parent",
+          "scope"
+        ],
+        "type": "object"
+      },
+      "long_running": false,
+      "method_id": "money.checkout_sessions.batch_expire",
+      "permission": "billing:write",
+      "tool": "money_checkout_sessions_batch_expire"
     },
     {
       "annotations": {

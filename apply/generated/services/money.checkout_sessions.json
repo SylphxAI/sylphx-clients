@@ -20,6 +20,24 @@
         },
         {
           "http": {
+            "query_params": [
+              "filter",
+              "page_size",
+              "page_token"
+            ]
+          },
+          "id": "money.checkout_sessions.list",
+          "kind": "list"
+        },
+        {
+          "http": {
+            "query_params": []
+          },
+          "id": "money.checkout_sessions.batch_expire",
+          "kind": "custom"
+        },
+        {
+          "http": {
             "query_params": []
           },
           "id": "money.checkout_sessions.expire",
