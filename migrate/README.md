@@ -22,3 +22,16 @@ or newly discovered legacy revisions.
   with `--legacy-lint-baseline`. A checksum pin alone does not skip SQL on an
   empty database; the Atlas receipt must exist on the target. The original
   Drizzle ledger is archival after an explicit Atlas baseline cutover.
+
+## Explicit table privileges
+
+The safety linter admits static PostgreSQL grants of SELECT, INSERT, UPDATE,
+DELETE, and REFERENCES on named tables to one named role. SELECT, INSERT,
+UPDATE, and REFERENCES may name individual columns. For example:
+
+    GRANT SELECT, UPDATE (body, version) ON TABLE public.items TO app_runtime;
+
+The role must already exist and the migrator must hold the necessary grant
+rights. Grants do not replace row-level-security policies or the ENABLE and
+FORCE ROW LEVEL SECURITY requirements for new tenant tables. PUBLIC, wildcard
+object sets, role membership, delegation, and dynamic SQL remain refused.

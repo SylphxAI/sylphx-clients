@@ -28,6 +28,56 @@ fn group<'t, 'a>(t: &'t Tokens<'a>) -> Option<(&'t Tokens<'a>, &'t Tokens<'a>)> 
     None
 }
 
+/// Relation grants that name one recipient and all targets. TRUNCATE (which
+/// bypasses RLS), TRIGGER and MAINTAIN are not runtime data privileges.
+pub(super) fn grant(t: &Tokens<'_>) -> bool {
+    let [access_and_targets @ .., to, role] = t else {
+        return false;
+    };
+    if !to.is("to")
+        || !col_id(role)
+        || role
+            .ident()
+            .is_none_or(|name| name.eq_ignore_ascii_case("public"))
+    {
+        return false;
+    }
+    let Some(on) = access_and_targets.iter().position(|token| token.is("on")) else {
+        return false;
+    };
+    let privileges = &access_and_targets[..on];
+    let tables = skip(&access_and_targets[on + 1..], &["table"]);
+    split_outer(privileges).is_some_and(|parts| parts.into_iter().all(table_privilege))
+        && split_outer(tables).is_some_and(|parts| {
+            parts.into_iter().all(|table| match table {
+                [table] => col_id(table),
+                [schema, dot, table] => col_id(schema) && dot.is(".") && col_id(table),
+                _ => false,
+            })
+        })
+}
+
+fn table_privilege(tokens: &Tokens<'_>) -> bool {
+    let [kind, tail @ ..] = tokens else {
+        return false;
+    };
+    let supports_columns = ["select", "insert", "update", "references"]
+        .iter()
+        .any(|privilege| kind.is(privilege));
+    if tail.is_empty() {
+        return supports_columns || kind.is("delete");
+    }
+    supports_columns
+        && group(tail).is_some_and(|(columns, rest)| {
+            rest.is_empty()
+                && split_outer(columns).is_some_and(|parts| {
+                    parts
+                        .into_iter()
+                        .all(|column| matches!(column, [name] if col_id(name)))
+                })
+        })
+}
+
 pub(super) fn revoke(t: &Tokens<'_>) -> bool {
     let Some(on) = t.iter().position(|t| t.is("on")) else {
         return false;

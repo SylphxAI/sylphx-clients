@@ -242,3 +242,71 @@ fn static_integrity_ddl_has_a_narrow_admission_boundary() {
         assert_eq!(rules(sql), ["MIG109"], "{sql}");
     }
 }
+
+#[test]
+fn static_table_grants_allow_explicit_table_and_column_privileges() {
+    for sql in [
+        "GRANT SELECT, INSERT ON public.items, public.item_access TO app_runtime;",
+        "GRANT UPDATE (body, version, updated_at) ON TABLE public.items TO app_runtime;",
+        "GRANT SELECT (id), INSERT (body), REFERENCES (id) ON app.items, app.archive TO app_writer;",
+        "GRANT DELETE ON items TO app_writer;",
+        r#"gRaNt UpDaTe ("first, last", "on", "to") ON TABLE "app.data"."items" TO "runtime; writer";"#,
+        "GRANT SELECT /* table read */, UPDATE (body, /* revision */ version) ON app.items TO app_writer;",
+        "CREATE TABLE items (org_id text, body text);\nALTER TABLE items ENABLE ROW LEVEL SECURITY;\nALTER TABLE items FORCE ROW LEVEL SECURITY;\nGRANT SELECT, UPDATE (body) ON items TO app_writer;",
+    ] {
+        assert!(rules(sql).is_empty(), "{sql}");
+    }
+    assert_eq!(
+        rules("CREATE TABLE items (org_id text, body text); GRANT SELECT ON items TO app_reader;"),
+        ["MIG106"],
+        "a grant never waives the tenant table RLS requirement"
+    );
+    assert_eq!(
+        rules(r#"GRANT SELECT (id) ON TABLE public."_sylphx_migrations" TO app_reader;"#),
+        ["MIG109"],
+        "a scoped grant never waives migration ledger isolation"
+    );
+}
+
+#[test]
+fn static_table_grants_refuse_ambient_authority_and_non_table_targets() {
+    for sql in [
+        "GRANT SELECT ON items TO PUBLIC;",
+        r#"GRANT SELECT ON items TO "PUBLIC";"#,
+        "GRANT SELECT ON items TO app_reader, PUBLIC;",
+        "GRANT SELECT ON items TO app_reader WITH GRANT OPTION;",
+        "GRANT SELECT ON items TO app_reader GRANTED BY app_admin;",
+        "GRANT app_admin TO app_reader;",
+        "GRANT app_admin TO app_reader WITH ADMIN OPTION;",
+        "GRANT SELECT ON items TO CURRENT_USER;",
+        "GRANT SELECT ON items TO CURRENT_ROLE;",
+        "GRANT SELECT ON items TO SESSION_USER;",
+        "GRANT ALL ON items TO app_reader;",
+        "GRANT ALL PRIVILEGES ON items TO app_reader;",
+        "GRANT ALL (id) ON items TO app_reader;",
+        "GRANT SELECT ON ALL TABLES IN SCHEMA app TO app_reader;",
+        "GRANT CREATE ON SCHEMA app TO app_reader;",
+        "GRANT CONNECT ON DATABASE app TO app_reader;",
+        "GRANT SELECT ON SEQUENCE app.ids TO app_reader;",
+        "GRANT SELECT ON app.items* TO app_reader;",
+        "GRANT TRUNCATE ON items TO app_reader;",
+        "GRANT TRIGGER ON items TO app_reader;",
+        "GRANT MAINTAIN ON items TO app_reader;",
+        "GRANT DELETE (id) ON app.items TO app_reader;",
+        "GRANT UPDATE () ON app.items TO app_reader;",
+        "GRANT UPDATE (body,) ON app.items TO app_reader;",
+        "GRANT UPDATE (lower(body)) ON app.items TO app_reader;",
+        "GRANT UPDATE (app.body) ON app.items TO app_reader;",
+        r#"GRANT UPDATE ("") ON app.items TO app_reader;"#,
+        "GRANT SELECT ON app.items, TO app_reader;",
+        "GRANT SELECT ON app.items.extra TO app_reader;",
+        "GRANT SELECT ON app.SELECT TO app_reader;",
+        "GRANT SELECT ON 'app.items' TO app_reader;",
+        "GRANT SELECT ON items TO 'app_reader';",
+        "DO $$ BEGIN EXECUTE 'GRANT SELECT ON items TO app_reader'; END; $$;",
+        "ALTER DEFAULT PRIVILEGES GRANT SELECT ON TABLES TO app_reader;",
+        "GRANT SELECT ON app.items TO app_reader; EXECUTE dynamic_grant;",
+    ] {
+        assert_eq!(rules(sql), ["MIG002"], "{sql}");
+    }
+}
