@@ -14292,7 +14292,9 @@ impl<'a, T: crate::runtime::Transport> EntitlementGrantsCollection<'a, T> {
             origin: None,
             effect_ids: false,
         };
-        self.client.call(http).await
+        self.client
+            .call_validated(http, crate::money::validate_batch_check_entitlements)
+            .await
     }
 
     /// Creates a manual entitlement grant (support, comp, grace). Append-only.
@@ -16148,9 +16150,54 @@ impl<'a, T: crate::runtime::Transport> ExchangeRatesCollection<'a, T> {
 
 /// A completed check must explicitly decide, and agree with the legacy
 /// boolean. Proto3 may omit false but must not omit the decision.
-pub(crate) fn validate_check_entitlement(body: &[u8]) -> Result<(), crate::runtime::Error> {
+fn validate_entitlement_result(
+    answer: &CheckEntitlementResponse,
+    parent: &str,
+) -> Result<(), crate::runtime::Error> {
     use crate::runtime::Error;
 
+    if !matches!(
+        (answer.decision.as_ref(), answer.entitled),
+        (Some(EntitlementDecision::Entitled), true)
+            | (Some(EntitlementDecision::NotEntitled), false)
+    ) {
+        return Err(Error::Decode(
+            "entitlement check requires a decision consistent with entitled".into(),
+        ));
+    }
+    let grant = &answer.entitlement_grant;
+    if !grant.is_empty() {
+        let prefix = format!("{parent}/entitlement_grants/");
+        if !grant.strip_prefix(&prefix).is_some_and(|id| {
+            !id.is_empty()
+                && id
+                    .bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-'))
+        }) {
+            return Err(Error::Decode(
+                "entitlement grant is not in the requested parent".into(),
+            ));
+        }
+    }
+    Ok(())
+}
+
+fn entitlement_parent<'a>(
+    request: &'a crate::runtime::HttpRequest,
+    action: &str,
+) -> Result<&'a str, crate::runtime::Error> {
+    request
+        .path
+        .strip_prefix("/v1/")
+        .and_then(|path| path.strip_suffix(action))
+        .ok_or_else(|| crate::runtime::Error::Decode("invalid entitlement request parent".into()))
+}
+
+pub(crate) fn validate_check_entitlement(
+    request: &crate::runtime::HttpRequest,
+    body: &[u8],
+) -> Result<(), crate::runtime::Error> {
+    use crate::runtime::Error;
     if !body.trim_ascii_start().starts_with(b"{") {
         return Err(Error::Decode(
             "entitlement check requires a JSON object".into(),
@@ -16158,11 +16205,40 @@ pub(crate) fn validate_check_entitlement(body: &[u8]) -> Result<(), crate::runti
     }
     let answer: CheckEntitlementResponse =
         serde_json::from_slice(body).map_err(|e| Error::Decode(e.to_string()))?;
-    match (answer.decision, answer.entitled) {
-        (Some(EntitlementDecision::Entitled), true)
-        | (Some(EntitlementDecision::NotEntitled), false) => Ok(()),
-        _ => Err(Error::Decode(
-            "entitlement check requires a decision consistent with entitled".into(),
-        )),
+    validate_entitlement_result(
+        &answer,
+        entitlement_parent(request, "/entitlement_grants:check")?,
+    )
+}
+
+pub(crate) fn validate_batch_check_entitlements(
+    request: &crate::runtime::HttpRequest,
+    body: &[u8],
+) -> Result<(), crate::runtime::Error> {
+    use crate::runtime::Error;
+    if !body.trim_ascii_start().starts_with(b"{") {
+        return Err(Error::Decode(
+            "entitlement batch requires a JSON object".into(),
+        ));
     }
+    let count = request
+        .body
+        .as_ref()
+        .and_then(|b| b.get("features"))
+        .and_then(serde_json::Value::as_array)
+        .map(Vec::len)
+        .filter(|&n| n > 0)
+        .ok_or_else(|| Error::Decode("entitlement batch requires features".into()))?;
+    let answer: BatchCheckEntitlementsResponse =
+        serde_json::from_slice(body).map_err(|e| Error::Decode(e.to_string()))?;
+    if answer.results.len() != count {
+        return Err(Error::Decode(
+            "entitlement batch result count differs from request".into(),
+        ));
+    }
+    let parent = entitlement_parent(request, "/entitlement_grants:batchCheck")?;
+    for result in &answer.results {
+        validate_entitlement_result(result, parent)?;
+    }
+    Ok(())
 }

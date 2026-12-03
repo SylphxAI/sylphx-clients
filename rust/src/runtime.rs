@@ -204,7 +204,7 @@ impl Client<HttpTransport> {
     }
 }
 
-pub(crate) type ResponseValidator = fn(&[u8]) -> Result<(), Error>;
+pub(crate) type ResponseValidator = fn(&HttpRequest, &[u8]) -> Result<(), Error>;
 
 impl<T: Transport> Client<T> {
     pub fn new(transport: T) -> Self {
@@ -249,7 +249,8 @@ impl<T: Transport> Client<T> {
         request: HttpRequest,
         validate: ResponseValidator,
     ) -> Result<R, Error> {
-        Self::decode(self.transport.send(request).await?, Some(validate))
+        let response = self.transport.send(request.clone()).await?;
+        Self::decode(response, Some((&request, validate)))
     }
 
     pub(crate) async fn call_with_idempotency_key<R: DeserializeOwned>(
@@ -279,7 +280,7 @@ impl<T: Transport> Client<T> {
 
     fn decode<R: DeserializeOwned>(
         response: HttpResponse,
-        validate: Option<ResponseValidator>,
+        validate: Option<(&HttpRequest, ResponseValidator)>,
     ) -> Result<R, Error> {
         if response.status >= 400 {
             let raw: serde_json::Value = serde_json::from_slice(&response.body).unwrap_or_default();
@@ -304,8 +305,8 @@ impl<T: Transport> Client<T> {
             ));
         }
         let body: &[u8] = match validate {
-            Some(validate) => {
-                validate(&response.body)?;
+            Some((request, validate)) => {
+                validate(request, &response.body)?;
                 &response.body
             }
             None if response.body.is_empty() => b"{}",
