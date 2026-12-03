@@ -5,7 +5,6 @@ import {
 	isSignalIdentifier as isEventIdentifier,
 	isSignalProof,
 	signalAliasBody,
-	signalIngestEndpoint,
 	toHex,
 } from './alias.js'
 import {
@@ -34,6 +33,7 @@ import {
 } from './consent.js'
 import { trackEngagement } from './engagement.js'
 import { heartbeatEventName, trackHeartbeat } from './heartbeat.js'
+import { signalBindingPath, signalIngestPath, signalOrigin } from './transport.js'
 
 export interface SignalGoogleConsent {
 	/** Basic never loads the tag before grant; Advanced permits denied cookieless pings. Default: Basic. */
@@ -86,7 +86,7 @@ export interface SignalSessionOptions {
 export interface SignalIngestOptions {
 	/** Environment-scoped publishable key with analytics:ingest access. */
 	apiKey: string
-	/** HTTPS API origin; defaults to https://api.sylphx.com. */
+	/** First-party HTTPS measurement origin. Defaults to the page origin. */
 	baseUrl?: string
 	fetch?: typeof fetch
 	/** Set 'none' for JSON-only transports. Default: 'gzip' when supported and beneficial. */
@@ -301,7 +301,7 @@ function identitySlot(
 	}
 }
 
-function ingestEndpoint(ingest: SignalIngestOptions): string | undefined {
+function ingestOrigin(ingest: SignalIngestOptions): string | undefined {
 	if (
 		ingest.compression !== undefined &&
 		ingest.compression !== 'gzip' &&
@@ -310,7 +310,7 @@ function ingestEndpoint(ingest: SignalIngestOptions): string | undefined {
 		throw new TypeError('Signal ingest compression must be "gzip" or "none"')
 	}
 	if (typeof ingest.apiKey !== 'string' || !ingest.apiKey.startsWith('sylphx_pk_')) return undefined
-	return signalIngestEndpoint(ingest.baseUrl)
+	return signalOrigin(ingest.baseUrl)
 }
 
 function retryDelay(headers: Headers): number {
@@ -412,7 +412,8 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 	const clickIdMaxAgeMs = options.clickIdMaxAgeMs
 	const projectAttribution = options.projectAttribution
 	const ingest = options.ingest && { ...options.ingest }
-	const endpoint = ingest && ingestEndpoint(ingest)
+	const origin = ingest && ingestOrigin(ingest)
+	const endpoint = origin && origin + signalIngestPath
 	const proofKey = storageKey + '.anonymous-proof'
 	// Only a publishable key reaches this branch. A changed endpoint or key invalidates the slot.
 	const proofScope = endpoint && ingest?.linkAnonymousForErasure
@@ -757,8 +758,8 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 	}
 
 	// Prepare a single one-use handle only when a same-scope Auth consumer exists.
-	const signupSlot = endpoint && ingest ? signupAttributionSlot(ingest.apiKey, ingest.baseUrl) : undefined
-	const signupEndpoint = endpoint && new URL('/v1/events/attribution_bindings', endpoint)
+	const signupSlot = origin && ingest ? signupAttributionSlot(ingest.apiKey, origin) : undefined
+	const signupEndpoint = origin && origin + signalBindingPath
 	let signup: SignupPreparation | undefined
 	let retrySignupAt = 0
 
@@ -886,7 +887,7 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 		if (
 			binding.signalDistinctId !== undefined || binding.signalSessionId !== undefined ||
 			!endpoint || !ingest || ingest.apiKey !== binding.apiKey ||
-			endpoint !== signalIngestEndpoint(binding.baseUrl) || !canSend(false)
+			origin !== signalOrigin(binding.baseUrl) || !canSend(false)
 		) return undefined
 		const now = Date.now()
 		if (distinctId === undefined && !proofScope) return undefined
@@ -1303,6 +1304,7 @@ export function createSignalBrowser<Explicit extends boolean = false>(
 			}
 			const sameSubject = () => sameAccount() && epoch === collectionEpoch && subject === identifyEpoch
 			if (!sameAccount()) throw accountChanged()
+			binding.baseUrl ??= ingest?.baseUrl
 			const snapshot = checkoutIdentity(checkout, binding, strict)
 			if (strict && (!snapshot || !sameSubject())) throw unavailable()
 			const identity = snapshot?.kind === 'guest' ? snapshot : undefined

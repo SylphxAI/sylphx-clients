@@ -9,6 +9,7 @@ import { beginContinueSignIn } from '../src/sign-in/contract.js'
 import { createSignalBrowser } from '../src/signal.js'
 
 const api = 'https://api.example.test'
+const site = 'https://app.example.test'
 const publishableKey = ['sylphx', 'pk', 'test', 'signup'].join('_')
 const email = 'fixture@example.test'
 const handle = 'canonical-opaque:signup_1'
@@ -44,13 +45,16 @@ function storage() {
 	}
 }
 
-function fixture(binding: (signal: AbortSignal) => Response | Promise<Response> = receipt) {
+function fixture(
+	binding: (signal: AbortSignal) => Response | Promise<Response> = receipt,
+	measurementOrigin: string | null = api,
+) {
 	const nav = { globalPrivacyControl: false }
 	global('navigator', nav)
 	global(
 		'window',
 		Object.assign(new EventTarget(), {
-			location: new URL('https://app.example.test/start?gclid=discard&email=discard'),
+			location: new URL(site + '/start?gclid=discard&email=discard'),
 			localStorage: storage(),
 			sessionStorage: storage(),
 		}),
@@ -86,7 +90,12 @@ function fixture(binding: (signal: AbortSignal) => Response | Promise<Response> 
 				// Manual page view below exposes the exact identities on the wire.
 				autocapture: false,
 				ingest: ingest
-					? { apiKey: publishableKey, baseUrl: api, fetch, compression: 'none' }
+					? {
+							apiKey: publishableKey,
+							baseUrl: measurementOrigin ?? undefined,
+							fetch,
+							compression: 'none',
+						}
 					: undefined,
 			})
 			signals.push(signal)
@@ -94,6 +103,27 @@ function fixture(binding: (signal: AbortSignal) => Response | Promise<Response> 
 		},
 	}
 }
+
+test('default browser measurement and signup use the page even when Auth routes elsewhere', async () => {
+	const f = fixture(receipt, null)
+	const auth = createAuthClient({
+		publishableKey,
+		baseUrl: api,
+		signalBaseUrl: site,
+		fetch: f.fetch,
+	})
+	const signal = f.signal()
+	signal.setConsent('analytics_only')
+	expect(await signal.pageView()).toBe(true)
+	await settled()
+	const batch = f.calls.find(({ url }) => url.pathname === '/v1/analytics/events:batch')
+	expect(batch?.url.origin).toBe(site)
+	expect(f.bindings()).toHaveLength(1)
+	expect(f.bindings()[0]?.url.origin).toBe(site)
+	expect((await auth.continue({ email })).step).toBe('email_otp')
+	expect(f.calls.at(-1)?.url.origin).toBe(api)
+	expect(f.calls.at(-1)?.body[field]).toBe(handle)
+})
 
 for (const flow of ['continue', 'password signup', 'OAuth GET'] as const) {
 	test(`passes one opaque receipt on ${flow} with consent and never sends client sign_up`, async () => {

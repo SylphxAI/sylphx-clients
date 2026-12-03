@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test'
 import { bindCheckoutAttribution, type SignalPrivacy } from '../src/signal.js'
 
 const checkout = { checkoutSessionId: 'checkout_fixture' }
+const baseUrl = 'https://measurement.example.test'
 const apiKey = ['sylphx', 'sk', 'fixture'].join('_')
 const headers = new Headers({ 'Sec-GPC': '1', 'User-Agent': 'Buyer/1.0' })
 const receipt = {
@@ -18,6 +19,7 @@ test('server Sec-GPC independently vetoes a regional and explicit destination gr
 	let reads = 0
 	await bindCheckoutAttribution(checkout, {
 		apiKey,
+		baseUrl,
 		headers,
 		privacy: { region: 'US', storedChoice: 'granted', meta_capi: 'granted' },
 		readCookies: () => {
@@ -48,6 +50,7 @@ test('withdrawal during cookie snapshot aborts before dispatch', async () => {
 	await expect(
 		bindCheckoutAttribution(checkout, {
 			apiKey,
+			baseUrl,
 			privacy,
 			readCookies: () => {
 				privacy.meta_capi = 'denied'
