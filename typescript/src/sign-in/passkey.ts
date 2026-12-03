@@ -96,9 +96,12 @@ export async function offerPasskey(
 	begin: string,
 	finish: string,
 	productName: string,
+	signal: AbortSignal,
 	conditional = false,
 ): Promise<void> {
-	const challenge = await signInRequest<RegistrationChallenge>(begin, {})
+	signal.throwIfAborted()
+	const challenge = await signInRequest<RegistrationChallenge>(begin, {}, signal)
+	signal.throwIfAborted()
 	const credential = (await navigator.credentials.create({
 		publicKey: {
 			challenge: bytes(challenge.challenge),
@@ -115,15 +118,21 @@ export async function offerPasskey(
 			authenticatorSelection: { userVerification: 'required', residentKey: 'required' },
 			attestation: 'none',
 		},
+		signal,
 		...(conditional ? { mediation: 'conditional' } : {}),
 	} as CredentialCreationOptions)) as PublicKeyCredential | null
+	signal.throwIfAborted()
 	if (!credential) throw new Error('No passkey was saved. You can add one later in settings.')
 	const proof = credential.response as AuthenticatorAttestationResponse
-	await signInRequest(finish, {
-		challenge_id: challenge.challenge_id,
-		credential_id: credential.id,
-		client_data_json: encoded(proof.clientDataJSON),
-		attestation_object: encoded(proof.attestationObject),
-		transports: proof.getTransports?.() ?? [],
-	})
+	await signInRequest(
+		finish,
+		{
+			challenge_id: challenge.challenge_id,
+			credential_id: credential.id,
+			client_data_json: encoded(proof.clientDataJSON),
+			attestation_object: encoded(proof.attestationObject),
+			transports: proof.getTransports?.() ?? [],
+		},
+		signal,
+	)
 }
