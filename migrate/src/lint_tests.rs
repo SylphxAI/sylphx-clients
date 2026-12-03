@@ -206,6 +206,55 @@ DROP POLICY p ON public."_sylphx_migrations";"#
 }
 
 #[test]
+fn exact_desk_report_must_start_closed() {
+    let create = "CREATE FUNCTION desk_report.report() RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $$ SELECT pg_catalog.jsonb_build_object('ready', true) $$;";
+    let revoke = "REVOKE EXECUTE ON FUNCTION desk_report.report() FROM PUBLIC;";
+    assert!(rules(&format!("{create}{revoke}")).is_empty());
+    for sql in [
+        create.to_owned(),
+        format!("{create}CREATE SCHEMA other;{revoke}"),
+        format!("{create}{}", revoke.replace(".report", ".other")),
+        format!("{create}{}", revoke.replace("()", "(text)")),
+        format!(
+            "{}{revoke}",
+            create.replace("pg_catalog, pg_temp", "pg_temp, pg_catalog")
+        ),
+        format!(
+            "{}{revoke}",
+            create.replace("pg_catalog, pg_temp", "pg_catalog")
+        ),
+        format!("{}{revoke}", create.replace("STABLE", "VOLATILE")),
+        format!(
+            "{}{revoke}",
+            create.replace("CREATE FUNCTION", "CREATE OR REPLACE FUNCTION")
+        ),
+        format!(
+            "{}{revoke}",
+            create.replace(
+                "SELECT pg_catalog.jsonb_build_object('ready', true)",
+                "SELECT to_jsonb(1); SELECT to_jsonb(2)"
+            )
+        ),
+        format!(
+            "{}{revoke}",
+            create.replace(
+                "SELECT pg_catalog.jsonb_build_object('ready', true)",
+                "SELECT to_jsonb(1) INTO temp_table"
+            )
+        ),
+    ] {
+        assert_eq!(rules(&sql), ["MIG002"], "{sql}");
+    }
+    assert_eq!(
+        rules(&format!(
+            "{}{revoke}",
+            create.replace("'ready'", "'_sylphx_migrations'")
+        )),
+        ["MIG109"]
+    );
+}
+
+#[test]
 fn static_integrity_ddl_has_a_narrow_admission_boundary() {
     for sql in [
         "REVOKE ALL ON SCHEMA app FROM PUBLIC;",

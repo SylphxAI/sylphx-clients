@@ -156,6 +156,67 @@ pub(super) fn function(t: &Tokens<'_>) -> (bool, bool) {
     (function_shape(t), reserved)
 }
 
+/// A fresh exact-signature report is never exposed to PUBLIC: the very next
+/// statement revokes default EXECUTE, and the migration engine applies both
+/// statements in the same transaction. The platform reader independently
+/// verifies ownership, path, volatility and effective ACLs before granting it.
+pub(super) fn closed_desk_report(t: &Tokens<'_>, revoke: &Tokens<'_>) -> bool {
+    let [schema, dot, name, open, close, returns, ty, lang, sql, volatility, security, definer, set, path, eq, catalog, comma, temp, as_kw, text] =
+        t
+    else {
+        return false;
+    };
+    if !(schema.is("desk_report")
+        && dot.is(".")
+        && col_id(name)
+        && open.is("(")
+        && close.is(")")
+        && returns.is("returns")
+        && ty.is("jsonb")
+        && lang.is("language")
+        && sql.is("sql")
+        && (volatility.is("stable") || volatility.is("immutable"))
+        && security.is("security")
+        && definer.is("definer")
+        && set.is("set")
+        && path.is("search_path")
+        && eq.is("=")
+        && catalog.is("pg_catalog")
+        && comma.is(",")
+        && temp.is("pg_temp")
+        && as_kw.is("as"))
+    {
+        return false;
+    }
+    let [r, exec, on, function, r_schema, r_dot, r_name, r_open, r_close, from, public] = revoke
+    else {
+        return false;
+    };
+    if !(r.is("revoke")
+        && exec.is("execute")
+        && on.is("on")
+        && function.is("function")
+        && r_schema.is("desk_report")
+        && r_dot.is(".")
+        && r_name.ident() == name.ident()
+        && r_open.is("(")
+        && r_close.is(")")
+        && from.is("from")
+        && public.is("public"))
+    {
+        return false;
+    }
+    body(text).is_some_and(|source| {
+        sql::scan_body(&source).is_ok_and(|statements| {
+            matches!(statements.as_slice(), [statement] if starts(&statement.tokens, &["select"])
+            && !statement.tokens.iter().any(|token| {
+                ["execute", "do", "call", "into"].iter().any(|word| token.is(word))
+                    || token.ident().is_some_and(|id| id == "set_config")
+            }))
+        })
+    })
+}
+
 fn function_shape(t: &Tokens<'_>) -> bool {
     let Some((_, tail)) = name(t).and_then(group) else {
         return false;
