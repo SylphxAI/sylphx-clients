@@ -208,3 +208,38 @@ fn entitlement_check_refuses_success_bodies_without_a_coherent_decision() {
         );
     }
 }
+
+#[test]
+fn entitlement_batch_validates_cardinality_decision_and_parent() {
+    let args =
+        json!({"parent": ENV, "subject": {"end_user": "learner"}, "features": ["pro", "pro"]});
+    let grant = json!({"decision":"entitled", "entitled":true, "entitlement_grant":format!("{ENV}/entitlement_grants/eg-1")});
+    let denied = json!({"decision":"not_entitled"});
+    let good = json!({"results": [grant.clone(), denied.clone()]});
+    let foreign = json!({"decision":"entitled","entitled":true,"entitlementGrant":"orgs/o/projects/p/envs/elsewhere/entitlement_grants/eg-1"});
+    for (body, valid) in [
+        (good, true),
+        (json!({"results": [grant.clone()]}), false),
+        (
+            json!({"results": [grant.clone(), denied.clone(), denied.clone()]}),
+            false,
+        ),
+        (
+            json!({"results": [grant, {"decision":"not_entitled","entitled":true}]}),
+            false,
+        ),
+        (json!({"results": [foreign, denied]}), false),
+    ] {
+        let client = Client::new(Recorder::replies([body.clone(), body]));
+        let request = serde_json::from_value(args.clone()).unwrap();
+        let typed = ready(client.money().entitlement_grants().batch_check(request));
+        let dynamic = ready(client.invoke("money.entitlement_grants.batch_check", args.clone()));
+        if valid {
+            assert_eq!(typed.unwrap().results.len(), 2);
+            assert_eq!(dynamic.unwrap()["results"].as_array().unwrap().len(), 2);
+        } else {
+            assert!(matches!(typed, Err(Error::Decode(_))), "{typed:?}");
+            assert!(matches!(dynamic, Err(Error::Decode(_))), "{dynamic:?}");
+        }
+    }
+}
