@@ -1781,11 +1781,11 @@ export interface Message {
 	readonly uid?: string
 	/** Resource metadata. */
 	meta?: common.ResourceMeta
-	/** The recipient. */
+	/** A Recipient resource name, or a bare email address for inline email. */
 	recipient?: string
 	/** The topic preferences are checked against, for example `billing`. */
 	topic?: string
-	/** The template to render; required unless `mailbox` and `content` are set. */
+	/** The template to render. Omit when sending inline email with `content`. */
 	template?: string
 	/** The template version rendered; pinned at admission. */
 	readonly templateVersion?: string
@@ -1817,13 +1817,13 @@ export interface Message {
 	/** A test recipient's rendered content; empty for every other recipient. */
 	readonly capture?: MessageCapture
 	/**
-	 * Send as this mailbox (its address, display name and, for a connected
-	 * mailbox, its own SMTP) instead of a verified Email Domain.
+	 * Send inline email as this mailbox. Connected mailboxes use their own
+	 * SMTP; hosted mailboxes use the mailbox address on a verified Email Domain.
 	 */
 	mailbox?: string
 	/**
-	 * Inline content, only with `mailbox`: the subject and bodies as written,
-	 * not rendered from a template.
+	 * Inline email, not rendered from a template. Set either `mailbox` or
+	 * `content.sender_address`, not both.
 	 */
 	content?: MessageContent
 	/** In-Reply-To: the Message-ID this answers, without angle brackets. */
@@ -1833,7 +1833,7 @@ export interface Message {
 	/** The Message-ID Notify gave the email, without angle brackets. */
 	readonly emailMessageId?: string
 	/**
-	 * The Reply-To address for this email, from a template or a mailbox. Use one
+	 * The Reply-To address for this email. Use one
 	 * bare ASCII email address with a DNS domain, at most 254 bytes. Its domain
 	 * may differ from the From domain. Omit to send without a Reply-To header.
 	 */
@@ -1854,7 +1854,10 @@ export interface MessageCapture {
 	readonly links?: string[]
 }
 
-/** Inline content of a Message sent as a mailbox. */
+/**
+ * Inline email content. The combined UTF-8 bytes of text_body and html_body
+ * may not exceed 512 KiB. At least one body is required.
+ */
 export interface MessageContent {
 	/** The subject. */
 	subject?: string
@@ -1862,6 +1865,13 @@ export interface MessageContent {
 	textBody?: string
 	/** The HTML body. */
 	htmlBody?: string
+	/**
+	 * Bare From address on the environment's verified sending domain. Its
+	 * receiving MX need not point to Notify. Omit when using `mailbox`.
+	 */
+	senderAddress?: string
+	/** Optional From display name; only with sender_address. */
+	senderName?: string
 }
 
 /**
@@ -3293,6 +3303,8 @@ runtime.registerSchemas({
 	'sylphx.notify.v1.MessageContent': [
 		['textBody', 'text_body'],
 		['htmlBody', 'html_body'],
+		['senderAddress', 'sender_address'],
+		['senderName', 'sender_name'],
 	],
 	'sylphx.notify.v1.MessageTopic': [
 		['meta', 'meta', 'sylphx.common.v1.ResourceMeta'],
@@ -4692,7 +4704,10 @@ export class MessagesCollection {
 	}
 
 	/**
-	 * Sends a Message.
+	 * Admits a Message to the delivery queue. Inline transactional email can
+	 * use a verified sending domain without changing receiving MX. The JSON
+	 * body limit is 1 MiB and the combined inline email bodies limit is 512 KiB.
+	 * Send an Idempotency-Key to replay the admission receipt for 24 hours.
 	 *
 	 * `POST /v1/{parent=orgs/*\/projects/*\/envs/*}/messages` · permission `notify:send` · effect `write`
 	 *
