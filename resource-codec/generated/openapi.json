@@ -42711,7 +42711,7 @@
           },
           "content": {
             "$ref": "#/components/schemas/sylphx.notify.v1.MessageContent",
-            "description": "Inline content, only with `mailbox`: the subject and bodies as written,\nnot rendered from a template.",
+            "description": "Inline email, not rendered from a template. Set either `mailbox` or\n`content.sender_address`, not both.",
             "x-sylphx-immutable": true
           },
           "data": {
@@ -42740,7 +42740,7 @@
             "type": "string"
           },
           "mailbox": {
-            "description": "Send as this mailbox (its address, display name and, for a connected\nmailbox, its own SMTP) instead of a verified Email Domain.",
+            "description": "Send inline email as this mailbox. Connected mailboxes use their own\nSMTP; hosted mailboxes use the mailbox address on a verified Email Domain.",
             "type": "string",
             "x-sylphx-immutable": true,
             "x-sylphx-resource-reference": "notify.sylphx.com/Mailbox"
@@ -42765,7 +42765,7 @@
             "x-sylphx-immutable": true
           },
           "recipient": {
-            "description": "The recipient.",
+            "description": "A Recipient resource name, or a bare email address for inline email.",
             "type": "string",
             "x-sylphx-immutable": true,
             "x-sylphx-resource-reference": "notify.sylphx.com/Recipient"
@@ -42779,7 +42779,7 @@
             "x-sylphx-immutable": true
           },
           "reply_to": {
-            "description": "The Reply-To address for this email, from a template or a mailbox. Use one\nbare ASCII email address with a DNS domain, at most 254 bytes. Its domain\nmay differ from the From domain. Omit to send without a Reply-To header.",
+            "description": "The Reply-To address for this email. Use one\nbare ASCII email address with a DNS domain, at most 254 bytes. Its domain\nmay differ from the From domain. Omit to send without a Reply-To header.",
             "type": "string",
             "x-sylphx-immutable": true
           },
@@ -42800,7 +42800,7 @@
             "type": "string"
           },
           "template": {
-            "description": "The template to render; required unless `mailbox` and `content` are set.",
+            "description": "The template to render. Omit when sending inline email with `content`.",
             "type": "string",
             "x-sylphx-immutable": true,
             "x-sylphx-resource-reference": "notify.sylphx.com/Template"
@@ -42858,10 +42858,18 @@
         "type": "object"
       },
       "sylphx.notify.v1.MessageContent": {
-        "description": "Inline content of a Message sent as a mailbox.",
+        "description": "Inline email content. The combined UTF-8 bytes of text_body and html_body\nmay not exceed 512 KiB. At least one body is required.",
         "properties": {
           "html_body": {
             "description": "The HTML body.",
+            "type": "string"
+          },
+          "sender_address": {
+            "description": "Bare From address on the environment's verified sending domain. Its\nreceiving MX need not point to Notify. Omit when using `mailbox`.",
+            "type": "string"
+          },
+          "sender_name": {
+            "description": "Optional From display name; only with sender_address.",
             "type": "string"
           },
           "subject": {
@@ -112369,7 +112377,7 @@
         "x-sylphx-stage": "preview"
       },
       "post": {
-        "description": "Sends a Message.",
+        "description": "Admits a Message to the delivery queue. Inline transactional email can\nuse a verified sending domain without changing receiving MX. The JSON\nbody limit is 1 MiB and the combined inline email bodies limit is 512 KiB.\nSend an Idempotency-Key to replay the admission receipt for 24 hours.",
         "operationId": "notify_messages_create",
         "parameters": [
           {
@@ -112470,7 +112478,7 @@
             "$ref": "#/components/responses/Problem"
           }
         },
-        "summary": "Sends a Message.",
+        "summary": "Admits a Message to the delivery queue. Inline transactional email can use a verified sending domain without changing receiving MX. The JSON body limit is 1 MiB and the combined inline email bodies limit is 512 KiB. Send an Idempotency-Key to replay the admission receipt for 24 hours.",
         "tags": [
           "notify"
         ],

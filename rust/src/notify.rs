@@ -5229,7 +5229,7 @@ pub struct Message {
     /// Resource metadata.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub meta: Option<crate::common::ResourceMeta>,
-    /// The recipient.
+    /// A Recipient resource name, or a bare email address for inline email.
     ///
     /// Field behavior: `required`, `immutable`.
     #[serde(
@@ -5247,7 +5247,7 @@ pub struct Message {
         deserialize_with = "crate::runtime::null_default"
     )]
     pub topic: String,
-    /// The template to render; required unless `mailbox` and `content` are set.
+    /// The template to render. Omit when sending inline email with `content`.
     ///
     /// Field behavior: `immutable`.
     #[serde(
@@ -5341,8 +5341,8 @@ pub struct Message {
     /// Field behavior: `output_only`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub capture: Option<MessageCapture>,
-    /// Send as this mailbox (its address, display name and, for a connected
-    /// mailbox, its own SMTP) instead of a verified Email Domain.
+    /// Send inline email as this mailbox. Connected mailboxes use their own
+    /// SMTP; hosted mailboxes use the mailbox address on a verified Email Domain.
     ///
     /// Field behavior: `immutable`.
     #[serde(
@@ -5351,8 +5351,8 @@ pub struct Message {
         deserialize_with = "crate::runtime::null_default"
     )]
     pub mailbox: String,
-    /// Inline content, only with `mailbox`: the subject and bodies as written,
-    /// not rendered from a template.
+    /// Inline email, not rendered from a template. Set either `mailbox` or
+    /// `content.sender_address`, not both.
     ///
     /// Field behavior: `immutable`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -5386,7 +5386,7 @@ pub struct Message {
         alias = "emailMessageId"
     )]
     pub email_message_id: String,
-    /// The Reply-To address for this email, from a template or a mailbox. Use one
+    /// The Reply-To address for this email. Use one
     /// bare ASCII email address with a DNS domain, at most 254 bytes. Its domain
     /// may differ from the From domain. Omit to send without a Reply-To header.
     ///
@@ -5449,7 +5449,8 @@ pub struct MessageCapture {
     pub links: Vec<String>,
 }
 
-/// Inline content of a Message sent as a mailbox.
+/// Inline email content. The combined UTF-8 bytes of text_body and html_body
+/// may not exceed 512 KiB. At least one body is required.
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]
 pub struct MessageContent {
@@ -5478,6 +5479,23 @@ pub struct MessageContent {
         alias = "htmlBody"
     )]
     pub html_body: String,
+    /// Bare From address on the environment's verified sending domain. Its
+    /// receiving MX need not point to Notify. Omit when using `mailbox`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "senderAddress"
+    )]
+    pub sender_address: String,
+    /// Optional From display name; only with sender_address.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "senderName"
+    )]
+    pub sender_name: String,
 }
 
 /// A Message Topic holds an environment's settings for one message topic. The
@@ -10707,7 +10725,10 @@ impl<'a, T: crate::runtime::Transport> MessagesCollection<'a, T> {
         }
     }
 
-    /// Sends a Message.
+    /// Admits a Message to the delivery queue. Inline transactional email can
+    /// use a verified sending domain without changing receiving MX. The JSON
+    /// body limit is 1 MiB and the combined inline email bodies limit is 512 KiB.
+    /// Send an Idempotency-Key to replay the admission receipt for 24 hours.
     ///
     /// `POST /v1/{parent=orgs/*/projects/*/envs/*}/messages` · permission `notify:send` · effect `write`
     ///
