@@ -11664,6 +11664,32 @@
                     "pattern": "^-?[0-9]+(\\.[0-9]+)?s$",
                     "type": "string"
                   },
+                  "required_roles": {
+                    "description": "Optional gates for served scopes, evaluated against current instance\nmembership at approval and issuance, including refresh. An explicit\nupdate mask with an empty list clears these requirements.",
+                    "items": {
+                      "additionalProperties": false,
+                      "description": "A protected resource scope may require all of these current instance roles.",
+                      "properties": {
+                        "roles": {
+                          "description": "The current instance roles the principal must hold for this scope.",
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "scope": {
+                          "description": "The protected resource scope to which this requirement applies.",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "scope",
+                        "roles"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
                   "resource_uri": {
                     "description": "RFC 8707 protected-resource identifier served by this confidential client.\nAn absolute HTTPS URI without credentials or a fragment. Unique among\nlive clients of this environment. Clear with an explicit update mask.",
                     "type": "string"
@@ -11845,6 +11871,32 @@
                     "description": "Refresh token lifetime; default 30d.",
                     "pattern": "^-?[0-9]+(\\.[0-9]+)?s$",
                     "type": "string"
+                  },
+                  "required_roles": {
+                    "description": "Optional gates for served scopes, evaluated against current instance\nmembership at approval and issuance, including refresh. An explicit\nupdate mask with an empty list clears these requirements.",
+                    "items": {
+                      "additionalProperties": false,
+                      "description": "A protected resource scope may require all of these current instance roles.",
+                      "properties": {
+                        "roles": {
+                          "description": "The current instance roles the principal must hold for this scope.",
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "scope": {
+                          "description": "The protected resource scope to which this requirement applies.",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "scope",
+                        "roles"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
                   },
                   "resource_uri": {
                     "description": "RFC 8707 protected-resource identifier served by this confidential client.\nAn absolute HTTPS URI without credentials or a fragment. Unique among\nlive clients of this environment. Clear with an explicit update mask.",

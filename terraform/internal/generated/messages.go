@@ -122,6 +122,7 @@ func authOauthClientSpec() []def.Field {
 		{Name: "backchannel_logout_session_required", Kind: def.Bool, Doc: "Require a session ID in Logout Tokens. Auth always sends a session ID."},
 		{Name: "access_token_format", Kind: def.String, Doc: "Access token format for PKCE grants to resource_uri: opaque (default) or jwt."},
 		{Name: "allowed_app_metadata_claims", Kind: def.String, Repeated: true, Doc: "End-user public metadata keys allowed under app_metadata in ID tokens and UserInfo. JWT access tokens require opt-in from both the requesting client and the bound resource client. Empty (default) shares no keys; clear with an explicit update mask. Keys are case-sensitive."},
+		{Name: "required_roles", Kind: def.Message, Msg: authOauthScopeRoleRequirement, Repeated: true, Doc: "Optional gates for served scopes, evaluated against current instance membership at approval and issuance, including refresh. An explicit update mask with an empty list clears these requirements."},
 	}
 }
 
@@ -133,6 +134,14 @@ func authOauthClientStatus() []def.Field {
 		{Name: "client_id", Kind: def.String, Flags: def.OutputOnly, Doc: "The OAuth `client_id`."},
 		{Name: "client_secret", Kind: def.String, Flags: def.OutputOnly | def.Sensitive, Doc: "The client secret, for `client_secret_basic` and `client_secret_post`; set only in the responses of Create and RollSecret."},
 		{Name: "client_secret_last4", Kind: def.String, Flags: def.OutputOnly, Doc: "The last four characters of the client secret."},
+	}
+}
+
+// authOauthScopeRoleRequirement is `sylphx.auth.v1.OauthScopeRoleRequirement`.
+func authOauthScopeRoleRequirement() []def.Field {
+	return []def.Field{
+		{Name: "scope", Kind: def.String, Flags: def.Required, Doc: "The protected resource scope to which this requirement applies."},
+		{Name: "roles", Kind: def.String, Flags: def.Required, Repeated: true, Doc: "The current instance roles the principal must hold for this scope."},
 	}
 }
 
