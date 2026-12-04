@@ -1140,6 +1140,11 @@ export interface CustomerSubscription {
 	 * new plan and this field is cleared.
 	 */
 	readonly pendingPlanChange?: PendingPlanChange
+	/**
+	 * Verified recurring coverage on latest_invoice_id. This is not the active
+	 * subscription schedule or a payment timestamp. Empty when not verified.
+	 */
+	readonly paidRecurringLines?: PaidRecurringLine[]
 }
 
 /** The request of DeleteRevenueSource. */
@@ -2291,6 +2296,16 @@ export interface PaidGrantTerm {
 	readonly interval?: string
 	/** Number of intervals purchased. */
 	readonly intervalCount?: number
+}
+
+/** A non-proration recurring line on a settled processor invoice. */
+export interface PaidRecurringLine {
+	/** The Money catalog price key on this invoice line. */
+	readonly price?: string
+	/** Exact processor invoice-line coverage start, in UTC. */
+	readonly periodStart?: string
+	/** Exact processor invoice-line coverage end, in UTC. */
+	readonly periodEnd?: string
 }
 
 /** PartnerCatalogPrice is the commercial projection of an offered price. */
@@ -4428,6 +4443,7 @@ runtime.registerSchemas({
 		['availablePortalSwitchPrice', 'available_portal_switch_price'],
 		['scheduledPlanChange', 'scheduled_plan_change', 'sylphx.money.v1.ScheduledPlanChange'],
 		['pendingPlanChange', 'pending_plan_change', 'sylphx.money.v1.PendingPlanChange'],
+		['paidRecurringLines', 'paid_recurring_lines', 'sylphx.money.v1.PaidRecurringLine'],
 	],
 	'sylphx.money.v1.DeleteRevenueSourceRequest': [
 		['validateOnly', 'validate_only'],
@@ -4759,6 +4775,10 @@ runtime.registerSchemas({
 	],
 	'sylphx.money.v1.PaidGrantTerm': [
 		['intervalCount', 'interval_count'],
+	],
+	'sylphx.money.v1.PaidRecurringLine': [
+		['periodStart', 'period_start'],
+		['periodEnd', 'period_end'],
 	],
 	'sylphx.money.v1.PartnerCatalogPrice': [
 		['productKey', 'product_key'],
