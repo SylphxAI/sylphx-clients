@@ -1,5 +1,6 @@
-export { resolveAuthLocale } from './locale.js'
+export { matchAuthLocale, resolveAuthLocale } from './locale.js'
 export {
+	AUTH_LOCALES,
 	type AuthLocale,
 	catalogs as signInMessages,
 	localeNames,

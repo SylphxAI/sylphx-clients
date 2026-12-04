@@ -78,6 +78,7 @@ export type SignInMessages = {
 	}
 }
 
+import { de, fr } from './messages-european.js'
 import { es, ptBR } from './messages-iberian.js'
 
 export const catalogs = {
@@ -163,86 +164,7 @@ export const catalogs = {
 			unavailable: 'We couldn’t connect. Try again in a moment.',
 		},
 	},
-	'zh-Hant-HK': {
-		lastUsed: '上次使用',
-		forgotPassword: '忘記密碼？',
-		recoverAccount: '重設密碼',
-		recoverDescription: '請輸入帳戶的電郵地址。',
-		sendResetLink: '傳送重設連結',
-		recoverySent: '查閱收件箱',
-		recoverySentDescription: '如這個電郵地址已連結帳戶，你將收到密碼重設連結。',
-		addPasskey: '新增通行密鑰',
-		passkeyAdded: '已新增通行密鑰',
-		signIn: '登入',
-		enterPassword: '輸入密碼',
-		createYourAccount: '建立帳戶',
-		checkInbox: '查閱收件箱',
-		confirmEmail: '確認電郵地址',
-		verifyIdentity: '驗證身分',
-		chooseMethod: '請選擇登入方式。',
-		startWithEmail: '請輸入電郵地址以建立帳戶。',
-		checkEmailDescription:
-			'如這個電郵地址尚未登記，我們會發出確認電郵。請開啟電郵內的連結，再輸入剛設定的密碼。',
-		confirmEmailDescription: '請輸入登記時使用的電郵地址及密碼。',
-		enterEmailCode: (email) => `請輸入發送至 ${email} 的六位數字驗證碼。`,
-		enterRecovery: '請輸入其中一個已儲存的復原碼。',
-		enterAuthenticator: '請輸入驗證器應用程式顯示的驗證碼。',
-		loading: '正在載入登入選項…',
-		retry: '再試一次',
-		openingProvider: (provider) => `正在開啟 ${provider}…`,
-		continueProvider: (provider) => `使用 ${provider} 登入`,
-		orEmail: '或使用電郵',
-		email: '電郵地址',
-		sendingCode: '正在發送驗證碼…',
-		emailCodeAction: '發送電郵驗證碼',
-		continueEmail: '使用電郵繼續',
-		waitingPasskey: '請在裝置上使用通行密鑰…',
-		usePasskey: '使用通行密鑰',
-		newHere: '未有帳戶？',
-		createAnAccount: '建立帳戶',
-		noMethods: '目前沒有可用的登入方式。',
-		password: '密碼',
-		hidePassword: '隱藏密碼',
-		showPassword: '顯示密碼',
-		hide: '隱藏',
-		show: '顯示',
-		minimumPassword: '密碼須至少有 12 個字元。',
-		working: '處理中…',
-		createAccount: '建立帳戶',
-		confirmAndSignIn: '確認並登入',
-		changeEmailOrMethod: '更改電郵地址或登入方式',
-		backToSignIn: '返回登入',
-		emailCode: '電郵驗證碼',
-		checkingCode: '正在核對驗證碼…',
-		verifyCode: '驗證',
-		resendIn: (duration) => `${duration}後可重發`,
-		resendCode: '重發驗證碼',
-		changeEmail: '更改電郵地址',
-		usePassword: '改用密碼',
-		recoveryCode: '復原碼',
-		authenticatorCode: '驗證器驗證碼',
-		verifyAndSignIn: '驗證並登入',
-		useAuthenticator: '使用驗證器',
-		useRecovery: '使用復原碼',
-		language: '語言',
-		errors: {
-			signin: '未能完成登入。請再試一次，或選擇其他登入方式。',
-			cancelled: '登入已取消。你可以隨時再試。',
-			use_existing: '這項登入服務未能確認你的電郵地址。請改用原來的登入方式。',
-			invalid_credentials: '電郵地址與密碼不符。請核對後再試。',
-			acceptance_required: '請同意現行條款後繼續。',
-			verify_email: '請先開啟確認電郵內的連結，確認電郵地址後再登入。',
-			verification_failed: '此連結無法使用。請開啟最新一封確認電郵內的連結。',
-			invalid_code: '驗證碼無法使用。請核對後再試。',
-			invalid_redirect_url: '登入無法返回此網站。請聯絡網站管理員。',
-			method_unavailable: '暫時無法使用此登入方式。請選擇其他方式。',
-			signup_failed: '未能建立帳戶。請核對資料後再試。',
-			invalid_input: '請核對資料後再試。',
-			try_later: '嘗試次數過多。請稍候再試。',
-			unavailable: '未能連線。請稍後再試。',
-		},
-	},
-	'zh-Hant-TW': {
+	'zh-Hant': {
 		lastUsed: '上次使用',
 		forgotPassword: '忘記密碼？',
 		recoverAccount: '重設密碼',
@@ -567,6 +489,8 @@ export const catalogs = {
 			unavailable: '연결하지 못했습니다. 잠시 후 다시 시도하세요.',
 		},
 	},
+	de,
+	fr,
 	es,
 	'pt-BR': ptBR,
 } satisfies Record<string, SignInMessages>
@@ -575,14 +499,17 @@ export type AuthLocale = keyof typeof catalogs
 
 export const localeNames = {
 	en: 'English',
-	'zh-Hant-HK': '繁體中文（香港）',
-	'zh-Hant-TW': '繁體中文（台灣）',
-	'zh-Hans': '简体中文',
+	de: 'Deutsch',
+	es: 'Español',
+	fr: 'Français',
+	'pt-BR': 'Português (Brasil)',
 	ja: '日本語',
 	ko: '한국어',
-	es: 'Español',
-	'pt-BR': 'Português (Brasil)',
+	'zh-Hans': '简体中文',
+	'zh-Hant': '繁體中文',
 } satisfies Record<AuthLocale, string>
+
+export const AUTH_LOCALES = Object.keys(localeNames) as AuthLocale[]
 
 export type SignInMessagesOverride = Partial<Omit<SignInMessages, 'errors'>> & {
 	errors?: Partial<SignInMessages['errors']>

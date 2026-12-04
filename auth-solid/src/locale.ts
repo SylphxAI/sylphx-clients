@@ -2,29 +2,29 @@ import { type AuthLocale, catalogs } from './messages.js'
 
 export const DEFAULT_AUTH_LOCALE: AuthLocale = 'en'
 
-/** Select a shipped language without comparing raw locale strings or relying on the host's locale. */
+/** Match a BCP 47 hint to a shipped language. Explicit script wins over inferred script. */
+export function matchAuthLocale(preference: string): AuthLocale | undefined {
+	let locale: Intl.Locale
+	try {
+		locale = new Intl.Locale(preference)
+	} catch {
+		return undefined
+	}
+	if (Object.hasOwn(catalogs, locale.baseName)) return locale.baseName as AuthLocale
+	if (locale.language === 'zh') {
+		const script = locale.maximize().script
+		return script === 'Hant' ? 'zh-Hant' : script === 'Hans' ? 'zh-Hans' : undefined
+	}
+	if (Object.hasOwn(catalogs, locale.language)) return locale.language as AuthLocale
+	if (locale.language === 'pt' && locale.maximize().region === 'BR') return 'pt-BR'
+	return undefined
+}
+
+/** Select the first supported language without relying on the host's locale. */
 export function resolveAuthLocale(preferences: readonly string[]): AuthLocale {
 	for (const preference of preferences) {
-		let locale: Intl.Locale
-		try {
-			locale = new Intl.Locale(preference)
-		} catch {
-			continue
-		}
-		if (Object.hasOwn(catalogs, locale.baseName)) return locale.baseName as AuthLocale
-		if (
-			locale.language === 'en' ||
-			locale.language === 'ja' ||
-			locale.language === 'ko' ||
-			locale.language === 'es'
-		)
-			return locale.language
-		if (locale.language === 'zh') {
-			const script = locale.maximize().script
-			if (script === 'Hans') return 'zh-Hans'
-			if (script === 'Hant')
-				return /^(HK|MO)$/.test(locale.region ?? '') ? 'zh-Hant-HK' : 'zh-Hant-TW'
-		}
+		const locale = matchAuthLocale(preference)
+		if (locale) return locale
 	}
 	return DEFAULT_AUTH_LOCALE
 }
