@@ -3210,6 +3210,17 @@ pub struct CustomerSubscription {
         alias = "pendingPlanChange"
     )]
     pub pending_plan_change: Option<PendingPlanChange>,
+    /// Verified recurring coverage on latest_invoice_id. This is not the active
+    /// subscription schedule or a payment timestamp. Empty when not verified.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "paidRecurringLines"
+    )]
+    pub paid_recurring_lines: Vec<PaidRecurringLine>,
 }
 
 /// The request of DeleteRevenueSource.
@@ -6370,6 +6381,41 @@ pub struct PaidGrantTerm {
         alias = "intervalCount"
     )]
     pub interval_count: i32,
+}
+
+/// A non-proration recurring line on a settled processor invoice.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct PaidRecurringLine {
+    /// The Money catalog price key on this invoice line.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub price: String,
+    /// Exact processor invoice-line coverage start, in UTC.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "periodStart"
+    )]
+    pub period_start: String,
+    /// Exact processor invoice-line coverage end, in UTC.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "periodEnd"
+    )]
+    pub period_end: String,
 }
 
 /// PartnerCatalogPrice is the commercial projection of an offered price.

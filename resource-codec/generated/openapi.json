@@ -32122,6 +32122,14 @@
             "description": "`orgs/{org}/projects/{project}/envs/{env}/customer_subscriptions/{customer_subscription}`.",
             "type": "string"
           },
+          "paid_recurring_lines": {
+            "description": "Verified recurring coverage on latest_invoice_id. This is not the active\nsubscription schedule or a payment timestamp. Empty when not verified.",
+            "items": {
+              "$ref": "#/components/schemas/sylphx.money.v1.PaidRecurringLine"
+            },
+            "readOnly": true,
+            "type": "array"
+          },
           "pending_plan_change": {
             "$ref": "#/components/schemas/sylphx.money.v1.PendingPlanChange",
             "description": "An immediate plan switch awaiting or failing payment. Items remain on the\nold plan while this change is pending. After application, items show the\nnew plan and this field is cleared.",
@@ -34469,6 +34477,29 @@
             "format": "int32",
             "readOnly": true,
             "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "sylphx.money.v1.PaidRecurringLine": {
+        "description": "A non-proration recurring line on a settled processor invoice.",
+        "properties": {
+          "period_end": {
+            "description": "Exact processor invoice-line coverage end, in UTC.",
+            "format": "date-time",
+            "readOnly": true,
+            "type": "string"
+          },
+          "period_start": {
+            "description": "Exact processor invoice-line coverage start, in UTC.",
+            "format": "date-time",
+            "readOnly": true,
+            "type": "string"
+          },
+          "price": {
+            "description": "The Money catalog price key on this invoice line.",
+            "readOnly": true,
+            "type": "string"
           }
         },
         "type": "object"
