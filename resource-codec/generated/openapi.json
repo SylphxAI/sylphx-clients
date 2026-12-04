@@ -10691,6 +10691,13 @@
             "pattern": "^-?[0-9]+(\\.[0-9]+)?s$",
             "type": "string"
           },
+          "required_roles": {
+            "description": "Optional gates for served scopes, evaluated against current instance\nmembership at approval and issuance, including refresh. An explicit\nupdate mask with an empty list clears these requirements.",
+            "items": {
+              "$ref": "#/components/schemas/sylphx.auth.v1.OauthScopeRoleRequirement"
+            },
+            "type": "array"
+          },
           "resource_uri": {
             "description": "RFC 8707 protected-resource identifier served by this confidential client.\nAn absolute HTTPS URI without credentials or a fragment. Unique among\nlive clients of this environment. Clear with an explicit update mask.",
             "type": "string"
@@ -10756,6 +10763,27 @@
           "public"
         ],
         "type": "string"
+      },
+      "sylphx.auth.v1.OauthScopeRoleRequirement": {
+        "description": "A protected resource scope may require all of these current instance roles.",
+        "properties": {
+          "roles": {
+            "description": "The current instance roles the principal must hold for this scope.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "scope": {
+            "description": "The protected resource scope to which this requirement applies.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scope",
+          "roles"
+        ],
+        "type": "object"
       },
       "sylphx.auth.v1.OrganizationRole": {
         "description": "An Organization Role is an app-defined role of the environment's customer\norganizations: a key that memberships and invitations name, a display name\n(`meta.display_name`), and the app's own permission strings. Roles are app\ndata, not Access policy. `owner`, `admin`, and `member` are built in and\nneed no Organization Role.",

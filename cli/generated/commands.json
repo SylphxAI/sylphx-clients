@@ -7616,6 +7616,13 @@
                   "type": "string"
                 },
                 {
+                  "field": "oauth_client.spec.required_roles",
+                  "flag": "--spec.required-roles",
+                  "repeated": true,
+                  "summary": "Optional gates for served scopes, evaluated against current instance membership at approval and issuance, including refresh. An explicit update mask with an empty list clears these requirements.",
+                  "type": "json"
+                },
+                {
                   "field": "validate_only",
                   "flag": "--dry-run",
                   "summary": "Validate and print the result without writing (validate_only).",
@@ -7752,6 +7759,13 @@
                   "repeated": true,
                   "summary": "End-user public metadata keys allowed under app_metadata in ID tokens and UserInfo. JWT access tokens require opt-in from both the requesting client and the bound resource client. Empty (default) shares no keys; clear with an explicit update mask. Keys are case-sensitive.",
                   "type": "string"
+                },
+                {
+                  "field": "oauth_client.spec.required_roles",
+                  "flag": "--spec.required-roles",
+                  "repeated": true,
+                  "summary": "Optional gates for served scopes, evaluated against current instance membership at approval and issuance, including refresh. An explicit update mask with an empty list clears these requirements.",
+                  "type": "json"
                 },
                 {
                   "field": "allow_missing",

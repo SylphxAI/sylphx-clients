@@ -1172,6 +1172,12 @@ export interface OauthClientSpec {
 	 * an explicit update mask. Keys are case-sensitive.
 	 */
 	allowedAppMetadataClaims?: string[]
+	/**
+	 * Optional gates for served scopes, evaluated against current instance
+	 * membership at approval and issuance, including refresh. An explicit
+	 * update mask with an empty list clears these requirements.
+	 */
+	requiredRoles?: OauthScopeRoleRequirement[]
 }
 
 /** OauthClientStatus is the observed state of an OauthClient. */
@@ -1189,6 +1195,14 @@ export interface OauthClientStatus {
 	readonly clientSecret?: string
 	/** The last four characters of the client secret. */
 	readonly clientSecretLast4?: string
+}
+
+/** A protected resource scope may require all of these current instance roles. */
+export interface OauthScopeRoleRequirement {
+	/** The protected resource scope to which this requirement applies. */
+	scope?: string
+	/** The current instance roles the principal must hold for this scope. */
+	roles?: string[]
 }
 
 /**
@@ -2013,6 +2027,7 @@ runtime.registerSchemas({
 		['backchannelLogoutSessionRequired', 'backchannel_logout_session_required'],
 		['accessTokenFormat', 'access_token_format'],
 		['allowedAppMetadataClaims', 'allowed_app_metadata_claims'],
+		['requiredRoles', 'required_roles', 'sylphx.auth.v1.OauthScopeRoleRequirement'],
 	],
 	'sylphx.auth.v1.OauthClientStatus': [
 		['observedGeneration', 'observed_generation'],
@@ -2021,6 +2036,7 @@ runtime.registerSchemas({
 		['clientSecret', 'client_secret'],
 		['clientSecretLast4', 'client_secret_last4'],
 	],
+	'sylphx.auth.v1.OauthScopeRoleRequirement': [],
 	'sylphx.auth.v1.OrganizationRole': [
 		['meta', 'meta', 'sylphx.common.v1.ResourceMeta'],
 		['autoAssign', 'auto_assign'],

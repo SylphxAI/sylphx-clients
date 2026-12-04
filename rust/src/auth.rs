@@ -3313,6 +3313,16 @@ pub struct OauthClientSpec {
         alias = "allowedAppMetadataClaims"
     )]
     pub allowed_app_metadata_claims: Vec<String>,
+    /// Optional gates for served scopes, evaluated against current instance
+    /// membership at approval and issuance, including refresh. An explicit
+    /// update mask with an empty list clears these requirements.
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "requiredRoles"
+    )]
+    pub required_roles: Vec<OauthScopeRoleRequirement>,
 }
 
 /// OauthClientStatus is the observed state of an OauthClient.
@@ -3369,6 +3379,30 @@ pub struct OauthClientStatus {
         alias = "clientSecretLast4"
     )]
     pub client_secret_last4: String,
+}
+
+/// A protected resource scope may require all of these current instance roles.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct OauthScopeRoleRequirement {
+    /// The protected resource scope to which this requirement applies.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub scope: String,
+    /// The current instance roles the principal must hold for this scope.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub roles: Vec<String>,
 }
 
 /// An Organization Role is an app-defined role of the environment's customer
