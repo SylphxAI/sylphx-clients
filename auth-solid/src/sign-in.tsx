@@ -12,6 +12,7 @@ import {
 } from 'solid-js'
 import { authSecondsFormat, resolveAuthLocale } from './locale.js'
 import {
+	AUTH_LOCALES,
 	type AuthLocale,
 	localeNames,
 	resolveSignInMessages,
@@ -25,8 +26,6 @@ import {
 } from './sign-in-controller.js'
 
 import { signInLanguage } from './sign-in-messages.js'
-
-const locales = Object.keys(localeNames) as AuthLocale[]
 
 const icons: Partial<Record<Provider, () => JSX.Element>> = {
 	google: GoogleIcon,
@@ -631,7 +630,7 @@ export function SylphxSignIn(props: SylphxSignInProps) {
 								props.onLocaleChange?.(target)
 							}}
 						>
-							<For each={locales}>
+							<For each={AUTH_LOCALES}>
 								{(item) => (
 									<option value={item} lang={item} selected={locale() === item}>
 										{localeNames[item]}

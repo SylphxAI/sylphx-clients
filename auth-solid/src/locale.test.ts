@@ -5,21 +5,21 @@ import { catalogs, localeNames, resolveSignInMessages } from './messages.js'
 test('chooses the first supported canonical locale and infers Chinese script and region', () => {
 	const cases = [
 		[[], 'en'],
-		[['de-DE', 'fr'], 'en'],
+		[['de-DE', 'fr'], 'de'],
 		[['bad_locale', 'JA-JP', 'en'], 'ja'],
-		[['zh-hant-hk-u-nu-latn'], 'zh-Hant-HK'],
-		[['zh-MO'], 'zh-Hant-HK'],
-		[['zh-TW'], 'zh-Hant-TW'],
+		[['zh-hant-hk-u-nu-latn'], 'zh-Hant'],
+		[['zh-MO'], 'zh-Hant'],
+		[['zh-TW'], 'zh-Hant'],
 		[['zh-SG'], 'zh-Hans'],
 		[['zh-Hans-TW'], 'zh-Hans'],
-		[['zh-Hant-CN'], 'zh-Hant-TW'],
+		[['zh-Hant-CN'], 'zh-Hant'],
 		[['EN-gb', 'ja'], 'en'],
 		[['ko'], 'ko'],
 		[['es'], 'es'],
 		[['es-MX'], 'es'],
 		[['pt-br'], 'pt-BR'],
 		[['pt-PT', 'es'], 'es'],
-		[['fr-FR', 'KO-kr', 'ja'], 'ko'],
+		[['fr-FR', 'KO-kr', 'ja'], 'fr'],
 		[['ja-JP', 'ko-KR'], 'ja'],
 	] as const
 	for (const [preferences, locale] of cases) expect(resolveAuthLocale(preferences)).toBe(locale)
