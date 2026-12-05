@@ -48,6 +48,7 @@ export { METHODS } from './methods.js'
 export * as ids from './ids.js'
 export * from './auth/client.js'
 export * from './wallet-auto-top-up.js'
+export * from './ai-model-aliases.js'
 export * from './agents-stream.js'
 
 import { Flags, FlagsHandle, type FlagsHandleOptions } from './flags.js'

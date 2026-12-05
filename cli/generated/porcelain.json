@@ -1,5 +1,16 @@
 {
   "commands": {
+    "ai": [
+      "aliases"
+    ],
+    "ai aliases": [
+      "delete",
+      "get",
+      "list",
+      "revisions",
+      "rollback",
+      "set"
+    ],
     "api": [],
     "apply": [],
     "auth": [

@@ -6,6 +6,7 @@
 //! `init`, `api`, `devices`, `deploy`, `status`, `rollback`, `build run`, `build cache env`, `events listen`, `mcp`, `completion`) is hand-written on the
 //! same SDK.
 
+mod ai_aliases;
 mod apply;
 mod auth;
 mod build_cache;
@@ -48,6 +49,7 @@ use tree::{MethodCmd, Tree};
 /// methods; `build logs` prints and follows a served Build's log (the short
 /// `build logs read` gives way; `build builds read-logs` stays).
 const HAND_WRITTEN: &[(&str, &str)] = &[
+    ("ai", ai_aliases::COMMAND),
     ("auth", "enable"),
     ("auth", "status"),
     ("build", "run"),
@@ -333,6 +335,8 @@ fn cli(tree: &Tree) -> Command {
             s.subcommand(docs_cmd::command())
         } else if s.get_name() == "hosting" {
             s.subcommand(hosting_gitlab::command())
+        } else if s.get_name() == "ai" {
+            s.subcommand(ai_aliases::command())
         } else if s.get_name() == "events" {
             // `events listen` is porcelain on the generated `events` service:
             // a topic relayed to a local URL through a temporary Queue.
@@ -341,6 +345,15 @@ fn cli(tree: &Tree) -> Command {
             s
         };
         cmd = cmd.subcommand(s);
+    }
+    if !tree.services.iter().any(|s| s.noun == "ai") {
+        cmd = cmd.subcommand(
+            Command::new("ai")
+                .about("Sylphx AI gateway: org/workspace model aliases and progressive rollouts")
+                .subcommand_required(true)
+                .arg_required_else_help(true)
+                .subcommand(ai_aliases::command()),
+        );
     }
     cmd
 }
@@ -746,6 +759,11 @@ async fn run(tree: &Tree, m: &ArgMatches) -> Result<(), Failure> {
             let (_, gm) = sub.subcommand().expect("checked");
             let creds = context::resolve(api_key, base_url, org);
             hosting_gitlab::run(creds, gm, org, format).await
+        }
+        "ai" if sub.subcommand_name() == Some(ai_aliases::COMMAND) => {
+            let (_, am) = sub.subcommand().expect("checked");
+            let creds = context::resolve(api_key, base_url, org);
+            ai_aliases::run(creds, am, format).await
         }
         "data" if sub.subcommand_name() == Some("docs") => {
             let (_, dm) = sub.subcommand().expect("checked");
