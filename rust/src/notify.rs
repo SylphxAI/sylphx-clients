@@ -7915,13 +7915,16 @@ impl crate::runtime::QueryValue for EmailDomainReceivingMode {
 pub enum EmailDomainReceivingState {
     /// Receiving is off.
     Disabled,
-    /// Receiving is on and the MX records are not verified yet.
+    /// Receiving is on but the domain has not been claimed.
     Pending,
     /// Every MX record points at the platform.
     Verified,
     /// A verified domain whose MX moved away; the platform keeps accepting what
     /// still arrives.
     Degraded,
+    /// Ownership was verified by DNS TXT. Mailboxes and routes can be prepared
+    /// and tested by direct delivery before publishing the platform MX records.
+    Staged,
     /// A value this SDK version does not know.
     Unknown(String),
 }
@@ -7934,6 +7937,7 @@ impl EmailDomainReceivingState {
             Self::Pending => "pending",
             Self::Verified => "verified",
             Self::Degraded => "degraded",
+            Self::Staged => "staged",
             Self::Unknown(s) => s.as_str(),
         }
     }
@@ -7945,6 +7949,7 @@ impl EmailDomainReceivingState {
             "pending" => Self::Pending,
             "verified" => Self::Verified,
             "degraded" => Self::Degraded,
+            "staged" => Self::Staged,
             other => Self::Unknown(other.to_string()),
         }
     }

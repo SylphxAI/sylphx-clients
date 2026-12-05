@@ -2673,7 +2673,7 @@ export type ChannelDeliveryState = 'pending' | 'sent' | 'delivered' | 'bounced' 
 export type EmailDomainReceivingMode = 'all' | (string & {})
 
 /** Whether the platform receives mail for an Email Domain. */
-export type EmailDomainReceivingState = 'disabled' | 'pending' | 'verified' | 'degraded' | (string & {})
+export type EmailDomainReceivingState = 'disabled' | 'pending' | 'verified' | 'degraded' | 'staged' | (string & {})
 
 /** Whether an Inbound Email came in or went out. */
 export type InboundEmailDirection = 'received' | 'sent' | (string & {})

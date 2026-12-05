@@ -4363,7 +4363,7 @@
           "wire": "disabled"
         },
         {
-          "doc": "Receiving is on and the MX records are not verified yet.",
+          "doc": "Receiving is on but the domain has not been claimed.",
           "number": 2,
           "proto_name": "EMAIL_DOMAIN_RECEIVING_STATE_PENDING",
           "wire": "pending"
@@ -4379,6 +4379,12 @@
           "number": 4,
           "proto_name": "EMAIL_DOMAIN_RECEIVING_STATE_DEGRADED",
           "wire": "degraded"
+        },
+        {
+          "doc": "Ownership was verified by DNS TXT. Mailboxes and routes can be prepared\nand tested by direct delivery before publishing the platform MX records.",
+          "number": 5,
+          "proto_name": "EMAIL_DOMAIN_RECEIVING_STATE_STAGED",
+          "wire": "staged"
         }
       ]
     },

@@ -21,6 +21,11 @@
       "number": 4,
       "proto_name": "EMAIL_DOMAIN_RECEIVING_STATE_DEGRADED",
       "wire": "degraded"
+    },
+    {
+      "number": 5,
+      "proto_name": "EMAIL_DOMAIN_RECEIVING_STATE_STAGED",
+      "wire": "staged"
     }
   ]
 }
