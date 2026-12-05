@@ -43791,6 +43791,110 @@
     {
       "annotations": {
         "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Reads an environment's scrubbed wide events over a bounded time range."
+      },
+      "description": "Reads an environment's scrubbed wide events over a bounded time range.",
+      "effect": "read",
+      "http": "POST /v1/{parent=orgs/*/projects/*/envs/*}/wide_events:query",
+      "input_schema": {
+        "additionalProperties": false,
+        "description": "A bounded half-open time window; rows are returned newest first.",
+        "properties": {
+          "end_time": {
+            "description": "Exclusive UTC upper bound, at most 31 days after the start.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "filter": {
+            "additionalProperties": false,
+            "description": "All populated exact-match predicates are applied together.",
+            "properties": {
+              "env_id": {
+                "description": "Environment whose verified grant owns the evidence.",
+                "type": "string"
+              },
+              "error_code": {
+                "description": "Machine-readable failure class.",
+                "type": "string"
+              },
+              "host": {
+                "description": "Effective hostname without scheme, path, userinfo, or port.",
+                "type": "string"
+              },
+              "org_id": {
+                "description": "Organization whose verified grant owns the evidence.",
+                "type": "string"
+              },
+              "project_id": {
+                "description": "Project whose verified grant owns the evidence.",
+                "type": "string"
+              },
+              "release_sha": {
+                "description": "Full hexadecimal Git revision of the emitting release.",
+                "type": "string"
+              },
+              "request_id": {
+                "description": "Opaque request correlation identifier; not an idempotency key.",
+                "type": "string"
+              },
+              "route_template": {
+                "description": "Matched router template, never a concrete URL or its query.",
+                "type": "string"
+              },
+              "service": {
+                "description": "Service that emitted the evidence or handled the downstream call.",
+                "type": "string"
+              },
+              "status_code": {
+                "description": "HTTP response status for the unit of work.",
+                "format": "int32",
+                "type": "integer"
+              },
+              "trace_id": {
+                "description": "Nonzero W3C trace identifier.",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "page_size": {
+            "description": "Results per page, default 50 and maximum 100.",
+            "format": "int32",
+            "type": "integer"
+          },
+          "page_token": {
+            "description": "Opaque continuation from an earlier page of the exact query.",
+            "type": "string"
+          },
+          "parent": {
+            "description": "Resource name of the environment that owns the evidence.",
+            "type": "string",
+            "x-sylphx-resource-reference": "observability.sylphx.com/WideEvent"
+          },
+          "start_time": {
+            "description": "Inclusive UTC event-time lower bound.",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "parent",
+          "start_time",
+          "end_time"
+        ],
+        "type": "object"
+      },
+      "long_running": false,
+      "method_id": "observability.wide_events.query",
+      "permission": "observability:read",
+      "tool": "observability_wide_events_query"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": false,
         "readOnlyHint": true,

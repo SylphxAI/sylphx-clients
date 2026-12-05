@@ -27895,6 +27895,85 @@
           "resource_type": "observability.sylphx.com/UptimeCheck"
         },
         {
+          "collection": "wide_events",
+          "commands": [
+            {
+              "effect": "write",
+              "flags": [
+                {
+                  "field": "wide_events",
+                  "flag": "--wide-events",
+                  "repeated": true,
+                  "required": true,
+                  "summary": "Canonical wide event records.",
+                  "type": "json"
+                }
+              ],
+              "http": "POST /v1/{parent=orgs/*/projects/*/envs/*}/wide_events:write",
+              "method": "observability.wide_events.write",
+              "permission": "observability:ingest",
+              "positional": {
+                "arg": "NAME",
+                "default_from_context": false,
+                "field": "parent",
+                "pattern": "orgs/{org}/projects/{project}/envs/{env}"
+              },
+              "summary": "Atomically admits a batch of scrubbed wide events. An existing causal identity with a different payload is a conflict, not a second event.",
+              "verb": "write"
+            },
+            {
+              "effect": "read",
+              "flags": [
+                {
+                  "field": "start_time",
+                  "flag": "--start-time",
+                  "required": true,
+                  "summary": "Inclusive UTC event-time lower bound.",
+                  "type": "timestamp"
+                },
+                {
+                  "field": "end_time",
+                  "flag": "--end-time",
+                  "required": true,
+                  "summary": "Exclusive UTC upper bound, at most 31 days after the start.",
+                  "type": "timestamp"
+                },
+                {
+                  "field": "filter",
+                  "flag": "--filter",
+                  "summary": "All populated exact-match predicates are applied together.",
+                  "type": "json"
+                },
+                {
+                  "field": "page_size",
+                  "flag": "--page-size",
+                  "summary": "Results per page, default 50 and maximum 100.",
+                  "type": "int"
+                },
+                {
+                  "field": "page_token",
+                  "flag": "--page-token",
+                  "summary": "Opaque continuation from an earlier page of the exact query.",
+                  "type": "string"
+                }
+              ],
+              "http": "POST /v1/{parent=orgs/*/projects/*/envs/*}/wide_events:query",
+              "method": "observability.wide_events.query",
+              "permission": "observability:read",
+              "positional": {
+                "arg": "NAME",
+                "default_from_context": false,
+                "field": "parent",
+                "pattern": "orgs/{org}/projects/{project}/envs/{env}"
+              },
+              "summary": "Reads an environment's scrubbed wide events over a bounded time range.",
+              "verb": "query"
+            }
+          ],
+          "noun": "wide-events",
+          "resource_type": "observability.sylphx.com/WideEvent"
+        },
+        {
           "collection": "log_entries",
           "commands": [
             {

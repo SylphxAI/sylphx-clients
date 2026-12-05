@@ -478,6 +478,8 @@ pub const EEV: Prefix = Prefix::new("eev", "ErrorEvent", "observability", Some("
 pub const EGRP: Prefix = Prefix::new("egrp", "ErrorGroup", "observability", Some("error_groups"));
 /// LogEntry (`log`, observability).
 pub const LOG: Prefix = Prefix::new("log", "LogEntry", "observability", Some("log_entries"));
+/// WideEvent (`wide`, observability).
+pub const WIDE: Prefix = Prefix::new("wide", "WideEvent", "observability", Some("wide_events"));
 /// ScrubbingPolicy (`scrp`, observability).
 pub const SCRP: Prefix = Prefix::new(
     "scrp",
@@ -811,12 +813,12 @@ pub const ALL: &[Prefix] = &[
     INV, MET, PLAN, URP, BSUB, SITEM, AUSE, ACC, TXN, TPOL, TKX, BLD, BCC, CHG, FLAG, SEG, CONN,
     CPRV, BKT, DB, KV, IDX, CUS, ENT, EVT, IBE, QUE, RTC, RTM, RTG, SUB, TOP, WHD, WHK, PRV, SRL,
     SVC, SLNK, KMS, KMSV, CERT, DOM, EGR, PLK, RT, BCST, IEM, INBX, MBX, MCL, MOA, MSG, TPC, PRF,
-    RCP, SND, SDM, SUP, TMPL, AEV, EEV, EGRP, LOG, SCRP, SMAP, TRC, GEN, ERR, REL, BDA, ROL, RUN,
-    SSET, LSE, LEV, POOL, SHP, SNAP, VOL, SBX, SEC, SECV, SECB, PFL, PFLV, PFLA, JOB, SCHED, WF,
-    ESVC, DPL, TOK, TASK, CEX, VMNT, WKSP, MDT, MDEV, CBT, DVS, RES, DBBR, RSTR, PRX, PRULE, WRK,
-    EXP, NTF, DISP, TDEF, ALRT, DOC, FILE, PSEG, PCAM, PDLY, FVER, ACHV, LDB, COH, ADST, DLG, REF,
-    PROMO, NSUB, NSEQ, NST, IDP, SLOG, CFG, BND, AUDT, PERM, ROLE, SA, REQ, CAT, CKS, TCLK, CPL,
-    CSUB, EGNT, LKEY, LTOK, RVS, RVF, RVSUM, FXR, MACT, PSN, SCN, SPU, SCR, SCC, URES, UEVT, CGRT,
-    UINV, USET, UTIER, UMTR, UMPR, SPC, EPI, KEN, KREL, KSCH, SNUM, ISMS, PNUM, UPT, DPROT, SVRT,
-    SVOB, UPSRC, UPMF, PEV, CHP, CHR, BTA, BRC, SINB, SCAS, SMSG, SACT, SAUD, SREC, INMSG,
+    RCP, SND, SDM, SUP, TMPL, AEV, EEV, EGRP, LOG, WIDE, SCRP, SMAP, TRC, GEN, ERR, REL, BDA, ROL,
+    RUN, SSET, LSE, LEV, POOL, SHP, SNAP, VOL, SBX, SEC, SECV, SECB, PFL, PFLV, PFLA, JOB, SCHED,
+    WF, ESVC, DPL, TOK, TASK, CEX, VMNT, WKSP, MDT, MDEV, CBT, DVS, RES, DBBR, RSTR, PRX, PRULE,
+    WRK, EXP, NTF, DISP, TDEF, ALRT, DOC, FILE, PSEG, PCAM, PDLY, FVER, ACHV, LDB, COH, ADST, DLG,
+    REF, PROMO, NSUB, NSEQ, NST, IDP, SLOG, CFG, BND, AUDT, PERM, ROLE, SA, REQ, CAT, CKS, TCLK,
+    CPL, CSUB, EGNT, LKEY, LTOK, RVS, RVF, RVSUM, FXR, MACT, PSN, SCN, SPU, SCR, SCC, URES, UEVT,
+    CGRT, UINV, USET, UTIER, UMTR, UMPR, SPC, EPI, KEN, KREL, KSCH, SNUM, ISMS, PNUM, UPT, DPROT,
+    SVRT, SVOB, UPSRC, UPMF, PEV, CHP, CHR, BTA, BRC, SINB, SCAS, SMSG, SACT, SAUD, SREC, INMSG,
 ];

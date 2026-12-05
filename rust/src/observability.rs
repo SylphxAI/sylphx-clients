@@ -1427,6 +1427,82 @@ pub struct QueryTracesResponse {
     pub next_page_token: String,
 }
 
+/// A bounded half-open time window; rows are returned newest first.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct QueryWideEventsRequest {
+    /// Resource name of the environment that owns the evidence.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub parent: String,
+    /// Inclusive UTC event-time lower bound.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "startTime"
+    )]
+    pub start_time: String,
+    /// Exclusive UTC upper bound, at most 31 days after the start.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "endTime"
+    )]
+    pub end_time: String,
+    /// All populated exact-match predicates are applied together.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub filter: Option<WideEventFilter>,
+    /// Results per page, default 50 and maximum 100.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "pageSize"
+    )]
+    pub page_size: i32,
+    /// Opaque continuation from an earlier page of the exact query.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "pageToken"
+    )]
+    pub page_token: String,
+}
+
+/// One bounded page and a continuation bound to the exact cohort and grant.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct QueryWideEventsResponse {
+    /// Canonical wide event records.
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "wideEvents"
+    )]
+    pub wide_events: Vec<WideEvent>,
+    /// Opaque token for the next page, empty when exhausted.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "nextPageToken"
+    )]
+    pub next_page_token: String,
+}
+
 /// The request of ReopenErrorGroup.
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]
@@ -2478,6 +2554,586 @@ pub struct UptimeTargetStatus {
     pub events_deliveries: Vec<String>,
 }
 
+/// A scrubbed causal record for one unit of work. The (trace_id, span_id)
+/// pair identifies the work; an identical re-delivery inserts nothing.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct WideEvent {
+    /// Resource name, assigned by Observe.
+    ///
+    /// Field behavior: `identifier`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub name: String,
+    /// Stable TypeID.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub uid: String,
+    /// Resource metadata.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub meta: Option<crate::common::ResourceMeta>,
+    /// Exactly sylphx.wide_event.v1.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub schema: String,
+    /// Time the unit of work completed.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "tsUtc"
+    )]
+    pub ts_utc: String,
+    /// Nonzero lowercase W3C hex identifiers. The parent is empty for a root.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "traceId"
+    )]
+    pub trace_id: String,
+    /// W3C identifier of this span, or this downstream leg.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "spanId"
+    )]
+    pub span_id: String,
+    /// Parent W3C span; empty at the root.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "parentSpanId"
+    )]
+    pub parent_span_id: String,
+    /// The opaque request correlation ID.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "requestId"
+    )]
+    pub request_id: String,
+    /// Emitting service.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub service: String,
+    /// Tenant IDs come from the verified grant; supplied values must agree.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "envId"
+    )]
+    pub env_id: String,
+    /// Full hexadecimal Git revision of the emitting release.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "releaseSha"
+    )]
+    pub release_sha: String,
+    /// Organization whose verified grant owns the evidence.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "orgId"
+    )]
+    pub org_id: String,
+    /// Project whose verified grant owns the evidence.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "projectId"
+    )]
+    pub project_id: String,
+    /// Opaque actor ID; never contact data or credentials.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "actorId"
+    )]
+    pub actor_id: String,
+    /// Inverse probability of inclusion; one for unsampled or forced-kept rows.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub weight: f32,
+    /// Effective hostname without scheme, path, userinfo, or port.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub host: String,
+    /// HTTP method, when this work serves a request.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "httpMethod"
+    )]
+    pub http_method: String,
+    /// Matched router template, never a concrete URL or its query.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "routeTemplate"
+    )]
+    pub route_template: String,
+    /// HTTP response status for the unit of work.
+    #[serde(default, skip_serializing_if = "Option::is_none", alias = "statusCode")]
+    pub status_code: Option<i32>,
+    /// Machine-readable failure class.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "errorCode"
+    )]
+    pub error_code: String,
+    /// Bounded, scrubbed diagnostic context for the failure.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "errorReason"
+    )]
+    pub error_reason: String,
+    /// Elapsed work or leg time in milliseconds.
+    #[serde(default, skip_serializing_if = "Option::is_none", alias = "latencyMs")]
+    pub latency_ms: Option<f64>,
+    /// HTTP status from the upstream dependency, if available.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        alias = "upstreamStatus"
+    )]
+    pub upstream_status: Option<i32>,
+    /// Time waiting for pooled capacity in milliseconds.
+    #[serde(default, skip_serializing_if = "Option::is_none", alias = "poolWaitMs")]
+    pub pool_wait_ms: Option<f64>,
+    /// Bounded list of observed downstream calls.
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "downstreamLegs"
+    )]
+    pub downstream_legs: Vec<WideEventLeg>,
+    /// AI provider used by the request.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "aiProvider"
+    )]
+    pub ai_provider: String,
+    /// Model the provider served.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "aiModel"
+    )]
+    pub ai_model: String,
+    /// Time to first token in milliseconds.
+    #[serde(default, skip_serializing_if = "Option::is_none", alias = "ttftMs")]
+    pub ttft_ms: Option<f64>,
+    /// Input token count.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        with = "crate::runtime::opt_int64",
+        alias = "tokensIn"
+    )]
+    pub tokens_in: Option<u64>,
+    /// Output token count.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        with = "crate::runtime::opt_int64",
+        alias = "tokensOut"
+    )]
+    pub tokens_out: Option<u64>,
+    /// Observed stream stall duration in milliseconds.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        alias = "streamStallMs"
+    )]
+    pub stream_stall_ms: Option<f64>,
+    /// Machine-readable AI tool failure code.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "toolFailCode"
+    )]
+    pub tool_fail_code: String,
+    /// Whether a fallback execution path ran.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        alias = "fallbackTriggered"
+    )]
+    pub fallback_triggered: Option<bool>,
+    /// Locale selected for the interaction.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub locale: String,
+    /// Largest Contentful Paint in milliseconds.
+    #[serde(default, skip_serializing_if = "Option::is_none", alias = "cwvLcpMs")]
+    pub cwv_lcp_ms: Option<f64>,
+    /// Unitless cumulative layout shift.
+    #[serde(default, skip_serializing_if = "Option::is_none", alias = "cwvCls")]
+    pub cwv_cls: Option<f64>,
+    /// Interaction to Next Paint in milliseconds.
+    #[serde(default, skip_serializing_if = "Option::is_none", alias = "cwvInpMs")]
+    pub cwv_inp_ms: Option<f64>,
+    /// Whether the server and browser hydration diverged.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        alias = "hydrationDrift"
+    )]
+    pub hydration_drift: Option<bool>,
+    /// Application slug used to join commercial or UX evidence.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "appSlug"
+    )]
+    pub app_slug: String,
+    /// Opaque Money intent identifier.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "moneyIntentId"
+    )]
+    pub money_intent_id: String,
+    /// Opaque checkout session identifier.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "checkoutSessionId"
+    )]
+    pub checkout_session_id: String,
+    /// Monetary amount in the currency's minor unit.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        with = "crate::runtime::opt_int64",
+        alias = "amountMinor"
+    )]
+    pub amount_minor: Option<i64>,
+    /// Three-letter ISO 4217 currency code.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub currency: String,
+    /// Opaque experiment identifier.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "experimentId"
+    )]
+    pub experiment_id: String,
+    /// Opaque attribution join ID, not raw click or customer data.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "attributionId"
+    )]
+    pub attribution_id: String,
+    /// Measured cash burn in US dollars.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        alias = "meteredCashBurnUsd"
+    )]
+    pub metered_cash_burn_usd: Option<f64>,
+    /// Remaining prepaid capacity in the source meter's units.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        alias = "prepaidPoolHeadroom"
+    )]
+    pub prepaid_pool_headroom: Option<f64>,
+    /// Observed vendor wallet balance in US dollars.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        alias = "vendorWalletUsd"
+    )]
+    pub vendor_wallet_usd: Option<f64>,
+    /// W3C span identified by causal analysis.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "rootCauseSpanId"
+    )]
+    pub root_cause_span_id: String,
+    /// Bounded ranked dimension evidence reported with this event.
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "topDivergentDims"
+    )]
+    pub top_divergent_dims: Vec<WideEventDimension>,
+    /// Action taken for the anomaly, when applicable.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "actuatorAction"
+    )]
+    pub actuator_action: String,
+    /// Bounded causal prefix accompanying a failed unit of work.
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "flightRecorderTail"
+    )]
+    pub flight_recorder_tail: Vec<WideEventLeg>,
+}
+
+/// One ranked dimension value and its statistical evidence.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct WideEventDimension {
+    /// Stable numeric dimension identifier used by the diff engine.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "dimId"
+    )]
+    pub dim_id: u32,
+    /// Stable unsigned value identifier within that dimension.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        with = "crate::runtime::int64",
+        alias = "valId"
+    )]
+    pub val_id: u64,
+    /// Readable name of the dimension, when available.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub dimension: String,
+    /// Scrubbed readable value, when available.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub value: String,
+    /// Jensen–Shannon divergence between the cohorts.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        alias = "jsDivergence"
+    )]
+    pub js_divergence: Option<f64>,
+    /// Anomalous share divided by baseline share, when defined.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub lift: Option<f64>,
+    /// Anytime-valid evidence from the statistical engine, when available.
+    #[serde(default, skip_serializing_if = "Option::is_none", alias = "eValue")]
+    pub e_value: Option<f64>,
+}
+
+/// Exact dimension filters, applied together. Tenant identifiers in the
+/// filter must agree with the verified path, and never broaden a query.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct WideEventFilter {
+    /// Nonzero W3C trace identifier.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "traceId"
+    )]
+    pub trace_id: String,
+    /// Opaque request correlation identifier; not an idempotency key.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "requestId"
+    )]
+    pub request_id: String,
+    /// Organization whose verified grant owns the evidence.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "orgId"
+    )]
+    pub org_id: String,
+    /// Project whose verified grant owns the evidence.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "projectId"
+    )]
+    pub project_id: String,
+    /// Environment whose verified grant owns the evidence.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "envId"
+    )]
+    pub env_id: String,
+    /// Full hexadecimal Git revision of the emitting release.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "releaseSha"
+    )]
+    pub release_sha: String,
+    /// Service that emitted the evidence or handled the downstream call.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub service: String,
+    /// Effective hostname without scheme, path, userinfo, or port.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub host: String,
+    /// Matched router template, never a concrete URL or its query.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "routeTemplate"
+    )]
+    pub route_template: String,
+    /// HTTP response status for the unit of work.
+    #[serde(default, skip_serializing_if = "Option::is_none", alias = "statusCode")]
+    pub status_code: Option<i32>,
+    /// Machine-readable failure class.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "errorCode"
+    )]
+    pub error_code: String,
+}
+
+/// A bounded downstream call or causal flight-recorder entry.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct WideEventLeg {
+    /// Service that emitted the evidence or handled the downstream call.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub service: String,
+    /// W3C identifier of this span, or this downstream leg.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "spanId"
+    )]
+    pub span_id: String,
+    /// Opaque request correlation identifier; not an idempotency key.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "requestId"
+    )]
+    pub request_id: String,
+    /// Elapsed work or leg time in milliseconds.
+    #[serde(default, skip_serializing_if = "Option::is_none", alias = "latencyMs")]
+    pub latency_ms: Option<f64>,
+    /// HTTP status from the upstream dependency, if available.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        alias = "upstreamStatus"
+    )]
+    pub upstream_status: Option<i32>,
+}
+
 /// The request of WriteLogEntries.
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]
@@ -2546,6 +3202,45 @@ pub struct WriteSpansRequest {
 #[non_exhaustive]
 pub struct WriteSpansResponse {
     /// Spans admitted.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "admittedCount"
+    )]
+    pub admitted_count: i32,
+}
+
+/// A batch of 1–256 wide events. Scope is taken from the path and the grant.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct WriteWideEventsRequest {
+    /// Resource name of the environment that owns the evidence.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub parent: String,
+    /// Canonical wide event records.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "wideEvents"
+    )]
+    pub wide_events: Vec<WideEvent>,
+}
+
+/// Number of receipt items, including same-payload replays.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct WriteWideEventsResponse {
+    /// Number of records acknowledged, including identical replays.
     #[serde(
         default,
         skip_serializing_if = "crate::runtime::is_default",
@@ -2823,6 +3518,13 @@ impl<'a, T: crate::runtime::Transport> ObservabilityApi<'a, T> {
     /// The `uptime_checks` collection.
     pub fn uptime_checks(&self) -> UptimeChecksCollection<'a, T> {
         UptimeChecksCollection {
+            client: self.client,
+        }
+    }
+
+    /// The `wide_events` collection.
+    pub fn wide_events(&self) -> WideEventsCollection<'a, T> {
+        WideEventsCollection {
             client: self.client,
         }
     }
@@ -3116,6 +3818,66 @@ impl<'a, T: crate::runtime::Transport> UptimeChecksCollection<'a, T> {
             path,
             query: query.0,
             body: None,
+            mutation: true,
+            origin: None,
+            effect_ids: false,
+        };
+        self.client.call(http).await
+    }
+}
+
+/// `wide_events` of Sylphx Observability: Resource type `observability.sylphx.com/WideEvent`.
+pub struct WideEventsCollection<'a, T> {
+    client: &'a crate::runtime::Client<T>,
+}
+
+impl<'a, T: crate::runtime::Transport> WideEventsCollection<'a, T> {
+    /// Atomically admits a batch of scrubbed wide events. An existing causal
+    /// identity with a different payload is a conflict, not a second event.
+    ///
+    /// `POST /v1/{parent=orgs/*/projects/*/envs/*}/wide_events:write` · permission `observability:ingest` · effect `write`
+    ///
+    /// Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `UNAVAILABLE`.
+    pub async fn write(
+        &self,
+        request: WriteWideEventsRequest,
+    ) -> Result<WriteWideEventsResponse, crate::runtime::Error> {
+        let path = format!(
+            "/v1/{}/wide_events:write",
+            crate::runtime::path_param(&request.parent, "orgs/*/projects/*/envs/*", "parent")?
+        );
+        let query = crate::runtime::Query::default();
+        let http = crate::runtime::HttpRequest {
+            method: "POST",
+            path,
+            query: query.0,
+            body: Some(crate::runtime::body_without(&request, &["parent"])?),
+            mutation: true,
+            origin: None,
+            effect_ids: false,
+        };
+        self.client.call(http).await
+    }
+
+    /// Reads an environment's scrubbed wide events over a bounded time range.
+    ///
+    /// `POST /v1/{parent=orgs/*/projects/*/envs/*}/wide_events:query` · permission `observability:read` · effect `read`
+    ///
+    /// Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`, `UNAVAILABLE`.
+    pub async fn query(
+        &self,
+        request: QueryWideEventsRequest,
+    ) -> Result<QueryWideEventsResponse, crate::runtime::Error> {
+        let path = format!(
+            "/v1/{}/wide_events:query",
+            crate::runtime::path_param(&request.parent, "orgs/*/projects/*/envs/*", "parent")?
+        );
+        let query = crate::runtime::Query::default();
+        let http = crate::runtime::HttpRequest {
+            method: "POST",
+            path,
+            query: query.0,
+            body: Some(crate::runtime::body_without(&request, &["parent"])?),
             mutation: true,
             origin: None,
             effect_ids: false,

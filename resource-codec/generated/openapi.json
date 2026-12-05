@@ -45550,6 +45550,62 @@
         },
         "type": "object"
       },
+      "sylphx.observability.v1.QueryWideEventsRequest": {
+        "description": "A bounded half-open time window; rows are returned newest first.",
+        "properties": {
+          "end_time": {
+            "description": "Exclusive UTC upper bound, at most 31 days after the start.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "filter": {
+            "$ref": "#/components/schemas/sylphx.observability.v1.WideEventFilter",
+            "description": "All populated exact-match predicates are applied together."
+          },
+          "page_size": {
+            "description": "Results per page, default 50 and maximum 100.",
+            "format": "int32",
+            "type": "integer"
+          },
+          "page_token": {
+            "description": "Opaque continuation from an earlier page of the exact query.",
+            "type": "string"
+          },
+          "parent": {
+            "description": "Resource name of the environment that owns the evidence.",
+            "type": "string",
+            "x-sylphx-resource-reference": "observability.sylphx.com/WideEvent"
+          },
+          "start_time": {
+            "description": "Inclusive UTC event-time lower bound.",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "parent",
+          "start_time",
+          "end_time"
+        ],
+        "type": "object"
+      },
+      "sylphx.observability.v1.QueryWideEventsResponse": {
+        "description": "One bounded page and a continuation bound to the exact cohort and grant.",
+        "properties": {
+          "next_page_token": {
+            "description": "Opaque token for the next page, empty when exhausted.",
+            "type": "string"
+          },
+          "wide_events": {
+            "description": "Canonical wide event records.",
+            "items": {
+              "$ref": "#/components/schemas/sylphx.observability.v1.WideEvent"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
       "sylphx.observability.v1.ReopenErrorGroupRequest": {
         "description": "The request of ReopenErrorGroup.",
         "properties": {
@@ -46267,6 +46323,373 @@
         },
         "type": "object"
       },
+      "sylphx.observability.v1.WideEvent": {
+        "description": "A scrubbed causal record for one unit of work. The (trace_id, span_id)\npair identifies the work; an identical re-delivery inserts nothing.",
+        "properties": {
+          "actor_id": {
+            "description": "Opaque actor ID; never contact data or credentials.",
+            "type": "string"
+          },
+          "actuator_action": {
+            "description": "Action taken for the anomaly, when applicable.",
+            "type": "string"
+          },
+          "ai_model": {
+            "description": "Model the provider served.",
+            "type": "string"
+          },
+          "ai_provider": {
+            "description": "AI provider used by the request.",
+            "type": "string"
+          },
+          "amount_minor": {
+            "description": "Monetary amount in the currency's minor unit.",
+            "format": "int64",
+            "type": "string"
+          },
+          "app_slug": {
+            "description": "Application slug used to join commercial or UX evidence.",
+            "type": "string"
+          },
+          "attribution_id": {
+            "description": "Opaque attribution join ID, not raw click or customer data.",
+            "type": "string"
+          },
+          "checkout_session_id": {
+            "description": "Opaque checkout session identifier.",
+            "type": "string"
+          },
+          "currency": {
+            "description": "Three-letter ISO 4217 currency code.",
+            "type": "string"
+          },
+          "cwv_cls": {
+            "description": "Unitless cumulative layout shift.",
+            "type": "number"
+          },
+          "cwv_inp_ms": {
+            "description": "Interaction to Next Paint in milliseconds.",
+            "type": "number"
+          },
+          "cwv_lcp_ms": {
+            "description": "Largest Contentful Paint in milliseconds.",
+            "type": "number"
+          },
+          "downstream_legs": {
+            "description": "Bounded list of observed downstream calls.",
+            "items": {
+              "$ref": "#/components/schemas/sylphx.observability.v1.WideEventLeg"
+            },
+            "type": "array"
+          },
+          "env_id": {
+            "description": "Tenant IDs come from the verified grant; supplied values must agree.",
+            "type": "string"
+          },
+          "error_code": {
+            "description": "Machine-readable failure class.",
+            "type": "string"
+          },
+          "error_reason": {
+            "description": "Bounded, scrubbed diagnostic context for the failure.",
+            "type": "string"
+          },
+          "experiment_id": {
+            "description": "Opaque experiment identifier.",
+            "type": "string"
+          },
+          "fallback_triggered": {
+            "description": "Whether a fallback execution path ran.",
+            "type": "boolean"
+          },
+          "flight_recorder_tail": {
+            "description": "Bounded causal prefix accompanying a failed unit of work.",
+            "items": {
+              "$ref": "#/components/schemas/sylphx.observability.v1.WideEventLeg"
+            },
+            "type": "array"
+          },
+          "host": {
+            "description": "Effective hostname without scheme, path, userinfo, or port.",
+            "type": "string"
+          },
+          "http_method": {
+            "description": "HTTP method, when this work serves a request.",
+            "type": "string"
+          },
+          "hydration_drift": {
+            "description": "Whether the server and browser hydration diverged.",
+            "type": "boolean"
+          },
+          "latency_ms": {
+            "description": "Elapsed work or leg time in milliseconds.",
+            "type": "number"
+          },
+          "locale": {
+            "description": "Locale selected for the interaction.",
+            "type": "string"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/sylphx.common.v1.ResourceMeta",
+            "description": "Resource metadata.",
+            "readOnly": true
+          },
+          "metered_cash_burn_usd": {
+            "description": "Measured cash burn in US dollars.",
+            "type": "number"
+          },
+          "money_intent_id": {
+            "description": "Opaque Money intent identifier.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Resource name, assigned by Observe.",
+            "type": "string"
+          },
+          "org_id": {
+            "description": "Organization whose verified grant owns the evidence.",
+            "type": "string"
+          },
+          "parent_span_id": {
+            "description": "Parent W3C span; empty at the root.",
+            "type": "string"
+          },
+          "pool_wait_ms": {
+            "description": "Time waiting for pooled capacity in milliseconds.",
+            "type": "number"
+          },
+          "prepaid_pool_headroom": {
+            "description": "Remaining prepaid capacity in the source meter's units.",
+            "type": "number"
+          },
+          "project_id": {
+            "description": "Project whose verified grant owns the evidence.",
+            "type": "string"
+          },
+          "release_sha": {
+            "description": "Full hexadecimal Git revision of the emitting release.",
+            "type": "string"
+          },
+          "request_id": {
+            "description": "The opaque request correlation ID.",
+            "type": "string"
+          },
+          "root_cause_span_id": {
+            "description": "W3C span identified by causal analysis.",
+            "type": "string"
+          },
+          "route_template": {
+            "description": "Matched router template, never a concrete URL or its query.",
+            "type": "string"
+          },
+          "schema": {
+            "description": "Exactly sylphx.wide_event.v1.",
+            "type": "string"
+          },
+          "service": {
+            "description": "Emitting service.",
+            "type": "string"
+          },
+          "span_id": {
+            "description": "W3C identifier of this span, or this downstream leg.",
+            "type": "string"
+          },
+          "status_code": {
+            "description": "HTTP response status for the unit of work.",
+            "format": "int32",
+            "type": "integer"
+          },
+          "stream_stall_ms": {
+            "description": "Observed stream stall duration in milliseconds.",
+            "type": "number"
+          },
+          "tokens_in": {
+            "description": "Input token count.",
+            "format": "uint64",
+            "type": "string"
+          },
+          "tokens_out": {
+            "description": "Output token count.",
+            "format": "uint64",
+            "type": "string"
+          },
+          "tool_fail_code": {
+            "description": "Machine-readable AI tool failure code.",
+            "type": "string"
+          },
+          "top_divergent_dims": {
+            "description": "Bounded ranked dimension evidence reported with this event.",
+            "items": {
+              "$ref": "#/components/schemas/sylphx.observability.v1.WideEventDimension"
+            },
+            "type": "array"
+          },
+          "trace_id": {
+            "description": "Nonzero lowercase W3C hex identifiers. The parent is empty for a root.",
+            "type": "string"
+          },
+          "ts_utc": {
+            "description": "Time the unit of work completed.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "ttft_ms": {
+            "description": "Time to first token in milliseconds.",
+            "type": "number"
+          },
+          "uid": {
+            "description": "Stable TypeID.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "upstream_status": {
+            "description": "HTTP status from the upstream dependency, if available.",
+            "format": "int32",
+            "type": "integer"
+          },
+          "vendor_wallet_usd": {
+            "description": "Observed vendor wallet balance in US dollars.",
+            "type": "number"
+          },
+          "weight": {
+            "description": "Inverse probability of inclusion; one for unsampled or forced-kept rows.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "schema",
+          "ts_utc",
+          "trace_id",
+          "span_id",
+          "request_id",
+          "service",
+          "release_sha",
+          "weight"
+        ],
+        "type": "object"
+      },
+      "sylphx.observability.v1.WideEventDimension": {
+        "description": "One ranked dimension value and its statistical evidence.",
+        "properties": {
+          "dim_id": {
+            "description": "Stable numeric dimension identifier used by the diff engine.",
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "dimension": {
+            "description": "Readable name of the dimension, when available.",
+            "type": "string"
+          },
+          "e_value": {
+            "description": "Anytime-valid evidence from the statistical engine, when available.",
+            "type": "number"
+          },
+          "js_divergence": {
+            "description": "Jensen–Shannon divergence between the cohorts.",
+            "type": "number"
+          },
+          "lift": {
+            "description": "Anomalous share divided by baseline share, when defined.",
+            "type": "number"
+          },
+          "val_id": {
+            "description": "Stable unsigned value identifier within that dimension.",
+            "format": "uint64",
+            "type": "string"
+          },
+          "value": {
+            "description": "Scrubbed readable value, when available.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "dim_id",
+          "val_id"
+        ],
+        "type": "object"
+      },
+      "sylphx.observability.v1.WideEventFilter": {
+        "description": "Exact dimension filters, applied together. Tenant identifiers in the\nfilter must agree with the verified path, and never broaden a query.",
+        "properties": {
+          "env_id": {
+            "description": "Environment whose verified grant owns the evidence.",
+            "type": "string"
+          },
+          "error_code": {
+            "description": "Machine-readable failure class.",
+            "type": "string"
+          },
+          "host": {
+            "description": "Effective hostname without scheme, path, userinfo, or port.",
+            "type": "string"
+          },
+          "org_id": {
+            "description": "Organization whose verified grant owns the evidence.",
+            "type": "string"
+          },
+          "project_id": {
+            "description": "Project whose verified grant owns the evidence.",
+            "type": "string"
+          },
+          "release_sha": {
+            "description": "Full hexadecimal Git revision of the emitting release.",
+            "type": "string"
+          },
+          "request_id": {
+            "description": "Opaque request correlation identifier; not an idempotency key.",
+            "type": "string"
+          },
+          "route_template": {
+            "description": "Matched router template, never a concrete URL or its query.",
+            "type": "string"
+          },
+          "service": {
+            "description": "Service that emitted the evidence or handled the downstream call.",
+            "type": "string"
+          },
+          "status_code": {
+            "description": "HTTP response status for the unit of work.",
+            "format": "int32",
+            "type": "integer"
+          },
+          "trace_id": {
+            "description": "Nonzero W3C trace identifier.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "sylphx.observability.v1.WideEventLeg": {
+        "description": "A bounded downstream call or causal flight-recorder entry.",
+        "properties": {
+          "latency_ms": {
+            "description": "Elapsed work or leg time in milliseconds.",
+            "type": "number"
+          },
+          "request_id": {
+            "description": "Opaque request correlation identifier; not an idempotency key.",
+            "type": "string"
+          },
+          "service": {
+            "description": "Service that emitted the evidence or handled the downstream call.",
+            "type": "string"
+          },
+          "span_id": {
+            "description": "W3C identifier of this span, or this downstream leg.",
+            "type": "string"
+          },
+          "upstream_status": {
+            "description": "HTTP status from the upstream dependency, if available.",
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "service"
+        ],
+        "type": "object"
+      },
       "sylphx.observability.v1.WriteLogEntriesRequest": {
         "description": "The request of WriteLogEntries.",
         "properties": {
@@ -46327,6 +46750,39 @@
         "properties": {
           "admitted_count": {
             "description": "Spans admitted.",
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "sylphx.observability.v1.WriteWideEventsRequest": {
+        "description": "A batch of 1–256 wide events. Scope is taken from the path and the grant.",
+        "properties": {
+          "parent": {
+            "description": "Resource name of the environment that owns the evidence.",
+            "type": "string",
+            "x-sylphx-resource-reference": "observability.sylphx.com/WideEvent"
+          },
+          "wide_events": {
+            "description": "Canonical wide event records.",
+            "items": {
+              "$ref": "#/components/schemas/sylphx.observability.v1.WideEvent"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "parent",
+          "wide_events"
+        ],
+        "type": "object"
+      },
+      "sylphx.observability.v1.WriteWideEventsResponse": {
+        "description": "Number of receipt items, including same-payload replays.",
+        "properties": {
+          "admitted_count": {
+            "description": "Number of records acknowledged, including identical replays.",
             "format": "int32",
             "type": "integer"
           }
@@ -146529,6 +146985,234 @@
         ],
         "x-sylphx-method": "events.webhook_endpoints.test",
         "x-sylphx-permission": "events:write",
+        "x-sylphx-stage": "preview"
+      }
+    },
+    "/v1/orgs/{org}/projects/{project}/envs/{env}/wide_events:query": {
+      "post": {
+        "description": "Reads an environment's scrubbed wide events over a bounded time range.",
+        "operationId": "observability_wide_events_query",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "env",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/SylphxVersion"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "end_time": {
+                    "description": "Exclusive UTC upper bound, at most 31 days after the start.",
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "filter": {
+                    "$ref": "#/components/schemas/sylphx.observability.v1.WideEventFilter",
+                    "description": "All populated exact-match predicates are applied together."
+                  },
+                  "page_size": {
+                    "description": "Results per page, default 50 and maximum 100.",
+                    "format": "int32",
+                    "type": "integer"
+                  },
+                  "page_token": {
+                    "description": "Opaque continuation from an earlier page of the exact query.",
+                    "type": "string"
+                  },
+                  "start_time": {
+                    "description": "Inclusive UTC event-time lower bound.",
+                    "format": "date-time",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "start_time",
+                  "end_time"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/sylphx.observability.v1.QueryWideEventsResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "summary": "Reads an environment's scrubbed wide events over a bounded time range.",
+        "tags": [
+          "observability"
+        ],
+        "x-sylphx-effect": "read",
+        "x-sylphx-errors": [
+          "UNAUTHENTICATED",
+          "PERMISSION_DENIED",
+          "INVALID_FIELD",
+          "PAGE_TOKEN_MISMATCH",
+          "UNAVAILABLE"
+        ],
+        "x-sylphx-method": "observability.wide_events.query",
+        "x-sylphx-permission": "observability:read",
+        "x-sylphx-stage": "preview"
+      }
+    },
+    "/v1/orgs/{org}/projects/{project}/envs/{env}/wide_events:write": {
+      "post": {
+        "description": "Atomically admits a batch of scrubbed wide events. An existing causal\nidentity with a different payload is a conflict, not a second event.",
+        "operationId": "observability_wide_events_write",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "env",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/SylphxVersion"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "wide_events": {
+                    "description": "Canonical wide event records.",
+                    "items": {
+                      "$ref": "#/components/schemas/sylphx.observability.v1.WideEvent"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "wide_events"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/sylphx.observability.v1.WriteWideEventsResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "summary": "Atomically admits a batch of scrubbed wide events. An existing causal identity with a different payload is a conflict, not a second event.",
+        "tags": [
+          "observability"
+        ],
+        "x-sylphx-effect": "write",
+        "x-sylphx-errors": [
+          "UNAUTHENTICATED",
+          "PERMISSION_DENIED",
+          "INVALID_FIELD",
+          "IDEMPOTENCY_KEY_REUSED",
+          "IDEMPOTENCY_IN_PROGRESS",
+          "UNAVAILABLE"
+        ],
+        "x-sylphx-method": "observability.wide_events.write",
+        "x-sylphx-permission": "observability:ingest",
         "x-sylphx-stage": "preview"
       }
     },
