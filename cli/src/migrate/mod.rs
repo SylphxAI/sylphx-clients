@@ -51,6 +51,7 @@ pub(crate) fn command() -> Command {
                         .hide(true),
                 )
                 .arg(runtime_role_arg().requires("release"))
+                .arg(explicit_runtime_acl_arg().requires("release"))
                 .arg(receipt_reader_arg().requires("release")),
             Command::new("lint").about("Lint every SQL file without contacting PostgreSQL"),
             Command::new("apply")
@@ -63,6 +64,7 @@ pub(crate) fn command() -> Command {
                         .help("Use the canonical data-migrate binary (sealed Release Jobs only)"),
                 )
                 .arg(runtime_role_arg())
+                .arg(explicit_runtime_acl_arg().conflicts_with("engine"))
                 .arg(receipt_reader_arg().requires("release-seal").conflicts_with("engine")),
             Command::new("status").about("Read target history and reconcile it with local SQL"),
         ])
@@ -75,12 +77,19 @@ fn receipt_reader_arg() -> Arg {
         .help("Grant verified release runtime roles column-only migration receipt reads")
 }
 
+fn explicit_runtime_acl_arg() -> Arg {
+    Arg::new("explicit-runtime-acl")
+        .long("explicit-runtime-acl")
+        .action(clap::ArgAction::SetTrue)
+        .help("Use migration SQL for object privileges; runtime roles authorize recipients, not automatic grants")
+}
+
 fn runtime_role_arg() -> Arg {
     Arg::new("grant-runtime-role")
         .long("grant-runtime-role")
         .action(clap::ArgAction::Append)
         .value_name("ROLE")
-        .help("Grant runtime access to this login (repeatable). Falls back to comma-separated SYLPHX_MIGRATE_RUNTIME_ROLES only when absent")
+        .help("Name a verified runtime login (repeatable; falls back to SYLPHX_MIGRATE_RUNTIME_ROLES). With --explicit-runtime-acl this authorizes recipients without granting object access")
 }
 
 fn runtime_roles(args: &ArgMatches, fallback: Option<OsString>) -> Result<RuntimeRoles> {
@@ -205,6 +214,11 @@ pub(crate) async fn run(args: &ArgMatches) -> std::result::Result<(), Failure> {
             Some(_) => return Err(Failure::Usage("invalid receipt-reader projection".into())),
             None => files,
         }
+    } else {
+        files
+    };
+    let files = if (release_plan || action == "apply") && args.get_flag("explicit-runtime-acl") {
+        files.with_explicit_runtime_acl()
     } else {
         files
     };

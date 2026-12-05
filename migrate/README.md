@@ -45,3 +45,20 @@ The role must already exist and the migrator must hold the necessary grant
 rights. Grants do not replace row-level-security policies or the ENABLE and
 FORCE ROW LEVEL SECURITY requirements for new tenant tables. PUBLIC, wildcard
 object sets, role membership, delegation, and dynamic SQL remain refused.
+
+## Explicit runtime ACLs
+
+Use the native command with `--explicit-runtime-acl` when runtime roles must
+not share object privileges. The Release planner still verifies and seals
+attached runtime logins, but the runner does not synthesize table, sequence or
+routine grants, including on an empty redeploy. Define object privileges in
+schema migrations. This mode does not remove previously granted ACLs; review
+and reconcile existing ACLs before switching an already deployed database.
+
+    REVOKE ALL ON FUNCTION app.lookup(uuid) FROM PUBLIC;
+    GRANT EXECUTE ON FUNCTION app.lookup(uuid) TO app_reader;
+
+The native writer checks the exact overload, ownership, SECURITY INVOKER mode,
+absence of PUBLIC EXECUTE and authorized runtime recipient in the migration
+transaction. The external data-migrate adapter cannot execute these guarded
+statements. Use a CLI build that understands the flag in the Release Job.

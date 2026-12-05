@@ -87,12 +87,13 @@ struct Fixture {
     api: String,
     worker: String,
     admin: PgConnection,
+    role_password: String,
 }
 
 impl Fixture {
     async fn new() -> Self {
         let options: PgConnectOptions = std::env::var("SYLPHX_MIGRATE_TEST_DATABASE_URL")
-            .expect("set a local disposable PostgreSQL admin URL with trust authentication")
+            .expect("set a local disposable PostgreSQL admin URL")
             .parse()
             .unwrap();
         assert!(
@@ -105,6 +106,12 @@ impl Fixture {
         let api = format!("{prefix}_api_runtime");
         let worker = format!("{prefix}_worker_runtime");
         let mut admin = PgConnection::connect_with(&options).await.unwrap();
+        // Changing usernames in SQLx keeps the original password. Use a
+        // generated fixture password instead of the admin credential.
+        let role_password: String = sqlx::query_scalar("SELECT pg_catalog.gen_random_uuid()::text")
+            .fetch_one(&mut admin)
+            .await
+            .unwrap();
         for (suffix, flags) in [
             ("writer", "LOGIN"),
             ("api_runtime", "LOGIN"),
@@ -118,7 +125,10 @@ impl Fixture {
             ("schema_creator", "LOGIN"),
         ] {
             admin
-                .execute(format!("CREATE ROLE {prefix}_{suffix} {flags}").as_str())
+                .execute(
+                    format!("CREATE ROLE {prefix}_{suffix} {flags} PASSWORD '{role_password}'")
+                        .as_str(),
+                )
                 .await
                 .unwrap();
         }
@@ -149,9 +159,18 @@ impl Fixture {
             )
             .await
             .unwrap();
-        let mut writer_db = PgConnection::connect_with(&options.clone().username(&writer))
-            .await
-            .unwrap();
+        let fixture = Self {
+            options,
+            database,
+            writer,
+            api,
+            worker,
+            admin,
+            role_password,
+        };
+        let mut writer_db = fixture.session(&fixture.writer).await;
+        let writer = &fixture.writer;
+        let api = &fixture.api;
         // The release writer cannot CREATE schemas. Prepare an owned table in a
         // different schema using the admin fixture connection instead.
         setup
@@ -175,18 +194,18 @@ impl Fixture {
             )
             .await
             .unwrap();
-        Self {
-            options,
-            database,
-            writer,
-            api,
-            worker,
-            admin,
-        }
+        fixture
+    }
+
+    fn role_options(&self, role: &str) -> PgConnectOptions {
+        self.options
+            .clone()
+            .username(role)
+            .password(&self.role_password)
     }
 
     async fn session(&self, role: &str) -> PgConnection {
-        let mut session = PgConnection::connect_with(&self.options.clone().username(role))
+        let mut session = PgConnection::connect_with(&self.role_options(role))
             .await
             .unwrap();
         session
@@ -659,14 +678,10 @@ async fn prove_legacy_import(f: &Fixture, atlas: bool, prior_attempt: bool) {
         .execute(format!("CREATE DATABASE {wrong_database}").as_str())
         .await
         .unwrap();
-    let mut unrelated = PgConnection::connect_with(
-        &f.options
-            .clone()
-            .database(&wrong_database)
-            .username(&f.writer),
-    )
-    .await
-    .unwrap();
+    let mut unrelated =
+        PgConnection::connect_with(&f.role_options(&f.writer).database(&wrong_database))
+            .await
+            .unwrap();
     assert!(tree
         .apply_release(&mut unrelated, &target, &plan.seal)
         .await
@@ -800,8 +815,9 @@ async fn prove_receipt_reader(f: &Fixture) {
         .await
         .unwrap();
     // Effective column DML inherited through a different runtime login still fences apply.
-    f.session("postgres")
+    PgConnection::connect_with(&f.options)
         .await
+        .unwrap()
         .execute(format!("GRANT {} TO {}", f.worker, f.api).as_str())
         .await
         .unwrap();
@@ -957,6 +973,119 @@ async fn prove_scoped_static_grants(f: &Fixture) {
         "UPDATE public.scoped_items SET immutable_version = 4",
     )
     .await;
+}
+
+#[test]
+#[ignore = "requires local disposable PostgreSQL admin URL: SYLPHX_MIGRATE_TEST_DATABASE_URL"]
+fn postgres_explicit_runtime_acl_preserves_grants_across_redeploy() {
+    tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .unwrap()
+        .block_on(prove_explicit_runtime_acl());
+}
+
+async fn prove_explicit_runtime_acl() {
+    let f = Fixture::new().await;
+    let target = f.target();
+    let roles = || RuntimeRoles::new([&f.api, &f.worker]).unwrap();
+    let make = |sql: String| SourceTree::from_blobs(vec![("1_acl.sql".into(), sql)], None).unwrap();
+    let forward = format!(
+        "CREATE TABLE public.acl_fixture (id integer);
+         GRANT SELECT ON TABLE public.acl_fixture TO {};
+         CREATE FUNCTION public.acl_fixture(integer) RETURNS integer LANGUAGE sql SET search_path = pg_catalog AS 'SELECT 1';
+         CREATE FUNCTION public.acl_fixture(text) RETURNS integer LANGUAGE sql SET search_path = pg_catalog AS 'SELECT 2';
+         REVOKE ALL ON FUNCTION public.acl_fixture(integer) FROM PUBLIC;
+         GRANT EXECUTE ON FUNCTION public.acl_fixture(integer) TO {};",
+        f.api, f.worker,
+    );
+    let mut writer = f.session(&f.writer).await;
+    let mut admin = PgConnection::connect_with(&f.options).await.unwrap();
+    admin.execute(format!("CREATE FUNCTION public.unowned() RETURNS integer LANGUAGE sql AS 'SELECT 1';
+        REVOKE ALL ON FUNCTION public.unowned() FROM PUBLIC;
+        CREATE FUNCTION public.definer() RETURNS integer LANGUAGE sql SECURITY DEFINER AS 'SELECT 1';
+        REVOKE ALL ON FUNCTION public.definer() FROM PUBLIC;
+        ALTER FUNCTION public.definer() OWNER TO {};", f.writer).as_str()).await.unwrap();
+    let default = make(forward.clone()).with_runtime_roles(roles());
+    assert!(default
+        .release_plan(&mut writer, &target)
+        .await
+        .err()
+        .unwrap()
+        .contains("explicit runtime ACL"));
+    let unexpected = make(forward.replace(&format!("TO {};", f.worker), "TO not_bound;"))
+        .with_explicit_runtime_acl();
+    assert!(unexpected
+        .release_plan_with_runtime_roles(&mut writer, &target, &roles())
+        .await
+        .err()
+        .unwrap()
+        .contains("authorized runtime login"));
+    // Existing privileged and foreign-owned functions must remain private.
+    for routine in ["public.unowned()", "public.definer()"] {
+        let source = make(format!("CREATE TABLE public.must_rollback (id integer); GRANT EXECUTE ON FUNCTION {routine} TO {};", f.worker))
+            .with_runtime_roles(roles()).with_explicit_runtime_acl();
+        let plan = source.release_plan(&mut writer, &target).await.unwrap();
+        let error = source
+            .apply_release(&mut writer, &target, &plan.seal)
+            .await
+            .err()
+            .unwrap();
+        assert!(error.contains("migrator-owned SECURITY INVOKER"), "{error}");
+        assert!(missing(&mut writer, "public.must_rollback").await);
+        writer.close().await.unwrap();
+        writer = f.session(&f.writer).await;
+    }
+    let planner = make(forward.clone());
+    let source = make(forward)
+        .with_runtime_roles(roles())
+        .with_explicit_runtime_acl();
+    let mut api = f.session(&f.api).await;
+    let mut worker = f.session(&f.worker).await;
+    for pending in [1, 0] {
+        let plan = planner
+            .release_plan_with_explicit_runtime_acl(&mut writer, &target, &roles())
+            .await
+            .unwrap();
+        assert_eq!(plan.pending.len(), pending);
+        assert_eq!(
+            source
+                .release_plan(&mut writer, &target)
+                .await
+                .unwrap()
+                .seal,
+            plan.seal
+        );
+        assert!(
+            matches!(source.apply_release(&mut writer, &target, &plan.seal).await.unwrap(), Apply::Applied(r) if r.pending.is_empty())
+        );
+        sqlx::query("SELECT id FROM public.acl_fixture")
+            .execute(&mut api)
+            .await
+            .unwrap();
+        denied(&mut api, "INSERT INTO public.acl_fixture VALUES (1)").await;
+        denied(&mut worker, "SELECT id FROM public.acl_fixture").await;
+        denied(&mut api, "SELECT public.acl_fixture(1)").await;
+        denied(
+            &mut worker,
+            "SELECT public.acl_fixture('other overload'::text)",
+        )
+        .await;
+        assert_eq!(
+            sqlx::query_scalar::<_, i32>("SELECT public.acl_fixture(1)")
+                .fetch_one(&mut worker)
+                .await
+                .unwrap(),
+            1
+        );
+        writer.close().await.unwrap();
+        writer = f.session(&f.writer).await;
+    }
+    api.close().await.unwrap();
+    worker.close().await.unwrap();
+    writer.close().await.unwrap();
+    admin.close().await.unwrap();
+    f.finish().await;
 }
 
 #[test]

@@ -139,7 +139,13 @@ pub struct ReleasePlan {
 
 impl SourceTree {
     pub fn seal(&self, target: &ReleaseTarget, report: &Report<'_>) -> Result<String> {
-        self.seal_with_runtime_roles(target, report, &self.runtime_roles, self.receipt_reader)
+        self.seal_with_runtime_roles(
+            target,
+            report,
+            &self.runtime_roles,
+            self.receipt_reader,
+            self.explicit_runtime_acl,
+        )
     }
 
     fn seal_with_runtime_roles(
@@ -148,8 +154,19 @@ impl SourceTree {
         report: &Report<'_>,
         roles: &RuntimeRoles,
         receipt_reader: Option<ReceiptReader>,
+        explicit_runtime_acl: bool,
     ) -> Result<String> {
-        let bytes = if let Some(reader) = receipt_reader {
+        let bytes = if explicit_runtime_acl {
+            serde_json::to_vec(&(
+                "sylphx-release-migrate-v4-explicit-acl",
+                target,
+                &self.baseline_sha,
+                &report.applied,
+                &report.pending,
+                roles.as_slice(),
+                receipt_reader.map(ReceiptReader::columns),
+            ))
+        } else if let Some(reader) = receipt_reader {
             if roles.is_empty() {
                 return Err("receipt-reader requires verified runtime roles".into());
             }
@@ -201,8 +218,14 @@ impl SourceTree {
         target: &ReleaseTarget,
         roles: &RuntimeRoles,
     ) -> Result<ReleasePlan> {
-        self.plan_native(conn, target, roles, self.receipt_reader)
-            .await
+        self.plan_native(
+            conn,
+            target,
+            roles,
+            self.receipt_reader,
+            self.explicit_runtime_acl,
+        )
+        .await
     }
 
     /// Plan the receipt-reader variant against verified serving roles.
@@ -213,7 +236,18 @@ impl SourceTree {
         roles: &RuntimeRoles,
         reader: ReceiptReader,
     ) -> Result<ReleasePlan> {
-        self.plan_native(conn, target, roles, Some(reader)).await
+        self.plan_native(conn, target, roles, Some(reader), self.explicit_runtime_acl)
+            .await
+    }
+
+    /// Managed Release bridge; roles authorize named ACLs without blanket grants.
+    pub async fn release_plan_with_explicit_runtime_acl(
+        &self,
+        conn: &mut PgConnection,
+        target: &ReleaseTarget,
+        roles: &RuntimeRoles,
+    ) -> Result<ReleasePlan> {
+        self.plan_native(conn, target, roles, None, true).await
     }
 
     async fn plan_native(
@@ -222,6 +256,7 @@ impl SourceTree {
         target: &ReleaseTarget,
         roles: &RuntimeRoles,
         receipt_reader: Option<ReceiptReader>,
+        explicit_runtime_acl: bool,
     ) -> Result<ReleasePlan> {
         if self.files.is_empty() {
             return Err("native migration source is empty".into());
@@ -229,9 +264,15 @@ impl SourceTree {
         target.check_session(conn).await?;
         runtime_roles::verify(conn, roles).await?;
         let report = self.inspect(conn).await?;
-        let pending = self.release_pending(&report)?;
+        let pending = self.release_pending(&report, explicit_runtime_acl.then_some(roles))?;
         Ok(ReleasePlan {
-            seal: self.seal_with_runtime_roles(target, &report, roles, receipt_reader)?,
+            seal: self.seal_with_runtime_roles(
+                target,
+                &report,
+                roles,
+                receipt_reader,
+                explicit_runtime_acl,
+            )?,
             pending,
         })
     }
@@ -249,7 +290,7 @@ impl SourceTree {
         let (report, seal, _) = postgres::data_migrate::report(conn, self, target, roles).await?;
         Ok(ReleasePlan {
             seal,
-            pending: self.release_pending(&report)?,
+            pending: self.release_pending(&report, None)?,
         })
     }
 
@@ -264,26 +305,32 @@ impl SourceTree {
         if self.receipt_reader.is_some() {
             return Err("receipt-reader is not supported by data-migrate".into());
         }
-        let seal = self.seal_with_runtime_roles(target, report, roles, None)?;
+        let seal = self.seal_with_runtime_roles(target, report, roles, None, false)?;
         let bytes =
             serde_json::to_vec(&("sylphx-release-data-migrate-v1", seal, legacy_oid, receipts))
                 .map_err(|_| "cannot encode data-migrate plan")?;
         Ok(format!("{:x}", Sha256::digest(bytes)))
     }
 
-    fn release_pending(&self, report: &Report<'_>) -> Result<Vec<(String, String)>> {
+    pub(super) fn release_pending(
+        &self,
+        report: &Report<'_>,
+        native_roles: Option<&RuntimeRoles>,
+    ) -> Result<Vec<(String, String)>> {
         // Pending SQL must pass the runner's lint before a release can roll.
         report
             .pending
             .iter()
             .map(|file| {
                 let m = &self.files[&file.id.parse::<i64>().expect("checked migration ID")];
-                if let Some(d) = crate::lint::admitted(m, true).diagnostics.first() {
+                let checked = crate::lint::admitted(m, true);
+                if let Some(d) = checked.diagnostics.first() {
                     return Err(format!(
                         "native migration lint failed: {} ({})",
                         file.file, d.rule_id
                     ));
                 }
+                checked.require_function_grant_authority(native_roles)?;
                 Ok((m.file.clone(), m.sql.clone()))
             })
             .collect()

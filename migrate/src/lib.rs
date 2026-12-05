@@ -26,6 +26,7 @@ pub struct SourceTree {
     baseline_sha: Option<String>,
     runtime_roles: RuntimeRoles,
     receipt_reader: Option<ReceiptReader>,
+    explicit_runtime_acl: bool,
 }
 
 struct Migration {
@@ -118,12 +119,20 @@ impl SourceTree {
             baseline_sha,
             runtime_roles: RuntimeRoles::default(),
             receipt_reader: None,
+            explicit_runtime_acl: false,
         })
     }
 
     /// Set the additive runtime grants for apply and bind them to release seals.
     pub fn with_runtime_roles(mut self, roles: RuntimeRoles) -> Self {
         self.runtime_roles = roles;
+        self
+    }
+
+    /// Seal role identity without synthesizing broad object privileges. Object
+    /// ACLs are authored as migration DDL in this mode.
+    pub fn with_explicit_runtime_acl(mut self) -> Self {
+        self.explicit_runtime_acl = true;
         self
     }
 
