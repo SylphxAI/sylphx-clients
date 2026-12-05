@@ -30,7 +30,7 @@ fn group<'t, 'a>(t: &'t Tokens<'a>) -> Option<(&'t Tokens<'a>, &'t Tokens<'a>)> 
 
 /// Relation grants that name one recipient and all targets. TRUNCATE (which
 /// bypasses RLS), TRIGGER and MAINTAIN are not runtime data privileges.
-pub(super) fn grant(t: &Tokens<'_>) -> bool {
+pub(super) fn table_grant(t: &Tokens<'_>) -> bool {
     let [access_and_targets @ .., to, role] = t else {
         return false;
     };
@@ -55,6 +55,65 @@ pub(super) fn grant(t: &Tokens<'_>) -> bool {
                 _ => false,
             })
         })
+}
+
+/// An explicit overload in a tenant schema, to one literal role. The native
+/// writer resolves the signature and checks live ownership, invoker mode, and
+/// sealed runtime-role authority before changing its ACL.
+pub(crate) fn function_grant(t: &Tokens<'_>) -> Option<FunctionGrant> {
+    let [execute, on, function, schema, dot, routine, tail @ .., to, role] = t else {
+        return None;
+    };
+    if !(execute.is("execute")
+        && on.is("on")
+        && function.is("function")
+        && dot.is(".")
+        && to.is("to")
+        && col_id(schema)
+        && col_id(routine)
+        && col_id(role))
+    {
+        return None;
+    }
+    let schema = schema.ident()?;
+    if schema.starts_with("pg_")
+        || matches!(
+            schema.as_str(),
+            "information_schema" | "desk_report" | "_data_migrate"
+        )
+    {
+        return None;
+    }
+    let role = role.ident()?;
+    if role.eq_ignore_ascii_case("public") || role.len() > 63 {
+        return None;
+    }
+    let (types, rest) = group(tail)?;
+    if !rest.is_empty()
+        || (!types.is_empty()
+            && !split_outer(types).is_some_and(|parts| {
+                parts.into_iter().all(|ty| {
+                    !ty.is_empty()
+                        && ty.iter().all(|token| {
+                            matches!(token.kind, Kind::Word | Kind::Ident)
+                                || [".", "[", "]"].iter().any(|symbol| token.is(symbol))
+                        })
+                })
+            }))
+    {
+        return None;
+    }
+    let signature = t[3..t.len() - 2]
+        .iter()
+        .map(|token| token.text)
+        .collect::<Vec<_>>()
+        .join(" ");
+    Some(FunctionGrant { signature, role })
+}
+
+pub(crate) struct FunctionGrant {
+    pub(crate) signature: String,
+    pub(crate) role: String,
 }
 
 fn table_privilege(tokens: &Tokens<'_>) -> bool {

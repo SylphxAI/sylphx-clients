@@ -293,6 +293,42 @@ fn static_integrity_ddl_has_a_narrow_admission_boundary() {
 }
 
 #[test]
+fn static_function_grants_require_one_qualified_overload_and_literal_role() {
+    for sql in [
+        "GRANT EXECUTE ON FUNCTION app.lookup() TO app_reader;",
+        "GRANT EXECUTE ON FUNCTION public.lookup(uuid, pg_catalog.text[]) TO app_reader;",
+        r#"GRANT EXECUTE ON FUNCTION "App"."find, me"(double precision) TO "app_reader";"#,
+        "REVOKE ALL ON FUNCTION app.lookup(uuid) FROM PUBLIC; GRANT EXECUTE ON FUNCTION app.lookup(uuid) TO app_reader;",
+    ] {
+        assert!(rules(sql).is_empty(), "{sql}");
+    }
+    for sql in [
+        "GRANT ALL ON FUNCTION app.lookup() TO app_reader;",
+        "GRANT EXECUTE ON FUNCTION lookup() TO app_reader;",
+        "GRANT EXECUTE ON FUNCTION app.lookup TO app_reader;",
+        "GRANT EXECUTE ON FUNCTION app.lookup(), app.other() TO app_reader;",
+        "GRANT EXECUTE ON FUNCTION app.lookup(uuid,) TO app_reader;",
+        "GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA app TO app_reader;",
+        "GRANT EXECUTE ON PROCEDURE app.lookup() TO app_reader;",
+        "GRANT EXECUTE ON FUNCTION app.lookup() TO PUBLIC;",
+        r#"GRANT EXECUTE ON FUNCTION app.lookup() TO "PUBLIC";"#,
+        "GRANT EXECUTE ON FUNCTION app.lookup() TO CURRENT_USER;",
+        "GRANT EXECUTE ON FUNCTION app.lookup() TO app_reader, app_writer;",
+        "GRANT EXECUTE ON FUNCTION app.lookup() TO app_reader WITH GRANT OPTION;",
+        "GRANT EXECUTE ON FUNCTION app.lookup() TO app_reader GRANTED BY app_admin;",
+        "GRANT EXECUTE ON FUNCTION pg_catalog.now() TO app_reader;",
+        "GRANT EXECUTE ON FUNCTION desk_report.state() TO app_reader;",
+        "GRANT EXECUTE ON FUNCTION _data_migrate.f() TO app_reader;",
+    ] {
+        assert_eq!(rules(sql), ["MIG002"], "{sql}");
+    }
+    assert_eq!(
+        rules("GRANT EXECUTE ON FUNCTION public._sylphx_migrations() TO app_reader;"),
+        ["MIG109"]
+    );
+}
+
+#[test]
 fn static_table_grants_allow_explicit_table_and_column_privileges() {
     for sql in [
         "GRANT SELECT, INSERT ON public.items, public.item_access TO app_runtime;",

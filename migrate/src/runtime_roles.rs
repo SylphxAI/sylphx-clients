@@ -177,12 +177,47 @@ async fn grant_receipt_reads(
     Ok(())
 }
 
+/// Grant the exact invoker overload after resolving it in the migration transaction.
+pub(super) async fn apply_function_grant(
+    tx: &mut Transaction<'_, Postgres>,
+    grant: &crate::lint::FunctionGrant,
+) -> Result<()> {
+    let roles = RuntimeRoles::new([&grant.role])?;
+    let recipient = verified_grantees(tx, &roles).await?.join("");
+    let target: Option<String> = sqlx::query_scalar(
+        "SELECT pg_catalog.format('%I.%I(%s)', n.nspname, p.proname,
+                                  pg_catalog.pg_get_function_identity_arguments(p.oid))
+           FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
+          WHERE p.oid = pg_catalog.to_regprocedure($1)
+            AND p.proowner = current_user::pg_catalog.regrole
+            AND p.prokind = 'f' AND NOT p.prosecdef
+            AND pg_catalog.left(n.nspname, 3) <> 'pg_'
+            AND n.nspname NOT IN ('information_schema', 'desk_report', '_data_migrate')
+            AND NOT EXISTS (
+                SELECT FROM pg_catalog.aclexplode(COALESCE(p.proacl, pg_catalog.acldefault('f', p.proowner)))
+                WHERE grantee = 0 AND privilege_type = 'EXECUTE'
+            )",
+    ).bind(&grant.signature).fetch_optional(&mut **tx).await
+        .map_err(|_| "cannot resolve the exact function EXECUTE target")?;
+    let target = target.ok_or("function EXECUTE requires a migrator-owned SECURITY INVOKER function in an application schema with PUBLIC EXECUTE revoked")?;
+    // Use PostgreSQL's rendered identity, not a second parse of source tokens.
+    sqlx::query(&format!(
+        "GRANT EXECUTE ON FUNCTION {target} TO {recipient}"
+    ))
+    .persistent(false)
+    .execute(&mut **tx)
+    .await
+    .map_err(|_| "cannot grant EXECUTE on the verified function overload")?;
+    Ok(())
+}
+
 /// Execute only inside the writer transaction. The same ACL and DDL either
 /// commit together, or neither does. Never revoke pre-existing application ACLs.
 pub(super) async fn sync_runtime_role_grants(
     tx: &mut Transaction<'_, Postgres>,
     roles: &RuntimeRoles,
     receipt_reader: Option<ReceiptReader>,
+    explicit_runtime_acl: bool,
 ) -> Result<()> {
     if roles.is_empty() {
         return Ok(());
@@ -190,6 +225,9 @@ pub(super) async fn sync_runtime_role_grants(
     let grantees = verified_grantees(tx, roles).await?.join(", ");
     if let Some(reader) = receipt_reader {
         grant_receipt_reads(tx, roles, &grantees, reader).await?;
+    }
+    if explicit_runtime_acl {
+        return assert_ledger_read_only(tx, roles).await;
     }
     // PostgreSQL quotes identifiers and deparses exact overload identities;
     // fixed catalog predicates select only objects owned by this writer.

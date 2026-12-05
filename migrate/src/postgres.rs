@@ -283,11 +283,13 @@ pub(super) async fn verify_data_migrate_release(
     expected: &str,
 ) -> Result<bool> {
     lock_writer(db).await?;
-    let (_, seal, legacy_exists) =
+    let (report, seal, legacy_exists) =
         data_migrate::report(db, tree, target, &tree.runtime_roles).await?;
     if tree.files.is_empty() || seal != expected {
         return Err("data-migrate plan changed before apply; no writes made".into());
     }
+    // The delegated binary does not implement native statement-level ACL checks.
+    tree.release_pending(&report, None)?;
     Ok(legacy_exists)
 }
 
@@ -312,6 +314,7 @@ async fn apply_locked<'a>(
     {
         let mut checked = lint::admitted(m, true);
         diagnostics.append(&mut checked.diagnostics);
+        checked.require_function_grant_authority(tree.explicit_runtime_acl.then_some(roles))?;
         pending.push((m, checked));
     }
     if !diagnostics.is_empty() {
@@ -346,7 +349,13 @@ async fn apply_locked<'a>(
     }
     if pending.is_empty() {
         // Also reconcile an existing database without replaying migration SQL.
-        sync_runtime_role_grants(&mut tx, roles, tree.receipt_reader).await?;
+        sync_runtime_role_grants(
+            &mut tx,
+            roles,
+            tree.receipt_reader,
+            tree.explicit_runtime_acl,
+        )
+        .await?;
     } else if let Some(reader) = tree.receipt_reader.filter(|_| has_imports) {
         // Imported receipts become readable in the same commit as the import.
         runtime_roles::grant_import_receipt_reads(&mut tx, roles, reader).await?;
@@ -399,7 +408,13 @@ async fn apply_locked<'a>(
                     .await
                     .map_err(|_| "cannot start concurrent migration receipt transaction")?;
                 confirm_concurrent(&mut *tx, m).await?;
-                sync_runtime_role_grants(&mut tx, roles, tree.receipt_reader).await?;
+                sync_runtime_role_grants(
+                    &mut tx,
+                    roles,
+                    tree.receipt_reader,
+                    tree.explicit_runtime_acl,
+                )
+                .await?;
                 tx.commit().await.map_err(|_| {
                     format!(
                         "cannot confirm commit for migration {}; inspect ledger before retrying",
@@ -413,9 +428,19 @@ async fn apply_locked<'a>(
                 .await
                 .map_err(|_| "cannot start migration transaction")?;
             for span in checked.spans {
-                execute(&mut *tx, m, &m.sql[span]).await?;
+                if let Some(grant) = checked.function_grants.get(&span.start) {
+                    runtime_roles::apply_function_grant(&mut tx, grant).await?;
+                } else {
+                    execute(&mut *tx, m, &m.sql[span]).await?;
+                }
             }
-            sync_runtime_role_grants(&mut tx, roles, tree.receipt_reader).await?;
+            sync_runtime_role_grants(
+                &mut tx,
+                roles,
+                tree.receipt_reader,
+                tree.explicit_runtime_acl,
+            )
+            .await?;
             record(&mut *tx, m, Source::Sylphx, true, &checked.overrides).await?;
             tx.commit().await.map_err(|_| {
                 format!(

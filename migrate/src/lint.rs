@@ -13,6 +13,7 @@ use super::{
 };
 
 mod static_ddl;
+pub(super) use static_ddl::FunctionGrant;
 
 type Tokens<'a> = [Token<'a>];
 type Object = Vec<String>;
@@ -28,8 +29,31 @@ pub struct Diagnostic<'a> {
 pub(super) struct Checked<'a> {
     pub(super) diagnostics: Vec<Diagnostic<'a>>,
     pub(super) spans: Vec<Range<usize>>,
+    pub(super) function_grants: BTreeMap<usize, FunctionGrant>,
     pub(super) concurrent: bool,
     pub(super) overrides: Vec<&'a str>,
+}
+
+impl Checked<'_> {
+    pub(super) fn require_function_grant_authority(
+        &self,
+        roles: Option<&crate::RuntimeRoles>,
+    ) -> crate::Result<()> {
+        if self.function_grants.is_empty() {
+            return Ok(());
+        }
+        let roles =
+            roles.ok_or("function EXECUTE grants require native explicit runtime ACL mode")?;
+        if self.concurrent
+            || self
+                .function_grants
+                .values()
+                .any(|grant| roles.as_slice().binary_search(&grant.role).is_err())
+        {
+            return Err("function EXECUTE grants require a transactional migration and an authorized runtime login".into());
+        }
+        Ok(())
+    }
 }
 
 fn emit<'a>(out: &mut Checked<'a>, m: &'a Migration, line: usize, (rule_id, hint): Rule) {
@@ -360,6 +384,7 @@ pub(super) fn check(m: &Migration) -> Checked<'_> {
     let mut out = Checked {
         diagnostics: Vec::new(),
         spans: Vec::new(),
+        function_grants: BTreeMap::new(),
         concurrent: false,
         overrides: Vec::new(),
     };
@@ -568,7 +593,9 @@ pub(super) fn check(m: &Migration) -> Checked<'_> {
                 rules.push(UNSUPPORTED);
             }
         } else if word("grant") {
-            if !static_ddl::grant(&t[1..]) {
+            if let Some(grant) = static_ddl::function_grant(&t[1..]) {
+                out.function_grants.insert(s.span.start, grant);
+            } else if !static_ddl::table_grant(&t[1..]) {
                 rules.push(UNSUPPORTED);
             }
         } else if word("revoke") {
