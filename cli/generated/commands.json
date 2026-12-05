@@ -20109,7 +20109,7 @@
                 "field": "name",
                 "pattern": "orgs/{org}/projects/{project}/envs/{env}/entitlement_grants/{entitlement_grant}"
               },
-              "summary": "Gets an entitlement grant.",
+              "summary": "Gets an entitlement grant. A revoked grant returns RESOURCE_NOT_FOUND.",
               "verb": "get"
             },
             {
@@ -20341,6 +20341,33 @@
               "resource_field": "entitlement_grant",
               "summary": "Creates a manual entitlement grant (support, comp, grace). Append-only. The subject decides what it needs: an end user the env's Sylphx Auth stamped as a born-synthetic test account gets a test grant (`test/<id>`, at most 90 days, approval_ref set by the server) with `billing:test_grants:write`; any other subject needs the approval-class `billing:credits.approve` and is refused PERMISSION_DENIED (`subject_not_synthetic`) otherwise. The approver recorded is the key's principal.",
               "verb": "create"
+            },
+            {
+              "confirm": {
+                "prompt": true,
+                "skip_flag": "--yes"
+              },
+              "effect": "destructive",
+              "flags": [
+                {
+                  "field": "reason",
+                  "flag": "--reason",
+                  "required": true,
+                  "summary": "Why the grant is ending early. Use 1–500 bytes of printable text after trimming; do not include personal data or secrets.",
+                  "type": "string"
+                }
+              ],
+              "http": "POST /v1/{name=orgs/*/projects/*/envs/*/entitlement_grants/*}:revoke",
+              "method": "money.entitlement_grants.revoke",
+              "permission": "billing:test_grants:write",
+              "positional": {
+                "arg": "NAME",
+                "default_from_context": false,
+                "field": "name",
+                "pattern": "orgs/{org}/projects/{project}/envs/{env}/entitlement_grants/{entitlement_grant}"
+              },
+              "summary": "Ends a manual or test grant early without touching payments or the ledger. Manual grants need billing:credits.approve; test grants need billing:test_grants:write. Paid and other derived grants cannot be revoked here. Repeating the same reason returns the original receipt; a different reason is RESOURCE_ALREADY_EXISTS. A grant that expired without being revoked returns INVALID_STATE.",
+              "verb": "revoke"
             }
           ],
           "noun": "entitlement-grants",

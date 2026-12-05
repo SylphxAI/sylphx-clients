@@ -54,6 +54,13 @@
           },
           "id": "money.entitlement_grants.create",
           "kind": "create"
+        },
+        {
+          "http": {
+            "query_params": []
+          },
+          "id": "money.entitlement_grants.revoke",
+          "kind": "custom"
         }
       ],
       "resource_type": "money.sylphx.com/EntitlementGrant"

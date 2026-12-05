@@ -5514,6 +5514,17 @@ export const METHODS: Readonly<Record<string, MethodSpec>> = {
 		effect: 'read',
 		permission: 'billing:read',
 	},
+	'money.entitlement_grants.revoke': {
+		id: 'money.entitlement_grants.revoke',
+		httpMethod: 'POST',
+		template: '/v1/{name=orgs/*/projects/*/envs/*/entitlement_grants/*}:revoke',
+		pathParams: [['name', 'orgs/*/projects/*/envs/*/entitlement_grants/*']],
+		queryParams: [],
+		body: '*',
+		longRunning: false,
+		effect: 'destructive',
+		permission: 'billing:test_grants:write',
+	},
 	'money.entitlement_grants.snapshot': {
 		id: 'money.entitlement_grants.snapshot',
 		httpMethod: 'GET',

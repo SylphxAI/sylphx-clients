@@ -110052,6 +110052,126 @@
       "package": "sylphx.money.v1"
     },
     {
+      "doc": "The request of RevokeEntitlementGrant.",
+      "fields": [
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "The full name of the manual or test entitlement grant.",
+          "filterable": false,
+          "name": "name",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": "money.sylphx.com/EntitlementGrant",
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Why the grant is ending early. Use 1–500 bytes of printable text after\ntrimming; do not include personal data or secrets.",
+          "filterable": false,
+          "name": "reason",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        }
+      ],
+      "name": "sylphx.money.v1.RevokeEntitlementGrantRequest",
+      "package": "sylphx.money.v1"
+    },
+    {
+      "doc": "The immutable receipt of an entitlement grant's revocation.",
+      "fields": [
+        {
+          "behaviors": [],
+          "cli_flag": "",
+          "doc": "The full name of the revoked grant.",
+          "filterable": false,
+          "name": "name",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": "money.sylphx.com/EntitlementGrant",
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [],
+          "cli_flag": "",
+          "doc": "The accepted reason for ending the grant early.",
+          "filterable": false,
+          "name": "reason",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [],
+          "cli_flag": "",
+          "doc": "The authenticated principal that revoked the grant, set by Money.",
+          "filterable": false,
+          "name": "revoker",
+          "number": 3,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [],
+          "cli_flag": "",
+          "doc": "When Money recorded the revocation.",
+          "filterable": false,
+          "name": "revoke_time",
+          "number": 4,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "well_known",
+            "wkt": "timestamp"
+          }
+        }
+      ],
+      "name": "sylphx.money.v1.RevokeEntitlementGrantResponse",
+      "package": "sylphx.money.v1"
+    },
+    {
       "doc": "RevokePartnerEntitlementRequest ends access without deleting app data.",
       "fields": [
         {
@@ -196660,7 +196780,7 @@
             {
               "cancellable": false,
               "cli_verb": "",
-              "doc": "Gets an entitlement grant.",
+              "doc": "Gets an entitlement grant. A revoked grant returns RESOURCE_NOT_FOUND.",
               "effect": "read",
               "errors": [
                 "UNAUTHENTICATED",
@@ -196911,6 +197031,49 @@
               "supports_validate_only": false,
               "validate_only_unsupported": false,
               "verb": "create"
+            },
+            {
+              "cancellable": false,
+              "cli_verb": "",
+              "doc": "Ends a manual or test grant early without touching payments or the ledger.\nManual grants need billing:credits.approve; test grants need\nbilling:test_grants:write. Paid and other derived grants cannot be revoked\nhere. Repeating the same reason returns the original receipt; a different\nreason is RESOURCE_ALREADY_EXISTS. A grant that expired without being\nrevoked returns INVALID_STATE.",
+              "effect": "destructive",
+              "errors": [
+                "UNAUTHENTICATED",
+                "PERMISSION_DENIED",
+                "RESOURCE_NOT_FOUND",
+                "INVALID_FIELD",
+                "UNKNOWN_FIELD",
+                "INVALID_STATE",
+                "RESOURCE_ALREADY_EXISTS"
+              ],
+              "http": {
+                "body": "*",
+                "method": "POST",
+                "path_params": [
+                  {
+                    "field": "name",
+                    "named_pattern": "orgs/{org}/projects/{project}/envs/{env}/entitlement_grants/{entitlement_grant}",
+                    "pattern": "orgs/*/projects/*/envs/*/entitlement_grants/*"
+                  }
+                ],
+                "query_params": [],
+                "template": "/v1/{name=orgs/*/projects/*/envs/*/entitlement_grants/*}:revoke"
+              },
+              "id": "money.entitlement_grants.revoke",
+              "kind": "custom",
+              "lro": null,
+              "mcp": "default",
+              "page": null,
+              "permission": "billing:test_grants:write",
+              "proto": "sylphx.money.v1.MoneyService.RevokeEntitlementGrant",
+              "publishable_ok": false,
+              "rate_class": "default",
+              "request": "sylphx.money.v1.RevokeEntitlementGrantRequest",
+              "resource_field": null,
+              "response": "sylphx.money.v1.RevokeEntitlementGrantResponse",
+              "supports_validate_only": false,
+              "validate_only_unsupported": false,
+              "verb": "revoke"
             }
           ],
           "name": "entitlement_grants",
