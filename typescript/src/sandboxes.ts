@@ -381,6 +381,44 @@ export interface DragAction {
 	duration?: string
 }
 
+/**
+ * EgressCredentialBinding replaces a guest-visible placeholder at one
+ * request field, only on approved HTTPS origins. The SecretVersion is read outside the
+ * guest under the authority of the principal that grants this binding.
+ */
+export interface EgressCredentialBinding {
+	/**
+	 * Opaque placeholder, unique within the lease. Supply it to the guest in
+	 * its ordinary environment or application configuration, not as a secret.
+	 */
+	sentinel?: string
+	/**
+	 * Exact DNS names or one leading wildcard label, such as `*.example.com`.
+	 * A wildcard matches exactly one label, not the apex or nested names. List
+	 * the apex explicitly if needed. IP literals are refused.
+	 */
+	allowedHosts?: string[]
+	/** Approved HTTPS ports. Empty means 443. */
+	allowedPorts?: number[]
+	/** SecretVersion resource name in the lease's org, project and environment. */
+	secretVersion?: string
+	/** Case-insensitive HTTP header name. */
+	header?: string
+	/** Case-sensitive query parameter name. */
+	queryParam?: string
+	/**
+	 * Replace literal placeholder bytes in an uncompressed request body;
+	 * the proxy recalculates its length. Set to true to select this target.
+	 */
+	requestBody?: boolean
+	/**
+	 * Required absolute cutoff for substitution. A request at or after this
+	 * instant, after removal, or after the underlying authority is revoked is
+	 * refused. Renewal never extends a binding's lifetime.
+	 */
+	expireTime?: string
+}
+
 /** The request of ExecLease. */
 export interface ExecLeaseRequest {
 	/** The name of the lease. */
@@ -686,6 +724,19 @@ export interface LeaseNetwork {
 	allowedCidrs?: string[]
 	/** The ranges blocked under every policy. */
 	readonly blockedCidrs?: string[]
+	/**
+	 * Initial bindings; use UpdateLeaseEgressCredentials on a running lease.
+	 * The guest receives only caller-supplied sentinels. An
+	 * authorized origin receives the secret and must be trusted by the caller
+	 * not to disclose it. Rules do not grant any additional network access.
+	 */
+	egressCredentials?: EgressCredentialBinding[]
+	/**
+	 * Route this lease's outbound HTTPS through the credential proxy from its
+	 * first boot, even with no initial bindings. Required for live additions.
+	 * Initial bindings also opt in. Cannot be changed after creation.
+	 */
+	credentialProxy?: boolean
 }
 
 /** LeasePort is a guest port reachable through the lease's data plane. */
@@ -1437,6 +1488,30 @@ export interface TypeAction {
 	keystrokeDelay?: string
 }
 
+/** The request of UpdateLeaseEgressCredentials. */
+export interface UpdateLeaseEgressCredentialsRequest {
+	/** The running lease, originally created with the credential proxy enabled. */
+	name: string
+	/**
+	 * Revision from the previous call; 0 is the revision at creation. Required
+	 * when changing bindings. Omit it and both change lists to read the revision.
+	 */
+	expectedRevision?: string
+	/** New bindings. Requires secrets:access on each named SecretVersion. */
+	add?: EgressCredentialBinding[]
+	/**
+	 * Sentinels to revoke, not secret values. To change a binding, remove its
+	 * sentinel and add a new binding in the same call.
+	 */
+	removeSentinels?: string[]
+}
+
+/** The current committed proxy binding revision. Binding values are not returned. */
+export interface UpdateLeaseEgressCredentialsResponse {
+	/** The committed revision, initially zero. */
+	readonly revision?: string
+}
+
 /** The request of UpdatePool. */
 export interface UpdatePoolRequest {
 	/** The pool to update; `name` identifies it. */
@@ -1754,6 +1829,14 @@ runtime.registerSchemas({
 	'sylphx.sandboxes.v1.DragAction': [
 		['path', 'path', 'sylphx.sandboxes.v1.Point'],
 	],
+	'sylphx.sandboxes.v1.EgressCredentialBinding': [
+		['allowedHosts', 'allowed_hosts'],
+		['allowedPorts', 'allowed_ports'],
+		['secretVersion', 'secret_version'],
+		['queryParam', 'query_param'],
+		['requestBody', 'request_body'],
+		['expireTime', 'expire_time'],
+	],
 	'sylphx.sandboxes.v1.ExecLeaseRequest': [
 		['workingDirectory', 'working_directory'],
 		['env', 'env', undefined, 'map'],
@@ -1827,6 +1910,8 @@ runtime.registerSchemas({
 		['allowedDomains', 'allowed_domains'],
 		['allowedCidrs', 'allowed_cidrs'],
 		['blockedCidrs', 'blocked_cidrs'],
+		['egressCredentials', 'egress_credentials', 'sylphx.sandboxes.v1.EgressCredentialBinding'],
+		['credentialProxy', 'credential_proxy'],
 	],
 	'sylphx.sandboxes.v1.LeasePort': [],
 	'sylphx.sandboxes.v1.LeaseSpec': [
@@ -2037,6 +2122,12 @@ runtime.registerSchemas({
 	'sylphx.sandboxes.v1.TypeAction': [
 		['keystrokeDelay', 'keystroke_delay'],
 	],
+	'sylphx.sandboxes.v1.UpdateLeaseEgressCredentialsRequest': [
+		['expectedRevision', 'expected_revision'],
+		['add', 'add', 'sylphx.sandboxes.v1.EgressCredentialBinding'],
+		['removeSentinels', 'remove_sentinels'],
+	],
+	'sylphx.sandboxes.v1.UpdateLeaseEgressCredentialsResponse': [],
 	'sylphx.sandboxes.v1.UpdatePoolRequest': [
 		['pool', 'pool', 'sylphx.sandboxes.v1.Pool'],
 		['updateMask', 'update_mask'],
@@ -2446,6 +2537,26 @@ export class LeasesCollection {
 			body: runtime.omit(request, ['name']),
 			bodyType: 'sylphx.sandboxes.v1.SetLeaseNetworkRequest',
 			responseType: 'sylphx.sandboxes.v1.Lease',
+			mutation: true,
+		})
+	}
+
+	/**
+	 * Atomically adds and removes bindings on a running proxy-backed lease,
+	 * without restarting the guest. The proxy uses the new revision for all
+	 * subsequent substitutions. This never changes the lease's network policy.
+	 *
+	 * `POST /v1/{name=orgs/*\/projects/*\/envs/*\/leases/*}:updateEgressCredentials` · permission `sandboxes:write` · effect `write`
+	 *
+	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `ETAG_MISMATCH`, `UNAVAILABLE`.
+	 */
+	async updateEgressCredentials(request: UpdateLeaseEgressCredentialsRequest): Promise<UpdateLeaseEgressCredentialsResponse> {
+		return this.client.call<UpdateLeaseEgressCredentialsResponse>({
+			method: 'POST',
+			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/leases/*', 'name')}:updateEgressCredentials`,
+			body: runtime.omit(request, ['name']),
+			bodyType: 'sylphx.sandboxes.v1.UpdateLeaseEgressCredentialsRequest',
+			responseType: 'sylphx.sandboxes.v1.UpdateLeaseEgressCredentialsResponse',
 			mutation: true,
 		})
 	}

@@ -8468,6 +8468,17 @@ export const METHODS: Readonly<Record<string, MethodSpec>> = {
 		effect: 'write',
 		permission: 'sandboxes:write',
 	},
+	'sandboxes.leases.update_egress_credentials': {
+		id: 'sandboxes.leases.update_egress_credentials',
+		httpMethod: 'POST',
+		template: '/v1/{name=orgs/*/projects/*/envs/*/leases/*}:updateEgressCredentials',
+		pathParams: [['name', 'orgs/*/projects/*/envs/*/leases/*']],
+		queryParams: [],
+		body: '*',
+		longRunning: false,
+		effect: 'write',
+		permission: 'sandboxes:write',
+	},
 	'sandboxes.leases.write_file': {
 		id: 'sandboxes.leases.write_file',
 		httpMethod: 'POST',
