@@ -10427,11 +10427,11 @@
                 "type": "object"
               },
               "name": {
-                "description": "`orgs/{org}/projects/{project}/envs/{env}/organization_roles/{organization_role}`;\nthe final segment is the role key memberships name, for example\n`hr_manager`.",
+                "description": "`orgs/{org}/projects/{project}/envs/{env}/organization_roles/{organization_role}`;\nor the corresponding name under customer_organizations/{customer_organization};\nthe final segment is the role key memberships name, for example\n`hr_manager`.",
                 "type": "string"
               },
               "permissions": {
-                "description": "The app's permission strings `<resource>:<action>`, for example\n`invoices:read` or `org:payroll:approve`.",
+                "description": "The app's permission strings `<resource>:<action>`, for example\n`invoices:read`, `org:payroll:approve`, or `invoices:*`.\nFor a held role key, built-ins and environment permissions are additive\nwith the matching customer organization permissions.",
                 "items": {
                   "type": "string"
                 },
@@ -10514,11 +10514,11 @@
                 "type": "object"
               },
               "name": {
-                "description": "`orgs/{org}/projects/{project}/envs/{env}/organization_roles/{organization_role}`;\nthe final segment is the role key memberships name, for example\n`hr_manager`.",
+                "description": "`orgs/{org}/projects/{project}/envs/{env}/organization_roles/{organization_role}`;\nor the corresponding name under customer_organizations/{customer_organization};\nthe final segment is the role key memberships name, for example\n`hr_manager`.",
                 "type": "string"
               },
               "permissions": {
-                "description": "The app's permission strings `<resource>:<action>`, for example\n`invoices:read` or `org:payroll:approve`.",
+                "description": "The app's permission strings `<resource>:<action>`, for example\n`invoices:read`, `org:payroll:approve`, or `invoices:*`.\nFor a held role key, built-ins and environment permissions are additive\nwith the matching customer organization permissions.",
                 "items": {
                   "type": "string"
                 },
@@ -11132,6 +11132,10 @@
             "description": "The parent to create in.",
             "type": "string",
             "x-sylphx-resource-reference": "auth.sylphx.com/Invitation"
+          },
+          "send_email": {
+            "description": "Queue delivery unless explicitly false. Ignored with validate_only.",
+            "type": "boolean"
           },
           "validate_only": {
             "description": "Validate and return the result without writing anything.",

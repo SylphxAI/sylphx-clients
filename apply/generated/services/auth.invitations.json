@@ -25,7 +25,8 @@
           "http": {
             "query_params": [
               "invitation_id",
-              "validate_only"
+              "validate_only",
+              "send_email"
             ]
           },
           "id": "auth.invitations.create",

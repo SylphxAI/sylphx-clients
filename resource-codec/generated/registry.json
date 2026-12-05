@@ -31364,6 +31364,25 @@
             "kind": "scalar",
             "scalar": "bool"
           }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Queue delivery unless explicitly false. Ignored with validate_only.",
+          "filterable": false,
+          "name": "send_email",
+          "number": 5,
+          "oneof": null,
+          "optional": true,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "bool"
+          }
         }
       ],
       "name": "sylphx.auth.v1.CreateInvitationRequest",
@@ -34372,6 +34391,25 @@
             "kind": "well_known",
             "wkt": "struct"
           }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Initial email disposition on creation: queued, rate_limited, or not_sent.\nQueued is not confirmation of delivery.",
+          "filterable": false,
+          "name": "mail",
+          "number": 19,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
         }
       ],
       "name": "sylphx.auth.v1.Invitation",
@@ -37219,7 +37257,7 @@
             "IDENTIFIER"
           ],
           "cli_flag": "",
-          "doc": "`orgs/{org}/projects/{project}/envs/{env}/organization_roles/{organization_role}`;\nthe final segment is the role key memberships name, for example\n`hr_manager`.",
+          "doc": "`orgs/{org}/projects/{project}/envs/{env}/organization_roles/{organization_role}`;\nor the corresponding name under customer_organizations/{customer_organization};\nthe final segment is the role key memberships name, for example\n`hr_manager`.",
           "filterable": false,
           "name": "name",
           "number": 1,
@@ -37276,7 +37314,7 @@
             "OPTIONAL"
           ],
           "cli_flag": "",
-          "doc": "The app's permission strings `<resource>:<action>`, for example\n`invoices:read` or `org:payroll:approve`.",
+          "doc": "The app's permission strings `<resource>:<action>`, for example\n`invoices:read`, `org:payroll:approve`, or `invoices:*`.\nFor a held role key, built-ins and environment permissions are additive\nwith the matching customer organization permissions.",
           "filterable": false,
           "name": "permissions",
           "number": 10,
@@ -37307,6 +37345,25 @@
           "type": {
             "kind": "scalar",
             "scalar": "bool"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Set for a customer organization role; omitted for environment defaults.",
+          "filterable": false,
+          "name": "customer_organization",
+          "number": 12,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": "auth.sylphx.com/CustomerOrganization",
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
           }
         }
       ],
@@ -166354,6 +166411,9 @@
       "type": "auth.sylphx.com/OauthClient"
     },
     {
+      "alt_patterns": [
+        "orgs/{org}/projects/{project}/envs/{env}/customer_organizations/{customer_organization}/organization_roles/{organization_role}"
+      ],
       "collection": "organization_roles",
       "controller": "",
       "deletion_protection": false,
@@ -176846,6 +176906,12 @@
                 "method": "GET",
                 "path_params": [
                   {
+                    "alt_patterns": [
+                      {
+                        "named_pattern": "orgs/{org}/projects/{project}/envs/{env}/customer_organizations/{customer_organization}/organization_roles/{organization_role}",
+                        "pattern": "orgs/*/projects/*/envs/*/customer_organizations/*/organization_roles/*"
+                      }
+                    ],
                     "field": "name",
                     "named_pattern": "orgs/{org}/projects/{project}/envs/{env}/organization_roles/{organization_role}",
                     "pattern": "orgs/*/projects/*/envs/*/organization_roles/*"
@@ -176886,6 +176952,12 @@
                 "method": "GET",
                 "path_params": [
                   {
+                    "alt_patterns": [
+                      {
+                        "named_pattern": "orgs/{org}/projects/{project}/envs/{env}/customer_organizations/{customer_organization}",
+                        "pattern": "orgs/*/projects/*/envs/*/customer_organizations/*"
+                      }
+                    ],
                     "field": "parent",
                     "named_pattern": "orgs/{org}/projects/{project}/envs/{env}",
                     "pattern": "orgs/*/projects/*/envs/*"
@@ -176938,6 +177010,12 @@
                 "method": "POST",
                 "path_params": [
                   {
+                    "alt_patterns": [
+                      {
+                        "named_pattern": "orgs/{org}/projects/{project}/envs/{env}/customer_organizations/{customer_organization}",
+                        "pattern": "orgs/*/projects/*/envs/*/customer_organizations/*"
+                      }
+                    ],
                     "field": "parent",
                     "named_pattern": "orgs/{org}/projects/{project}/envs/{env}",
                     "pattern": "orgs/*/projects/*/envs/*"
@@ -176985,6 +177063,12 @@
                 "method": "PATCH",
                 "path_params": [
                   {
+                    "alt_patterns": [
+                      {
+                        "named_pattern": "orgs/{org}/projects/{project}/envs/{env}/customer_organizations/{customer_organization}/organization_roles/{organization_role}",
+                        "pattern": "orgs/*/projects/*/envs/*/customer_organizations/*/organization_roles/*"
+                      }
+                    ],
                     "field": "organization_role.name",
                     "named_pattern": "orgs/{org}/projects/{project}/envs/{env}/organization_roles/{organization_role}",
                     "pattern": "orgs/*/projects/*/envs/*/organization_roles/*"
@@ -177030,6 +177114,12 @@
                 "method": "DELETE",
                 "path_params": [
                   {
+                    "alt_patterns": [
+                      {
+                        "named_pattern": "orgs/{org}/projects/{project}/envs/{env}/customer_organizations/{customer_organization}/organization_roles/{organization_role}",
+                        "pattern": "orgs/*/projects/*/envs/*/customer_organizations/*/organization_roles/*"
+                      }
+                    ],
                     "field": "name",
                     "named_pattern": "orgs/{org}/projects/{project}/envs/{env}/organization_roles/{organization_role}",
                     "pattern": "orgs/*/projects/*/envs/*/organization_roles/*"
@@ -177412,7 +177502,8 @@
                 ],
                 "query_params": [
                   "invitation_id",
-                  "validate_only"
+                  "validate_only",
+                  "send_email"
                 ],
                 "template": "/v1/{parent=orgs/*/projects/*/envs/*/customer_organizations/*}/invitations"
               },

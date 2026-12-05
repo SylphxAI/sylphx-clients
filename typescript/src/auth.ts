@@ -239,6 +239,8 @@ export interface CreateInvitationRequest {
 	invitation: Invitation
 	/** Validate and return the result without writing anything. */
 	validateOnly?: boolean
+	/** Queue delivery unless explicitly false. Ignored with validate_only. */
+	sendEmail?: boolean
 }
 
 /** The request of CreateLegalDocument. */
@@ -754,6 +756,11 @@ export interface Invitation {
 	 * recheck authoritative organization and project membership before acting.
 	 */
 	metadata?: Record<string, unknown>
+	/**
+	 * Initial email disposition on creation: queued, rate_limited, or not_sent.
+	 * Queued is not confirmation of delivery.
+	 */
+	readonly mail?: string
 }
 
 /** One immutable revision of a project's legal agreement. */
@@ -1215,6 +1222,7 @@ export interface OauthScopeRoleRequirement {
 export interface OrganizationRole {
 	/**
 	 * `orgs/{org}/projects/{project}/envs/{env}/organization_roles/{organization_role}`;
+	 * or the corresponding name under customer_organizations/{customer_organization};
 	 * the final segment is the role key memberships name, for example
 	 * `hr_manager`.
 	 */
@@ -1225,11 +1233,15 @@ export interface OrganizationRole {
 	meta?: common.ResourceMeta
 	/**
 	 * The app's permission strings `<resource>:<action>`, for example
-	 * `invoices:read` or `org:payroll:approve`.
+	 * `invoices:read`, `org:payroll:approve`, or `invoices:*`.
+	 * For a held role key, built-ins and environment permissions are additive
+	 * with the matching customer organization permissions.
 	 */
 	permissions?: string[]
 	/** Whether new members and invitations without roles get this role. */
 	autoAssign?: boolean
+	/** Set for a customer organization role; omitted for environment defaults. */
+	readonly customerOrganization?: string
 }
 
 /** Passkey requirements. */
@@ -1729,6 +1741,7 @@ runtime.registerSchemas({
 		['invitationId', 'invitation_id'],
 		['invitation', 'invitation', 'sylphx.auth.v1.Invitation'],
 		['validateOnly', 'validate_only'],
+		['sendEmail', 'send_email'],
 	],
 	'sylphx.auth.v1.CreateLegalDocumentRequest': [
 		['legalDocument', 'legal_document', 'sylphx.auth.v1.LegalDocument'],
@@ -2040,6 +2053,7 @@ runtime.registerSchemas({
 	'sylphx.auth.v1.OrganizationRole': [
 		['meta', 'meta', 'sylphx.common.v1.ResourceMeta'],
 		['autoAssign', 'auto_assign'],
+		['customerOrganization', 'customer_organization'],
 	],
 	'sylphx.auth.v1.PasskeyPolicy': [
 		['deviceBound', 'device_bound'],
@@ -3045,7 +3059,7 @@ export class OrganizationRolesCollection {
 	async get(request: GetOrganizationRoleRequest): Promise<OrganizationRole> {
 		return this.client.call<OrganizationRole>({
 			method: 'GET',
-			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/organization_roles/*', 'name')}`,
+			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/organization_roles/*|orgs/*/projects/*/envs/*/customer_organizations/*/organization_roles/*', 'name')}`,
 			responseType: 'sylphx.auth.v1.OrganizationRole',
 			mutation: false,
 		})
@@ -3061,7 +3075,7 @@ export class OrganizationRolesCollection {
 	async list(request: ListOrganizationRolesRequest): Promise<ListOrganizationRolesResponse> {
 		return this.client.call<ListOrganizationRolesResponse>({
 			method: 'GET',
-			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/organization_roles`,
+			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*|orgs/*/projects/*/envs/*/customer_organizations/*', 'parent')}/organization_roles`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.auth.v1.ListOrganizationRolesResponse',
 			mutation: false,
@@ -3089,7 +3103,7 @@ export class OrganizationRolesCollection {
 	async create(request: CreateOrganizationRoleRequest): Promise<OrganizationRole> {
 		return this.client.call<OrganizationRole>({
 			method: 'POST',
-			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/organization_roles`,
+			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*|orgs/*/projects/*/envs/*/customer_organizations/*', 'parent')}/organization_roles`,
 			query: { organization_role_id: request.organizationRoleId, validate_only: request.validateOnly },
 			body: request.organizationRole ?? {},
 			bodyType: 'sylphx.auth.v1.OrganizationRole',
@@ -3108,7 +3122,7 @@ export class OrganizationRolesCollection {
 	async update(request: UpdateOrganizationRoleRequest): Promise<OrganizationRole> {
 		return this.client.call<OrganizationRole>({
 			method: 'PATCH',
-			path: `/v1/${runtime.pathParam(request.organizationRole?.name, 'orgs/*/projects/*/envs/*/organization_roles/*', 'organization_role.name')}`,
+			path: `/v1/${runtime.pathParam(request.organizationRole?.name, 'orgs/*/projects/*/envs/*/organization_roles/*|orgs/*/projects/*/envs/*/customer_organizations/*/organization_roles/*', 'organization_role.name')}`,
 			query: { update_mask: request.updateMask, validate_only: request.validateOnly },
 			body: request.organizationRole ?? {},
 			bodyType: 'sylphx.auth.v1.OrganizationRole',
@@ -3127,7 +3141,7 @@ export class OrganizationRolesCollection {
 	async delete(request: DeleteOrganizationRoleRequest): Promise<Record<string, never>> {
 		return this.client.call<Record<string, never>>({
 			method: 'DELETE',
-			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/organization_roles/*', 'name')}`,
+			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/organization_roles/*|orgs/*/projects/*/envs/*/customer_organizations/*/organization_roles/*', 'name')}`,
 			query: { etag: request.etag, allow_missing: request.allowMissing, validate_only: request.validateOnly },
 			mutation: true,
 		})
@@ -3304,7 +3318,7 @@ export class InvitationsCollection {
 		return this.client.call<Invitation>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*/customer_organizations/*', 'parent')}/invitations`,
-			query: { invitation_id: request.invitationId, validate_only: request.validateOnly },
+			query: { invitation_id: request.invitationId, validate_only: request.validateOnly, send_email: request.sendEmail },
 			body: request.invitation ?? {},
 			bodyType: 'sylphx.auth.v1.Invitation',
 			responseType: 'sylphx.auth.v1.Invitation',
