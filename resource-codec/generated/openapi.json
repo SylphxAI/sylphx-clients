@@ -34804,6 +34804,11 @@
             "description": "Canonical resource name of the hold receipt.",
             "type": "string"
           },
+          "paid_period_id": {
+            "description": "The actual paid quota period pinned at reservation, even on entirely cash\nbacked overflow or replay. Absent for holds without a paid quota period.",
+            "readOnly": true,
+            "type": "string"
+          },
           "payer_org": {
             "description": "Organization whose balance backs the hold.",
             "type": "string"
