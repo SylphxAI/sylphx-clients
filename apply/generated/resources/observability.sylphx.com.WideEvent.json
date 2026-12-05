@@ -1,0 +1,25 @@
+{
+  "collection": "wide_events",
+  "controller": "",
+  "deletion_protection": false,
+  "fail_mode": "",
+  "in_snapshot": false,
+  "kind": "WideEvent",
+  "message": "sylphx.observability.v1.WideEvent",
+  "meters": [
+    "observability.ingest_bytes",
+    "observability.retention_mib_days"
+  ],
+  "parent_pattern": "orgs/{org}/projects/{project}/envs/{env}",
+  "pattern": "orgs/{org}/projects/{project}/envs/{env}/wide_events/{wide_event}",
+  "plural": "wideEvents",
+  "priority_chunk": false,
+  "reconciled": false,
+  "service": "observability",
+  "shape": "record",
+  "singular": "wideEvent",
+  "stale_bound": null,
+  "storage": "service",
+  "terraform": false,
+  "type": "observability.sylphx.com/WideEvent"
+}

@@ -478,6 +478,30 @@ export interface QueryTracesResponse {
 	nextPageToken?: string
 }
 
+/** A bounded half-open time window; rows are returned newest first. */
+export interface QueryWideEventsRequest {
+	/** Resource name of the environment that owns the evidence. */
+	parent: string
+	/** Inclusive UTC event-time lower bound. */
+	startTime: string
+	/** Exclusive UTC upper bound, at most 31 days after the start. */
+	endTime: string
+	/** All populated exact-match predicates are applied together. */
+	filter?: WideEventFilter
+	/** Results per page, default 50 and maximum 100. */
+	pageSize?: number
+	/** Opaque continuation from an earlier page of the exact query. */
+	pageToken?: string
+}
+
+/** One bounded page and a continuation bound to the exact cohort and grant. */
+export interface QueryWideEventsResponse {
+	/** Canonical wide event records. */
+	wideEvents?: WideEvent[]
+	/** Opaque token for the next page, empty when exhausted. */
+	nextPageToken?: string
+}
+
 /** The request of ReopenErrorGroup. */
 export interface ReopenErrorGroupRequest {
 	/** The name of the error group. */
@@ -839,6 +863,180 @@ export interface UptimeTargetStatus {
 	readonly eventsDeliveries?: string[]
 }
 
+/**
+ * A scrubbed causal record for one unit of work. The (trace_id, span_id)
+ * pair identifies the work; an identical re-delivery inserts nothing.
+ */
+export interface WideEvent {
+	/** Resource name, assigned by Observe. */
+	name?: string
+	/** Stable TypeID. */
+	readonly uid?: string
+	/** Resource metadata. */
+	readonly meta?: common.ResourceMeta
+	/** Exactly sylphx.wide_event.v1. */
+	schema?: string
+	/** Time the unit of work completed. */
+	tsUtc?: string
+	/** Nonzero lowercase W3C hex identifiers. The parent is empty for a root. */
+	traceId?: string
+	/** W3C identifier of this span, or this downstream leg. */
+	spanId?: string
+	/** Parent W3C span; empty at the root. */
+	parentSpanId?: string
+	/** The opaque request correlation ID. */
+	requestId?: string
+	/** Emitting service. */
+	service?: string
+	/** Tenant IDs come from the verified grant; supplied values must agree. */
+	envId?: string
+	/** Full hexadecimal Git revision of the emitting release. */
+	releaseSha?: string
+	/** Organization whose verified grant owns the evidence. */
+	orgId?: string
+	/** Project whose verified grant owns the evidence. */
+	projectId?: string
+	/** Opaque actor ID; never contact data or credentials. */
+	actorId?: string
+	/** Inverse probability of inclusion; one for unsampled or forced-kept rows. */
+	weight?: number
+	/** Effective hostname without scheme, path, userinfo, or port. */
+	host?: string
+	/** HTTP method, when this work serves a request. */
+	httpMethod?: string
+	/** Matched router template, never a concrete URL or its query. */
+	routeTemplate?: string
+	/** HTTP response status for the unit of work. */
+	statusCode?: number
+	/** Machine-readable failure class. */
+	errorCode?: string
+	/** Bounded, scrubbed diagnostic context for the failure. */
+	errorReason?: string
+	/** Elapsed work or leg time in milliseconds. */
+	latencyMs?: number
+	/** HTTP status from the upstream dependency, if available. */
+	upstreamStatus?: number
+	/** Time waiting for pooled capacity in milliseconds. */
+	poolWaitMs?: number
+	/** Bounded list of observed downstream calls. */
+	downstreamLegs?: WideEventLeg[]
+	/** AI provider used by the request. */
+	aiProvider?: string
+	/** Model the provider served. */
+	aiModel?: string
+	/** Time to first token in milliseconds. */
+	ttftMs?: number
+	/** Input token count. */
+	tokensIn?: string
+	/** Output token count. */
+	tokensOut?: string
+	/** Observed stream stall duration in milliseconds. */
+	streamStallMs?: number
+	/** Machine-readable AI tool failure code. */
+	toolFailCode?: string
+	/** Whether a fallback execution path ran. */
+	fallbackTriggered?: boolean
+	/** Locale selected for the interaction. */
+	locale?: string
+	/** Largest Contentful Paint in milliseconds. */
+	cwvLcpMs?: number
+	/** Unitless cumulative layout shift. */
+	cwvCls?: number
+	/** Interaction to Next Paint in milliseconds. */
+	cwvInpMs?: number
+	/** Whether the server and browser hydration diverged. */
+	hydrationDrift?: boolean
+	/** Application slug used to join commercial or UX evidence. */
+	appSlug?: string
+	/** Opaque Money intent identifier. */
+	moneyIntentId?: string
+	/** Opaque checkout session identifier. */
+	checkoutSessionId?: string
+	/** Monetary amount in the currency's minor unit. */
+	amountMinor?: string
+	/** Three-letter ISO 4217 currency code. */
+	currency?: string
+	/** Opaque experiment identifier. */
+	experimentId?: string
+	/** Opaque attribution join ID, not raw click or customer data. */
+	attributionId?: string
+	/** Measured cash burn in US dollars. */
+	meteredCashBurnUsd?: number
+	/** Remaining prepaid capacity in the source meter's units. */
+	prepaidPoolHeadroom?: number
+	/** Observed vendor wallet balance in US dollars. */
+	vendorWalletUsd?: number
+	/** W3C span identified by causal analysis. */
+	rootCauseSpanId?: string
+	/** Bounded ranked dimension evidence reported with this event. */
+	topDivergentDims?: WideEventDimension[]
+	/** Action taken for the anomaly, when applicable. */
+	actuatorAction?: string
+	/** Bounded causal prefix accompanying a failed unit of work. */
+	flightRecorderTail?: WideEventLeg[]
+}
+
+/** One ranked dimension value and its statistical evidence. */
+export interface WideEventDimension {
+	/** Stable numeric dimension identifier used by the diff engine. */
+	dimId?: number
+	/** Stable unsigned value identifier within that dimension. */
+	valId?: string
+	/** Readable name of the dimension, when available. */
+	dimension?: string
+	/** Scrubbed readable value, when available. */
+	value?: string
+	/** Jensen–Shannon divergence between the cohorts. */
+	jsDivergence?: number
+	/** Anomalous share divided by baseline share, when defined. */
+	lift?: number
+	/** Anytime-valid evidence from the statistical engine, when available. */
+	eValue?: number
+}
+
+/**
+ * Exact dimension filters, applied together. Tenant identifiers in the
+ * filter must agree with the verified path, and never broaden a query.
+ */
+export interface WideEventFilter {
+	/** Nonzero W3C trace identifier. */
+	traceId?: string
+	/** Opaque request correlation identifier; not an idempotency key. */
+	requestId?: string
+	/** Organization whose verified grant owns the evidence. */
+	orgId?: string
+	/** Project whose verified grant owns the evidence. */
+	projectId?: string
+	/** Environment whose verified grant owns the evidence. */
+	envId?: string
+	/** Full hexadecimal Git revision of the emitting release. */
+	releaseSha?: string
+	/** Service that emitted the evidence or handled the downstream call. */
+	service?: string
+	/** Effective hostname without scheme, path, userinfo, or port. */
+	host?: string
+	/** Matched router template, never a concrete URL or its query. */
+	routeTemplate?: string
+	/** HTTP response status for the unit of work. */
+	statusCode?: number
+	/** Machine-readable failure class. */
+	errorCode?: string
+}
+
+/** A bounded downstream call or causal flight-recorder entry. */
+export interface WideEventLeg {
+	/** Service that emitted the evidence or handled the downstream call. */
+	service?: string
+	/** W3C identifier of this span, or this downstream leg. */
+	spanId?: string
+	/** Opaque request correlation identifier; not an idempotency key. */
+	requestId?: string
+	/** Elapsed work or leg time in milliseconds. */
+	latencyMs?: number
+	/** HTTP status from the upstream dependency, if available. */
+	upstreamStatus?: number
+}
+
 /** The request of WriteLogEntries. */
 export interface WriteLogEntriesRequest {
 	/** The parent the method acts in. */
@@ -864,6 +1062,20 @@ export interface WriteSpansRequest {
 /** The response of WriteSpans. */
 export interface WriteSpansResponse {
 	/** Spans admitted. */
+	admittedCount?: number
+}
+
+/** A batch of 1–256 wide events. Scope is taken from the path and the grant. */
+export interface WriteWideEventsRequest {
+	/** Resource name of the environment that owns the evidence. */
+	parent: string
+	/** Canonical wide event records. */
+	wideEvents: WideEvent[]
+}
+
+/** Number of receipt items, including same-payload replays. */
+export interface WriteWideEventsResponse {
+	/** Number of records acknowledged, including identical replays. */
 	admittedCount?: number
 }
 
@@ -1026,6 +1238,17 @@ runtime.registerSchemas({
 		['traces', 'traces', 'sylphx.observability.v1.Trace'],
 		['nextPageToken', 'next_page_token'],
 	],
+	'sylphx.observability.v1.QueryWideEventsRequest': [
+		['startTime', 'start_time'],
+		['endTime', 'end_time'],
+		['filter', 'filter', 'sylphx.observability.v1.WideEventFilter'],
+		['pageSize', 'page_size'],
+		['pageToken', 'page_token'],
+	],
+	'sylphx.observability.v1.QueryWideEventsResponse': [
+		['wideEvents', 'wide_events', 'sylphx.observability.v1.WideEvent'],
+		['nextPageToken', 'next_page_token'],
+	],
 	'sylphx.observability.v1.ReopenErrorGroupRequest': [],
 	'sylphx.observability.v1.ResolveErrorGroupRequest': [],
 	'sylphx.observability.v1.ScrubbingPolicy': [
@@ -1128,6 +1351,76 @@ runtime.registerSchemas({
 		['sampleTime', 'sample_time'],
 		['eventsDeliveries', 'events_deliveries'],
 	],
+	'sylphx.observability.v1.WideEvent': [
+		['meta', 'meta', 'sylphx.common.v1.ResourceMeta'],
+		['tsUtc', 'ts_utc'],
+		['traceId', 'trace_id'],
+		['spanId', 'span_id'],
+		['parentSpanId', 'parent_span_id'],
+		['requestId', 'request_id'],
+		['envId', 'env_id'],
+		['releaseSha', 'release_sha'],
+		['orgId', 'org_id'],
+		['projectId', 'project_id'],
+		['actorId', 'actor_id'],
+		['httpMethod', 'http_method'],
+		['routeTemplate', 'route_template'],
+		['statusCode', 'status_code'],
+		['errorCode', 'error_code'],
+		['errorReason', 'error_reason'],
+		['latencyMs', 'latency_ms'],
+		['upstreamStatus', 'upstream_status'],
+		['poolWaitMs', 'pool_wait_ms'],
+		['downstreamLegs', 'downstream_legs', 'sylphx.observability.v1.WideEventLeg'],
+		['aiProvider', 'ai_provider'],
+		['aiModel', 'ai_model'],
+		['ttftMs', 'ttft_ms'],
+		['tokensIn', 'tokens_in'],
+		['tokensOut', 'tokens_out'],
+		['streamStallMs', 'stream_stall_ms'],
+		['toolFailCode', 'tool_fail_code'],
+		['fallbackTriggered', 'fallback_triggered'],
+		['cwvLcpMs', 'cwv_lcp_ms'],
+		['cwvCls', 'cwv_cls'],
+		['cwvInpMs', 'cwv_inp_ms'],
+		['hydrationDrift', 'hydration_drift'],
+		['appSlug', 'app_slug'],
+		['moneyIntentId', 'money_intent_id'],
+		['checkoutSessionId', 'checkout_session_id'],
+		['amountMinor', 'amount_minor'],
+		['experimentId', 'experiment_id'],
+		['attributionId', 'attribution_id'],
+		['meteredCashBurnUsd', 'metered_cash_burn_usd'],
+		['prepaidPoolHeadroom', 'prepaid_pool_headroom'],
+		['vendorWalletUsd', 'vendor_wallet_usd'],
+		['rootCauseSpanId', 'root_cause_span_id'],
+		['topDivergentDims', 'top_divergent_dims', 'sylphx.observability.v1.WideEventDimension'],
+		['actuatorAction', 'actuator_action'],
+		['flightRecorderTail', 'flight_recorder_tail', 'sylphx.observability.v1.WideEventLeg'],
+	],
+	'sylphx.observability.v1.WideEventDimension': [
+		['dimId', 'dim_id'],
+		['valId', 'val_id'],
+		['jsDivergence', 'js_divergence'],
+		['eValue', 'e_value'],
+	],
+	'sylphx.observability.v1.WideEventFilter': [
+		['traceId', 'trace_id'],
+		['requestId', 'request_id'],
+		['orgId', 'org_id'],
+		['projectId', 'project_id'],
+		['envId', 'env_id'],
+		['releaseSha', 'release_sha'],
+		['routeTemplate', 'route_template'],
+		['statusCode', 'status_code'],
+		['errorCode', 'error_code'],
+	],
+	'sylphx.observability.v1.WideEventLeg': [
+		['spanId', 'span_id'],
+		['requestId', 'request_id'],
+		['latencyMs', 'latency_ms'],
+		['upstreamStatus', 'upstream_status'],
+	],
 	'sylphx.observability.v1.WriteLogEntriesRequest': [
 		['logEntries', 'log_entries', 'sylphx.observability.v1.LogEntry'],
 	],
@@ -1138,6 +1431,12 @@ runtime.registerSchemas({
 		['spans', 'spans', 'sylphx.observability.v1.Span'],
 	],
 	'sylphx.observability.v1.WriteSpansResponse': [
+		['admittedCount', 'admitted_count'],
+	],
+	'sylphx.observability.v1.WriteWideEventsRequest': [
+		['wideEvents', 'wide_events', 'sylphx.observability.v1.WideEvent'],
+	],
+	'sylphx.observability.v1.WriteWideEventsResponse': [
 		['admittedCount', 'admitted_count'],
 	],
 })
@@ -1155,6 +1454,8 @@ export class ObservabilityApi {
 	readonly uptimeSources: UptimeSourcesCollection
 	/** The `uptime_checks` collection. */
 	readonly uptimeChecks: UptimeChecksCollection
+	/** The `wide_events` collection. */
+	readonly wideEvents: WideEventsCollection
 	/** The `log_entries` collection. */
 	readonly logEntries: LogEntriesCollection
 	/** The `traces` collection. */
@@ -1173,6 +1474,7 @@ export class ObservabilityApi {
 	constructor(client: runtime.Client) {
 		this.uptimeSources = new UptimeSourcesCollection(client)
 		this.uptimeChecks = new UptimeChecksCollection(client)
+		this.wideEvents = new WideEventsCollection(client)
 		this.logEntries = new LogEntriesCollection(client)
 		this.traces = new TracesCollection(client)
 		this.generations = new GenerationsCollection(client)
@@ -1330,6 +1632,52 @@ export class UptimeChecksCollection {
 			method: 'DELETE',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/uptime_checks/*', 'name')}`,
 			query: { etag: request.etag },
+			mutation: true,
+		})
+	}
+}
+
+/** `wide_events` of Sylphx Observability: Resource type `observability.sylphx.com/WideEvent`. */
+export class WideEventsCollection {
+	private readonly client: runtime.Client
+
+	constructor(client: runtime.Client) {
+		this.client = client
+	}
+
+	/**
+	 * Atomically admits a batch of scrubbed wide events. An existing causal
+	 * identity with a different payload is a conflict, not a second event.
+	 *
+	 * `POST /v1/{parent=orgs/*\/projects/*\/envs/*}/wide_events:write` · permission `observability:ingest` · effect `write`
+	 *
+	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `UNAVAILABLE`.
+	 */
+	async write(request: WriteWideEventsRequest): Promise<WriteWideEventsResponse> {
+		return this.client.call<WriteWideEventsResponse>({
+			method: 'POST',
+			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/wide_events:write`,
+			body: runtime.omit(request, ['parent']),
+			bodyType: 'sylphx.observability.v1.WriteWideEventsRequest',
+			responseType: 'sylphx.observability.v1.WriteWideEventsResponse',
+			mutation: true,
+		})
+	}
+
+	/**
+	 * Reads an environment's scrubbed wide events over a bounded time range.
+	 *
+	 * `POST /v1/{parent=orgs/*\/projects/*\/envs/*}/wide_events:query` · permission `observability:read` · effect `read`
+	 *
+	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`, `UNAVAILABLE`.
+	 */
+	async query(request: QueryWideEventsRequest): Promise<QueryWideEventsResponse> {
+		return this.client.call<QueryWideEventsResponse>({
+			method: 'POST',
+			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/wide_events:query`,
+			body: runtime.omit(request, ['parent']),
+			bodyType: 'sylphx.observability.v1.QueryWideEventsRequest',
+			responseType: 'sylphx.observability.v1.QueryWideEventsResponse',
 			mutation: true,
 		})
 	}

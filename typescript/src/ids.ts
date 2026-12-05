@@ -119,6 +119,7 @@ export const PREFIXES = [
 	{ prefix: 'eev', entity: 'ErrorEvent', service: 'observability', collection: 'error_events' },
 	{ prefix: 'egrp', entity: 'ErrorGroup', service: 'observability', collection: 'error_groups' },
 	{ prefix: 'log', entity: 'LogEntry', service: 'observability', collection: 'log_entries' },
+	{ prefix: 'wide', entity: 'WideEvent', service: 'observability', collection: 'wide_events' },
 	{ prefix: 'scrp', entity: 'ScrubbingPolicy', service: 'observability', collection: 'scrubbing_policies' },
 	{ prefix: 'smap', entity: 'SourceMap', service: 'observability', collection: 'source_maps' },
 	{ prefix: 'trc', entity: 'Trace', service: 'observability', collection: 'traces' },

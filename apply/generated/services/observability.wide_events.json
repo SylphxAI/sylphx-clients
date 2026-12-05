@@ -1,0 +1,23 @@
+{
+  "collections": [
+    {
+      "methods": [
+        {
+          "http": {
+            "query_params": []
+          },
+          "id": "observability.wide_events.write",
+          "kind": "custom"
+        },
+        {
+          "http": {
+            "query_params": []
+          },
+          "id": "observability.wide_events.query",
+          "kind": "custom"
+        }
+      ],
+      "resource_type": "observability.sylphx.com/WideEvent"
+    }
+  ]
+}
