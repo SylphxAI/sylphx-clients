@@ -8905,6 +8905,66 @@ pub struct ReverseBankReceiptRequest {
     pub external_reference: String,
 }
 
+/// The request of RevokeEntitlementGrant.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct RevokeEntitlementGrantRequest {
+    /// The full name of the manual or test entitlement grant.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub name: String,
+    /// Why the grant is ending early. Use 1–500 bytes of printable text after
+    /// trimming; do not include personal data or secrets.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub reason: String,
+}
+
+/// The immutable receipt of an entitlement grant's revocation.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct RevokeEntitlementGrantResponse {
+    /// The full name of the revoked grant.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub name: String,
+    /// The accepted reason for ending the grant early.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub reason: String,
+    /// The authenticated principal that revoked the grant, set by Money.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub revoker: String,
+    /// When Money recorded the revocation.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "revokeTime"
+    )]
+    pub revoke_time: String,
+}
+
 /// RevokePartnerEntitlementRequest ends access without deleting app data.
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]
@@ -14190,7 +14250,7 @@ pub struct EntitlementGrantsCollection<'a, T> {
 }
 
 impl<'a, T: crate::runtime::Transport> EntitlementGrantsCollection<'a, T> {
-    /// Gets an entitlement grant.
+    /// Gets an entitlement grant. A revoked grant returns RESOURCE_NOT_FOUND.
     ///
     /// `GET /v1/{name=orgs/*/projects/*/envs/*/entitlement_grants/*}` · permission `billing:read` · effect `read`
     ///
@@ -14380,6 +14440,41 @@ impl<'a, T: crate::runtime::Transport> EntitlementGrantsCollection<'a, T> {
             path,
             query: query.0,
             body: Some(crate::runtime::body(&request.entitlement_grant)?),
+            mutation: true,
+            origin: None,
+            effect_ids: false,
+        };
+        self.client.call(http).await
+    }
+
+    /// Ends a manual or test grant early without touching payments or the ledger.
+    /// Manual grants need billing:credits.approve; test grants need
+    /// billing:test_grants:write. Paid and other derived grants cannot be revoked
+    /// here. Repeating the same reason returns the original receipt; a different
+    /// reason is RESOURCE_ALREADY_EXISTS. A grant that expired without being
+    /// revoked returns INVALID_STATE.
+    ///
+    /// `POST /v1/{name=orgs/*/projects/*/envs/*/entitlement_grants/*}:revoke` · permission `billing:test_grants:write` · effect `destructive`
+    ///
+    /// Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `UNKNOWN_FIELD`, `INVALID_STATE`, `RESOURCE_ALREADY_EXISTS`.
+    pub async fn revoke(
+        &self,
+        request: RevokeEntitlementGrantRequest,
+    ) -> Result<RevokeEntitlementGrantResponse, crate::runtime::Error> {
+        let path = format!(
+            "/v1/{}:revoke",
+            crate::runtime::path_param(
+                &request.name,
+                "orgs/*/projects/*/envs/*/entitlement_grants/*",
+                "name"
+            )?
+        );
+        let query = crate::runtime::Query::default();
+        let http = crate::runtime::HttpRequest {
+            method: "POST",
+            path,
+            query: query.0,
+            body: Some(crate::runtime::body_without(&request, &["name"])?),
             mutation: true,
             origin: None,
             effect_ids: false,

@@ -3153,6 +3153,29 @@ export interface ReverseBankReceiptRequest {
 	externalReference: string
 }
 
+/** The request of RevokeEntitlementGrant. */
+export interface RevokeEntitlementGrantRequest {
+	/** The full name of the manual or test entitlement grant. */
+	name: string
+	/**
+	 * Why the grant is ending early. Use 1–500 bytes of printable text after
+	 * trimming; do not include personal data or secrets.
+	 */
+	reason: string
+}
+
+/** The immutable receipt of an entitlement grant's revocation. */
+export interface RevokeEntitlementGrantResponse {
+	/** The full name of the revoked grant. */
+	name?: string
+	/** The accepted reason for ending the grant early. */
+	reason?: string
+	/** The authenticated principal that revoked the grant, set by Money. */
+	revoker?: string
+	/** When Money recorded the revocation. */
+	revokeTime?: string
+}
+
 /** RevokePartnerEntitlementRequest ends access without deleting app data. */
 export interface RevokePartnerEntitlementRequest {
 	/** Reseller channel name. */
@@ -5009,6 +5032,10 @@ runtime.registerSchemas({
 	'sylphx.money.v1.ReverseBankReceiptRequest': [
 		['externalReference', 'external_reference'],
 	],
+	'sylphx.money.v1.RevokeEntitlementGrantRequest': [],
+	'sylphx.money.v1.RevokeEntitlementGrantResponse': [
+		['revokeTime', 'revoke_time'],
+	],
 	'sylphx.money.v1.RevokePartnerEntitlementRequest': [
 		['partnerOrderId', 'partner_order_id'],
 	],
@@ -6637,7 +6664,7 @@ export class EntitlementGrantsCollection {
 	}
 
 	/**
-	 * Gets an entitlement grant.
+	 * Gets an entitlement grant. A revoked grant returns RESOURCE_NOT_FOUND.
 	 *
 	 * `GET /v1/{name=orgs/*\/projects/*\/envs/*\/entitlement_grants/*}` · permission `billing:read` · effect `read`
 	 *
@@ -6757,6 +6784,29 @@ export class EntitlementGrantsCollection {
 			body: request.entitlementGrant ?? {},
 			bodyType: 'sylphx.money.v1.EntitlementGrant',
 			responseType: 'sylphx.money.v1.EntitlementGrant',
+			mutation: true,
+		})
+	}
+
+	/**
+	 * Ends a manual or test grant early without touching payments or the ledger.
+	 * Manual grants need billing:credits.approve; test grants need
+	 * billing:test_grants:write. Paid and other derived grants cannot be revoked
+	 * here. Repeating the same reason returns the original receipt; a different
+	 * reason is RESOURCE_ALREADY_EXISTS. A grant that expired without being
+	 * revoked returns INVALID_STATE.
+	 *
+	 * `POST /v1/{name=orgs/*\/projects/*\/envs/*\/entitlement_grants/*}:revoke` · permission `billing:test_grants:write` · effect `destructive`
+	 *
+	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `UNKNOWN_FIELD`, `INVALID_STATE`, `RESOURCE_ALREADY_EXISTS`.
+	 */
+	async revoke(request: RevokeEntitlementGrantRequest): Promise<RevokeEntitlementGrantResponse> {
+		return this.client.call<RevokeEntitlementGrantResponse>({
+			method: 'POST',
+			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/entitlement_grants/*', 'name')}:revoke`,
+			body: runtime.omit(request, ['name']),
+			bodyType: 'sylphx.money.v1.RevokeEntitlementGrantRequest',
+			responseType: 'sylphx.money.v1.RevokeEntitlementGrantResponse',
 			mutation: true,
 		})
 	}

@@ -32147,9 +32147,9 @@
         "idempotentHint": true,
         "openWorldHint": false,
         "readOnlyHint": true,
-        "title": "Gets an entitlement grant."
+        "title": "Gets an entitlement grant. A revoked grant returns RESOURCE_NOT_FOUND."
       },
-      "description": "Gets an entitlement grant.",
+      "description": "Gets an entitlement grant. A revoked grant returns RESOURCE_NOT_FOUND.",
       "effect": "read",
       "http": "GET /v1/{name=orgs/*/projects/*/envs/*/entitlement_grants/*}",
       "input_schema": {
@@ -32484,6 +32484,48 @@
       "method_id": "money.entitlement_grants.create",
       "permission": "billing:test_grants:write",
       "tool": "money_entitlement_grants_create"
+    },
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Ends a manual or test grant early without touching payments or the ledger. Manual grants need billing:credits.approve; test grants need billing:test_grants:write. Paid and other derived grants cannot be revoked here. Repeating the same reason returns the original receipt; a different reason is RESOURCE_ALREADY_EXISTS. A grant that expired without being revoked returns INVALID_STATE."
+      },
+      "description": "Ends a manual or test grant early without touching payments or the ledger.\nManual grants need billing:credits.approve; test grants need\nbilling:test_grants:write. Paid and other derived grants cannot be revoked\nhere. Repeating the same reason returns the original receipt; a different\nreason is RESOURCE_ALREADY_EXISTS. A grant that expired without being\nrevoked returns INVALID_STATE.",
+      "effect": "destructive",
+      "http": "POST /v1/{name=orgs/*/projects/*/envs/*/entitlement_grants/*}:revoke",
+      "input_schema": {
+        "additionalProperties": false,
+        "description": "The request of RevokeEntitlementGrant.",
+        "properties": {
+          "confirm": {
+            "const": true,
+            "description": "Must be true: this call destroys or revokes.",
+            "type": "boolean"
+          },
+          "name": {
+            "description": "The full name of the manual or test entitlement grant.",
+            "type": "string",
+            "x-sylphx-resource-reference": "money.sylphx.com/EntitlementGrant"
+          },
+          "reason": {
+            "description": "Why the grant is ending early. Use 1–500 bytes of printable text after\ntrimming; do not include personal data or secrets.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "reason",
+          "confirm"
+        ],
+        "type": "object"
+      },
+      "long_running": false,
+      "method_id": "money.entitlement_grants.revoke",
+      "permission": "billing:test_grants:write",
+      "tool": "money_entitlement_grants_revoke"
     },
     {
       "annotations": {
