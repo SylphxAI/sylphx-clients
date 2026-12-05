@@ -631,6 +631,9 @@ pub struct CreateInvitationRequest {
         alias = "validateOnly"
     )]
     pub validate_only: bool,
+    /// Queue delivery unless explicitly false. Ignored with validate_only.
+    #[serde(default, skip_serializing_if = "Option::is_none", alias = "sendEmail")]
+    pub send_email: Option<bool>,
 }
 
 /// The request of CreateLegalDocument.
@@ -2056,6 +2059,16 @@ pub struct Invitation {
     /// Field behavior: `immutable`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub metadata: Option<serde_json::Value>,
+    /// Initial email disposition on creation: queued, rate_limited, or not_sent.
+    /// Queued is not confirmation of delivery.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub mail: String,
 }
 
 /// One immutable revision of a project's legal agreement.
@@ -3414,6 +3427,7 @@ pub struct OauthScopeRoleRequirement {
 #[non_exhaustive]
 pub struct OrganizationRole {
     /// `orgs/{org}/projects/{project}/envs/{env}/organization_roles/{organization_role}`;
+    /// or the corresponding name under customer_organizations/{customer_organization};
     /// the final segment is the role key memberships name, for example
     /// `hr_manager`.
     ///
@@ -3437,7 +3451,9 @@ pub struct OrganizationRole {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub meta: Option<crate::common::ResourceMeta>,
     /// The app's permission strings `<resource>:<action>`, for example
-    /// `invoices:read` or `org:payroll:approve`.
+    /// `invoices:read`, `org:payroll:approve`, or `invoices:*`.
+    /// For a held role key, built-ins and environment permissions are additive
+    /// with the matching customer organization permissions.
     #[serde(
         default,
         skip_serializing_if = "Vec::is_empty",
@@ -3452,6 +3468,16 @@ pub struct OrganizationRole {
         alias = "autoAssign"
     )]
     pub auto_assign: bool,
+    /// Set for a customer organization role; omitted for environment defaults.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "customerOrganization"
+    )]
+    pub customer_organization: String,
 }
 
 /// Passkey requirements.
@@ -6578,14 +6604,7 @@ impl<'a, T: crate::runtime::Transport> OrganizationRolesCollection<'a, T> {
         &self,
         request: GetOrganizationRoleRequest,
     ) -> Result<OrganizationRole, crate::runtime::Error> {
-        let path = format!(
-            "/v1/{}",
-            crate::runtime::path_param(
-                &request.name,
-                "orgs/*/projects/*/envs/*/organization_roles/*",
-                "name"
-            )?
-        );
+        let path = format!("/v1/{}", crate::runtime::path_param(&request.name, "orgs/*/projects/*/envs/*/organization_roles/*|orgs/*/projects/*/envs/*/customer_organizations/*/organization_roles/*", "name")?);
         let query = crate::runtime::Query::default();
         let http = crate::runtime::HttpRequest {
             method: "GET",
@@ -6610,7 +6629,11 @@ impl<'a, T: crate::runtime::Transport> OrganizationRolesCollection<'a, T> {
     ) -> Result<ListOrganizationRolesResponse, crate::runtime::Error> {
         let path = format!(
             "/v1/{}/organization_roles",
-            crate::runtime::path_param(&request.parent, "orgs/*/projects/*/envs/*", "parent")?
+            crate::runtime::path_param(
+                &request.parent,
+                "orgs/*/projects/*/envs/*|orgs/*/projects/*/envs/*/customer_organizations/*",
+                "parent"
+            )?
         );
         let mut query = crate::runtime::Query::default();
         query.push("page_size", &request.page_size);
@@ -6656,7 +6679,11 @@ impl<'a, T: crate::runtime::Transport> OrganizationRolesCollection<'a, T> {
     ) -> Result<OrganizationRole, crate::runtime::Error> {
         let path = format!(
             "/v1/{}/organization_roles",
-            crate::runtime::path_param(&request.parent, "orgs/*/projects/*/envs/*", "parent")?
+            crate::runtime::path_param(
+                &request.parent,
+                "orgs/*/projects/*/envs/*|orgs/*/projects/*/envs/*/customer_organizations/*",
+                "parent"
+            )?
         );
         let mut query = crate::runtime::Query::default();
         query.push("organization_role_id", &request.organization_role_id);
@@ -6682,18 +6709,7 @@ impl<'a, T: crate::runtime::Transport> OrganizationRolesCollection<'a, T> {
         &self,
         request: UpdateOrganizationRoleRequest,
     ) -> Result<OrganizationRole, crate::runtime::Error> {
-        let path = format!(
-            "/v1/{}",
-            crate::runtime::path_param(
-                request
-                    .organization_role
-                    .as_ref()
-                    .map(|v| v.name.as_str())
-                    .unwrap_or(""),
-                "orgs/*/projects/*/envs/*/organization_roles/*",
-                "organization_role.name"
-            )?
-        );
+        let path = format!("/v1/{}", crate::runtime::path_param(request.organization_role.as_ref().map(|v| v.name.as_str()).unwrap_or(""), "orgs/*/projects/*/envs/*/organization_roles/*|orgs/*/projects/*/envs/*/customer_organizations/*/organization_roles/*", "organization_role.name")?);
         let mut query = crate::runtime::Query::default();
         query.push("update_mask", &request.update_mask);
         query.push("validate_only", &request.validate_only);
@@ -6718,14 +6734,7 @@ impl<'a, T: crate::runtime::Transport> OrganizationRolesCollection<'a, T> {
         &self,
         request: DeleteOrganizationRoleRequest,
     ) -> Result<crate::runtime::Empty, crate::runtime::Error> {
-        let path = format!(
-            "/v1/{}",
-            crate::runtime::path_param(
-                &request.name,
-                "orgs/*/projects/*/envs/*/organization_roles/*",
-                "name"
-            )?
-        );
+        let path = format!("/v1/{}", crate::runtime::path_param(&request.name, "orgs/*/projects/*/envs/*/organization_roles/*|orgs/*/projects/*/envs/*/customer_organizations/*/organization_roles/*", "name")?);
         let mut query = crate::runtime::Query::default();
         query.push("etag", &request.etag);
         query.push("allow_missing", &request.allow_missing);
@@ -7029,6 +7038,7 @@ impl<'a, T: crate::runtime::Transport> InvitationsCollection<'a, T> {
         let mut query = crate::runtime::Query::default();
         query.push("invitation_id", &request.invitation_id);
         query.push("validate_only", &request.validate_only);
+        query.push("send_email", &request.send_email);
         let http = crate::runtime::HttpRequest {
             method: "POST",
             path,

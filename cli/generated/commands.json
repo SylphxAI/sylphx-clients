@@ -6670,7 +6670,7 @@
                   "field": "organization_role.permissions",
                   "flag": "--permissions",
                   "repeated": true,
-                  "summary": "The app's permission strings `<resource>:<action>`, for example `invoices:read` or `org:payroll:approve`.",
+                  "summary": "The app's permission strings `<resource>:<action>`, for example `invoices:read`, `org:payroll:approve`, or `invoices:*`. For a held role key, built-ins and environment permissions are additive with the matching customer organization permissions.",
                   "type": "string"
                 },
                 {
@@ -6726,7 +6726,7 @@
                   "field": "organization_role.permissions",
                   "flag": "--permissions",
                   "repeated": true,
-                  "summary": "The app's permission strings `<resource>:<action>`, for example `invoices:read` or `org:payroll:approve`.",
+                  "summary": "The app's permission strings `<resource>:<action>`, for example `invoices:read`, `org:payroll:approve`, or `invoices:*`. For a held role key, built-ins and environment permissions are additive with the matching customer organization permissions.",
                   "type": "string"
                 },
                 {
@@ -7181,6 +7181,12 @@
                   "field": "validate_only",
                   "flag": "--dry-run",
                   "summary": "Validate and print the result without writing (validate_only).",
+                  "type": "bool"
+                },
+                {
+                  "field": "send_email",
+                  "flag": "--send-email",
+                  "summary": "Queue delivery unless explicitly false. Ignored with validate_only.",
                   "type": "bool"
                 }
               ],

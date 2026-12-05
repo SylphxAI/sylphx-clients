@@ -1,4 +1,7 @@
 {
+  "alt_patterns": [
+    "orgs/{org}/projects/{project}/envs/{env}/customer_organizations/{customer_organization}/organization_roles/{organization_role}"
+  ],
   "collection": "organization_roles",
   "controller": "",
   "deletion_protection": false,
