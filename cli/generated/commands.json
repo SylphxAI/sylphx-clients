@@ -33311,6 +33311,13 @@
                   "type": "string"
                 },
                 {
+                  "field": "job.spec.secret_environment.bindings",
+                  "flag": "--spec.secret-environment.bindings",
+                  "repeated": true,
+                  "summary": "Map from runtime environment variable to sealed configuration key.",
+                  "type": "key=value"
+                },
+                {
                   "field": "validate_only",
                   "flag": "--dry-run",
                   "summary": "Validate and print the result without writing (validate_only).",
@@ -33425,6 +33432,13 @@
                   "flag": "--spec.build",
                   "summary": "A build the project declares: its latest built image, in place of the service's; the image needs no running service of its own. Exclusive with `image`.",
                   "type": "string"
+                },
+                {
+                  "field": "job.spec.secret_environment.bindings",
+                  "flag": "--spec.secret-environment.bindings",
+                  "repeated": true,
+                  "summary": "Map from runtime environment variable to sealed configuration key.",
+                  "type": "key=value"
                 },
                 {
                   "field": "allow_missing",
@@ -33947,6 +33961,13 @@
                   "type": "string"
                 },
                 {
+                  "field": "distributed_job.spec.worker.secret_environment.bindings",
+                  "flag": "--spec.worker.secret-environment.bindings",
+                  "repeated": true,
+                  "summary": "Map from runtime environment variable to sealed configuration key.",
+                  "type": "key=value"
+                },
+                {
                   "field": "distributed_job.spec.worker_class",
                   "flag": "--spec.worker-class",
                   "summary": "Price and preemption class; default scavenger.",
@@ -34131,6 +34152,13 @@
                   "flag": "--spec.worker.build",
                   "summary": "A build the project declares: its latest built image, in place of the service's; the image needs no running service of its own. Exclusive with `image`.",
                   "type": "string"
+                },
+                {
+                  "field": "distributed_job.spec.worker.secret_environment.bindings",
+                  "flag": "--spec.worker.secret-environment.bindings",
+                  "repeated": true,
+                  "summary": "Map from runtime environment variable to sealed configuration key.",
+                  "type": "key=value"
                 },
                 {
                   "field": "distributed_job.spec.worker_class",

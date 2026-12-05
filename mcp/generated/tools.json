@@ -52287,6 +52287,20 @@
                     "minimum": 0,
                     "type": "integer"
                   },
+                  "secret_environment": {
+                    "additionalProperties": false,
+                    "description": "When present, replaces inherited environment and mounts with explicit\nkeys of the resolved Service Release configuration, plus the platform\nPostgres CA if present. Keys and variable names only, never values.",
+                    "properties": {
+                      "bindings": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "description": "Map from runtime environment variable to sealed configuration key.",
+                        "type": "object"
+                      }
+                    },
+                    "type": "object"
+                  },
                   "service": {
                     "description": "The Hosting Service whose env and Secret bindings every run takes, and\nwhose live Release image it runs unless `image` or `build` names another,\nso a Job never runs code the environment does not serve.",
                     "type": "string"
@@ -52437,6 +52451,20 @@
                     "maximum": 10,
                     "minimum": 0,
                     "type": "integer"
+                  },
+                  "secret_environment": {
+                    "additionalProperties": false,
+                    "description": "When present, replaces inherited environment and mounts with explicit\nkeys of the resolved Service Release configuration, plus the platform\nPostgres CA if present. Keys and variable names only, never values.",
+                    "properties": {
+                      "bindings": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "description": "Map from runtime environment variable to sealed configuration key.",
+                        "type": "object"
+                      }
+                    },
+                    "type": "object"
                   },
                   "service": {
                     "description": "The Hosting Service whose env and Secret bindings every run takes, and\nwhose live Release image it runs unless `image` or `build` names another,\nso a Job never runs code the environment does not serve.",
@@ -53177,6 +53205,20 @@
                         "minimum": 0,
                         "type": "integer"
                       },
+                      "secret_environment": {
+                        "additionalProperties": false,
+                        "description": "When present, replaces inherited environment and mounts with explicit\nkeys of the resolved Service Release configuration, plus the platform\nPostgres CA if present. Keys and variable names only, never values.",
+                        "properties": {
+                          "bindings": {
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Map from runtime environment variable to sealed configuration key.",
+                            "type": "object"
+                          }
+                        },
+                        "type": "object"
+                      },
                       "service": {
                         "description": "The Hosting Service whose env and Secret bindings every run takes, and\nwhose live Release image it runs unless `image` or `build` names another,\nso a Job never runs code the environment does not serve.",
                         "type": "string"
@@ -53404,6 +53446,20 @@
                         "maximum": 10,
                         "minimum": 0,
                         "type": "integer"
+                      },
+                      "secret_environment": {
+                        "additionalProperties": false,
+                        "description": "When present, replaces inherited environment and mounts with explicit\nkeys of the resolved Service Release configuration, plus the platform\nPostgres CA if present. Keys and variable names only, never values.",
+                        "properties": {
+                          "bindings": {
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Map from runtime environment variable to sealed configuration key.",
+                            "type": "object"
+                          }
+                        },
+                        "type": "object"
                       },
                       "service": {
                         "description": "The Hosting Service whose env and Secret bindings every run takes, and\nwhose live Release image it runs unless `image` or `build` names another,\nso a Job never runs code the environment does not serve.",

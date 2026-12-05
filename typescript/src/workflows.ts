@@ -516,6 +516,12 @@ export interface JobRunUsage {
 	readonly instanceType?: string
 }
 
+/** JobSecretEnvironment selects specific sealed configuration entries. */
+export interface JobSecretEnvironment {
+	/** Map from runtime environment variable to sealed configuration key. */
+	bindings?: Record<string, string>
+}
+
 /** JobSpec is the caller-writable state of a Job. */
 export interface JobSpec {
 	/**
@@ -549,6 +555,12 @@ export interface JobSpec {
 	 * `image`.
 	 */
 	build?: string
+	/**
+	 * When present, replaces inherited environment and mounts with explicit
+	 * keys of the resolved Service Release configuration, plus the platform
+	 * Postgres CA if present. Keys and variable names only, never values.
+	 */
+	secretEnvironment?: JobSecretEnvironment
 }
 
 /** JobStatus is the observed state of a Job. */
@@ -1425,10 +1437,14 @@ runtime.registerSchemas({
 		['billedDuration', 'billed_duration'],
 		['instanceType', 'instance_type'],
 	],
+	'sylphx.workflows.v1.JobSecretEnvironment': [
+		['bindings', 'bindings', undefined, 'map'],
+	],
 	'sylphx.workflows.v1.JobSpec': [
 		['env', 'env', undefined, 'map'],
 		['instanceType', 'instance_type'],
 		['maxRetries', 'max_retries'],
+		['secretEnvironment', 'secret_environment', 'sylphx.workflows.v1.JobSecretEnvironment'],
 	],
 	'sylphx.workflows.v1.JobStatus': [
 		['observedGeneration', 'observed_generation'],
