@@ -2443,6 +2443,11 @@ export interface PlatformUsageHoldReceipt {
 	readonly verifiedMonthlyFuseUsdMinor?: string
 	/** True only on a fresh exact_hold_only claim after checking Money policy. */
 	readonly verifiedExactHold?: boolean
+	/**
+	 * The actual paid quota period pinned at reservation, even on entirely cash
+	 * backed overflow or replay. Absent for holds without a paid quota period.
+	 */
+	readonly paidPeriodId?: string
 }
 
 /**
@@ -4827,6 +4832,7 @@ runtime.registerSchemas({
 		['ledgerTransactionId', 'ledger_transaction_id'],
 		['verifiedMonthlyFuseUsdMinor', 'verified_monthly_fuse_usd_minor'],
 		['verifiedExactHold', 'verified_exact_hold'],
+		['paidPeriodId', 'paid_period_id'],
 	],
 	'sylphx.money.v1.PortalSession': [
 		['meta', 'meta', 'sylphx.common.v1.ResourceMeta'],

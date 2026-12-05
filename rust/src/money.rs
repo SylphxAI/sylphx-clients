@@ -6898,6 +6898,16 @@ pub struct PlatformUsageHoldReceipt {
         alias = "verifiedExactHold"
     )]
     pub verified_exact_hold: bool,
+    /// The actual paid quota period pinned at reservation, even on entirely cash
+    /// backed overflow or replay. Absent for holds without a paid quota period.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        alias = "paidPeriodId"
+    )]
+    pub paid_period_id: Option<String>,
 }
 
 /// A Portal Session is a hosted page where a subject manages its
