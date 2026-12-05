@@ -49146,6 +49146,61 @@
         ],
         "type": "object"
       },
+      "sylphx.sandboxes.v1.EgressCredentialBinding": {
+        "description": "EgressCredentialBinding replaces a guest-visible placeholder at one\nrequest field, only on approved HTTPS origins. The SecretVersion is read outside the\nguest under the authority of the principal that grants this binding.",
+        "properties": {
+          "allowed_hosts": {
+            "description": "Exact DNS names or one leading wildcard label, such as `*.example.com`.\nA wildcard matches exactly one label, not the apex or nested names. List\nthe apex explicitly if needed. IP literals are refused.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "allowed_ports": {
+            "description": "Approved HTTPS ports. Empty means 443.",
+            "items": {
+              "format": "int32",
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "expire_time": {
+            "description": "Required absolute cutoff for substitution. A request at or after this\ninstant, after removal, or after the underlying authority is revoked is\nrefused. Renewal never extends a binding's lifetime.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "header": {
+            "description": "Case-insensitive HTTP header name.",
+            "type": "string"
+          },
+          "query_param": {
+            "description": "Case-sensitive query parameter name.",
+            "type": "string"
+          },
+          "request_body": {
+            "description": "Replace literal placeholder bytes in an uncompressed request body;\nthe proxy recalculates its length. Set to true to select this target.",
+            "type": "boolean"
+          },
+          "secret_version": {
+            "description": "SecretVersion resource name in the lease's org, project and environment.",
+            "type": "string",
+            "writeOnly": true,
+            "x-sylphx-resource-reference": "secrets.sylphx.com/SecretVersion",
+            "x-sylphx-sensitive": true
+          },
+          "sentinel": {
+            "description": "Opaque placeholder, unique within the lease. Supply it to the guest in\nits ordinary environment or application configuration, not as a secret.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sentinel",
+          "allowed_hosts",
+          "secret_version",
+          "expire_time"
+        ],
+        "type": "object"
+      },
       "sylphx.sandboxes.v1.EgressPolicy": {
         "description": "EgressPolicy is a lease's outbound rule.",
         "enum": [
@@ -49771,9 +49826,22 @@
             "readOnly": true,
             "type": "array"
           },
+          "credential_proxy": {
+            "description": "Route this lease's outbound HTTPS through the credential proxy from its\nfirst boot, even with no initial bindings. Required for live additions.\nInitial bindings also opt in. Cannot be changed after creation.",
+            "type": "boolean",
+            "x-sylphx-immutable": true
+          },
           "egress": {
             "$ref": "#/components/schemas/sylphx.sandboxes.v1.EgressPolicy",
             "description": "Default ALLOW."
+          },
+          "egress_credentials": {
+            "description": "Initial bindings; use UpdateLeaseEgressCredentials on a running lease.\nThe guest receives only caller-supplied sentinels. An\nauthorized origin receives the secret and must be trusted by the caller\nnot to disclose it. Rules do not grant any additional network access.",
+            "items": {
+              "$ref": "#/components/schemas/sylphx.sandboxes.v1.EgressCredentialBinding"
+            },
+            "type": "array",
+            "writeOnly": true
           }
         },
         "type": "object"
@@ -51363,6 +51431,51 @@
         "required": [
           "text"
         ],
+        "type": "object"
+      },
+      "sylphx.sandboxes.v1.UpdateLeaseEgressCredentialsRequest": {
+        "description": "The request of UpdateLeaseEgressCredentials.",
+        "properties": {
+          "add": {
+            "description": "New bindings. Requires secrets:access on each named SecretVersion.",
+            "items": {
+              "$ref": "#/components/schemas/sylphx.sandboxes.v1.EgressCredentialBinding"
+            },
+            "type": "array"
+          },
+          "expected_revision": {
+            "description": "Revision from the previous call; 0 is the revision at creation. Required\nwhen changing bindings. Omit it and both change lists to read the revision.",
+            "format": "int64",
+            "type": "string"
+          },
+          "name": {
+            "description": "The running lease, originally created with the credential proxy enabled.",
+            "type": "string",
+            "x-sylphx-resource-reference": "sandboxes.sylphx.com/Lease"
+          },
+          "remove_sentinels": {
+            "description": "Sentinels to revoke, not secret values. To change a binding, remove its\nsentinel and add a new binding in the same call.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "sylphx.sandboxes.v1.UpdateLeaseEgressCredentialsResponse": {
+        "description": "The current committed proxy binding revision. Binding values are not returned.",
+        "properties": {
+          "revision": {
+            "description": "The committed revision, initially zero.",
+            "format": "int64",
+            "readOnly": true,
+            "type": "string"
+          }
+        },
         "type": "object"
       },
       "sylphx.sandboxes.v1.UpdatePoolRequest": {
@@ -106048,6 +106161,133 @@
           "IDEMPOTENCY_IN_PROGRESS"
         ],
         "x-sylphx-method": "sandboxes.leases.set_network",
+        "x-sylphx-permission": "sandboxes:write",
+        "x-sylphx-stage": "preview"
+      }
+    },
+    "/v1/orgs/{org}/projects/{project}/envs/{env}/leases/{lease}:updateEgressCredentials": {
+      "post": {
+        "description": "Atomically adds and removes bindings on a running proxy-backed lease,\nwithout restarting the guest. The proxy uses the new revision for all\nsubsequent substitutions. This never changes the lease's network policy.",
+        "operationId": "sandboxes_leases_update_egress_credentials",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "env",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "lease",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/SylphxVersion"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "add": {
+                    "description": "New bindings. Requires secrets:access on each named SecretVersion.",
+                    "items": {
+                      "$ref": "#/components/schemas/sylphx.sandboxes.v1.EgressCredentialBinding"
+                    },
+                    "type": "array"
+                  },
+                  "expected_revision": {
+                    "description": "Revision from the previous call; 0 is the revision at creation. Required\nwhen changing bindings. Omit it and both change lists to read the revision.",
+                    "format": "int64",
+                    "type": "string"
+                  },
+                  "remove_sentinels": {
+                    "description": "Sentinels to revoke, not secret values. To change a binding, remove its\nsentinel and add a new binding in the same call.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/sylphx.sandboxes.v1.UpdateLeaseEgressCredentialsResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "summary": "Atomically adds and removes bindings on a running proxy-backed lease, without restarting the guest. The proxy uses the new revision for all subsequent substitutions. This never changes the lease's network policy.",
+        "tags": [
+          "sandboxes"
+        ],
+        "x-sylphx-effect": "write",
+        "x-sylphx-errors": [
+          "UNAUTHENTICATED",
+          "PERMISSION_DENIED",
+          "RESOURCE_NOT_FOUND",
+          "INVALID_FIELD",
+          "INVALID_STATE",
+          "ETAG_MISMATCH",
+          "UNAVAILABLE"
+        ],
+        "x-sylphx-method": "sandboxes.leases.update_egress_credentials",
         "x-sylphx-permission": "sandboxes:write",
         "x-sylphx-stage": "preview"
       }

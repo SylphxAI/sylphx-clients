@@ -1689,6 +1689,19 @@
                   "type": "string"
                 },
                 {
+                  "field": "agent.spec.environment.egress.egress_credentials",
+                  "flag": "--spec.environment.egress.egress-credentials",
+                  "repeated": true,
+                  "summary": "Initial bindings; use UpdateLeaseEgressCredentials on a running lease. The guest receives only caller-supplied sentinels. An authorized origin receives the secret and must be trusted by the caller not to disclose it. Rules do not grant any additional network access.",
+                  "type": "json"
+                },
+                {
+                  "field": "agent.spec.environment.egress.credential_proxy",
+                  "flag": "--spec.environment.egress.credential-proxy",
+                  "summary": "Route this lease's outbound HTTPS through the credential proxy from its first boot, even with no initial bindings. Required for live additions. Initial bindings also opt in. Cannot be changed after creation.",
+                  "type": "bool"
+                },
+                {
                   "field": "agent.spec.environment.budget.max_cpu_seconds",
                   "flag": "--spec.environment.budget.max-cpu-seconds",
                   "summary": "End CPU_BUDGET after this many vCPU-seconds of guest CPU time.",
@@ -1900,6 +1913,13 @@
                   "repeated": true,
                   "summary": "Public CIDRs reachable when `egress` is ALLOWLIST.",
                   "type": "string"
+                },
+                {
+                  "field": "agent.spec.environment.egress.egress_credentials",
+                  "flag": "--spec.environment.egress.egress-credentials",
+                  "repeated": true,
+                  "summary": "Initial bindings; use UpdateLeaseEgressCredentials on a running lease. The guest receives only caller-supplied sentinels. An authorized origin receives the secret and must be trusted by the caller not to disclose it. Rules do not grant any additional network access.",
+                  "type": "json"
                 },
                 {
                   "field": "agent.spec.environment.budget.max_cpu_seconds",
@@ -2385,6 +2405,19 @@
                   "repeated": true,
                   "summary": "Public CIDRs reachable when `egress` is ALLOWLIST.",
                   "type": "string"
+                },
+                {
+                  "field": "agent_session.environment.egress.egress_credentials",
+                  "flag": "--environment.egress.egress-credentials",
+                  "repeated": true,
+                  "summary": "Initial bindings; use UpdateLeaseEgressCredentials on a running lease. The guest receives only caller-supplied sentinels. An authorized origin receives the secret and must be trusted by the caller not to disclose it. Rules do not grant any additional network access.",
+                  "type": "json"
+                },
+                {
+                  "field": "agent_session.environment.egress.credential_proxy",
+                  "flag": "--environment.egress.credential-proxy",
+                  "summary": "Route this lease's outbound HTTPS through the credential proxy from its first boot, even with no initial bindings. Required for live additions. Initial bindings also opt in. Cannot be changed after creation.",
+                  "type": "bool"
                 },
                 {
                   "field": "agent_session.environment.budget.max_cpu_seconds",
@@ -29686,6 +29719,19 @@
                   "type": "string"
                 },
                 {
+                  "field": "lease.spec.network.egress_credentials",
+                  "flag": "--spec.network.egress-credentials",
+                  "repeated": true,
+                  "summary": "Initial bindings; use UpdateLeaseEgressCredentials on a running lease. The guest receives only caller-supplied sentinels. An authorized origin receives the secret and must be trusted by the caller not to disclose it. Rules do not grant any additional network access.",
+                  "type": "json"
+                },
+                {
+                  "field": "lease.spec.network.credential_proxy",
+                  "flag": "--spec.network.credential-proxy",
+                  "summary": "Route this lease's outbound HTTPS through the credential proxy from its first boot, even with no initial bindings. Required for live additions. Initial bindings also opt in. Cannot be changed after creation.",
+                  "type": "bool"
+                },
+                {
                   "field": "lease.spec.ports",
                   "flag": "--spec.ports",
                   "repeated": true,
@@ -30022,6 +30068,42 @@
               },
               "summary": "Replaces a running lease's outbound policy. The generation does not change; the new policy applies before the call returns.",
               "verb": "set-network"
+            },
+            {
+              "effect": "write",
+              "flags": [
+                {
+                  "field": "expected_revision",
+                  "flag": "--expected-revision",
+                  "summary": "Revision from the previous call; 0 is the revision at creation. Required when changing bindings. Omit it and both change lists to read the revision.",
+                  "type": "int"
+                },
+                {
+                  "field": "add",
+                  "flag": "--add",
+                  "repeated": true,
+                  "summary": "New bindings. Requires secrets:access on each named SecretVersion.",
+                  "type": "json"
+                },
+                {
+                  "field": "remove_sentinels",
+                  "flag": "--remove-sentinels",
+                  "repeated": true,
+                  "summary": "Sentinels to revoke, not secret values. To change a binding, remove its sentinel and add a new binding in the same call.",
+                  "type": "string"
+                }
+              ],
+              "http": "POST /v1/{name=orgs/*/projects/*/envs/*/leases/*}:updateEgressCredentials",
+              "method": "sandboxes.leases.update_egress_credentials",
+              "permission": "sandboxes:write",
+              "positional": {
+                "arg": "NAME",
+                "default_from_context": false,
+                "field": "name",
+                "pattern": "orgs/{org}/projects/{project}/envs/{env}/leases/{lease}"
+              },
+              "summary": "Atomically adds and removes bindings on a running proxy-backed lease, without restarting the guest. The proxy uses the new revision for all subsequent substitutions. This never changes the lease's network policy.",
+              "verb": "update-egress-credentials"
             },
             {
               "effect": "write",

@@ -2290,6 +2290,11 @@
                             },
                             "type": "array"
                           },
+                          "credential_proxy": {
+                            "description": "Route this lease's outbound HTTPS through the credential proxy from its\nfirst boot, even with no initial bindings. Required for live additions.\nInitial bindings also opt in. Cannot be changed after creation.",
+                            "type": "boolean",
+                            "x-sylphx-immutable": true
+                          },
                           "egress": {
                             "description": "Default ALLOW.",
                             "enum": [
@@ -2298,6 +2303,67 @@
                               "allowlist"
                             ],
                             "type": "string"
+                          },
+                          "egress_credentials": {
+                            "description": "Initial bindings; use UpdateLeaseEgressCredentials on a running lease.\nThe guest receives only caller-supplied sentinels. An\nauthorized origin receives the secret and must be trusted by the caller\nnot to disclose it. Rules do not grant any additional network access.",
+                            "items": {
+                              "additionalProperties": false,
+                              "description": "EgressCredentialBinding replaces a guest-visible placeholder at one\nrequest field, only on approved HTTPS origins. The SecretVersion is read outside the\nguest under the authority of the principal that grants this binding.",
+                              "properties": {
+                                "allowed_hosts": {
+                                  "description": "Exact DNS names or one leading wildcard label, such as `*.example.com`.\nA wildcard matches exactly one label, not the apex or nested names. List\nthe apex explicitly if needed. IP literals are refused.",
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "allowed_ports": {
+                                  "description": "Approved HTTPS ports. Empty means 443.",
+                                  "items": {
+                                    "format": "int32",
+                                    "type": "integer"
+                                  },
+                                  "type": "array"
+                                },
+                                "expire_time": {
+                                  "description": "Required absolute cutoff for substitution. A request at or after this\ninstant, after removal, or after the underlying authority is revoked is\nrefused. Renewal never extends a binding's lifetime.",
+                                  "format": "date-time",
+                                  "type": "string"
+                                },
+                                "header": {
+                                  "description": "Case-insensitive HTTP header name.",
+                                  "type": "string"
+                                },
+                                "query_param": {
+                                  "description": "Case-sensitive query parameter name.",
+                                  "type": "string"
+                                },
+                                "request_body": {
+                                  "description": "Replace literal placeholder bytes in an uncompressed request body;\nthe proxy recalculates its length. Set to true to select this target.",
+                                  "type": "boolean"
+                                },
+                                "secret_version": {
+                                  "description": "SecretVersion resource name in the lease's org, project and environment.",
+                                  "type": "string",
+                                  "writeOnly": true,
+                                  "x-sylphx-resource-reference": "secrets.sylphx.com/SecretVersion",
+                                  "x-sylphx-sensitive": true
+                                },
+                                "sentinel": {
+                                  "description": "Opaque placeholder, unique within the lease. Supply it to the guest in\nits ordinary environment or application configuration, not as a secret.",
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "sentinel",
+                                "allowed_hosts",
+                                "secret_version",
+                                "expire_time"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "array",
+                            "writeOnly": true
                           }
                         },
                         "type": "object"
@@ -2804,6 +2870,11 @@
                             },
                             "type": "array"
                           },
+                          "credential_proxy": {
+                            "description": "Route this lease's outbound HTTPS through the credential proxy from its\nfirst boot, even with no initial bindings. Required for live additions.\nInitial bindings also opt in. Cannot be changed after creation.",
+                            "type": "boolean",
+                            "x-sylphx-immutable": true
+                          },
                           "egress": {
                             "description": "Default ALLOW.",
                             "enum": [
@@ -2812,6 +2883,67 @@
                               "allowlist"
                             ],
                             "type": "string"
+                          },
+                          "egress_credentials": {
+                            "description": "Initial bindings; use UpdateLeaseEgressCredentials on a running lease.\nThe guest receives only caller-supplied sentinels. An\nauthorized origin receives the secret and must be trusted by the caller\nnot to disclose it. Rules do not grant any additional network access.",
+                            "items": {
+                              "additionalProperties": false,
+                              "description": "EgressCredentialBinding replaces a guest-visible placeholder at one\nrequest field, only on approved HTTPS origins. The SecretVersion is read outside the\nguest under the authority of the principal that grants this binding.",
+                              "properties": {
+                                "allowed_hosts": {
+                                  "description": "Exact DNS names or one leading wildcard label, such as `*.example.com`.\nA wildcard matches exactly one label, not the apex or nested names. List\nthe apex explicitly if needed. IP literals are refused.",
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "allowed_ports": {
+                                  "description": "Approved HTTPS ports. Empty means 443.",
+                                  "items": {
+                                    "format": "int32",
+                                    "type": "integer"
+                                  },
+                                  "type": "array"
+                                },
+                                "expire_time": {
+                                  "description": "Required absolute cutoff for substitution. A request at or after this\ninstant, after removal, or after the underlying authority is revoked is\nrefused. Renewal never extends a binding's lifetime.",
+                                  "format": "date-time",
+                                  "type": "string"
+                                },
+                                "header": {
+                                  "description": "Case-insensitive HTTP header name.",
+                                  "type": "string"
+                                },
+                                "query_param": {
+                                  "description": "Case-sensitive query parameter name.",
+                                  "type": "string"
+                                },
+                                "request_body": {
+                                  "description": "Replace literal placeholder bytes in an uncompressed request body;\nthe proxy recalculates its length. Set to true to select this target.",
+                                  "type": "boolean"
+                                },
+                                "secret_version": {
+                                  "description": "SecretVersion resource name in the lease's org, project and environment.",
+                                  "type": "string",
+                                  "writeOnly": true,
+                                  "x-sylphx-resource-reference": "secrets.sylphx.com/SecretVersion",
+                                  "x-sylphx-sensitive": true
+                                },
+                                "sentinel": {
+                                  "description": "Opaque placeholder, unique within the lease. Supply it to the guest in\nits ordinary environment or application configuration, not as a secret.",
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "sentinel",
+                                "allowed_hosts",
+                                "secret_version",
+                                "expire_time"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "array",
+                            "writeOnly": true
                           }
                         },
                         "type": "object"
@@ -3406,6 +3538,11 @@
                     },
                     "type": "array"
                   },
+                  "credential_proxy": {
+                    "description": "Route this lease's outbound HTTPS through the credential proxy from its\nfirst boot, even with no initial bindings. Required for live additions.\nInitial bindings also opt in. Cannot be changed after creation.",
+                    "type": "boolean",
+                    "x-sylphx-immutable": true
+                  },
                   "egress": {
                     "description": "Default ALLOW.",
                     "enum": [
@@ -3414,6 +3551,67 @@
                       "allowlist"
                     ],
                     "type": "string"
+                  },
+                  "egress_credentials": {
+                    "description": "Initial bindings; use UpdateLeaseEgressCredentials on a running lease.\nThe guest receives only caller-supplied sentinels. An\nauthorized origin receives the secret and must be trusted by the caller\nnot to disclose it. Rules do not grant any additional network access.",
+                    "items": {
+                      "additionalProperties": false,
+                      "description": "EgressCredentialBinding replaces a guest-visible placeholder at one\nrequest field, only on approved HTTPS origins. The SecretVersion is read outside the\nguest under the authority of the principal that grants this binding.",
+                      "properties": {
+                        "allowed_hosts": {
+                          "description": "Exact DNS names or one leading wildcard label, such as `*.example.com`.\nA wildcard matches exactly one label, not the apex or nested names. List\nthe apex explicitly if needed. IP literals are refused.",
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "allowed_ports": {
+                          "description": "Approved HTTPS ports. Empty means 443.",
+                          "items": {
+                            "format": "int32",
+                            "type": "integer"
+                          },
+                          "type": "array"
+                        },
+                        "expire_time": {
+                          "description": "Required absolute cutoff for substitution. A request at or after this\ninstant, after removal, or after the underlying authority is revoked is\nrefused. Renewal never extends a binding's lifetime.",
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "header": {
+                          "description": "Case-insensitive HTTP header name.",
+                          "type": "string"
+                        },
+                        "query_param": {
+                          "description": "Case-sensitive query parameter name.",
+                          "type": "string"
+                        },
+                        "request_body": {
+                          "description": "Replace literal placeholder bytes in an uncompressed request body;\nthe proxy recalculates its length. Set to true to select this target.",
+                          "type": "boolean"
+                        },
+                        "secret_version": {
+                          "description": "SecretVersion resource name in the lease's org, project and environment.",
+                          "type": "string",
+                          "writeOnly": true,
+                          "x-sylphx-resource-reference": "secrets.sylphx.com/SecretVersion",
+                          "x-sylphx-sensitive": true
+                        },
+                        "sentinel": {
+                          "description": "Opaque placeholder, unique within the lease. Supply it to the guest in\nits ordinary environment or application configuration, not as a secret.",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "sentinel",
+                        "allowed_hosts",
+                        "secret_version",
+                        "expire_time"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array",
+                    "writeOnly": true
                   }
                 },
                 "type": "object"
@@ -3945,6 +4143,11 @@
                         },
                         "type": "array"
                       },
+                      "credential_proxy": {
+                        "description": "Route this lease's outbound HTTPS through the credential proxy from its\nfirst boot, even with no initial bindings. Required for live additions.\nInitial bindings also opt in. Cannot be changed after creation.",
+                        "type": "boolean",
+                        "x-sylphx-immutable": true
+                      },
                       "egress": {
                         "description": "Default ALLOW.",
                         "enum": [
@@ -3953,6 +4156,67 @@
                           "allowlist"
                         ],
                         "type": "string"
+                      },
+                      "egress_credentials": {
+                        "description": "Initial bindings; use UpdateLeaseEgressCredentials on a running lease.\nThe guest receives only caller-supplied sentinels. An\nauthorized origin receives the secret and must be trusted by the caller\nnot to disclose it. Rules do not grant any additional network access.",
+                        "items": {
+                          "additionalProperties": false,
+                          "description": "EgressCredentialBinding replaces a guest-visible placeholder at one\nrequest field, only on approved HTTPS origins. The SecretVersion is read outside the\nguest under the authority of the principal that grants this binding.",
+                          "properties": {
+                            "allowed_hosts": {
+                              "description": "Exact DNS names or one leading wildcard label, such as `*.example.com`.\nA wildcard matches exactly one label, not the apex or nested names. List\nthe apex explicitly if needed. IP literals are refused.",
+                              "items": {
+                                "type": "string"
+                              },
+                              "type": "array"
+                            },
+                            "allowed_ports": {
+                              "description": "Approved HTTPS ports. Empty means 443.",
+                              "items": {
+                                "format": "int32",
+                                "type": "integer"
+                              },
+                              "type": "array"
+                            },
+                            "expire_time": {
+                              "description": "Required absolute cutoff for substitution. A request at or after this\ninstant, after removal, or after the underlying authority is revoked is\nrefused. Renewal never extends a binding's lifetime.",
+                              "format": "date-time",
+                              "type": "string"
+                            },
+                            "header": {
+                              "description": "Case-insensitive HTTP header name.",
+                              "type": "string"
+                            },
+                            "query_param": {
+                              "description": "Case-sensitive query parameter name.",
+                              "type": "string"
+                            },
+                            "request_body": {
+                              "description": "Replace literal placeholder bytes in an uncompressed request body;\nthe proxy recalculates its length. Set to true to select this target.",
+                              "type": "boolean"
+                            },
+                            "secret_version": {
+                              "description": "SecretVersion resource name in the lease's org, project and environment.",
+                              "type": "string",
+                              "writeOnly": true,
+                              "x-sylphx-resource-reference": "secrets.sylphx.com/SecretVersion",
+                              "x-sylphx-sensitive": true
+                            },
+                            "sentinel": {
+                              "description": "Opaque placeholder, unique within the lease. Supply it to the guest in\nits ordinary environment or application configuration, not as a secret.",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "sentinel",
+                            "allowed_hosts",
+                            "secret_version",
+                            "expire_time"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array",
+                        "writeOnly": true
                       }
                     },
                     "type": "object"
@@ -46555,6 +46819,11 @@
                         },
                         "type": "array"
                       },
+                      "credential_proxy": {
+                        "description": "Route this lease's outbound HTTPS through the credential proxy from its\nfirst boot, even with no initial bindings. Required for live additions.\nInitial bindings also opt in. Cannot be changed after creation.",
+                        "type": "boolean",
+                        "x-sylphx-immutable": true
+                      },
                       "egress": {
                         "description": "Default ALLOW.",
                         "enum": [
@@ -46563,6 +46832,67 @@
                           "allowlist"
                         ],
                         "type": "string"
+                      },
+                      "egress_credentials": {
+                        "description": "Initial bindings; use UpdateLeaseEgressCredentials on a running lease.\nThe guest receives only caller-supplied sentinels. An\nauthorized origin receives the secret and must be trusted by the caller\nnot to disclose it. Rules do not grant any additional network access.",
+                        "items": {
+                          "additionalProperties": false,
+                          "description": "EgressCredentialBinding replaces a guest-visible placeholder at one\nrequest field, only on approved HTTPS origins. The SecretVersion is read outside the\nguest under the authority of the principal that grants this binding.",
+                          "properties": {
+                            "allowed_hosts": {
+                              "description": "Exact DNS names or one leading wildcard label, such as `*.example.com`.\nA wildcard matches exactly one label, not the apex or nested names. List\nthe apex explicitly if needed. IP literals are refused.",
+                              "items": {
+                                "type": "string"
+                              },
+                              "type": "array"
+                            },
+                            "allowed_ports": {
+                              "description": "Approved HTTPS ports. Empty means 443.",
+                              "items": {
+                                "format": "int32",
+                                "type": "integer"
+                              },
+                              "type": "array"
+                            },
+                            "expire_time": {
+                              "description": "Required absolute cutoff for substitution. A request at or after this\ninstant, after removal, or after the underlying authority is revoked is\nrefused. Renewal never extends a binding's lifetime.",
+                              "format": "date-time",
+                              "type": "string"
+                            },
+                            "header": {
+                              "description": "Case-insensitive HTTP header name.",
+                              "type": "string"
+                            },
+                            "query_param": {
+                              "description": "Case-sensitive query parameter name.",
+                              "type": "string"
+                            },
+                            "request_body": {
+                              "description": "Replace literal placeholder bytes in an uncompressed request body;\nthe proxy recalculates its length. Set to true to select this target.",
+                              "type": "boolean"
+                            },
+                            "secret_version": {
+                              "description": "SecretVersion resource name in the lease's org, project and environment.",
+                              "type": "string",
+                              "writeOnly": true,
+                              "x-sylphx-resource-reference": "secrets.sylphx.com/SecretVersion",
+                              "x-sylphx-sensitive": true
+                            },
+                            "sentinel": {
+                              "description": "Opaque placeholder, unique within the lease. Supply it to the guest in\nits ordinary environment or application configuration, not as a secret.",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "sentinel",
+                            "allowed_hosts",
+                            "secret_version",
+                            "expire_time"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array",
+                        "writeOnly": true
                       }
                     },
                     "type": "object"
@@ -46932,6 +47262,11 @@
                 },
                 "type": "array"
               },
+              "credential_proxy": {
+                "description": "Route this lease's outbound HTTPS through the credential proxy from its\nfirst boot, even with no initial bindings. Required for live additions.\nInitial bindings also opt in. Cannot be changed after creation.",
+                "type": "boolean",
+                "x-sylphx-immutable": true
+              },
               "egress": {
                 "description": "Default ALLOW.",
                 "enum": [
@@ -46940,6 +47275,67 @@
                   "allowlist"
                 ],
                 "type": "string"
+              },
+              "egress_credentials": {
+                "description": "Initial bindings; use UpdateLeaseEgressCredentials on a running lease.\nThe guest receives only caller-supplied sentinels. An\nauthorized origin receives the secret and must be trusted by the caller\nnot to disclose it. Rules do not grant any additional network access.",
+                "items": {
+                  "additionalProperties": false,
+                  "description": "EgressCredentialBinding replaces a guest-visible placeholder at one\nrequest field, only on approved HTTPS origins. The SecretVersion is read outside the\nguest under the authority of the principal that grants this binding.",
+                  "properties": {
+                    "allowed_hosts": {
+                      "description": "Exact DNS names or one leading wildcard label, such as `*.example.com`.\nA wildcard matches exactly one label, not the apex or nested names. List\nthe apex explicitly if needed. IP literals are refused.",
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "allowed_ports": {
+                      "description": "Approved HTTPS ports. Empty means 443.",
+                      "items": {
+                        "format": "int32",
+                        "type": "integer"
+                      },
+                      "type": "array"
+                    },
+                    "expire_time": {
+                      "description": "Required absolute cutoff for substitution. A request at or after this\ninstant, after removal, or after the underlying authority is revoked is\nrefused. Renewal never extends a binding's lifetime.",
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "header": {
+                      "description": "Case-insensitive HTTP header name.",
+                      "type": "string"
+                    },
+                    "query_param": {
+                      "description": "Case-sensitive query parameter name.",
+                      "type": "string"
+                    },
+                    "request_body": {
+                      "description": "Replace literal placeholder bytes in an uncompressed request body;\nthe proxy recalculates its length. Set to true to select this target.",
+                      "type": "boolean"
+                    },
+                    "secret_version": {
+                      "description": "SecretVersion resource name in the lease's org, project and environment.",
+                      "type": "string",
+                      "writeOnly": true,
+                      "x-sylphx-resource-reference": "secrets.sylphx.com/SecretVersion",
+                      "x-sylphx-sensitive": true
+                    },
+                    "sentinel": {
+                      "description": "Opaque placeholder, unique within the lease. Supply it to the guest in\nits ordinary environment or application configuration, not as a secret.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "sentinel",
+                    "allowed_hosts",
+                    "secret_version",
+                    "expire_time"
+                  ],
+                  "type": "object"
+                },
+                "type": "array",
+                "writeOnly": true
               }
             },
             "type": "object"
@@ -46955,6 +47351,109 @@
       "method_id": "sandboxes.leases.set_network",
       "permission": "sandboxes:write",
       "tool": "sandboxes_leases_set_network"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Atomically adds and removes bindings on a running proxy-backed lease, without restarting the guest. The proxy uses the new revision for all subsequent substitutions. This never changes the lease's network policy."
+      },
+      "description": "Atomically adds and removes bindings on a running proxy-backed lease,\nwithout restarting the guest. The proxy uses the new revision for all\nsubsequent substitutions. This never changes the lease's network policy.",
+      "effect": "write",
+      "http": "POST /v1/{name=orgs/*/projects/*/envs/*/leases/*}:updateEgressCredentials",
+      "input_schema": {
+        "additionalProperties": false,
+        "description": "The request of UpdateLeaseEgressCredentials.",
+        "properties": {
+          "add": {
+            "description": "New bindings. Requires secrets:access on each named SecretVersion.",
+            "items": {
+              "additionalProperties": false,
+              "description": "EgressCredentialBinding replaces a guest-visible placeholder at one\nrequest field, only on approved HTTPS origins. The SecretVersion is read outside the\nguest under the authority of the principal that grants this binding.",
+              "properties": {
+                "allowed_hosts": {
+                  "description": "Exact DNS names or one leading wildcard label, such as `*.example.com`.\nA wildcard matches exactly one label, not the apex or nested names. List\nthe apex explicitly if needed. IP literals are refused.",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "allowed_ports": {
+                  "description": "Approved HTTPS ports. Empty means 443.",
+                  "items": {
+                    "format": "int32",
+                    "type": "integer"
+                  },
+                  "type": "array"
+                },
+                "expire_time": {
+                  "description": "Required absolute cutoff for substitution. A request at or after this\ninstant, after removal, or after the underlying authority is revoked is\nrefused. Renewal never extends a binding's lifetime.",
+                  "format": "date-time",
+                  "type": "string"
+                },
+                "header": {
+                  "description": "Case-insensitive HTTP header name.",
+                  "type": "string"
+                },
+                "query_param": {
+                  "description": "Case-sensitive query parameter name.",
+                  "type": "string"
+                },
+                "request_body": {
+                  "description": "Replace literal placeholder bytes in an uncompressed request body;\nthe proxy recalculates its length. Set to true to select this target.",
+                  "type": "boolean"
+                },
+                "secret_version": {
+                  "description": "SecretVersion resource name in the lease's org, project and environment.",
+                  "type": "string",
+                  "writeOnly": true,
+                  "x-sylphx-resource-reference": "secrets.sylphx.com/SecretVersion",
+                  "x-sylphx-sensitive": true
+                },
+                "sentinel": {
+                  "description": "Opaque placeholder, unique within the lease. Supply it to the guest in\nits ordinary environment or application configuration, not as a secret.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "sentinel",
+                "allowed_hosts",
+                "secret_version",
+                "expire_time"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "expected_revision": {
+            "description": "Revision from the previous call; 0 is the revision at creation. Required\nwhen changing bindings. Omit it and both change lists to read the revision.",
+            "format": "int64",
+            "type": "string"
+          },
+          "name": {
+            "description": "The running lease, originally created with the credential proxy enabled.",
+            "type": "string",
+            "x-sylphx-resource-reference": "sandboxes.sylphx.com/Lease"
+          },
+          "remove_sentinels": {
+            "description": "Sentinels to revoke, not secret values. To change a binding, remove its\nsentinel and add a new binding in the same call.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "long_running": false,
+      "method_id": "sandboxes.leases.update_egress_credentials",
+      "permission": "sandboxes:write",
+      "tool": "sandboxes_leases_update_egress_credentials"
     },
     {
       "annotations": {
@@ -54308,6 +54807,11 @@
                             },
                             "type": "array"
                           },
+                          "credential_proxy": {
+                            "description": "Route this lease's outbound HTTPS through the credential proxy from its\nfirst boot, even with no initial bindings. Required for live additions.\nInitial bindings also opt in. Cannot be changed after creation.",
+                            "type": "boolean",
+                            "x-sylphx-immutable": true
+                          },
                           "egress": {
                             "description": "Default ALLOW.",
                             "enum": [
@@ -54316,6 +54820,67 @@
                               "allowlist"
                             ],
                             "type": "string"
+                          },
+                          "egress_credentials": {
+                            "description": "Initial bindings; use UpdateLeaseEgressCredentials on a running lease.\nThe guest receives only caller-supplied sentinels. An\nauthorized origin receives the secret and must be trusted by the caller\nnot to disclose it. Rules do not grant any additional network access.",
+                            "items": {
+                              "additionalProperties": false,
+                              "description": "EgressCredentialBinding replaces a guest-visible placeholder at one\nrequest field, only on approved HTTPS origins. The SecretVersion is read outside the\nguest under the authority of the principal that grants this binding.",
+                              "properties": {
+                                "allowed_hosts": {
+                                  "description": "Exact DNS names or one leading wildcard label, such as `*.example.com`.\nA wildcard matches exactly one label, not the apex or nested names. List\nthe apex explicitly if needed. IP literals are refused.",
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "allowed_ports": {
+                                  "description": "Approved HTTPS ports. Empty means 443.",
+                                  "items": {
+                                    "format": "int32",
+                                    "type": "integer"
+                                  },
+                                  "type": "array"
+                                },
+                                "expire_time": {
+                                  "description": "Required absolute cutoff for substitution. A request at or after this\ninstant, after removal, or after the underlying authority is revoked is\nrefused. Renewal never extends a binding's lifetime.",
+                                  "format": "date-time",
+                                  "type": "string"
+                                },
+                                "header": {
+                                  "description": "Case-insensitive HTTP header name.",
+                                  "type": "string"
+                                },
+                                "query_param": {
+                                  "description": "Case-sensitive query parameter name.",
+                                  "type": "string"
+                                },
+                                "request_body": {
+                                  "description": "Replace literal placeholder bytes in an uncompressed request body;\nthe proxy recalculates its length. Set to true to select this target.",
+                                  "type": "boolean"
+                                },
+                                "secret_version": {
+                                  "description": "SecretVersion resource name in the lease's org, project and environment.",
+                                  "type": "string",
+                                  "writeOnly": true,
+                                  "x-sylphx-resource-reference": "secrets.sylphx.com/SecretVersion",
+                                  "x-sylphx-sensitive": true
+                                },
+                                "sentinel": {
+                                  "description": "Opaque placeholder, unique within the lease. Supply it to the guest in\nits ordinary environment or application configuration, not as a secret.",
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "sentinel",
+                                "allowed_hosts",
+                                "secret_version",
+                                "expire_time"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "array",
+                            "writeOnly": true
                           }
                         },
                         "type": "object"
@@ -54855,6 +55420,11 @@
                     },
                     "type": "array"
                   },
+                  "credential_proxy": {
+                    "description": "Route this lease's outbound HTTPS through the credential proxy from its\nfirst boot, even with no initial bindings. Required for live additions.\nInitial bindings also opt in. Cannot be changed after creation.",
+                    "type": "boolean",
+                    "x-sylphx-immutable": true
+                  },
                   "egress": {
                     "description": "Default ALLOW.",
                     "enum": [
@@ -54863,6 +55433,67 @@
                       "allowlist"
                     ],
                     "type": "string"
+                  },
+                  "egress_credentials": {
+                    "description": "Initial bindings; use UpdateLeaseEgressCredentials on a running lease.\nThe guest receives only caller-supplied sentinels. An\nauthorized origin receives the secret and must be trusted by the caller\nnot to disclose it. Rules do not grant any additional network access.",
+                    "items": {
+                      "additionalProperties": false,
+                      "description": "EgressCredentialBinding replaces a guest-visible placeholder at one\nrequest field, only on approved HTTPS origins. The SecretVersion is read outside the\nguest under the authority of the principal that grants this binding.",
+                      "properties": {
+                        "allowed_hosts": {
+                          "description": "Exact DNS names or one leading wildcard label, such as `*.example.com`.\nA wildcard matches exactly one label, not the apex or nested names. List\nthe apex explicitly if needed. IP literals are refused.",
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "allowed_ports": {
+                          "description": "Approved HTTPS ports. Empty means 443.",
+                          "items": {
+                            "format": "int32",
+                            "type": "integer"
+                          },
+                          "type": "array"
+                        },
+                        "expire_time": {
+                          "description": "Required absolute cutoff for substitution. A request at or after this\ninstant, after removal, or after the underlying authority is revoked is\nrefused. Renewal never extends a binding's lifetime.",
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "header": {
+                          "description": "Case-insensitive HTTP header name.",
+                          "type": "string"
+                        },
+                        "query_param": {
+                          "description": "Case-sensitive query parameter name.",
+                          "type": "string"
+                        },
+                        "request_body": {
+                          "description": "Replace literal placeholder bytes in an uncompressed request body;\nthe proxy recalculates its length. Set to true to select this target.",
+                          "type": "boolean"
+                        },
+                        "secret_version": {
+                          "description": "SecretVersion resource name in the lease's org, project and environment.",
+                          "type": "string",
+                          "writeOnly": true,
+                          "x-sylphx-resource-reference": "secrets.sylphx.com/SecretVersion",
+                          "x-sylphx-sensitive": true
+                        },
+                        "sentinel": {
+                          "description": "Opaque placeholder, unique within the lease. Supply it to the guest in\nits ordinary environment or application configuration, not as a secret.",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "sentinel",
+                        "allowed_hosts",
+                        "secret_version",
+                        "expire_time"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array",
+                    "writeOnly": true
                   }
                 },
                 "type": "object"
@@ -55233,6 +55864,11 @@
                         },
                         "type": "array"
                       },
+                      "credential_proxy": {
+                        "description": "Route this lease's outbound HTTPS through the credential proxy from its\nfirst boot, even with no initial bindings. Required for live additions.\nInitial bindings also opt in. Cannot be changed after creation.",
+                        "type": "boolean",
+                        "x-sylphx-immutable": true
+                      },
                       "egress": {
                         "description": "Default ALLOW.",
                         "enum": [
@@ -55241,6 +55877,67 @@
                           "allowlist"
                         ],
                         "type": "string"
+                      },
+                      "egress_credentials": {
+                        "description": "Initial bindings; use UpdateLeaseEgressCredentials on a running lease.\nThe guest receives only caller-supplied sentinels. An\nauthorized origin receives the secret and must be trusted by the caller\nnot to disclose it. Rules do not grant any additional network access.",
+                        "items": {
+                          "additionalProperties": false,
+                          "description": "EgressCredentialBinding replaces a guest-visible placeholder at one\nrequest field, only on approved HTTPS origins. The SecretVersion is read outside the\nguest under the authority of the principal that grants this binding.",
+                          "properties": {
+                            "allowed_hosts": {
+                              "description": "Exact DNS names or one leading wildcard label, such as `*.example.com`.\nA wildcard matches exactly one label, not the apex or nested names. List\nthe apex explicitly if needed. IP literals are refused.",
+                              "items": {
+                                "type": "string"
+                              },
+                              "type": "array"
+                            },
+                            "allowed_ports": {
+                              "description": "Approved HTTPS ports. Empty means 443.",
+                              "items": {
+                                "format": "int32",
+                                "type": "integer"
+                              },
+                              "type": "array"
+                            },
+                            "expire_time": {
+                              "description": "Required absolute cutoff for substitution. A request at or after this\ninstant, after removal, or after the underlying authority is revoked is\nrefused. Renewal never extends a binding's lifetime.",
+                              "format": "date-time",
+                              "type": "string"
+                            },
+                            "header": {
+                              "description": "Case-insensitive HTTP header name.",
+                              "type": "string"
+                            },
+                            "query_param": {
+                              "description": "Case-sensitive query parameter name.",
+                              "type": "string"
+                            },
+                            "request_body": {
+                              "description": "Replace literal placeholder bytes in an uncompressed request body;\nthe proxy recalculates its length. Set to true to select this target.",
+                              "type": "boolean"
+                            },
+                            "secret_version": {
+                              "description": "SecretVersion resource name in the lease's org, project and environment.",
+                              "type": "string",
+                              "writeOnly": true,
+                              "x-sylphx-resource-reference": "secrets.sylphx.com/SecretVersion",
+                              "x-sylphx-sensitive": true
+                            },
+                            "sentinel": {
+                              "description": "Opaque placeholder, unique within the lease. Supply it to the guest in\nits ordinary environment or application configuration, not as a secret.",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "sentinel",
+                            "allowed_hosts",
+                            "secret_version",
+                            "expire_time"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array",
+                        "writeOnly": true
                       }
                     },
                     "type": "object"

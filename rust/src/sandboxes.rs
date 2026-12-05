@@ -858,6 +858,80 @@ pub struct DragAction {
     pub duration: String,
 }
 
+/// EgressCredentialBinding replaces a guest-visible placeholder at one
+/// request field, only on approved HTTPS origins. The SecretVersion is read outside the
+/// guest under the authority of the principal that grants this binding.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct EgressCredentialBinding {
+    /// Opaque placeholder, unique within the lease. Supply it to the guest in
+    /// its ordinary environment or application configuration, not as a secret.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub sentinel: String,
+    /// Exact DNS names or one leading wildcard label, such as `*.example.com`.
+    /// A wildcard matches exactly one label, not the apex or nested names. List
+    /// the apex explicitly if needed. IP literals are refused.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "allowedHosts"
+    )]
+    pub allowed_hosts: Vec<String>,
+    /// Approved HTTPS ports. Empty means 443.
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "allowedPorts"
+    )]
+    pub allowed_ports: Vec<i32>,
+    /// SecretVersion resource name in the lease's org, project and environment.
+    ///
+    /// Field behavior: `required`, `input_only`, `sensitive`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "secretVersion"
+    )]
+    pub secret_version: String,
+    /// Case-insensitive HTTP header name.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub header: Option<String>,
+    /// Case-sensitive query parameter name.
+    #[serde(default, skip_serializing_if = "Option::is_none", alias = "queryParam")]
+    pub query_param: Option<String>,
+    /// Replace literal placeholder bytes in an uncompressed request body;
+    /// the proxy recalculates its length. Set to true to select this target.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        alias = "requestBody"
+    )]
+    pub request_body: Option<bool>,
+    /// Required absolute cutoff for substitution. A request at or after this
+    /// instant, after removal, or after the underlying authority is revoked is
+    /// refused. Renewal never extends a binding's lifetime.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "expireTime"
+    )]
+    pub expire_time: String,
+}
+
 /// The request of ExecLease.
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]
@@ -1647,6 +1721,31 @@ pub struct LeaseNetwork {
         alias = "blockedCidrs"
     )]
     pub blocked_cidrs: Vec<String>,
+    /// Initial bindings; use UpdateLeaseEgressCredentials on a running lease.
+    /// The guest receives only caller-supplied sentinels. An
+    /// authorized origin receives the secret and must be trusted by the caller
+    /// not to disclose it. Rules do not grant any additional network access.
+    ///
+    /// Field behavior: `input_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "egressCredentials"
+    )]
+    pub egress_credentials: Vec<EgressCredentialBinding>,
+    /// Route this lease's outbound HTTPS through the credential proxy from its
+    /// first boot, even with no initial bindings. Required for live additions.
+    /// Initial bindings also opt in. Cannot be changed after creation.
+    ///
+    /// Field behavior: `immutable`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "credentialProxy"
+    )]
+    pub credential_proxy: bool,
 }
 
 /// LeasePort is a guest port reachable through the lease's data plane.
@@ -3671,6 +3770,61 @@ pub struct TypeAction {
     pub keystroke_delay: String,
 }
 
+/// The request of UpdateLeaseEgressCredentials.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct UpdateLeaseEgressCredentialsRequest {
+    /// The running lease, originally created with the credential proxy enabled.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub name: String,
+    /// Revision from the previous call; 0 is the revision at creation. Required
+    /// when changing bindings. Omit it and both change lists to read the revision.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        with = "crate::runtime::opt_int64",
+        alias = "expectedRevision"
+    )]
+    pub expected_revision: Option<i64>,
+    /// New bindings. Requires secrets:access on each named SecretVersion.
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub add: Vec<EgressCredentialBinding>,
+    /// Sentinels to revoke, not secret values. To change a binding, remove its
+    /// sentinel and add a new binding in the same call.
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "removeSentinels"
+    )]
+    pub remove_sentinels: Vec<String>,
+}
+
+/// The current committed proxy binding revision. Binding values are not returned.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct UpdateLeaseEgressCredentialsResponse {
+    /// The committed revision, initially zero.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        with = "crate::runtime::int64"
+    )]
+    pub revision: i64,
+}
+
 /// The request of UpdatePool.
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]
@@ -5641,6 +5795,34 @@ impl<'a, T: crate::runtime::Transport> LeasesCollection<'a, T> {
     ) -> Result<Lease, crate::runtime::Error> {
         let path = format!(
             "/v1/{}:setNetwork",
+            crate::runtime::path_param(&request.name, "orgs/*/projects/*/envs/*/leases/*", "name")?
+        );
+        let query = crate::runtime::Query::default();
+        let http = crate::runtime::HttpRequest {
+            method: "POST",
+            path,
+            query: query.0,
+            body: Some(crate::runtime::body_without(&request, &["name"])?),
+            mutation: true,
+            origin: None,
+            effect_ids: false,
+        };
+        self.client.call(http).await
+    }
+
+    /// Atomically adds and removes bindings on a running proxy-backed lease,
+    /// without restarting the guest. The proxy uses the new revision for all
+    /// subsequent substitutions. This never changes the lease's network policy.
+    ///
+    /// `POST /v1/{name=orgs/*/projects/*/envs/*/leases/*}:updateEgressCredentials` · permission `sandboxes:write` · effect `write`
+    ///
+    /// Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `ETAG_MISMATCH`, `UNAVAILABLE`.
+    pub async fn update_egress_credentials(
+        &self,
+        request: UpdateLeaseEgressCredentialsRequest,
+    ) -> Result<UpdateLeaseEgressCredentialsResponse, crate::runtime::Error> {
+        let path = format!(
+            "/v1/{}:updateEgressCredentials",
             crate::runtime::path_param(&request.name, "orgs/*/projects/*/envs/*/leases/*", "name")?
         );
         let query = crate::runtime::Query::default();
