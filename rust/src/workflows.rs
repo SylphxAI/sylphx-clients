@@ -1513,6 +1513,19 @@ pub struct JobRunUsage {
     pub instance_type: String,
 }
 
+/// JobSecretEnvironment selects specific sealed configuration entries.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct JobSecretEnvironment {
+    /// Map from runtime environment variable to sealed configuration key.
+    #[serde(
+        default,
+        skip_serializing_if = "std::collections::BTreeMap::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub bindings: std::collections::BTreeMap<String, String>,
+}
+
 /// JobSpec is the caller-writable state of a Job.
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]
@@ -1592,6 +1605,15 @@ pub struct JobSpec {
         deserialize_with = "crate::runtime::null_default"
     )]
     pub build: String,
+    /// When present, replaces inherited environment and mounts with explicit
+    /// keys of the resolved Service Release configuration, plus the platform
+    /// Postgres CA if present. Keys and variable names only, never values.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        alias = "secretEnvironment"
+    )]
+    pub secret_environment: Option<JobSecretEnvironment>,
 }
 
 /// JobStatus is the observed state of a Job.

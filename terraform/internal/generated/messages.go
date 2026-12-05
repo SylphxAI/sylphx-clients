@@ -1317,6 +1317,13 @@ func workflowsJobHandler() []def.Field {
 	}
 }
 
+// workflowsJobSecretEnvironment is `sylphx.workflows.v1.JobSecretEnvironment`.
+func workflowsJobSecretEnvironment() []def.Field {
+	return []def.Field{
+		{Name: "bindings", Kind: def.Map, Elem: &def.Field{Kind: def.String}, Doc: "Map from runtime environment variable to sealed configuration key."},
+	}
+}
+
 // workflowsJobSpec is `sylphx.workflows.v1.JobSpec`.
 func workflowsJobSpec() []def.Field {
 	return []def.Field{
@@ -1330,6 +1337,7 @@ func workflowsJobSpec() []def.Field {
 		{Name: "max_retries", Kind: def.Int32, Doc: "Re-runs after a non-zero exit, 0 to 10; backoff 30s doubling."},
 		{Name: "concurrency", Kind: def.Enum, Values: []string{"forbid", "queue", "allow"}, Doc: "What a start does while a run is active; default forbid."},
 		{Name: "build", Kind: def.String, Doc: "A build the project declares: its latest built image, in place of the service's; the image needs no running service of its own. Exclusive with `image`."},
+		{Name: "secret_environment", Kind: def.Message, Msg: workflowsJobSecretEnvironment, Flags: def.Presence, Doc: "When present, replaces inherited environment and mounts with explicit keys of the resolved Service Release configuration, plus the platform Postgres CA if present. Keys and variable names only, never values."},
 	}
 }
 

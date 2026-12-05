@@ -53882,6 +53882,19 @@
         },
         "type": "object"
       },
+      "sylphx.workflows.v1.JobSecretEnvironment": {
+        "description": "JobSecretEnvironment selects specific sealed configuration entries.",
+        "properties": {
+          "bindings": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Map from runtime environment variable to sealed configuration key.",
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
       "sylphx.workflows.v1.JobSpec": {
         "description": "JobSpec is the caller-writable state of a Job.",
         "properties": {
@@ -53928,6 +53941,10 @@
             "maximum": 10,
             "minimum": 0,
             "type": "integer"
+          },
+          "secret_environment": {
+            "$ref": "#/components/schemas/sylphx.workflows.v1.JobSecretEnvironment",
+            "description": "When present, replaces inherited environment and mounts with explicit\nkeys of the resolved Service Release configuration, plus the platform\nPostgres CA if present. Keys and variable names only, never values."
           },
           "service": {
             "description": "The Hosting Service whose env and Secret bindings every run takes, and\nwhose live Release image it runs unless `image` or `build` names another,\nso a Job never runs code the environment does not serve.",

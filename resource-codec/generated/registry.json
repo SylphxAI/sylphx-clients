@@ -161255,6 +161255,35 @@
       "package": "sylphx.workflows.v1"
     },
     {
+      "doc": "JobSecretEnvironment selects specific sealed configuration entries.",
+      "fields": [
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Map from runtime environment variable to sealed configuration key.",
+          "filterable": false,
+          "name": "bindings",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "map",
+            "value": {
+              "kind": "scalar",
+              "scalar": "string"
+            }
+          }
+        }
+      ],
+      "name": "sylphx.workflows.v1.JobSecretEnvironment",
+      "package": "sylphx.workflows.v1"
+    },
+    {
       "doc": "JobSpec is the caller-writable state of a Job.",
       "fields": [
         {
@@ -161454,6 +161483,25 @@
           "type": {
             "kind": "scalar",
             "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "When present, replaces inherited environment and mounts with explicit\nkeys of the resolved Service Release configuration, plus the platform\nPostgres CA if present. Keys and variable names only, never values.",
+          "filterable": false,
+          "name": "secret_environment",
+          "number": 11,
+          "oneof": null,
+          "optional": true,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "message",
+            "name": "sylphx.workflows.v1.JobSecretEnvironment"
           }
         }
       ],
