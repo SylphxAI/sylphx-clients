@@ -40288,7 +40288,8 @@
           "disabled",
           "pending",
           "verified",
-          "degraded"
+          "degraded",
+          "staged"
         ],
         "type": "string"
       },
