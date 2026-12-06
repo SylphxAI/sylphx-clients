@@ -23,8 +23,10 @@ const props: SylphxSignInProps = {
 		otp: true,
 		passkey: true,
 		recovery: true,
+		smsOtp: true,
 	},
 	getAcceptance: () => ({ terms: 'v2' }),
+	getSmsCaptchaToken: async () => 'fixture-captcha',
 }
 
 export function appearancePage(appearance: SignInAppearance) {

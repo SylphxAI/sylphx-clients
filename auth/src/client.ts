@@ -23,12 +23,13 @@ export const providers = {
 } as const
 
 export type Provider = keyof typeof providers
-export type AuthMethod = 'oauth' | 'password' | 'otp' | 'passkey'
+export type AuthMethod = 'oauth' | 'password' | 'otp' | 'passkey' | 'smsOtp'
 export type EntryConfig = {
 	providers: Provider[]
 	password: boolean
 	signup: boolean
 	otp: boolean
+	smsOtp?: boolean
 	passkey: boolean
 	recovery?: boolean
 	passkeyEnrollment?: boolean

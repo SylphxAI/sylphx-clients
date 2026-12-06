@@ -248,3 +248,56 @@ test('rate limited recovery shows the retry error instead of the generic success
 	expect(fetch).toHaveBeenCalledTimes(1)
 	auth.dispose()
 })
+
+test('SMS is discovery-gated, forwards fresh CAPTCHA, and keeps MFA on the original phone proof', async () => {
+	const flow = 'F'.repeat(43)
+	const fetch = spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ ...config, smsOtp: 'true' }))
+		.mockResolvedValueOnce(Response.json({ ...config, smsOtp: true }))
+		.mockResolvedValueOnce(Response.json({ step: 'sms_otp', flow }))
+		.mockResolvedValueOnce(Response.json({ step: 'mfa' }))
+		.mockResolvedValueOnce(Response.json({ error: 'invalid_code' }, { status: 400 }))
+	const getSmsCaptchaToken = mock(async () => 'fixture-captcha')
+	const auth = createRoot((dispose) => ({
+		...createSignInController({
+			next,
+			search: '',
+			routePrefix: '/account/auth',
+			getSmsCaptchaToken,
+		}),
+		dispose,
+	}))
+	await auth.loadConfig()
+	expect(auth.configFailed()).toBe(true)
+	auth.go('phone')
+	await auth.sendCode(true)
+	expect(getSmsCaptchaToken).not.toHaveBeenCalled()
+	await auth.loadConfig()
+	auth.setPhone('+14155550100')
+	await auth.sendCode(true)
+	expect(auth.step()).toBe('otp')
+	expect(auth.sms()).toBe(true)
+	await auth.sendCode(true)
+	expect(getSmsCaptchaToken).toHaveBeenCalledTimes(1)
+	await auth.verifyCode('000123')
+	expect(auth.step()).toBe('mfa')
+	await auth.submitMfa('123456')
+	expect(auth.errorCode()).toBe('invalid_code')
+	expect(
+		fetch.mock.calls.slice(2).map(([url, init]) => [url, JSON.parse(String(init?.body))]),
+	).toEqual([
+		[
+			'/account/auth/phone',
+			{ action: 'start', phone: '+14155550100', captchaToken: 'fixture-captcha', next },
+		],
+		['/account/auth/phone', { action: 'verify', flow, code: '000123', next }],
+		[
+			'/account/auth/phone',
+			{ action: 'verify', flow, code: '000123', factor: '123456', method: 'totp', next },
+		],
+	])
+	auth.go('choose')
+	expect(auth.phone()).toBe('')
+	expect(auth.code()).toBe('')
+	auth.dispose()
+})

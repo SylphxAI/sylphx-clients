@@ -89,7 +89,7 @@ export type SylphxSignInProps = SignInControllerOptions & {
 	/** Optional agreement copy and links supplied by the host. */
 	agreement?: JSX.Element
 	/** App-supplied non-authoritative preference from a completed sign-in. */
-	lastUsed?: Provider | 'password' | 'otp' | 'passkey'
+	lastUsed?: Provider | 'password' | 'otp' | 'passkey' | 'smsOtp'
 	/** Overrides normal strings and individual error messages. */
 	messages?: SignInMessagesOverride
 	appearance?: SignInAppearance
@@ -106,6 +106,10 @@ export function SylphxSignIn(props: SylphxSignInProps) {
 	const controller = createSignInController(props)
 	const {
 		emailRoute,
+		phoneRoute,
+		phone,
+		setPhone,
+		sms,
 		config,
 		configFailed,
 		loadConfig,
@@ -212,7 +216,8 @@ export function SylphxSignIn(props: SylphxSignInProps) {
 							signup: text().createYourAccount,
 							check_email: text().checkInbox,
 							confirm: text().confirmEmail,
-							otp: text().checkInbox,
+							otp: sms() ? text().checkPhone : text().checkInbox,
+							phone: text().continuePhone,
 							mfa: text().verifyIdentity,
 							recover: text().recoverAccount,
 							recovery_sent: text().recoverySent,
@@ -227,7 +232,8 @@ export function SylphxSignIn(props: SylphxSignInProps) {
 							signup: text().startWithEmail,
 							check_email: text().checkEmailDescription,
 							confirm: text().confirmEmailDescription,
-							otp: text().enterEmailCode(email()),
+							otp: sms() ? text().enterSmsCode : text().enterEmailCode(email()),
+							phone: text().phoneHint,
 							mfa: recovery() ? text().enterRecovery : text().enterAuthenticator,
 							recover: text().recoverDescription,
 							recovery_sent: text().recoverySentDescription,
@@ -331,6 +337,17 @@ export function SylphxSignIn(props: SylphxSignInProps) {
 											{lastUsed('password')}
 										</button>
 									</Show>
+									<Show when={methods().smsOtp}>
+										<button
+											type="button"
+											class={className('secondary')}
+											disabled={disabled()}
+											onClick={() => go('phone')}
+										>
+											{text().continuePhone}
+											{lastUsed('smsOtp')}
+										</button>
+									</Show>
 									{passkeyAction()}
 									<Show when={methods().signup}>
 										<p class={className('switch')}>
@@ -350,6 +367,7 @@ export function SylphxSignIn(props: SylphxSignInProps) {
 											!methods().password &&
 											!methods().signup &&
 											!methods().otp &&
+											!methods().smsOtp &&
 											!methods().providers.length &&
 											!(methods().passkey && canPasskey())
 										}
@@ -499,17 +517,53 @@ export function SylphxSignIn(props: SylphxSignInProps) {
 							{text().backToSignIn}
 						</button>
 					</Match>
+					<Match when={step() === 'phone'}>
+						<form
+							method="post"
+							action={phoneRoute}
+							class={className('form')}
+							onSubmit={(event) => {
+								event.preventDefault()
+								void sendCode(true)
+							}}
+						>
+							<label for={id('phone')}>{text().phoneNumber}</label>
+							<input
+								ref={focusOnChange}
+								id={id('phone')}
+								type="tel"
+								autocomplete="tel"
+								required
+								pattern="[+][1-9][0-9]{7,14}"
+								maxlength={16}
+								readonly={!!busy()}
+								value={phone()}
+								onInput={(event) => setPhone(event.currentTarget.value)}
+							/>
+							<button type="submit" class={className('primary')} disabled={disabled()}>
+								{busy() === 'phone' ? text().sendingCode : text().sendSmsCode}
+							</button>
+						</form>
+						<button
+							type="button"
+							class={className('link')}
+							disabled={!!busy()}
+							onClick={() => go('choose')}
+						>
+							{text().backToSignIn}
+						</button>
+					</Match>
 					<Match when={step() === 'otp'}>
 						<form
 							method="post"
-							action={emailRoute}
+							action={sms() ? phoneRoute : emailRoute}
 							class={className('form')}
 							onSubmit={(event) => {
 								event.preventDefault()
 								void verifyCode(code())
 							}}
 						>
-							<label for={id('code')}>{text().emailCode}</label>
+							<label for={id('code')}>{sms() ? text().smsCode : text().emailCode}</label>
 							<div class={className('otp')}>
 								<input
 									ref={focusOnChange}
@@ -543,7 +597,7 @@ export function SylphxSignIn(props: SylphxSignInProps) {
 								type="button"
 								class={className('link')}
 								disabled={disabled() || wait() > 0}
-								onClick={() => void sendCode()}
+								onClick={() => void sendCode(sms())}
 							>
 								{wait() ? text().resendIn(seconds().format(wait())) : text().resendCode}
 							</button>
@@ -551,11 +605,11 @@ export function SylphxSignIn(props: SylphxSignInProps) {
 								type="button"
 								class={className('link')}
 								disabled={!!busy()}
-								onClick={() => go('choose')}
+								onClick={() => go(sms() ? 'phone' : 'choose')}
 							>
-								{text().changeEmail}
+								{sms() ? text().changePhone : text().changeEmail}
 							</button>
-							<Show when={config()?.password}>
+							<Show when={!sms() && config()?.password}>
 								<button
 									type="button"
 									class={className('link')}
@@ -570,7 +624,7 @@ export function SylphxSignIn(props: SylphxSignInProps) {
 					<Match when={step() === 'mfa'}>
 						<form
 							method="post"
-							action={emailRoute}
+							action={sms() ? phoneRoute : emailRoute}
 							class={className('form')}
 							onSubmit={(event) => {
 								event.preventDefault()

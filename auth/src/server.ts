@@ -39,6 +39,7 @@ import {
 	token,
 	transport,
 } from './http.js'
+import { phoneEntry } from './phone.js'
 import { readAuthSessionCookie } from './session-cookie.js'
 import {
 	authOutcome,
@@ -88,6 +89,8 @@ export type SylphxAuthOptions = {
 	/** Trusted Auth API origin. Only the handler sees this value. */
 	authApiOrigin: string
 	allowedMethods?: readonly AuthMethod[]
+	/** Opt in to SMS sign-in with the built-in Identity session cookie only. */
+	smsOtp?: true
 	/** Separate app-owned handoff for proof-pending sessions; never calls the verified issuer. */
 	issueUnverifiedPassword?: (
 		session: UnverifiedPasswordSession,
@@ -201,6 +204,10 @@ export function createSylphxAuthHandler(
 	const callbackRoute = `${prefix}/callback`
 	const configRoute = `${prefix}/config`
 	const emailRoute = `${prefix}/email`
+	const phoneRoute = `${prefix}/phone`
+	// Existing method allowlists and custom session adapters must not acquire
+	// phone-only accounts implicitly.
+	const smsOtp = options.smsOtp === true && !options.session && allows('smsOtp')
 	const enrollmentRoute = `${prefix}/passkey/enroll`
 	const logoutRoute = `${prefix}/logout`
 	const mode = options.sessionMode ?? 'browser'
@@ -271,6 +278,7 @@ export function createSylphxAuthHandler(
 			}
 		}
 		const config = entryConfig(obj(data.methods), [...redirects.keys()], allows, allowRegistration)
+		if (smsOtp && obj(data.methods).sms_otp === true) config.smsOtp = true
 		if (recoveryAvailable) config.recovery = config.password
 		if (options.passkeyEnrollment) config.passkeyEnrollment = config.passkey
 		return { config, redirects, instance }
@@ -523,7 +531,7 @@ export function createSylphxAuthHandler(
 		if (
 			!direct &&
 			!legacy &&
-			![configRoute, emailRoute, logoutRoute, enrollmentRoute].includes(pathname) &&
+			![configRoute, emailRoute, phoneRoute, logoutRoute, enrollmentRoute].includes(pathname) &&
 			!pathname.startsWith(`${startRoute}/`)
 		)
 			return problem('not_found', 404)
@@ -575,6 +583,31 @@ export function createSylphxAuthHandler(
 				return await start(identity, pathname.slice(startRoute.length + 1), next, acceptance)
 			if (legacy && input.action === 'social')
 				return await start(identity, input.provider, next, acceptance)
+			if (pathname === phoneRoute) {
+				if (!smsOtp || !(await discover(identity)).config.smsOtp)
+					return problem('method_unavailable', 403)
+				return await phoneEntry(identity, input, {
+					scope: binding.scope,
+					mode,
+					complete: async (proof) => {
+						if ((await accepted(acceptance, request)) !== true)
+							return problem('acceptance_required', 403)
+						// Only redeem a ticket returned by the trusted phone verification door.
+						const result =
+							mode === 'server' && token(proof.ticket)
+								? await redeem(identity, proof.ticket)
+								: mode === 'browser' && obj(proof.user).phone_verified === true && proof
+						const session = result && obj(result.session)
+						if (!session || !token(session.token) || !result || !token(obj(result.user).id))
+							return problem('session_unavailable', 502)
+						// A phone proof isn't an email proof. Never invoke the verified-email issuer.
+						const cookies = validatedCookies(
+							sessionCookie({ token: session.token, expiresAt: session.expires_at }),
+						)
+						return cookies ? reply({ next }, 200, cookies) : problem('session_unavailable', 502)
+					},
+				})
+			}
 			if (typeof input.action !== 'string' || !Object.hasOwn(emailMethods, input.action))
 				return problem('not_found', 404)
 			const method = emailMethods[input.action as keyof typeof emailMethods]
@@ -654,11 +687,15 @@ export function createSylphxAuthHandler(
 				},
 			})
 		} catch (error) {
-			if (pathname === emailRoute)
+			if (pathname === emailRoute || pathname === phoneRoute)
 				reportSignInFailure(
 					error instanceof SignInFailure
 						? error
-						: new SignInFailure('email_bridge', 'request_failed', null),
+						: new SignInFailure(
+								pathname === phoneRoute ? 'phone_bridge' : 'email_bridge',
+								'request_failed',
+								null,
+							),
 				)
 			return problem('unavailable', 503)
 		}

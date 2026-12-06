@@ -1,7 +1,7 @@
 import {
 	type AuthMethod,
 	authRoutePrefix,
-	type EntryConfig,
+	type EntryConfig as BaseEntryConfig,
 	type Provider,
 	providerDestination,
 	providers,
@@ -17,6 +17,8 @@ const errors = catalogs.en.errors
 
 export { type SignInErrorCode, unavailable } from './sign-in-request.js'
 
+type EntryConfig = BaseEntryConfig & { smsOtp?: boolean }
+
 export type SignInStep =
 	| 'choose'
 	| 'password'
@@ -24,13 +26,14 @@ export type SignInStep =
 	| 'check_email'
 	| 'confirm'
 	| 'otp'
+	| 'phone'
 	| 'mfa'
 	| 'recover'
 	| 'recovery_sent'
 type RequestResult = {
 	authorize?: string
 	next?: string
-	step?: 'check_email' | 'mfa' | 'recovery_sent'
+	step?: 'check_email' | 'mfa' | 'recovery_sent' | 'sms_otp'
 	flow?: string
 	challenge?: string
 	challengeId?: string
@@ -51,6 +54,8 @@ export type SignInControllerOptions = {
 	routePrefix?: string
 	/** Start a discoverable WebAuthn request once on the sign-in screen. */
 	conditionalPasskey?: boolean
+	/** Ask the host for a fresh CAPTCHA proof for each SMS send when required by Auth. */
+	getSmsCaptchaToken?: () => Promise<string | undefined>
 	/** Return only versions the user has accepted; undefined means no acceptance. */
 	getAcceptance?: () => Readonly<Record<string, string>> | undefined
 	/** Require the host to explicitly grant agreement before any authentication request. */
@@ -75,6 +80,8 @@ export function createSignInController(options: SignInControllerOptions) {
 	const [configFailed, setConfigFailed] = createSignal(false)
 	const [step, setStep] = createSignal<SignInStep>('choose')
 	const [email, setEmail] = createSignal('')
+	const [phone, setPhone] = createSignal('')
+	const [sms, setSms] = createSignal(false)
 	const initialError = search.get('error')
 	const [errorCode, setErrorCode] = createSignal<SignInErrorCode | ''>(
 		isErrorCode(initialError) ? initialError : '',
@@ -123,7 +130,7 @@ export function createSignInController(options: SignInControllerOptions) {
 				[data.password, data.signup, data.otp, data.passkey].some(
 					(value) => typeof value !== 'boolean',
 				) ||
-				[data.recovery, data.passkeyEnrollment].some(
+				[data.recovery, data.passkeyEnrollment, data.smsOtp].some(
 					(value) => value !== undefined && typeof value !== 'boolean',
 				)
 			)
@@ -168,6 +175,13 @@ export function createSignInController(options: SignInControllerOptions) {
 
 	function go(to: SignInStep) {
 		if (to !== 'choose') stopConditional()
+		if (to === 'choose' || to === 'phone') {
+			setFlow('')
+			setCode('')
+			setChallenge('')
+			setSms(false)
+		}
+		if (to === 'choose') setPhone('')
 		setErrorCode('')
 		setShowPassword(false)
 		setStep(to)
@@ -184,8 +198,8 @@ export function createSignInController(options: SignInControllerOptions) {
 			AbortSignal.any([controller.signal, signal]),
 		)) as RequestResult
 	}
-	async function request(action: string, fields: Record<string, unknown> = {}) {
-		const data = await post(`${route}/email`, { action, next, ...fields })
+	async function request(action: string, fields: Record<string, unknown> = {}, channel = 'email') {
+		const data = await post(`${route}/${channel}`, { action, next, ...fields })
 		if (!controller.signal.aborted && typeof data.next === 'string')
 			window.location.assign(safeReturnTo(data.next, next))
 		return data
@@ -235,24 +249,37 @@ export function createSignInController(options: SignInControllerOptions) {
 			if (!controller.signal.aborted) go('recovery_sent')
 		})
 	}
-	function sendCode() {
-		if (!config()?.otp || (step() === 'otp' && wait() > 0)) return
-		return run('email', async () => {
-			const data = await request('otp_start', { email: email().trim() })
-			if (!data.flow) throw new Error()
+	function sendCode(useSms = false) {
+		if (useSms ? config()?.smsOtp !== true || !['phone', 'otp'].includes(step()) : !config()?.otp)
+			return
+		if (step() === 'otp' && wait() > 0) return
+		return run(useSms ? 'phone' : 'email', async () => {
+			const data = useSms
+				? await request(
+						'start',
+						{ phone: phone(), captchaToken: await options.getSmsCaptchaToken?.() },
+						'phone',
+					)
+				: await request('otp_start', { email: email().trim() })
+			if (typeof data.flow !== 'string' || !data.flow || (useSms && data.step !== 'sms_otp'))
+				throw new Error()
 			setFlow(data.flow)
 			setCode('')
+			setSms(useSms)
 			const sentAt = Date.now()
 			setNow(sentAt)
 			setResendAt(sentAt + 30_000)
 			go('otp')
 		})
 	}
+	function verifyOtp(fields: Record<string, unknown>) {
+		return sms() ? request('verify', fields, 'phone') : request('otp_verify', fields)
+	}
 	function verifyCode(value = code()) {
 		if (step() !== 'otp' || busy() || !/^\d{6}$/.test(value)) return
 		setCode(value)
 		return run('verify', async () => {
-			const data = await request('otp_verify', { flow: flow(), code: value })
+			const data = await verifyOtp({ flow: flow(), code: value })
 			if (data.step === 'mfa') {
 				setChallenge('')
 				setRecovery(false)
@@ -384,12 +411,16 @@ export function createSignInController(options: SignInControllerOptions) {
 					method,
 					...(confirmAfterMfa() ? { challengeId, verification } : {}),
 				})
-			else await request('otp_verify', { flow: flow(), code: code(), factor, method })
+			else await verifyOtp({ flow: flow(), code: code(), factor, method })
 		})
 	}
 
 	return {
 		emailRoute: `${route}/email`,
+		phoneRoute: `${route}/phone`,
+		phone,
+		setPhone,
+		sms,
 		config,
 		configFailed,
 		loadConfig,

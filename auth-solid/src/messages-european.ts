@@ -1,6 +1,14 @@
 import type { SignInMessages } from './messages.js'
 
 export const de: SignInMessages = {
+	continuePhone: 'Mit Telefonnummer fortfahren',
+	phoneNumber: 'Telefonnummer',
+	phoneHint: 'Gib + und die Landesvorwahl ohne Leerzeichen ein.',
+	sendSmsCode: 'Code per SMS senden',
+	checkPhone: 'Schau auf dein Handy',
+	enterSmsCode: 'Gib den sechsstelligen Code aus der SMS ein.',
+	smsCode: 'SMS-Code',
+	changePhone: 'Telefonnummer ändern',
 	lastUsed: 'Zuletzt verwendet',
 	forgotPassword: 'Passwort vergessen?',
 	recoverAccount: 'Passwort zurücksetzen',
@@ -91,6 +99,14 @@ export const de: SignInMessages = {
 }
 
 export const fr: SignInMessages = {
+	continuePhone: 'Continuer avec un téléphone',
+	phoneNumber: 'Numéro de téléphone',
+	phoneHint: 'Saisissez le signe + et l’indicatif du pays, sans espaces.',
+	sendSmsCode: 'Recevoir un code par SMS',
+	checkPhone: 'Consultez votre téléphone',
+	enterSmsCode: 'Saisissez le code à six chiffres reçu par SMS.',
+	smsCode: 'Code SMS',
+	changePhone: 'Modifier le numéro de téléphone',
 	lastUsed: 'Dernière méthode utilisée',
 	forgotPassword: 'Mot de passe oublié ?',
 	recoverAccount: 'Réinitialisez votre mot de passe',
