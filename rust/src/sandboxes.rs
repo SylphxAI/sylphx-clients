@@ -932,6 +932,81 @@ pub struct EgressCredentialBinding {
     pub expire_time: String,
 }
 
+/// EgressHttpProxy describes the host-side proxy upstream.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct EgressHttpProxy {
+    /// The upstream endpoint, without embedded credentials.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub url: String,
+    /// Credential resource reference for upstream authentication; never the value.
+    ///
+    /// Field behavior: `input_only`, `sensitive`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "authHeaderRef"
+    )]
+    pub auth_header_ref: String,
+}
+
+/// EgressRelaySpec selects one upstream for the lifetime of the lease. Relay
+/// authentication is resolved outside the guest; do not put credentials in urls.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct EgressRelaySpec {
+    /// An authenticated WebSocket egress tunnel.
+    #[serde(default, skip_serializing_if = "Option::is_none", alias = "wsTunnel")]
+    pub ws_tunnel: Option<EgressWsTunnel>,
+    /// An HTTP CONNECT or SOCKS5 upstream, selected by URL scheme.
+    #[serde(default, skip_serializing_if = "Option::is_none", alias = "httpProxy")]
+    pub http_proxy: Option<EgressHttpProxy>,
+    /// Defaults to FAIL_CLOSED.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fallback: Option<EgressFallback>,
+    /// Exact DNS hostnames allowed to bypass the relay. The Cell separately
+    /// owns the platform control-plane exceptions. Neither relaxes blocked ranges.
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "bypassHosts"
+    )]
+    pub bypass_hosts: Vec<String>,
+}
+
+/// EgressWsTunnel describes the host-side WebSocket upstream.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct EgressWsTunnel {
+    /// The wss:// endpoint, without a credential, query, or fragment.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub url: String,
+    /// Credential resource reference for the upstream handshake; never the value.
+    ///
+    /// Field behavior: `input_only`, `sensitive`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "authHeaderRef"
+    )]
+    pub auth_header_ref: String,
+}
+
 /// The request of ExecLease.
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]
@@ -1746,6 +1821,17 @@ pub struct LeaseNetwork {
         alias = "credentialProxy"
     )]
     pub credential_proxy: bool,
+    /// Route outbound traffic through a lease-scoped host-side relay. The relay
+    /// never grants access forbidden by the lease's outbound policy. A lease is
+    /// not started if its Cell cannot enforce the requested relay policy.
+    ///
+    /// Field behavior: `immutable`.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        alias = "egressRelay"
+    )]
+    pub egress_relay: Option<EgressRelaySpec>,
 }
 
 /// LeasePort is a guest port reachable through the lease's data plane.
@@ -4262,6 +4348,58 @@ impl<'de> serde::Deserialize<'de> for ControlHolder {
 }
 
 impl crate::runtime::QueryValue for ControlHolder {
+    fn query_value(&self) -> Option<String> {
+        Some(self.as_str().to_string())
+    }
+}
+
+/// EgressFallback defines whether the Cell can try direct egress when the relay
+/// is unavailable. It never allows direct egress denied by the lease policy.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[non_exhaustive]
+pub enum EgressFallback {
+    /// Refuse the request if the relay is unavailable.
+    FailClosed,
+    /// Try the policy-checked direct path if the relay is unavailable.
+    Direct,
+    /// A value this SDK version does not know.
+    Unknown(String),
+}
+
+impl EgressFallback {
+    /// The wire string.
+    pub fn as_str(&self) -> &str {
+        match self {
+            Self::FailClosed => "fail_closed",
+            Self::Direct => "direct",
+            Self::Unknown(s) => s.as_str(),
+        }
+    }
+
+    /// Parses a wire string; unknown values are kept.
+    pub fn from_wire(s: &str) -> Self {
+        match s {
+            "fail_closed" => Self::FailClosed,
+            "direct" => Self::Direct,
+            other => Self::Unknown(other.to_string()),
+        }
+    }
+}
+
+impl serde::Serialize for EgressFallback {
+    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        s.serialize_str(self.as_str())
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for EgressFallback {
+    fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        let s = <String as serde::Deserialize>::deserialize(d)?;
+        Ok(Self::from_wire(&s))
+    }
+}
+
+impl crate::runtime::QueryValue for EgressFallback {
     fn query_value(&self) -> Option<String> {
         Some(self.as_str().to_string())
     }

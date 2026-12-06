@@ -49272,6 +49272,33 @@
         ],
         "type": "object"
       },
+      "sylphx.sandboxes.v1.EgressFallback": {
+        "description": "EgressFallback defines whether the Cell can try direct egress when the relay\nis unavailable. It never allows direct egress denied by the lease policy.",
+        "enum": [
+          "fail_closed",
+          "direct"
+        ],
+        "type": "string"
+      },
+      "sylphx.sandboxes.v1.EgressHttpProxy": {
+        "description": "EgressHttpProxy describes the host-side proxy upstream.",
+        "properties": {
+          "auth_header_ref": {
+            "description": "Credential resource reference for upstream authentication; never the value.",
+            "type": "string",
+            "writeOnly": true,
+            "x-sylphx-sensitive": true
+          },
+          "url": {
+            "description": "The upstream endpoint, without embedded credentials.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "type": "object"
+      },
       "sylphx.sandboxes.v1.EgressPolicy": {
         "description": "EgressPolicy is a lease's outbound rule.",
         "enum": [
@@ -49280,6 +49307,50 @@
           "allowlist"
         ],
         "type": "string"
+      },
+      "sylphx.sandboxes.v1.EgressRelaySpec": {
+        "description": "EgressRelaySpec selects one upstream for the lifetime of the lease. Relay\nauthentication is resolved outside the guest; do not put credentials in urls.",
+        "properties": {
+          "bypass_hosts": {
+            "description": "Exact DNS hostnames allowed to bypass the relay. The Cell separately\nowns the platform control-plane exceptions. Neither relaxes blocked ranges.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "fallback": {
+            "$ref": "#/components/schemas/sylphx.sandboxes.v1.EgressFallback",
+            "description": "Defaults to FAIL_CLOSED."
+          },
+          "http_proxy": {
+            "$ref": "#/components/schemas/sylphx.sandboxes.v1.EgressHttpProxy",
+            "description": "An HTTP CONNECT or SOCKS5 upstream, selected by URL scheme."
+          },
+          "ws_tunnel": {
+            "$ref": "#/components/schemas/sylphx.sandboxes.v1.EgressWsTunnel",
+            "description": "An authenticated WebSocket egress tunnel."
+          }
+        },
+        "type": "object"
+      },
+      "sylphx.sandboxes.v1.EgressWsTunnel": {
+        "description": "EgressWsTunnel describes the host-side WebSocket upstream.",
+        "properties": {
+          "auth_header_ref": {
+            "description": "Credential resource reference for the upstream handshake; never the value.",
+            "type": "string",
+            "writeOnly": true,
+            "x-sylphx-sensitive": true
+          },
+          "url": {
+            "description": "The wss:// endpoint, without a credential, query, or fragment.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "type": "object"
       },
       "sylphx.sandboxes.v1.EndReason": {
         "description": "EndReason is why a lease ended.",
@@ -49913,6 +49984,11 @@
             },
             "type": "array",
             "writeOnly": true
+          },
+          "egress_relay": {
+            "$ref": "#/components/schemas/sylphx.sandboxes.v1.EgressRelaySpec",
+            "description": "Route outbound traffic through a lease-scoped host-side relay. The relay\nnever grants access forbidden by the lease's outbound policy. A lease is\nnot started if its Cell cannot enforce the requested relay policy.",
+            "x-sylphx-immutable": true
           }
         },
         "type": "object"

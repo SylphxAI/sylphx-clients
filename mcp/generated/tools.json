@@ -2364,6 +2364,69 @@
                             },
                             "type": "array",
                             "writeOnly": true
+                          },
+                          "egress_relay": {
+                            "additionalProperties": false,
+                            "description": "Route outbound traffic through a lease-scoped host-side relay. The relay\nnever grants access forbidden by the lease's outbound policy. A lease is\nnot started if its Cell cannot enforce the requested relay policy.",
+                            "properties": {
+                              "bypass_hosts": {
+                                "description": "Exact DNS hostnames allowed to bypass the relay. The Cell separately\nowns the platform control-plane exceptions. Neither relaxes blocked ranges.",
+                                "items": {
+                                  "type": "string"
+                                },
+                                "type": "array"
+                              },
+                              "fallback": {
+                                "description": "Defaults to FAIL_CLOSED.",
+                                "enum": [
+                                  "fail_closed",
+                                  "direct"
+                                ],
+                                "type": "string"
+                              },
+                              "http_proxy": {
+                                "additionalProperties": false,
+                                "description": "An HTTP CONNECT or SOCKS5 upstream, selected by URL scheme.",
+                                "properties": {
+                                  "auth_header_ref": {
+                                    "description": "Credential resource reference for upstream authentication; never the value.",
+                                    "type": "string",
+                                    "writeOnly": true,
+                                    "x-sylphx-sensitive": true
+                                  },
+                                  "url": {
+                                    "description": "The upstream endpoint, without embedded credentials.",
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "url"
+                                ],
+                                "type": "object"
+                              },
+                              "ws_tunnel": {
+                                "additionalProperties": false,
+                                "description": "An authenticated WebSocket egress tunnel.",
+                                "properties": {
+                                  "auth_header_ref": {
+                                    "description": "Credential resource reference for the upstream handshake; never the value.",
+                                    "type": "string",
+                                    "writeOnly": true,
+                                    "x-sylphx-sensitive": true
+                                  },
+                                  "url": {
+                                    "description": "The wss:// endpoint, without a credential, query, or fragment.",
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "url"
+                                ],
+                                "type": "object"
+                              }
+                            },
+                            "type": "object",
+                            "x-sylphx-immutable": true
                           }
                         },
                         "type": "object"
@@ -2944,6 +3007,69 @@
                             },
                             "type": "array",
                             "writeOnly": true
+                          },
+                          "egress_relay": {
+                            "additionalProperties": false,
+                            "description": "Route outbound traffic through a lease-scoped host-side relay. The relay\nnever grants access forbidden by the lease's outbound policy. A lease is\nnot started if its Cell cannot enforce the requested relay policy.",
+                            "properties": {
+                              "bypass_hosts": {
+                                "description": "Exact DNS hostnames allowed to bypass the relay. The Cell separately\nowns the platform control-plane exceptions. Neither relaxes blocked ranges.",
+                                "items": {
+                                  "type": "string"
+                                },
+                                "type": "array"
+                              },
+                              "fallback": {
+                                "description": "Defaults to FAIL_CLOSED.",
+                                "enum": [
+                                  "fail_closed",
+                                  "direct"
+                                ],
+                                "type": "string"
+                              },
+                              "http_proxy": {
+                                "additionalProperties": false,
+                                "description": "An HTTP CONNECT or SOCKS5 upstream, selected by URL scheme.",
+                                "properties": {
+                                  "auth_header_ref": {
+                                    "description": "Credential resource reference for upstream authentication; never the value.",
+                                    "type": "string",
+                                    "writeOnly": true,
+                                    "x-sylphx-sensitive": true
+                                  },
+                                  "url": {
+                                    "description": "The upstream endpoint, without embedded credentials.",
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "url"
+                                ],
+                                "type": "object"
+                              },
+                              "ws_tunnel": {
+                                "additionalProperties": false,
+                                "description": "An authenticated WebSocket egress tunnel.",
+                                "properties": {
+                                  "auth_header_ref": {
+                                    "description": "Credential resource reference for the upstream handshake; never the value.",
+                                    "type": "string",
+                                    "writeOnly": true,
+                                    "x-sylphx-sensitive": true
+                                  },
+                                  "url": {
+                                    "description": "The wss:// endpoint, without a credential, query, or fragment.",
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "url"
+                                ],
+                                "type": "object"
+                              }
+                            },
+                            "type": "object",
+                            "x-sylphx-immutable": true
                           }
                         },
                         "type": "object"
@@ -3612,6 +3738,69 @@
                     },
                     "type": "array",
                     "writeOnly": true
+                  },
+                  "egress_relay": {
+                    "additionalProperties": false,
+                    "description": "Route outbound traffic through a lease-scoped host-side relay. The relay\nnever grants access forbidden by the lease's outbound policy. A lease is\nnot started if its Cell cannot enforce the requested relay policy.",
+                    "properties": {
+                      "bypass_hosts": {
+                        "description": "Exact DNS hostnames allowed to bypass the relay. The Cell separately\nowns the platform control-plane exceptions. Neither relaxes blocked ranges.",
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "fallback": {
+                        "description": "Defaults to FAIL_CLOSED.",
+                        "enum": [
+                          "fail_closed",
+                          "direct"
+                        ],
+                        "type": "string"
+                      },
+                      "http_proxy": {
+                        "additionalProperties": false,
+                        "description": "An HTTP CONNECT or SOCKS5 upstream, selected by URL scheme.",
+                        "properties": {
+                          "auth_header_ref": {
+                            "description": "Credential resource reference for upstream authentication; never the value.",
+                            "type": "string",
+                            "writeOnly": true,
+                            "x-sylphx-sensitive": true
+                          },
+                          "url": {
+                            "description": "The upstream endpoint, without embedded credentials.",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "url"
+                        ],
+                        "type": "object"
+                      },
+                      "ws_tunnel": {
+                        "additionalProperties": false,
+                        "description": "An authenticated WebSocket egress tunnel.",
+                        "properties": {
+                          "auth_header_ref": {
+                            "description": "Credential resource reference for the upstream handshake; never the value.",
+                            "type": "string",
+                            "writeOnly": true,
+                            "x-sylphx-sensitive": true
+                          },
+                          "url": {
+                            "description": "The wss:// endpoint, without a credential, query, or fragment.",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "url"
+                        ],
+                        "type": "object"
+                      }
+                    },
+                    "type": "object",
+                    "x-sylphx-immutable": true
                   }
                 },
                 "type": "object"
@@ -4217,6 +4406,69 @@
                         },
                         "type": "array",
                         "writeOnly": true
+                      },
+                      "egress_relay": {
+                        "additionalProperties": false,
+                        "description": "Route outbound traffic through a lease-scoped host-side relay. The relay\nnever grants access forbidden by the lease's outbound policy. A lease is\nnot started if its Cell cannot enforce the requested relay policy.",
+                        "properties": {
+                          "bypass_hosts": {
+                            "description": "Exact DNS hostnames allowed to bypass the relay. The Cell separately\nowns the platform control-plane exceptions. Neither relaxes blocked ranges.",
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          "fallback": {
+                            "description": "Defaults to FAIL_CLOSED.",
+                            "enum": [
+                              "fail_closed",
+                              "direct"
+                            ],
+                            "type": "string"
+                          },
+                          "http_proxy": {
+                            "additionalProperties": false,
+                            "description": "An HTTP CONNECT or SOCKS5 upstream, selected by URL scheme.",
+                            "properties": {
+                              "auth_header_ref": {
+                                "description": "Credential resource reference for upstream authentication; never the value.",
+                                "type": "string",
+                                "writeOnly": true,
+                                "x-sylphx-sensitive": true
+                              },
+                              "url": {
+                                "description": "The upstream endpoint, without embedded credentials.",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "url"
+                            ],
+                            "type": "object"
+                          },
+                          "ws_tunnel": {
+                            "additionalProperties": false,
+                            "description": "An authenticated WebSocket egress tunnel.",
+                            "properties": {
+                              "auth_header_ref": {
+                                "description": "Credential resource reference for the upstream handshake; never the value.",
+                                "type": "string",
+                                "writeOnly": true,
+                                "x-sylphx-sensitive": true
+                              },
+                              "url": {
+                                "description": "The wss:// endpoint, without a credential, query, or fragment.",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "url"
+                            ],
+                            "type": "object"
+                          }
+                        },
+                        "type": "object",
+                        "x-sylphx-immutable": true
                       }
                     },
                     "type": "object"
@@ -46979,6 +47231,69 @@
                         },
                         "type": "array",
                         "writeOnly": true
+                      },
+                      "egress_relay": {
+                        "additionalProperties": false,
+                        "description": "Route outbound traffic through a lease-scoped host-side relay. The relay\nnever grants access forbidden by the lease's outbound policy. A lease is\nnot started if its Cell cannot enforce the requested relay policy.",
+                        "properties": {
+                          "bypass_hosts": {
+                            "description": "Exact DNS hostnames allowed to bypass the relay. The Cell separately\nowns the platform control-plane exceptions. Neither relaxes blocked ranges.",
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          "fallback": {
+                            "description": "Defaults to FAIL_CLOSED.",
+                            "enum": [
+                              "fail_closed",
+                              "direct"
+                            ],
+                            "type": "string"
+                          },
+                          "http_proxy": {
+                            "additionalProperties": false,
+                            "description": "An HTTP CONNECT or SOCKS5 upstream, selected by URL scheme.",
+                            "properties": {
+                              "auth_header_ref": {
+                                "description": "Credential resource reference for upstream authentication; never the value.",
+                                "type": "string",
+                                "writeOnly": true,
+                                "x-sylphx-sensitive": true
+                              },
+                              "url": {
+                                "description": "The upstream endpoint, without embedded credentials.",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "url"
+                            ],
+                            "type": "object"
+                          },
+                          "ws_tunnel": {
+                            "additionalProperties": false,
+                            "description": "An authenticated WebSocket egress tunnel.",
+                            "properties": {
+                              "auth_header_ref": {
+                                "description": "Credential resource reference for the upstream handshake; never the value.",
+                                "type": "string",
+                                "writeOnly": true,
+                                "x-sylphx-sensitive": true
+                              },
+                              "url": {
+                                "description": "The wss:// endpoint, without a credential, query, or fragment.",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "url"
+                            ],
+                            "type": "object"
+                          }
+                        },
+                        "type": "object",
+                        "x-sylphx-immutable": true
                       }
                     },
                     "type": "object"
@@ -47422,6 +47737,69 @@
                 },
                 "type": "array",
                 "writeOnly": true
+              },
+              "egress_relay": {
+                "additionalProperties": false,
+                "description": "Route outbound traffic through a lease-scoped host-side relay. The relay\nnever grants access forbidden by the lease's outbound policy. A lease is\nnot started if its Cell cannot enforce the requested relay policy.",
+                "properties": {
+                  "bypass_hosts": {
+                    "description": "Exact DNS hostnames allowed to bypass the relay. The Cell separately\nowns the platform control-plane exceptions. Neither relaxes blocked ranges.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "fallback": {
+                    "description": "Defaults to FAIL_CLOSED.",
+                    "enum": [
+                      "fail_closed",
+                      "direct"
+                    ],
+                    "type": "string"
+                  },
+                  "http_proxy": {
+                    "additionalProperties": false,
+                    "description": "An HTTP CONNECT or SOCKS5 upstream, selected by URL scheme.",
+                    "properties": {
+                      "auth_header_ref": {
+                        "description": "Credential resource reference for upstream authentication; never the value.",
+                        "type": "string",
+                        "writeOnly": true,
+                        "x-sylphx-sensitive": true
+                      },
+                      "url": {
+                        "description": "The upstream endpoint, without embedded credentials.",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "url"
+                    ],
+                    "type": "object"
+                  },
+                  "ws_tunnel": {
+                    "additionalProperties": false,
+                    "description": "An authenticated WebSocket egress tunnel.",
+                    "properties": {
+                      "auth_header_ref": {
+                        "description": "Credential resource reference for the upstream handshake; never the value.",
+                        "type": "string",
+                        "writeOnly": true,
+                        "x-sylphx-sensitive": true
+                      },
+                      "url": {
+                        "description": "The wss:// endpoint, without a credential, query, or fragment.",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "url"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "type": "object",
+                "x-sylphx-immutable": true
               }
             },
             "type": "object"
@@ -54977,6 +55355,69 @@
                             },
                             "type": "array",
                             "writeOnly": true
+                          },
+                          "egress_relay": {
+                            "additionalProperties": false,
+                            "description": "Route outbound traffic through a lease-scoped host-side relay. The relay\nnever grants access forbidden by the lease's outbound policy. A lease is\nnot started if its Cell cannot enforce the requested relay policy.",
+                            "properties": {
+                              "bypass_hosts": {
+                                "description": "Exact DNS hostnames allowed to bypass the relay. The Cell separately\nowns the platform control-plane exceptions. Neither relaxes blocked ranges.",
+                                "items": {
+                                  "type": "string"
+                                },
+                                "type": "array"
+                              },
+                              "fallback": {
+                                "description": "Defaults to FAIL_CLOSED.",
+                                "enum": [
+                                  "fail_closed",
+                                  "direct"
+                                ],
+                                "type": "string"
+                              },
+                              "http_proxy": {
+                                "additionalProperties": false,
+                                "description": "An HTTP CONNECT or SOCKS5 upstream, selected by URL scheme.",
+                                "properties": {
+                                  "auth_header_ref": {
+                                    "description": "Credential resource reference for upstream authentication; never the value.",
+                                    "type": "string",
+                                    "writeOnly": true,
+                                    "x-sylphx-sensitive": true
+                                  },
+                                  "url": {
+                                    "description": "The upstream endpoint, without embedded credentials.",
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "url"
+                                ],
+                                "type": "object"
+                              },
+                              "ws_tunnel": {
+                                "additionalProperties": false,
+                                "description": "An authenticated WebSocket egress tunnel.",
+                                "properties": {
+                                  "auth_header_ref": {
+                                    "description": "Credential resource reference for the upstream handshake; never the value.",
+                                    "type": "string",
+                                    "writeOnly": true,
+                                    "x-sylphx-sensitive": true
+                                  },
+                                  "url": {
+                                    "description": "The wss:// endpoint, without a credential, query, or fragment.",
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "url"
+                                ],
+                                "type": "object"
+                              }
+                            },
+                            "type": "object",
+                            "x-sylphx-immutable": true
                           }
                         },
                         "type": "object"
@@ -55590,6 +56031,69 @@
                     },
                     "type": "array",
                     "writeOnly": true
+                  },
+                  "egress_relay": {
+                    "additionalProperties": false,
+                    "description": "Route outbound traffic through a lease-scoped host-side relay. The relay\nnever grants access forbidden by the lease's outbound policy. A lease is\nnot started if its Cell cannot enforce the requested relay policy.",
+                    "properties": {
+                      "bypass_hosts": {
+                        "description": "Exact DNS hostnames allowed to bypass the relay. The Cell separately\nowns the platform control-plane exceptions. Neither relaxes blocked ranges.",
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "fallback": {
+                        "description": "Defaults to FAIL_CLOSED.",
+                        "enum": [
+                          "fail_closed",
+                          "direct"
+                        ],
+                        "type": "string"
+                      },
+                      "http_proxy": {
+                        "additionalProperties": false,
+                        "description": "An HTTP CONNECT or SOCKS5 upstream, selected by URL scheme.",
+                        "properties": {
+                          "auth_header_ref": {
+                            "description": "Credential resource reference for upstream authentication; never the value.",
+                            "type": "string",
+                            "writeOnly": true,
+                            "x-sylphx-sensitive": true
+                          },
+                          "url": {
+                            "description": "The upstream endpoint, without embedded credentials.",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "url"
+                        ],
+                        "type": "object"
+                      },
+                      "ws_tunnel": {
+                        "additionalProperties": false,
+                        "description": "An authenticated WebSocket egress tunnel.",
+                        "properties": {
+                          "auth_header_ref": {
+                            "description": "Credential resource reference for the upstream handshake; never the value.",
+                            "type": "string",
+                            "writeOnly": true,
+                            "x-sylphx-sensitive": true
+                          },
+                          "url": {
+                            "description": "The wss:// endpoint, without a credential, query, or fragment.",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "url"
+                        ],
+                        "type": "object"
+                      }
+                    },
+                    "type": "object",
+                    "x-sylphx-immutable": true
                   }
                 },
                 "type": "object"
@@ -56034,6 +56538,69 @@
                         },
                         "type": "array",
                         "writeOnly": true
+                      },
+                      "egress_relay": {
+                        "additionalProperties": false,
+                        "description": "Route outbound traffic through a lease-scoped host-side relay. The relay\nnever grants access forbidden by the lease's outbound policy. A lease is\nnot started if its Cell cannot enforce the requested relay policy.",
+                        "properties": {
+                          "bypass_hosts": {
+                            "description": "Exact DNS hostnames allowed to bypass the relay. The Cell separately\nowns the platform control-plane exceptions. Neither relaxes blocked ranges.",
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          "fallback": {
+                            "description": "Defaults to FAIL_CLOSED.",
+                            "enum": [
+                              "fail_closed",
+                              "direct"
+                            ],
+                            "type": "string"
+                          },
+                          "http_proxy": {
+                            "additionalProperties": false,
+                            "description": "An HTTP CONNECT or SOCKS5 upstream, selected by URL scheme.",
+                            "properties": {
+                              "auth_header_ref": {
+                                "description": "Credential resource reference for upstream authentication; never the value.",
+                                "type": "string",
+                                "writeOnly": true,
+                                "x-sylphx-sensitive": true
+                              },
+                              "url": {
+                                "description": "The upstream endpoint, without embedded credentials.",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "url"
+                            ],
+                            "type": "object"
+                          },
+                          "ws_tunnel": {
+                            "additionalProperties": false,
+                            "description": "An authenticated WebSocket egress tunnel.",
+                            "properties": {
+                              "auth_header_ref": {
+                                "description": "Credential resource reference for the upstream handshake; never the value.",
+                                "type": "string",
+                                "writeOnly": true,
+                                "x-sylphx-sensitive": true
+                              },
+                              "url": {
+                                "description": "The wss:// endpoint, without a credential, query, or fragment.",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "url"
+                            ],
+                            "type": "object"
+                          }
+                        },
+                        "type": "object",
+                        "x-sylphx-immutable": true
                       }
                     },
                     "type": "object"
