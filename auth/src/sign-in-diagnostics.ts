@@ -8,6 +8,7 @@ type Step =
 	| 'oauth_token'
 	| 'identity_exchange'
 	| 'email_bridge'
+	| 'phone_bridge'
 
 // Closed vocabulary. Never record upstream descriptions, exception messages,
 // URLs, request headers, or payloads; even a field named "code" can be a secret.

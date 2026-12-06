@@ -1,4 +1,12 @@
 export type SignInMessages = {
+	continuePhone: string
+	phoneNumber: string
+	phoneHint: string
+	sendSmsCode: string
+	checkPhone: string
+	enterSmsCode: string
+	smsCode: string
+	changePhone: string
 	signIn: string
 	enterPassword: string
 	createYourAccount: string
@@ -83,6 +91,14 @@ import { es, ptBR } from './messages-iberian.js'
 
 export const catalogs = {
 	en: {
+		continuePhone: 'Continue with phone',
+		phoneNumber: 'Phone number',
+		phoneHint: 'Include + and the country code, with no spaces.',
+		sendSmsCode: 'Text me a code',
+		checkPhone: 'Check your phone',
+		enterSmsCode: 'Enter the six-digit code from your text message.',
+		smsCode: 'Text message code',
+		changePhone: 'Change phone number',
 		lastUsed: 'Last used',
 		forgotPassword: 'Forgot your password?',
 		recoverAccount: 'Reset your password',
@@ -165,6 +181,14 @@ export const catalogs = {
 		},
 	},
 	'zh-Hant': {
+		continuePhone: '使用手機號碼繼續',
+		phoneNumber: '手機號碼',
+		phoneHint: '請輸入 + 和國家或地區代碼，號碼中不要有空格。',
+		sendSmsCode: '透過簡訊傳送驗證碼',
+		checkPhone: '查看手機簡訊',
+		enterSmsCode: '輸入簡訊中的六位驗證碼。',
+		smsCode: '簡訊驗證碼',
+		changePhone: '變更手機號碼',
 		lastUsed: '上次使用',
 		forgotPassword: '忘記密碼？',
 		recoverAccount: '重設密碼',
@@ -244,6 +268,14 @@ export const catalogs = {
 		},
 	},
 	'zh-Hans': {
+		continuePhone: '使用手机号继续',
+		phoneNumber: '手机号码',
+		phoneHint: '请输入 + 和国家或地区代码，号码中不要有空格。',
+		sendSmsCode: '通过短信发送验证码',
+		checkPhone: '查看手机短信',
+		enterSmsCode: '输入短信中的六位验证码。',
+		smsCode: '短信验证码',
+		changePhone: '更改手机号码',
 		lastUsed: '上次使用',
 		forgotPassword: '忘记密码？',
 		recoverAccount: '重置密码',
@@ -323,6 +355,14 @@ export const catalogs = {
 		},
 	},
 	ja: {
+		continuePhone: '電話番号で続行',
+		phoneNumber: '電話番号',
+		phoneHint: '先頭に + と国番号を付け、スペースを入れずに入力してください。',
+		sendSmsCode: 'SMS でコードを送信',
+		checkPhone: '携帯電話を確認',
+		enterSmsCode: 'SMS で届いた6桁のコードを入力してください。',
+		smsCode: 'SMS コード',
+		changePhone: '電話番号を変更',
 		lastUsed: '前回使用',
 		forgotPassword: 'パスワードをお忘れですか？',
 		recoverAccount: 'パスワードを再設定',
@@ -407,6 +447,14 @@ export const catalogs = {
 		},
 	},
 	ko: {
+		continuePhone: '전화번호로 계속',
+		phoneNumber: '전화번호',
+		phoneHint: '+와 국가 번호를 포함하고 공백 없이 입력하세요.',
+		sendSmsCode: '문자로 코드 받기',
+		checkPhone: '휴대전화를 확인하세요',
+		enterSmsCode: '문자로 받은 6자리 코드를 입력하세요.',
+		smsCode: '문자 메시지 코드',
+		changePhone: '전화번호 변경',
 		lastUsed: '최근 사용',
 		forgotPassword: '비밀번호를 잊으셨나요?',
 		recoverAccount: '비밀번호 재설정',

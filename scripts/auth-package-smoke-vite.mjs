@@ -102,6 +102,17 @@ window.fetch = async (url, init) => {
 			return Response.json({ enrolled: true })
 		}
 	}
+	if (url === '/account/auth/phone') {
+		if (data.acceptance?.terms !== 'v2') throw new Error('Missing SMS agreement')
+		if (data.action === 'start' && data.phone === '+14155550100' && data.captchaToken === 'fixture-captcha') {
+			return Response.json({ step: 'sms_otp', flow: 'F'.repeat(43) })
+		}
+		if (data.action === 'verify' && data.flow === 'F'.repeat(43) && data.code === '000123') {
+			if (!data.factor) return Response.json({ step: 'mfa' })
+			if (data.factor === '123456' && data.method === 'totp') return Response.json({ error: 'invalid_code' }, { status: 400 })
+		}
+		throw new Error('Invalid SMS request')
+	}
 	if (url !== '/account/auth/email' || data.acceptance?.terms !== 'v2') throw new Error('Wrong passkey request')
 	if (data.action === 'otp_start') return Response.json({ error: 'unavailable' }, { status: 503 })
 	if (data.action === 'recovery_start') return Response.json({ step: 'recovery_sent' }, { status: 202 })
@@ -124,7 +135,7 @@ try {
 	const buttonNamed = (text, scope = ssr) => [...scope.querySelectorAll('button')].find((item) => item.textContent.trim().startsWith(text))
 	const checkbox = ssr.querySelector('input[type=checkbox]')
 	const emailForm = field.form
-	if (!buttonNamed('Email me a code').disabled || !buttonNamed('Continue with Google').disabled) throw new Error('Agreement did not disable auth controls')
+	if (!buttonNamed('Email me a code').disabled || !buttonNamed('Continue with Google').disabled || !buttonNamed('Continue with phone').disabled) throw new Error('Agreement did not disable auth controls')
 	emailForm.dispatchEvent(new SubmitEvent('submit', { bubbles: true, cancelable: true }))
 	await until(() => ssr.textContent.includes('Accept the current terms'))
 	if (requests.length) throw new Error('An unaccepted agreement sent auth traffic')
@@ -153,6 +164,22 @@ try {
 	buttonNamed('Forgot your password?').click()
 	buttonNamed('Send reset link').click()
 	await until(() => ssr.textContent.includes('If an account exists for this address'))
+	buttonNamed('Back to sign in').click()
+	buttonNamed('Continue with phone').click()
+	const phone = ssr.querySelector('input[autocomplete=tel]')
+	phone.value = '+14155550100'
+	phone.dispatchEvent(new InputEvent('input', { bubbles: true }))
+	if (!phone.checkValidity()) throw new Error('Phone input rejects canonical E.164')
+	buttonNamed('Text me a code').click()
+	await until(() => ssr.textContent.includes('Check your phone'))
+	const smsCode = ssr.querySelector('input[autocomplete=one-time-code]')
+	smsCode.value = '000123'
+	smsCode.dispatchEvent(new InputEvent('input', { bubbles: true }))
+	await until(() => ssr.textContent.includes('Enter the code from your authenticator app'))
+	ssr.querySelector('input[name=code]').value = '123456'
+	buttonNamed('Verify and sign in').click()
+	await until(() => ssr.textContent.includes('That code didn’t work'))
+	if (requests.filter(({ url }) => url === '/account/auth/phone').length !== 3) throw new Error('Unexpected SMS requests')
 	const enroll = buttonNamed('Adicionar uma chave de acesso', root)
 	if (!enroll) throw new Error('Missing localized enrollment action')
 	enroll.click()
@@ -227,7 +254,7 @@ if (chromium) {
 		)
 		assert.match(stdout, /<body data-auth-package-smoke="passed">/)
 		console.info(
-			'Chromium: hydrated seeded Google/email HTML without refetch; verified agreement gate, passkey assertion and enrollment, OTP 503 password fallback, and recovery',
+			'Chromium: hydrated seeded Google/email HTML without refetch; verified agreement gate, passkey assertion and enrollment, OTP 503 password fallback, recovery, and mock SMS MFA',
 		)
 	} finally {
 		server.closeAllConnections()

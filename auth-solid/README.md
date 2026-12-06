@@ -99,3 +99,12 @@ Render `<SylphxPasskeyEnroll enabled={config.passkeyEnrollment === true} />`
 in a signed-in view. It supports the same `routePrefix`, `locale` and `messages`
 options. The handler and Identity, not the visibility of this component,
 authorize enrollment and enforce recent authentication.
+
+### SMS sign-in
+
+With an SMS-enabled Auth instance and a same-origin `@sylphx/auth` handler
+configured with `smsOtp: true`, `<SylphxSignIn>` displays **Continue with phone**.
+Pass `getSmsCaptchaToken` if the instance requires CAPTCHA. It is called for
+each send or resend after agreement is accepted. Auth owns code delivery,
+rate limits and MFA; the widget does not handle phone binding or mark an email
+verified. The handler must use its built-in Identity session cookie.

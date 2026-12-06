@@ -173,3 +173,21 @@ session. The normal `session.issue` callback is never invoked in this case.
   fetches and requests without browser navigation headers cannot start it.
   Apps using server-side clickwrap must use POST `/auth/start/:provider` to
   bind acceptance to the OAuth flow.
+
+### SMS sign-in (opt-in)
+
+Set `smsOtp: true` and enable `sms_otp` on the same Auth instance. If you also
+set `allowedMethods`, include `'smsOtp'`. This works with the handler's built-in
+Identity session cookie, not a custom `session` adapter. A phone proof does not
+verify email; route phone-only users accordingly. Auth can create a phone-only
+account after proof if the instance's `sign_up` setting is enabled.
+
+The widget discovers SMS via `GET <routePrefix>/config`. The same-origin JSON
+endpoint `POST <routePrefix>/phone` takes `{ action: 'start', phone,
+captchaToken? }` with a canonical `+`/country-code number, then
+`{ action: 'verify', flow, code }`. If Auth requires MFA, repeat verification
+with the original flow and code plus `factor` and `method` (`totp` or
+`recovery_code`). Send the usual `next` and clickwrap `acceptance` fields as
+applicable. If the Auth instance requires CAPTCHA, obtain a fresh token for
+each send. Keep the opaque flow in memory; never put the flow, phone, or code
+in a URL. An accepted send is not a carrier delivery receipt.
