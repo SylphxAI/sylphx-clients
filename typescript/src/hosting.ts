@@ -143,6 +143,8 @@ export interface GetServiceObservationRequest {
 export interface GetServiceRequest {
 	/** The name of the service to get. */
 	name: string
+	/** Include services explicitly deleted in this environment. */
+	showDeleted?: boolean
 }
 
 /** The request of GetServingRoute. */
@@ -219,6 +221,8 @@ export interface ListServicesRequest {
 	filter?: string
 	/** AIP-132 ordering over filterable fields. */
 	orderBy?: string
+	/** Include services explicitly deleted in this environment. */
+	showDeleted?: boolean
 }
 
 /** The response of ListServices. */
@@ -732,6 +736,14 @@ export interface SourceLinkStatus {
 	readonly lastDeliveryTime?: string
 }
 
+/** The request of UndeleteService. */
+export interface UndeleteServiceRequest {
+	/** The exact deleted Service, discovered with show_deleted. */
+	name: string
+	/** The exact deleted Service's meta.etag. A wildcard is not accepted. */
+	etag: string
+}
+
 /** The request of UpdateDeploymentProtection. */
 export interface UpdateDeploymentProtectionRequest {
 	/** The policy to update. Name identifies it; mode must be explicitly set. */
@@ -838,7 +850,9 @@ runtime.registerSchemas({
 	'sylphx.hosting.v1.GetPreviewRequest': [],
 	'sylphx.hosting.v1.GetRolloutRequest': [],
 	'sylphx.hosting.v1.GetServiceObservationRequest': [],
-	'sylphx.hosting.v1.GetServiceRequest': [],
+	'sylphx.hosting.v1.GetServiceRequest': [
+		['showDeleted', 'show_deleted'],
+	],
 	'sylphx.hosting.v1.GetServingRouteRequest': [],
 	'sylphx.hosting.v1.GetSourceLinkRequest': [],
 	'sylphx.hosting.v1.GetUptimeManifestRequest': [],
@@ -864,6 +878,7 @@ runtime.registerSchemas({
 		['pageSize', 'page_size'],
 		['pageToken', 'page_token'],
 		['orderBy', 'order_by'],
+		['showDeleted', 'show_deleted'],
 	],
 	'sylphx.hosting.v1.ListServicesResponse': [
 		['services', 'services', 'sylphx.hosting.v1.Service'],
@@ -1015,6 +1030,7 @@ runtime.registerSchemas({
 		['headCommit', 'head_commit'],
 		['lastDeliveryTime', 'last_delivery_time'],
 	],
+	'sylphx.hosting.v1.UndeleteServiceRequest': [],
 	'sylphx.hosting.v1.UpdateDeploymentProtectionRequest': [
 		['deploymentProtection', 'deployment_protection', 'sylphx.hosting.v1.DeploymentProtection'],
 		['updateMask', 'update_mask'],
@@ -1258,6 +1274,7 @@ export class ServicesCollection {
 		return this.client.call<Service>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/services/*', 'name')}`,
+			query: { show_deleted: request.showDeleted },
 			responseType: 'sylphx.hosting.v1.Service',
 			mutation: false,
 		})
@@ -1274,7 +1291,7 @@ export class ServicesCollection {
 		return this.client.call<ListServicesResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/services`,
-			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
+			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy, show_deleted: request.showDeleted },
 			responseType: 'sylphx.hosting.v1.ListServicesResponse',
 			mutation: false,
 		})
@@ -1307,6 +1324,26 @@ export class ServicesCollection {
 			mutation: true,
 		})
 		return new runtime.Operation<Record<string, never>>(this.client, operation, undefined)
+	}
+
+	/**
+	 * Clears an explicit Hosting deletion after its workload withdrawal has
+	 * settled. This does not deploy a Release or restore previous routes.
+	 *
+	 * `POST /v1/{name=orgs/*\/projects/*\/envs/*\/services/*}:undelete` · permission `hosting:write` · effect `write`
+	 *
+	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `ETAG_MISMATCH`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
+	 */
+	async undelete(request: UndeleteServiceRequest): Promise<runtime.Operation<Service>> {
+		const operation = await this.client.call<common.Operation>({
+			method: 'POST',
+			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/services/*', 'name')}:undelete`,
+			body: runtime.omit(request, ['name']),
+			bodyType: 'sylphx.hosting.v1.UndeleteServiceRequest',
+			responseType: 'sylphx.common.v1.Operation',
+			mutation: true,
+		})
+		return new runtime.Operation<Service>(this.client, operation, 'sylphx.hosting.v1.Service')
 	}
 }
 

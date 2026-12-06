@@ -78420,6 +78420,25 @@
             "kind": "scalar",
             "scalar": "string"
           }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Include services explicitly deleted in this environment.",
+          "filterable": false,
+          "name": "show_deleted",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "bool"
+          }
         }
       ],
       "name": "sylphx.hosting.v1.GetServiceRequest",
@@ -78885,6 +78904,25 @@
           "type": {
             "kind": "scalar",
             "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Include services explicitly deleted in this environment.",
+          "filterable": false,
+          "name": "show_deleted",
+          "number": 6,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "bool"
           }
         }
       ],
@@ -82012,6 +82050,51 @@
         }
       ],
       "name": "sylphx.hosting.v1.SourceLinkStatus",
+      "package": "sylphx.hosting.v1"
+    },
+    {
+      "doc": "The request of UndeleteService.",
+      "fields": [
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "The exact deleted Service, discovered with show_deleted.",
+          "filterable": false,
+          "name": "name",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": "hosting.sylphx.com/Service",
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "The exact deleted Service's meta.etag. A wildcard is not accepted.",
+          "filterable": false,
+          "name": "etag",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        }
+      ],
+      "name": "sylphx.hosting.v1.UndeleteServiceRequest",
       "package": "sylphx.hosting.v1"
     },
     {
@@ -190579,7 +190662,9 @@
                     "pattern": "orgs/*/projects/*/envs/*/services/*"
                   }
                 ],
-                "query_params": [],
+                "query_params": [
+                  "show_deleted"
+                ],
                 "template": "/v1/{name=orgs/*/projects/*/envs/*/services/*}"
               },
               "id": "hosting.services.get",
@@ -190623,7 +190708,8 @@
                   "page_size",
                   "page_token",
                   "filter",
-                  "order_by"
+                  "order_by",
+                  "show_deleted"
                 ],
                 "template": "/v1/{parent=orgs/*/projects/*/envs/*}/services"
               },
@@ -190697,6 +190783,53 @@
               "supports_validate_only": false,
               "validate_only_unsupported": false,
               "verb": "delete"
+            },
+            {
+              "cancellable": false,
+              "cli_verb": "",
+              "doc": "Clears an explicit Hosting deletion after its workload withdrawal has\nsettled. This does not deploy a Release or restore previous routes.",
+              "effect": "write",
+              "errors": [
+                "UNAUTHENTICATED",
+                "PERMISSION_DENIED",
+                "RESOURCE_NOT_FOUND",
+                "INVALID_FIELD",
+                "ETAG_MISMATCH",
+                "INVALID_STATE",
+                "IDEMPOTENCY_KEY_REUSED",
+                "IDEMPOTENCY_IN_PROGRESS"
+              ],
+              "http": {
+                "body": "*",
+                "method": "POST",
+                "path_params": [
+                  {
+                    "field": "name",
+                    "named_pattern": "orgs/{org}/projects/{project}/envs/{env}/services/{service}",
+                    "pattern": "orgs/*/projects/*/envs/*/services/*"
+                  }
+                ],
+                "query_params": [],
+                "template": "/v1/{name=orgs/*/projects/*/envs/*/services/*}:undelete"
+              },
+              "id": "hosting.services.undelete",
+              "kind": "custom",
+              "lro": {
+                "metadata": "sylphx.common.v1.OperationProgress",
+                "response": "sylphx.hosting.v1.Service"
+              },
+              "mcp": "default",
+              "page": null,
+              "permission": "hosting:write",
+              "proto": "sylphx.hosting.v1.HostingService.UndeleteService",
+              "publishable_ok": false,
+              "rate_class": "default",
+              "request": "sylphx.hosting.v1.UndeleteServiceRequest",
+              "resource_field": null,
+              "response": "sylphx.common.v1.Operation",
+              "supports_validate_only": false,
+              "validate_only_unsupported": false,
+              "verb": "undelete"
             }
           ],
           "name": "services",
