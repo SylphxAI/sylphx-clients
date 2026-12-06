@@ -1,0 +1,16 @@
+{
+  "name": "sylphx.sandboxes.v1.EgressFallback",
+  "package": "sylphx.sandboxes.v1",
+  "values": [
+    {
+      "number": 1,
+      "proto_name": "EGRESS_FALLBACK_FAIL_CLOSED",
+      "wire": "fail_closed"
+    },
+    {
+      "number": 2,
+      "proto_name": "EGRESS_FALLBACK_DIRECT",
+      "wire": "direct"
+    }
+  ]
+}

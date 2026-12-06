@@ -5247,6 +5247,25 @@
       ]
     },
     {
+      "doc": "EgressFallback defines whether the Cell can try direct egress when the relay\nis unavailable. It never allows direct egress denied by the lease policy.",
+      "name": "sylphx.sandboxes.v1.EgressFallback",
+      "package": "sylphx.sandboxes.v1",
+      "values": [
+        {
+          "doc": "Refuse the request if the relay is unavailable.",
+          "number": 1,
+          "proto_name": "EGRESS_FALLBACK_FAIL_CLOSED",
+          "wire": "fail_closed"
+        },
+        {
+          "doc": "Try the policy-checked direct path if the relay is unavailable.",
+          "number": 2,
+          "proto_name": "EGRESS_FALLBACK_DIRECT",
+          "wire": "direct"
+        }
+      ]
+    },
+    {
       "doc": "EgressPolicy is a lease's outbound rule.",
       "name": "sylphx.sandboxes.v1.EgressPolicy",
       "package": "sylphx.sandboxes.v1",
@@ -148981,6 +149000,181 @@
       "package": "sylphx.sandboxes.v1"
     },
     {
+      "doc": "EgressHttpProxy describes the host-side proxy upstream.",
+      "fields": [
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "The upstream endpoint, without embedded credentials.",
+          "filterable": false,
+          "name": "url",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL",
+            "INPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Credential resource reference for upstream authentication; never the value.",
+          "filterable": false,
+          "name": "auth_header_ref",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": true,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        }
+      ],
+      "name": "sylphx.sandboxes.v1.EgressHttpProxy",
+      "package": "sylphx.sandboxes.v1"
+    },
+    {
+      "doc": "EgressRelaySpec selects one upstream for the lifetime of the lease. Relay\nauthentication is resolved outside the guest; do not put credentials in urls.",
+      "fields": [
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "An authenticated WebSocket egress tunnel.",
+          "filterable": false,
+          "name": "ws_tunnel",
+          "number": 1,
+          "oneof": "target",
+          "optional": true,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "message",
+            "name": "sylphx.sandboxes.v1.EgressWsTunnel"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "An HTTP CONNECT or SOCKS5 upstream, selected by URL scheme.",
+          "filterable": false,
+          "name": "http_proxy",
+          "number": 2,
+          "oneof": "target",
+          "optional": true,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "message",
+            "name": "sylphx.sandboxes.v1.EgressHttpProxy"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Defaults to FAIL_CLOSED.",
+          "filterable": false,
+          "name": "fallback",
+          "number": 3,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "enum",
+            "name": "sylphx.sandboxes.v1.EgressFallback"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Exact DNS hostnames allowed to bypass the relay. The Cell separately\nowns the platform control-plane exceptions. Neither relaxes blocked ranges.",
+          "filterable": false,
+          "name": "bypass_hosts",
+          "number": 4,
+          "oneof": null,
+          "optional": false,
+          "repeated": true,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        }
+      ],
+      "name": "sylphx.sandboxes.v1.EgressRelaySpec",
+      "package": "sylphx.sandboxes.v1"
+    },
+    {
+      "doc": "EgressWsTunnel describes the host-side WebSocket upstream.",
+      "fields": [
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "The wss:// endpoint, without a credential, query, or fragment.",
+          "filterable": false,
+          "name": "url",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL",
+            "INPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Credential resource reference for the upstream handshake; never the value.",
+          "filterable": false,
+          "name": "auth_header_ref",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": true,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        }
+      ],
+      "name": "sylphx.sandboxes.v1.EgressWsTunnel",
+      "package": "sylphx.sandboxes.v1"
+    },
+    {
       "doc": "The request of ExecLease.",
       "fields": [
         {
@@ -150661,6 +150855,25 @@
           "type": {
             "kind": "scalar",
             "scalar": "bool"
+          }
+        },
+        {
+          "behaviors": [
+            "IMMUTABLE"
+          ],
+          "cli_flag": "",
+          "doc": "Route outbound traffic through a lease-scoped host-side relay. The relay\nnever grants access forbidden by the lease's outbound policy. A lease is\nnot started if its Cell cannot enforce the requested relay policy.",
+          "filterable": false,
+          "name": "egress_relay",
+          "number": 7,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "message",
+            "name": "sylphx.sandboxes.v1.EgressRelaySpec"
           }
         }
       ],

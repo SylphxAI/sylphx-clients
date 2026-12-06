@@ -1702,6 +1702,35 @@
                   "type": "bool"
                 },
                 {
+                  "field": "agent.spec.environment.egress.egress_relay.ws_tunnel",
+                  "flag": "--spec.environment.egress.egress-relay.ws-tunnel",
+                  "summary": "An authenticated WebSocket egress tunnel.",
+                  "type": "json"
+                },
+                {
+                  "field": "agent.spec.environment.egress.egress_relay.http_proxy",
+                  "flag": "--spec.environment.egress.egress-relay.http-proxy",
+                  "summary": "An HTTP CONNECT or SOCKS5 upstream, selected by URL scheme.",
+                  "type": "json"
+                },
+                {
+                  "field": "agent.spec.environment.egress.egress_relay.fallback",
+                  "flag": "--spec.environment.egress.egress-relay.fallback",
+                  "summary": "Defaults to FAIL_CLOSED.",
+                  "type": "enum",
+                  "values": [
+                    "fail_closed",
+                    "direct"
+                  ]
+                },
+                {
+                  "field": "agent.spec.environment.egress.egress_relay.bypass_hosts",
+                  "flag": "--spec.environment.egress.egress-relay.bypass-hosts",
+                  "repeated": true,
+                  "summary": "Exact DNS hostnames allowed to bypass the relay. The Cell separately owns the platform control-plane exceptions. Neither relaxes blocked ranges.",
+                  "type": "string"
+                },
+                {
                   "field": "agent.spec.environment.budget.max_cpu_seconds",
                   "flag": "--spec.environment.budget.max-cpu-seconds",
                   "summary": "End CPU_BUDGET after this many vCPU-seconds of guest CPU time.",
@@ -2418,6 +2447,49 @@
                   "flag": "--environment.egress.credential-proxy",
                   "summary": "Route this lease's outbound HTTPS through the credential proxy from its first boot, even with no initial bindings. Required for live additions. Initial bindings also opt in. Cannot be changed after creation.",
                   "type": "bool"
+                },
+                {
+                  "field": "agent_session.environment.egress.egress_relay.ws_tunnel.url",
+                  "flag": "--environment.egress.egress-relay.ws-tunnel.url",
+                  "summary": "The wss:// endpoint, without a credential, query, or fragment.",
+                  "type": "string"
+                },
+                {
+                  "field": "agent_session.environment.egress.egress_relay.ws_tunnel.auth_header_ref",
+                  "flag": "--environment.egress.egress-relay.ws-tunnel.auth-header-ref",
+                  "sensitive": true,
+                  "summary": "Credential resource reference for the upstream handshake; never the value.",
+                  "type": "string"
+                },
+                {
+                  "field": "agent_session.environment.egress.egress_relay.http_proxy.url",
+                  "flag": "--environment.egress.egress-relay.http-proxy.url",
+                  "summary": "The upstream endpoint, without embedded credentials.",
+                  "type": "string"
+                },
+                {
+                  "field": "agent_session.environment.egress.egress_relay.http_proxy.auth_header_ref",
+                  "flag": "--environment.egress.egress-relay.http-proxy.auth-header-ref",
+                  "sensitive": true,
+                  "summary": "Credential resource reference for upstream authentication; never the value.",
+                  "type": "string"
+                },
+                {
+                  "field": "agent_session.environment.egress.egress_relay.fallback",
+                  "flag": "--environment.egress.egress-relay.fallback",
+                  "summary": "Defaults to FAIL_CLOSED.",
+                  "type": "enum",
+                  "values": [
+                    "fail_closed",
+                    "direct"
+                  ]
+                },
+                {
+                  "field": "agent_session.environment.egress.egress_relay.bypass_hosts",
+                  "flag": "--environment.egress.egress-relay.bypass-hosts",
+                  "repeated": true,
+                  "summary": "Exact DNS hostnames allowed to bypass the relay. The Cell separately owns the platform control-plane exceptions. Neither relaxes blocked ranges.",
+                  "type": "string"
                 },
                 {
                   "field": "agent_session.environment.budget.max_cpu_seconds",
@@ -29797,6 +29869,49 @@
                   "flag": "--spec.network.credential-proxy",
                   "summary": "Route this lease's outbound HTTPS through the credential proxy from its first boot, even with no initial bindings. Required for live additions. Initial bindings also opt in. Cannot be changed after creation.",
                   "type": "bool"
+                },
+                {
+                  "field": "lease.spec.network.egress_relay.ws_tunnel.url",
+                  "flag": "--spec.network.egress-relay.ws-tunnel.url",
+                  "summary": "The wss:// endpoint, without a credential, query, or fragment.",
+                  "type": "string"
+                },
+                {
+                  "field": "lease.spec.network.egress_relay.ws_tunnel.auth_header_ref",
+                  "flag": "--spec.network.egress-relay.ws-tunnel.auth-header-ref",
+                  "sensitive": true,
+                  "summary": "Credential resource reference for the upstream handshake; never the value.",
+                  "type": "string"
+                },
+                {
+                  "field": "lease.spec.network.egress_relay.http_proxy.url",
+                  "flag": "--spec.network.egress-relay.http-proxy.url",
+                  "summary": "The upstream endpoint, without embedded credentials.",
+                  "type": "string"
+                },
+                {
+                  "field": "lease.spec.network.egress_relay.http_proxy.auth_header_ref",
+                  "flag": "--spec.network.egress-relay.http-proxy.auth-header-ref",
+                  "sensitive": true,
+                  "summary": "Credential resource reference for upstream authentication; never the value.",
+                  "type": "string"
+                },
+                {
+                  "field": "lease.spec.network.egress_relay.fallback",
+                  "flag": "--spec.network.egress-relay.fallback",
+                  "summary": "Defaults to FAIL_CLOSED.",
+                  "type": "enum",
+                  "values": [
+                    "fail_closed",
+                    "direct"
+                  ]
+                },
+                {
+                  "field": "lease.spec.network.egress_relay.bypass_hosts",
+                  "flag": "--spec.network.egress-relay.bypass-hosts",
+                  "repeated": true,
+                  "summary": "Exact DNS hostnames allowed to bypass the relay. The Cell separately owns the platform control-plane exceptions. Neither relaxes blocked ranges.",
+                  "type": "string"
                 },
                 {
                   "field": "lease.spec.ports",

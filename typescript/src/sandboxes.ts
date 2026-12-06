@@ -419,6 +419,40 @@ export interface EgressCredentialBinding {
 	expireTime?: string
 }
 
+/** EgressHttpProxy describes the host-side proxy upstream. */
+export interface EgressHttpProxy {
+	/** The upstream endpoint, without embedded credentials. */
+	url?: string
+	/** Credential resource reference for upstream authentication; never the value. */
+	authHeaderRef?: string
+}
+
+/**
+ * EgressRelaySpec selects one upstream for the lifetime of the lease. Relay
+ * authentication is resolved outside the guest; do not put credentials in urls.
+ */
+export interface EgressRelaySpec {
+	/** An authenticated WebSocket egress tunnel. */
+	wsTunnel?: EgressWsTunnel
+	/** An HTTP CONNECT or SOCKS5 upstream, selected by URL scheme. */
+	httpProxy?: EgressHttpProxy
+	/** Defaults to FAIL_CLOSED. */
+	fallback?: EgressFallback
+	/**
+	 * Exact DNS hostnames allowed to bypass the relay. The Cell separately
+	 * owns the platform control-plane exceptions. Neither relaxes blocked ranges.
+	 */
+	bypassHosts?: string[]
+}
+
+/** EgressWsTunnel describes the host-side WebSocket upstream. */
+export interface EgressWsTunnel {
+	/** The wss:// endpoint, without a credential, query, or fragment. */
+	url?: string
+	/** Credential resource reference for the upstream handshake; never the value. */
+	authHeaderRef?: string
+}
+
 /** The request of ExecLease. */
 export interface ExecLeaseRequest {
 	/** The name of the lease. */
@@ -737,6 +771,12 @@ export interface LeaseNetwork {
 	 * Initial bindings also opt in. Cannot be changed after creation.
 	 */
 	credentialProxy?: boolean
+	/**
+	 * Route outbound traffic through a lease-scoped host-side relay. The relay
+	 * never grants access forbidden by the lease's outbound policy. A lease is
+	 * not started if its Cell cannot enforce the requested relay policy.
+	 */
+	egressRelay?: EgressRelaySpec
 }
 
 /** LeasePort is a guest port reachable through the lease's data plane. */
@@ -1677,6 +1717,12 @@ export interface ZoomAction {
 /** ControlHolder is who holds a lease's input control. */
 export type ControlHolder = 'agent' | 'human' | (string & {})
 
+/**
+ * EgressFallback defines whether the Cell can try direct egress when the relay
+ * is unavailable. It never allows direct egress denied by the lease policy.
+ */
+export type EgressFallback = 'fail_closed' | 'direct' | (string & {})
+
 /** EgressPolicy is a lease's outbound rule. */
 export type EgressPolicy = 'allow' | 'deny' | 'allowlist' | (string & {})
 
@@ -1844,6 +1890,17 @@ runtime.registerSchemas({
 		['requestBody', 'request_body'],
 		['expireTime', 'expire_time'],
 	],
+	'sylphx.sandboxes.v1.EgressHttpProxy': [
+		['authHeaderRef', 'auth_header_ref'],
+	],
+	'sylphx.sandboxes.v1.EgressRelaySpec': [
+		['wsTunnel', 'ws_tunnel', 'sylphx.sandboxes.v1.EgressWsTunnel'],
+		['httpProxy', 'http_proxy', 'sylphx.sandboxes.v1.EgressHttpProxy'],
+		['bypassHosts', 'bypass_hosts'],
+	],
+	'sylphx.sandboxes.v1.EgressWsTunnel': [
+		['authHeaderRef', 'auth_header_ref'],
+	],
 	'sylphx.sandboxes.v1.ExecLeaseRequest': [
 		['workingDirectory', 'working_directory'],
 		['env', 'env', undefined, 'map'],
@@ -1919,6 +1976,7 @@ runtime.registerSchemas({
 		['blockedCidrs', 'blocked_cidrs'],
 		['egressCredentials', 'egress_credentials', 'sylphx.sandboxes.v1.EgressCredentialBinding'],
 		['credentialProxy', 'credential_proxy'],
+		['egressRelay', 'egress_relay', 'sylphx.sandboxes.v1.EgressRelaySpec'],
 	],
 	'sylphx.sandboxes.v1.LeasePort': [],
 	'sylphx.sandboxes.v1.LeaseSpec': [
