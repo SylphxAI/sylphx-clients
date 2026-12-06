@@ -25239,6 +25239,10 @@
             "description": "The name of the service to get.",
             "type": "string",
             "x-sylphx-resource-reference": "hosting.sylphx.com/Service"
+          },
+          "show_deleted": {
+            "description": "Include services explicitly deleted in this environment.",
+            "type": "boolean"
           }
         },
         "required": [
@@ -25429,6 +25433,10 @@
             "description": "The parent to list in.",
             "type": "string",
             "x-sylphx-resource-reference": "hosting.sylphx.com/Service"
+          },
+          "show_deleted": {
+            "description": "Include services explicitly deleted in this environment.",
+            "type": "boolean"
           }
         },
         "required": [
@@ -26500,6 +26508,25 @@
             "type": "string"
           }
         },
+        "type": "object"
+      },
+      "sylphx.hosting.v1.UndeleteServiceRequest": {
+        "description": "The request of UndeleteService.",
+        "properties": {
+          "etag": {
+            "description": "The exact deleted Service's meta.etag. A wildcard is not accepted.",
+            "type": "string"
+          },
+          "name": {
+            "description": "The exact deleted Service, discovered with show_deleted.",
+            "type": "string",
+            "x-sylphx-resource-reference": "hosting.sylphx.com/Service"
+          }
+        },
+        "required": [
+          "name",
+          "etag"
+        ],
         "type": "object"
       },
       "sylphx.hosting.v1.UpdateDeploymentProtectionRequest": {
@@ -132665,6 +132692,15 @@
             }
           },
           {
+            "description": "Include services explicitly deleted in this environment.",
+            "in": "query",
+            "name": "show_deleted",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
             "$ref": "#/components/parameters/SylphxVersion"
           }
         ],
@@ -132878,6 +132914,15 @@
             "required": true,
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "description": "Include services explicitly deleted in this environment.",
+            "in": "query",
+            "name": "show_deleted",
+            "required": false,
+            "schema": {
+              "type": "boolean"
             }
           },
           {
@@ -133634,6 +133679,126 @@
         "x-sylphx-method": "hosting.service_rollouts.resume",
         "x-sylphx-permission": "hosting:write",
         "x-sylphx-served": false,
+        "x-sylphx-stage": "preview"
+      }
+    },
+    "/v1/orgs/{org}/projects/{project}/envs/{env}/services/{service}:undelete": {
+      "post": {
+        "description": "Clears an explicit Hosting deletion after its workload withdrawal has\nsettled. This does not deploy a Release or restore previous routes.",
+        "operationId": "hosting_services_undelete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "env",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "service",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/SylphxVersion"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "etag": {
+                    "description": "The exact deleted Service's meta.etag. A wildcard is not accepted.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "etag"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/sylphx.common.v1.Operation"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "summary": "Clears an explicit Hosting deletion after its workload withdrawal has settled. This does not deploy a Release or restore previous routes.",
+        "tags": [
+          "hosting"
+        ],
+        "x-sylphx-effect": "write",
+        "x-sylphx-errors": [
+          "UNAUTHENTICATED",
+          "PERMISSION_DENIED",
+          "RESOURCE_NOT_FOUND",
+          "INVALID_FIELD",
+          "ETAG_MISMATCH",
+          "INVALID_STATE",
+          "IDEMPOTENCY_KEY_REUSED",
+          "IDEMPOTENCY_IN_PROGRESS"
+        ],
+        "x-sylphx-lro": {
+          "metadata": "sylphx.common.v1.OperationProgress",
+          "response": "sylphx.hosting.v1.Service"
+        },
+        "x-sylphx-method": "hosting.services.undelete",
+        "x-sylphx-permission": "hosting:write",
         "x-sylphx-stage": "preview"
       }
     },

@@ -24088,6 +24088,10 @@
             "description": "The name of the service to get.",
             "type": "string",
             "x-sylphx-resource-reference": "hosting.sylphx.com/Service"
+          },
+          "show_deleted": {
+            "description": "Include services explicitly deleted in this environment.",
+            "type": "boolean"
           }
         },
         "required": [
@@ -24136,6 +24140,10 @@
             "description": "The parent to list in.",
             "type": "string",
             "x-sylphx-resource-reference": "hosting.sylphx.com/Service"
+          },
+          "show_deleted": {
+            "description": "Include services explicitly deleted in this environment.",
+            "type": "boolean"
           }
         },
         "required": [
@@ -24201,6 +24209,42 @@
       "permission": "hosting:write",
       "served": false,
       "tool": "hosting_services_delete"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Clears an explicit Hosting deletion after its workload withdrawal has settled. This does not deploy a Release or restore previous routes."
+      },
+      "description": "Clears an explicit Hosting deletion after its workload withdrawal has\nsettled. This does not deploy a Release or restore previous routes.",
+      "effect": "write",
+      "http": "POST /v1/{name=orgs/*/projects/*/envs/*/services/*}:undelete",
+      "input_schema": {
+        "additionalProperties": false,
+        "description": "The request of UndeleteService.",
+        "properties": {
+          "etag": {
+            "description": "The exact deleted Service's meta.etag. A wildcard is not accepted.",
+            "type": "string"
+          },
+          "name": {
+            "description": "The exact deleted Service, discovered with show_deleted.",
+            "type": "string",
+            "x-sylphx-resource-reference": "hosting.sylphx.com/Service"
+          }
+        },
+        "required": [
+          "name",
+          "etag"
+        ],
+        "type": "object"
+      },
+      "long_running": true,
+      "method_id": "hosting.services.undelete",
+      "permission": "hosting:write",
+      "tool": "hosting_services_undelete"
     },
     {
       "annotations": {

@@ -378,6 +378,14 @@ pub struct GetServiceRequest {
         deserialize_with = "crate::runtime::null_default"
     )]
     pub name: String,
+    /// Include services explicitly deleted in this environment.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "showDeleted"
+    )]
+    pub show_deleted: bool,
 }
 
 /// The request of GetServingRoute.
@@ -604,6 +612,14 @@ pub struct ListServicesRequest {
         alias = "orderBy"
     )]
     pub order_by: String,
+    /// Include services explicitly deleted in this environment.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "showDeleted"
+    )]
+    pub show_deleted: bool,
 }
 
 /// The response of ListServices.
@@ -2012,6 +2028,30 @@ pub struct SourceLinkStatus {
     pub last_delivery_time: String,
 }
 
+/// The request of UndeleteService.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct UndeleteServiceRequest {
+    /// The exact deleted Service, discovered with show_deleted.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub name: String,
+    /// The exact deleted Service's meta.etag. A wildcard is not accepted.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub etag: String,
+}
+
 /// The request of UpdateDeploymentProtection.
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]
@@ -2919,7 +2959,8 @@ impl<'a, T: crate::runtime::Transport> ServicesCollection<'a, T> {
                 "name"
             )?
         );
-        let query = crate::runtime::Query::default();
+        let mut query = crate::runtime::Query::default();
+        query.push("show_deleted", &request.show_deleted);
         let http = crate::runtime::HttpRequest {
             method: "GET",
             path,
@@ -2950,6 +2991,7 @@ impl<'a, T: crate::runtime::Transport> ServicesCollection<'a, T> {
         query.push("page_token", &request.page_token);
         query.push("filter", &request.filter);
         query.push("order_by", &request.order_by);
+        query.push("show_deleted", &request.show_deleted);
         let http = crate::runtime::HttpRequest {
             method: "GET",
             path,
@@ -3006,6 +3048,38 @@ impl<'a, T: crate::runtime::Transport> ServicesCollection<'a, T> {
             path,
             query: query.0,
             body: None,
+            mutation: true,
+            origin: None,
+            effect_ids: false,
+        };
+        let operation = self.client.call(http).await?;
+        Ok(crate::runtime::Operation::new(self.client, operation))
+    }
+
+    /// Clears an explicit Hosting deletion after its workload withdrawal has
+    /// settled. This does not deploy a Release or restore previous routes.
+    ///
+    /// `POST /v1/{name=orgs/*/projects/*/envs/*/services/*}:undelete` · permission `hosting:write` · effect `write`
+    ///
+    /// Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `ETAG_MISMATCH`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
+    pub async fn undelete(
+        &self,
+        request: UndeleteServiceRequest,
+    ) -> Result<crate::runtime::Operation<'a, T, Service>, crate::runtime::Error> {
+        let path = format!(
+            "/v1/{}:undelete",
+            crate::runtime::path_param(
+                &request.name,
+                "orgs/*/projects/*/envs/*/services/*",
+                "name"
+            )?
+        );
+        let query = crate::runtime::Query::default();
+        let http = crate::runtime::HttpRequest {
+            method: "POST",
+            path,
+            query: query.0,
+            body: Some(crate::runtime::body_without(&request, &["name"])?),
             mutation: true,
             origin: None,
             effect_ids: false,

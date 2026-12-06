@@ -16786,7 +16786,14 @@
           "commands": [
             {
               "effect": "read",
-              "flags": [],
+              "flags": [
+                {
+                  "field": "show_deleted",
+                  "flag": "--show-deleted",
+                  "summary": "Include services explicitly deleted in this environment.",
+                  "type": "bool"
+                }
+              ],
               "http": "GET /v1/{name=orgs/*/projects/*/envs/*/services/*}",
               "method": "hosting.services.get",
               "permission": "hosting:read",
@@ -16825,6 +16832,12 @@
                   "flag": "--order-by",
                   "summary": "AIP-132 ordering over filterable fields.",
                   "type": "string"
+                },
+                {
+                  "field": "show_deleted",
+                  "flag": "--show-deleted",
+                  "summary": "Include services explicitly deleted in this environment.",
+                  "type": "bool"
                 }
               ],
               "http": "GET /v1/{parent=orgs/*/projects/*/envs/*}/services",
@@ -16840,6 +16853,33 @@
               },
               "summary": "Lists services in a environment.",
               "verb": "list"
+            },
+            {
+              "effect": "write",
+              "flags": [
+                {
+                  "field": "etag",
+                  "flag": "--etag",
+                  "required": true,
+                  "summary": "The exact deleted Service's meta.etag. A wildcard is not accepted.",
+                  "type": "string"
+                }
+              ],
+              "http": "POST /v1/{name=orgs/*/projects/*/envs/*/services/*}:undelete",
+              "method": "hosting.services.undelete",
+              "permission": "hosting:write",
+              "positional": {
+                "arg": "NAME",
+                "default_from_context": false,
+                "field": "name",
+                "pattern": "orgs/{org}/projects/{project}/envs/{env}/services/{service}"
+              },
+              "summary": "Clears an explicit Hosting deletion after its workload withdrawal has settled. This does not deploy a Release or restore previous routes.",
+              "verb": "undelete",
+              "waits": {
+                "default": true,
+                "skip_flag": "--no-wait"
+              }
             }
           ],
           "noun": "services",

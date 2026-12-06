@@ -4,7 +4,9 @@
       "methods": [
         {
           "http": {
-            "query_params": []
+            "query_params": [
+              "show_deleted"
+            ]
           },
           "id": "hosting.services.get",
           "kind": "get"
@@ -15,7 +17,8 @@
               "page_size",
               "page_token",
               "filter",
-              "order_by"
+              "order_by",
+              "show_deleted"
             ]
           },
           "id": "hosting.services.list",
@@ -32,6 +35,13 @@
           },
           "id": "hosting.services.delete",
           "kind": "delete"
+        },
+        {
+          "http": {
+            "query_params": []
+          },
+          "id": "hosting.services.undelete",
+          "kind": "custom"
         }
       ],
       "resource_type": "hosting.sylphx.com/Service"
