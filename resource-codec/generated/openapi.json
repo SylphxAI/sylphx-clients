@@ -51687,6 +51687,11 @@
             "description": "Opt into placement for one exact lease template and shape. Omit for a\ntemplate-neutral volume. Scoped volumes must use standard storage, accept\nonly one volume mount, and cannot attach on VM memory restore. If the\nregion is omitted, choose an eligible region with room for the exact\nlease and volume. The volume remains in that region for its lifetime.\nFor a scoped volume, this scope can override the usual standard storage\ncharacteristics; use status.durability and status.encrypted instead.",
             "x-sylphx-immutable": true
           },
+          "owner_bound": {
+            "description": "Restrict access to the verified Access subject and actor that create\nthis volume, even across credential rotation. Omit for an environment-\nshared volume. Leases and snapshots consuming private storage inherit\nthe binding. Callers cannot select or change the owning identity.",
+            "type": "boolean",
+            "x-sylphx-immutable": true
+          },
           "region": {
             "description": "The region whose Cell holds the volume; default the project's home\nregion. A lease mounts the volume only in the same region.",
             "type": "string",

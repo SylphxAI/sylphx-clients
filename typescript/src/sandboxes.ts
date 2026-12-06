@@ -1610,6 +1610,13 @@ export interface VolumeSpec {
 	 * characteristics; use status.durability and status.encrypted instead.
 	 */
 	leaseScope?: VolumeLeaseScope
+	/**
+	 * Restrict access to the verified Access subject and actor that create
+	 * this volume, even across credential rotation. Omit for an environment-
+	 * shared volume. Leases and snapshots consuming private storage inherit
+	 * the binding. Callers cannot select or change the owning identity.
+	 */
+	ownerBound?: boolean
 }
 
 /** VolumeStatus is the observed state of a Volume. */
@@ -2155,6 +2162,7 @@ runtime.registerSchemas({
 		['sizeGib', 'size_gib'],
 		['storageClass', 'storage_class'],
 		['leaseScope', 'lease_scope', 'sylphx.sandboxes.v1.VolumeLeaseScope'],
+		['ownerBound', 'owner_bound'],
 	],
 	'sylphx.sandboxes.v1.VolumeStatus': [
 		['observedGeneration', 'observed_generation'],

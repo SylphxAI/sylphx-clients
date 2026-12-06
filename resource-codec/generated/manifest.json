@@ -155619,6 +155619,26 @@
             "kind": "message",
             "name": "sylphx.sandboxes.v1.VolumeLeaseScope"
           }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL",
+            "IMMUTABLE"
+          ],
+          "cli_flag": "",
+          "doc": "Restrict access to the verified Access subject and actor that create\nthis volume, even across credential rotation. Omit for an environment-\nshared volume. Leases and snapshots consuming private storage inherit\nthe binding. Callers cannot select or change the owning identity.",
+          "filterable": false,
+          "name": "owner_bound",
+          "number": 5,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "bool"
+          }
         }
       ],
       "name": "sylphx.sandboxes.v1.VolumeSpec",

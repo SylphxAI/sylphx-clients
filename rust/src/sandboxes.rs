@@ -4046,6 +4046,19 @@ pub struct VolumeSpec {
     /// Field behavior: `immutable`.
     #[serde(default, skip_serializing_if = "Option::is_none", alias = "leaseScope")]
     pub lease_scope: Option<VolumeLeaseScope>,
+    /// Restrict access to the verified Access subject and actor that create
+    /// this volume, even across credential rotation. Omit for an environment-
+    /// shared volume. Leases and snapshots consuming private storage inherit
+    /// the binding. Callers cannot select or change the owning identity.
+    ///
+    /// Field behavior: `immutable`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "ownerBound"
+    )]
+    pub owner_bound: bool,
 }
 
 /// VolumeStatus is the observed state of a Volume.

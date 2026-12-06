@@ -30849,6 +30849,12 @@
                   "type": "bool"
                 },
                 {
+                  "field": "volume.spec.owner_bound",
+                  "flag": "--spec.owner-bound",
+                  "summary": "Restrict access to the verified Access subject and actor that create this volume, even across credential rotation. Omit for an environment- shared volume. Leases and snapshots consuming private storage inherit the binding. Callers cannot select or change the owning identity.",
+                  "type": "bool"
+                },
+                {
                   "field": "validate_only",
                   "flag": "--dry-run",
                   "summary": "Validate and print the result without writing (validate_only).",
