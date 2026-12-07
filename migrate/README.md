@@ -7,6 +7,21 @@ A native ledger left empty by an unsuccessful first attempt does not block
 verified import. If any native receipt exists, the runner refuses conflicting
 or newly discovered legacy revisions.
 
+## Migration directories on Kubernetes
+
+Both `sylphx migrate` and `sylphx-migrate platform` require regular `.sql`
+files directly in the migration directory. Do not pass a ConfigMap volume
+root: Kubernetes exposes its keys there as symlinks through `..data`. Resolving
+each key on demand can mix generations if the projection changes during a read.
+
+Prefer putting versioned SQL in the digest-pinned migration image. If SQL must
+come from a ConfigMap, use an immutable, versioned ConfigMap. Resolve `..data`
+once, verify its generation directory is inside the mounted volume, and copy
+only the expected regular SQL files from that generation (never follow file
+symlinks) into a private `emptyDir`. Verify filenames and expected content hashes
+before running the migrator against that directory. A missing file, unexpected
+file, or hash mismatch must stop the Job before it applies anything.
+
 ## Closed desk reports
 
 The static SQL checker accepts a fresh, zero-argument JSONB report in

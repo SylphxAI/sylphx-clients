@@ -611,8 +611,7 @@ pub(super) fn check(m: &Migration) -> Checked<'_> {
                     .is_some_and(|next| static_ddl::closed_desk_report(&t[2..], &next.tokens));
             if !supported && !closed_report {
                 rules.push(UNSUPPORTED);
-            }
-            if reserved {
+            } else if reserved {
                 rules.push(RESERVED);
             }
         } else if word("create") && starts(skip(&t[1..], &["or", "replace"]), &["trigger"]) {

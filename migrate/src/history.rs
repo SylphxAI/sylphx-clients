@@ -90,6 +90,12 @@ impl<'a> File<'a> {
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub(super) struct IndexIdentity {
+    pub table_oid: i64,
+    pub index_oid: i64,
+}
+
 #[derive(Serialize)]
 pub struct Report<'a> {
     pub applied: Vec<File<'a>>,
@@ -97,6 +103,9 @@ pub struct Report<'a> {
     // Rows to insert, already verified; not mixed into the status JSON.
     #[serde(skip)]
     pub(super) imports: Vec<(i64, Source)>,
+    // Bind an interrupted lane to the Release seal, not the public report.
+    #[serde(skip)]
+    pub(super) qualified_recovery: Option<(i64, &'static str, Option<IndexIdentity>)>,
 }
 
 fn verify_atlas(
@@ -260,6 +269,7 @@ pub(super) fn reconcile<'a>(
         applied: Vec::new(),
         pending: Vec::new(),
         imports: Vec::new(),
+        qualified_recovery: None,
     };
     for (idx, (&id, m)) in files.iter().enumerate() {
         let in_baseline = atlas_baseline.is_some_and(|end| id <= end);

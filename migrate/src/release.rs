@@ -156,48 +156,60 @@ impl SourceTree {
         receipt_reader: Option<ReceiptReader>,
         explicit_runtime_acl: bool,
     ) -> Result<String> {
-        let bytes = if explicit_runtime_acl {
-            serde_json::to_vec(&(
-                "sylphx-release-migrate-v4-explicit-acl",
-                target,
-                &self.baseline_sha,
-                &report.applied,
-                &report.pending,
-                roles.as_slice(),
-                receipt_reader.map(ReceiptReader::columns),
-            ))
-        } else if let Some(reader) = receipt_reader {
-            if roles.is_empty() {
-                return Err("receipt-reader requires verified runtime roles".into());
+        let bytes =
+            if let (true, Some(recovery)) = (explicit_runtime_acl, report.qualified_recovery) {
+                serde_json::to_vec(&(
+                    "sylphx-release-migrate-v6-qualified-recovery",
+                    target,
+                    &self.baseline_sha,
+                    &report.applied,
+                    &report.pending,
+                    roles.as_slice(),
+                    receipt_reader.map(ReceiptReader::columns),
+                    recovery,
+                ))
+            } else if explicit_runtime_acl {
+                serde_json::to_vec(&(
+                    "sylphx-release-migrate-v4-explicit-acl",
+                    target,
+                    &self.baseline_sha,
+                    &report.applied,
+                    &report.pending,
+                    roles.as_slice(),
+                    receipt_reader.map(ReceiptReader::columns),
+                ))
+            } else if let Some(reader) = receipt_reader {
+                if roles.is_empty() {
+                    return Err("receipt-reader requires verified runtime roles".into());
+                }
+                serde_json::to_vec(&(
+                    "sylphx-release-migrate-v3-receipt-reader",
+                    target,
+                    &self.baseline_sha,
+                    &report.applied,
+                    &report.pending,
+                    roles.as_slice(),
+                    reader.columns(),
+                ))
+            } else if roles.is_empty() {
+                serde_json::to_vec(&(
+                    "sylphx-release-migrate-v1",
+                    target,
+                    &self.baseline_sha,
+                    &report.applied,
+                    &report.pending,
+                ))
+            } else {
+                serde_json::to_vec(&(
+                    "sylphx-release-migrate-v2",
+                    target,
+                    &self.baseline_sha,
+                    &report.applied,
+                    &report.pending,
+                    roles.as_slice(),
+                ))
             }
-            serde_json::to_vec(&(
-                "sylphx-release-migrate-v3-receipt-reader",
-                target,
-                &self.baseline_sha,
-                &report.applied,
-                &report.pending,
-                roles.as_slice(),
-                reader.columns(),
-            ))
-        } else if roles.is_empty() {
-            serde_json::to_vec(&(
-                "sylphx-release-migrate-v1",
-                target,
-                &self.baseline_sha,
-                &report.applied,
-                &report.pending,
-            ))
-        } else {
-            serde_json::to_vec(&(
-                "sylphx-release-migrate-v2",
-                target,
-                &self.baseline_sha,
-                &report.applied,
-                &report.pending,
-                roles.as_slice(),
-            ))
-        }
-        .map_err(|_| "cannot encode migration plan")?;
+            .map_err(|_| "cannot encode migration plan")?;
         Ok(format!("{:x}", Sha256::digest(bytes)))
     }
 
@@ -263,7 +275,7 @@ impl SourceTree {
         }
         target.check_session(conn).await?;
         runtime_roles::verify(conn, roles).await?;
-        let report = self.inspect(conn).await?;
+        let report = postgres::inspect(conn, &self.files, explicit_runtime_acl).await?;
         let pending = self.release_pending(&report, explicit_runtime_acl.then_some(roles))?;
         Ok(ReleasePlan {
             seal: self.seal_with_runtime_roles(
@@ -387,6 +399,7 @@ mod tests {
                 source: None,
             }],
             imports: vec![],
+            qualified_recovery: None,
         };
         let legacy = tree.seal(&target, &report).unwrap();
         assert_eq!(
