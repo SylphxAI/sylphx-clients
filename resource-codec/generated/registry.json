@@ -151059,7 +151059,7 @@
             "IMMUTABLE"
           ],
           "cli_flag": "",
-          "doc": "The maximum wall time from grant, bounded by the selected shape.\nDefault 300 seconds (1800 for IOS); at least 60 seconds. The Simulator\nshape permits at most 3600 seconds. `:renew` stays within the shape's\nbound. Reaching it ends the lease EXPIRED.",
+          "doc": "The initial liveness window from grant, bounded by the selected shape.\nDefault 300 seconds (1800 for IOS); at least 60 seconds. The Simulator\nshape permits at most 3600 seconds per window. Renew before the current\ndeadline to keep the lease live; reaching the deadline ends it EXPIRED.\nRenewal does not reset usage or override other termination conditions.",
           "filterable": false,
           "name": "ttl",
           "number": 6,
@@ -153770,7 +153770,7 @@
             "REQUIRED"
           ],
           "cli_flag": "",
-          "doc": "The new time to live from now.",
+          "doc": "The new liveness window from now (60 seconds through the shape's\nmax_lease_duration). Renew before the current deadline. This updates the\ndeadline only; it does not reset idle, resource budgets, or spend usage.",
           "filterable": false,
           "name": "ttl",
           "number": 2,
@@ -154522,7 +154522,7 @@
             "OUTPUT_ONLY"
           ],
           "cli_flag": "",
-          "doc": "The longest lease.",
+          "doc": "The maximum liveness window per grant or renewal, not a cumulative lifetime.",
           "filterable": false,
           "name": "max_lease_duration",
           "number": 16,

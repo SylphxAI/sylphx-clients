@@ -50118,7 +50118,7 @@
             "x-sylphx-resource-reference": "sandboxes.sylphx.com/Snapshot"
           },
           "ttl": {
-            "description": "The maximum wall time from grant, bounded by the selected shape.\nDefault 300 seconds (1800 for IOS); at least 60 seconds. The Simulator\nshape permits at most 3600 seconds. `:renew` stays within the shape's\nbound. Reaching it ends the lease EXPIRED.",
+            "description": "The initial liveness window from grant, bounded by the selected shape.\nDefault 300 seconds (1800 for IOS); at least 60 seconds. The Simulator\nshape permits at most 3600 seconds per window. Renew before the current\ndeadline to keep the lease live; reaching the deadline ends it EXPIRED.\nRenewal does not reset usage or override other termination conditions.",
             "pattern": "^-?[0-9]+(\\.[0-9]+)?s$",
             "type": "string",
             "x-sylphx-immutable": true
@@ -51052,7 +51052,7 @@
             "x-sylphx-resource-reference": "sandboxes.sylphx.com/Lease"
           },
           "ttl": {
-            "description": "The new time to live from now.",
+            "description": "The new liveness window from now (60 seconds through the shape's\nmax_lease_duration). Renew before the current deadline. This updates the\ndeadline only; it does not reset idle, resource budgets, or spend usage.",
             "pattern": "^-?[0-9]+(\\.[0-9]+)?s$",
             "type": "string"
           },
@@ -51273,7 +51273,7 @@
             "type": "array"
           },
           "max_lease_duration": {
-            "description": "The longest lease.",
+            "description": "The maximum liveness window per grant or renewal, not a cumulative lifetime.",
             "pattern": "^-?[0-9]+(\\.[0-9]+)?s$",
             "readOnly": true,
             "type": "string"
@@ -106120,7 +106120,7 @@
                     "type": "string"
                   },
                   "ttl": {
-                    "description": "The new time to live from now.",
+                    "description": "The new liveness window from now (60 seconds through the shape's\nmax_lease_duration). Renew before the current deadline. This updates the\ndeadline only; it does not reset idle, resource budgets, or spend usage.",
                     "pattern": "^-?[0-9]+(\\.[0-9]+)?s$",
                     "type": "string"
                   },

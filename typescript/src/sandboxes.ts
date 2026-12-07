@@ -829,10 +829,11 @@ export interface LeaseSpec {
 	 */
 	pool?: string
 	/**
-	 * The maximum wall time from grant, bounded by the selected shape.
+	 * The initial liveness window from grant, bounded by the selected shape.
 	 * Default 300 seconds (1800 for IOS); at least 60 seconds. The Simulator
-	 * shape permits at most 3600 seconds. `:renew` stays within the shape's
-	 * bound. Reaching it ends the lease EXPIRED.
+	 * shape permits at most 3600 seconds per window. Renew before the current
+	 * deadline to keep the lease live; reaching the deadline ends it EXPIRED.
+	 * Renewal does not reset usage or override other termination conditions.
 	 */
 	ttl?: string
 	/**
@@ -1280,7 +1281,11 @@ export interface RemoveLeaseFileResponse {
 export interface RenewLeaseRequest {
 	/** The name of the lease. */
 	name: string
-	/** The new time to live from now. */
+	/**
+	 * The new liveness window from now (60 seconds through the shape's
+	 * max_lease_duration). Renew before the current deadline. This updates the
+	 * deadline only; it does not reset idle, resource budgets, or spend usage.
+	 */
 	ttl: string
 	/** Act only if the current etag matches. */
 	etag?: string
@@ -1404,7 +1409,7 @@ export interface Shape {
 	readonly capability?: string
 	/** The shortest lease; 24 hours for macOS. */
 	readonly minLeaseDuration?: string
-	/** The longest lease. */
+	/** The maximum liveness window per grant or renewal, not a cumulative lifetime. */
 	readonly maxLeaseDuration?: string
 	/**
 	 * Whether the shape is sold now. A lease of an unsold shape is refused
