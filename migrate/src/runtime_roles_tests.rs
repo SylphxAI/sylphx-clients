@@ -1015,12 +1015,13 @@ async fn prove_explicit_runtime_acl() {
         .contains("explicit runtime ACL"));
     let unexpected = make(forward.replace(&format!("TO {};", f.worker), "TO not_bound;"))
         .with_explicit_runtime_acl();
-    assert!(unexpected
-        .release_plan_with_runtime_roles(&mut writer, &target, &roles())
-        .await
-        .err()
-        .unwrap()
-        .contains("authorized runtime login"));
+    assert!(matches!(
+        unexpected
+            .release_plan_with_runtime_roles(&mut writer, &target, &roles())
+            .await,
+        Err(crate::ReleasePlanError::LintRefused { reason, .. })
+            if reason.contains("authorized runtime login")
+    ));
     // Existing privileged and foreign-owned functions must remain private.
     for routine in ["public.unowned()", "public.definer()"] {
         let source = make(format!("CREATE TABLE public.must_rollback (id integer); GRANT EXECUTE ON FUNCTION {routine} TO {};", f.worker))

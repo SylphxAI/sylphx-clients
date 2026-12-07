@@ -38,7 +38,7 @@ impl Checked<'_> {
     pub(super) fn require_function_grant_authority(
         &self,
         roles: Option<&crate::RuntimeRoles>,
-    ) -> crate::Result<()> {
+    ) -> Result<(), &'static str> {
         if self.function_grants.is_empty() {
             return Ok(());
         }
@@ -50,7 +50,7 @@ impl Checked<'_> {
                 .values()
                 .any(|grant| roles.as_slice().binary_search(&grant.role).is_err())
         {
-            return Err("function EXECUTE grants require a transactional migration and an authorized runtime login".into());
+            return Err("function EXECUTE grants require a transactional migration and an authorized runtime login");
         }
         Ok(())
     }

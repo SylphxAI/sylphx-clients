@@ -20,7 +20,7 @@ pub use postgres::{connect, Apply};
 pub use runtime_roles::{ReceiptReader, RuntimeRoles};
 
 mod release;
-pub use release::{ReleasePlan, ReleaseTarget};
+pub use release::{ReleasePlan, ReleasePlanError, ReleaseTarget};
 
 pub struct SourceTree {
     files: Files,
