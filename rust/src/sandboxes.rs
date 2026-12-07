@@ -1921,10 +1921,11 @@ pub struct LeaseSpec {
         deserialize_with = "crate::runtime::null_default"
     )]
     pub pool: String,
-    /// The maximum wall time from grant, bounded by the selected shape.
+    /// The initial liveness window from grant, bounded by the selected shape.
     /// Default 300 seconds (1800 for IOS); at least 60 seconds. The Simulator
-    /// shape permits at most 3600 seconds. `:renew` stays within the shape's
-    /// bound. Reaching it ends the lease EXPIRED.
+    /// shape permits at most 3600 seconds per window. Renew before the current
+    /// deadline to keep the lease live; reaching the deadline ends it EXPIRED.
+    /// Renewal does not reset usage or override other termination conditions.
     ///
     /// Field behavior: `immutable`.
     #[serde(
@@ -3182,7 +3183,9 @@ pub struct RenewLeaseRequest {
         deserialize_with = "crate::runtime::null_default"
     )]
     pub name: String,
-    /// The new time to live from now.
+    /// The new liveness window from now (60 seconds through the shape's
+    /// max_lease_duration). Renew before the current deadline. This updates the
+    /// deadline only; it does not reset idle, resource budgets, or spend usage.
     ///
     /// Field behavior: `required`.
     #[serde(
@@ -3504,7 +3507,7 @@ pub struct Shape {
         alias = "minLeaseDuration"
     )]
     pub min_lease_duration: String,
-    /// The longest lease.
+    /// The maximum liveness window per grant or renewal, not a cumulative lifetime.
     ///
     /// Field behavior: `output_only`.
     #[serde(

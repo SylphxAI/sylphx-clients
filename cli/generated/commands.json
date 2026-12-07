@@ -29823,7 +29823,7 @@
                 {
                   "field": "lease.spec.ttl",
                   "flag": "--spec.ttl",
-                  "summary": "The maximum wall time from grant, bounded by the selected shape. Default 300 seconds (1800 for IOS); at least 60 seconds. The Simulator shape permits at most 3600 seconds. `:renew` stays within the shape's bound. Reaching it ends the lease EXPIRED.",
+                  "summary": "The initial liveness window from grant, bounded by the selected shape. Default 300 seconds (1800 for IOS); at least 60 seconds. The Simulator shape permits at most 3600 seconds per window. Renew before the current deadline to keep the lease live; reaching the deadline ends it EXPIRED. Renewal does not reset usage or override other termination conditions.",
                   "type": "duration"
                 },
                 {
@@ -30112,7 +30112,7 @@
                   "field": "ttl",
                   "flag": "--ttl",
                   "required": true,
-                  "summary": "The new time to live from now.",
+                  "summary": "The new liveness window from now (60 seconds through the shape's max_lease_duration). Renew before the current deadline. This updates the deadline only; it does not reset idle, resource budgets, or spend usage.",
                   "type": "duration"
                 },
                 {
