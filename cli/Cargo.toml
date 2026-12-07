@@ -1,6 +1,6 @@
 [package]
 name = "sylphx-cli"
-version = "0.29.103"
+version = "0.29.104"
 description = "The Sylphx CLI: every Sylphx API method as a command, generated from the Sylphx schema registry."
 keywords = ["sylphx", "cli", "cloud", "deploy"]
 categories = ["command-line-utilities"]
@@ -16,11 +16,11 @@ name = "sylphx"
 path = "src/main.rs"
 
 [dependencies]
-sylphx = { path = "../rust", version = "0.3.76" }
-sylphx-resource-codec = { path = "../resource-codec", version = "0.1.73" }
-sylphx-apply = { path = "../apply", version = "0.1.72" }
-sylphx-mcp = { path = "../mcp", version = "0.29.103" }
-sylphx-build-lease = { path = "../build-lease", version = "0.1.74" }
+sylphx = { path = "../rust", version = "0.3.77" }
+sylphx-resource-codec = { path = "../resource-codec", version = "0.1.74" }
+sylphx-apply = { path = "../apply", version = "0.1.73" }
+sylphx-mcp = { path = "../mcp", version = "0.29.104" }
+sylphx-build-lease = { path = "../build-lease", version = "0.1.75" }
 sylphx-migrate = { path = "../migrate", version = "0.1.13" }
 base64 = "0.23.1"
 clap = { version = "4.5", features = ["string", "wrap_help"] }
