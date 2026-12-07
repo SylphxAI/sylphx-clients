@@ -2,6 +2,7 @@
 mod baseline;
 mod history;
 mod lint;
+pub mod platform;
 mod postgres;
 mod runtime_roles;
 mod sql;
@@ -151,7 +152,7 @@ impl SourceTree {
     }
 
     pub async fn inspect(&self, db: &mut sqlx::PgConnection) -> Result<Report<'_>> {
-        postgres::inspect(db, &self.files).await
+        postgres::inspect(db, &self.files, self.explicit_runtime_acl).await
     }
 
     /// Opt in to column-only receipt reads for the sealed runtime roles.
@@ -165,5 +166,34 @@ impl SourceTree {
             return Err("receipt-reader requires sealed native apply".into());
         }
         postgres::apply(db, self, None).await
+    }
+
+    /// Disposable CI / local test apply that optionally permits superuser roles
+    /// and upper version bounds. Never exposed on sealed Release apply paths.
+    pub async fn apply_ci(
+        &self,
+        db: &mut sqlx::PgConnection,
+        allow_superuser: bool,
+    ) -> Result<Apply<'_>> {
+        if self.receipt_reader.is_some() {
+            return Err("receipt-reader requires sealed native apply".into());
+        }
+        postgres::apply_ci(db, self, allow_superuser).await
+    }
+
+    /// Filter migrations strictly before or through an upper ID bound
+    /// (used by disposable CI migration tests).
+    pub fn retain_up_to(mut self, max_id: i64, inclusive: bool) -> Self {
+        self.files
+            .retain(|&id, _| if inclusive { id <= max_id } else { id < max_id });
+        self
+    }
+
+    /// Compute per-file SHA-256 hex digest and file name for every forward SQL file.
+    pub fn file_digests(&self) -> Vec<(i64, &str, &str)> {
+        self.files
+            .values()
+            .map(|m| (m.id, m.file.as_str(), m.sha256.as_str()))
+            .collect()
     }
 }
