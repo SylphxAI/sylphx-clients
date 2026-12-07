@@ -50064,7 +50064,7 @@
           },
           "hardened_non_root": {
             "$ref": "#/components/schemas/sylphx.sandboxes.v1.HardenedNonRootProfile",
-            "description": "Cold non-root Kata workload; no interactive guest access or port tunnels.",
+            "description": "Starts a non-root workload without interactive access or port tunnels.",
             "x-sylphx-immutable": true
           },
           "idle_timeout": {
@@ -51251,10 +51251,10 @@
         "type": "object"
       },
       "sylphx.sandboxes.v1.Shape": {
-        "description": "A Shape is one entry of the platform's machine catalog: OS, size, the cell\ncapability it needs, and its lease bounds. The catalog is read-only; adding\na shape is a Release of the catalog.",
+        "description": "A Shape describes a sandbox environment's OS, size, and lease bounds.\nThe catalog is read-only.",
         "properties": {
           "capability": {
-            "description": "The cell capability Placement matches, for example `kata` or `macos`.",
+            "description": "Environment class: `linux_vm` or `macos_host`. It does not select a backend.",
             "readOnly": true,
             "type": "string"
           },
@@ -103777,7 +103777,7 @@
         "x-sylphx-stage": "preview"
       },
       "post": {
-        "description": "Creates a lease: granted now and returned READY (or GRANTED when\n`wait_ready` is false), or refused with a typed error. There is no queue.",
+        "description": "Creates a lease and waits for READY by default. Set `skip_wait_ready` to\ntrue to return once the lease is GRANTED. A refused lease returns a typed error.",
         "operationId": "sandboxes_leases_create",
         "parameters": [
           {
@@ -103887,7 +103887,7 @@
             "$ref": "#/components/responses/Problem"
           }
         },
-        "summary": "Creates a lease: granted now and returned READY (or GRANTED when `wait_ready` is false), or refused with a typed error. There is no queue.",
+        "summary": "Creates a lease and waits for READY by default. Set `skip_wait_ready` to true to return once the lease is GRANTED. A refused lease returns a typed error.",
         "tags": [
           "sandboxes"
         ],

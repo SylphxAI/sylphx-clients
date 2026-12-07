@@ -46896,9 +46896,9 @@
         "idempotentHint": false,
         "openWorldHint": false,
         "readOnlyHint": false,
-        "title": "Creates a lease: granted now and returned READY (or GRANTED when `wait_ready` is false), or refused with a typed error. There is no queue."
+        "title": "Creates a lease and waits for READY by default. Set `skip_wait_ready` to true to return once the lease is GRANTED. A refused lease returns a typed error."
       },
-      "description": "Creates a lease: granted now and returned READY (or GRANTED when\n`wait_ready` is false), or refused with a typed error. There is no queue.",
+      "description": "Creates a lease and waits for READY by default. Set `skip_wait_ready` to\ntrue to return once the lease is GRANTED. A refused lease returns a typed error.",
       "effect": "write",
       "http": "POST /v1/{parent=orgs/*/projects/*/envs/*}/leases",
       "input_schema": {
@@ -47043,7 +47043,7 @@
                   },
                   "hardened_non_root": {
                     "additionalProperties": false,
-                    "description": "Cold non-root Kata workload; no interactive guest access or port tunnels.",
+                    "description": "Starts a non-root workload without interactive access or port tunnels.",
                     "properties": {
                       "args": {
                         "description": "Arguments appended to the command.",
