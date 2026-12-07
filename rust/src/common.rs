@@ -542,6 +542,9 @@ pub enum ErrorCode {
     FailedPrecondition,
     /// FAILED_PRECONDITION / 412: outbound mail is blocked by the complaint fuse or sending entitlement.
     ComplaintFuseActive,
+    /// FAILED_PRECONDITION / 410: the sandbox lease ended or its deadline elapsed.
+    /// Not retryable against this lease. A recorded idempotent result may remain available.
+    LeaseEnded,
     /// A value this SDK version does not know.
     Unknown(String),
 }
@@ -590,6 +593,7 @@ impl ErrorCode {
             Self::DeviceLost => "DEVICE_LOST",
             Self::FailedPrecondition => "FAILED_PRECONDITION",
             Self::ComplaintFuseActive => "COMPLAINT_FUSE_ACTIVE",
+            Self::LeaseEnded => "LEASE_ENDED",
             Self::Unknown(s) => s.as_str(),
         }
     }
@@ -637,6 +641,7 @@ impl ErrorCode {
             "DEVICE_LOST" => Self::DeviceLost,
             "FAILED_PRECONDITION" => Self::FailedPrecondition,
             "COMPLAINT_FUSE_ACTIVE" => Self::ComplaintFuseActive,
+            "LEASE_ENDED" => Self::LeaseEnded,
             other => Self::Unknown(other.to_string()),
         }
     }
