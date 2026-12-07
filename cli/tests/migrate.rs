@@ -337,7 +337,7 @@ async fn postgres_migration_proof() {
 #[tokio::test]
 #[ignore = "requires disposable PostgreSQL admin URL: SYLPHX_MIGRATE_TEST_DATABASE_URL"]
 async fn postgres_migration_proof_data_migrate() {
-    use sylphx_migrate::{ReleasePlan, ReleaseTarget, RuntimeRoles, SourceTree};
+    use sylphx_migrate::{ReleasePlan, ReleasePlanError, ReleaseTarget, RuntimeRoles, SourceTree};
 
     let opts: PgConnectOptions = std::env::var("SYLPHX_MIGRATE_TEST_DATABASE_URL")
         .expect("explicit disposable PostgreSQL fixture URL")
@@ -498,8 +498,11 @@ async fn postgres_migration_proof_data_migrate() {
     async fn sql(pg: &mut PgConnection, stmt: &str) {
         pg.execute(stmt).await.unwrap();
     }
-    fn refused(plan: Result<ReleasePlan, String>, reason: &str) {
+    fn refused(plan: Result<ReleasePlan, ReleasePlanError>, reason: &str) {
         let err = plan.err().expect("expected refusal");
-        assert!(err.contains(reason), "{err}");
+        let ReleasePlanError::Planning(message) = err else {
+            panic!("expected a planning failure, got {err:?}");
+        };
+        assert!(message.contains(reason), "{message}");
     }
 }

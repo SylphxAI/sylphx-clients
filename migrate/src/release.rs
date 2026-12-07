@@ -137,6 +137,32 @@ pub struct ReleasePlan {
     pub pending: Vec<(String, String)>,
 }
 
+/// A policy refusal is safe to project. Other planning failures (including
+/// connection and ledger errors) are not a verdict on this commit.
+#[derive(Debug)]
+pub enum ReleasePlanError {
+    LintRefused {
+        reason: &'static str,
+        diagnostic: String,
+    },
+    Planning(String),
+}
+
+impl From<String> for ReleasePlanError {
+    fn from(error: String) -> Self {
+        Self::Planning(error)
+    }
+}
+
+impl From<ReleasePlanError> for String {
+    fn from(error: ReleasePlanError) -> Self {
+        match error {
+            ReleasePlanError::LintRefused { diagnostic, .. } => diagnostic,
+            ReleasePlanError::Planning(error) => error,
+        }
+    }
+}
+
 impl SourceTree {
     pub fn seal(&self, target: &ReleaseTarget, report: &Report<'_>) -> Result<String> {
         self.seal_with_runtime_roles(
@@ -221,6 +247,7 @@ impl SourceTree {
     ) -> Result<ReleasePlan> {
         self.release_plan_with_runtime_roles(conn, target, &self.runtime_roles)
             .await
+            .map_err(String::from)
     }
 
     /// Plan against an authoritative role list without rebuilding the SQL source tree.
@@ -229,7 +256,7 @@ impl SourceTree {
         conn: &mut PgConnection,
         target: &ReleaseTarget,
         roles: &RuntimeRoles,
-    ) -> Result<ReleasePlan> {
+    ) -> std::result::Result<ReleasePlan, ReleasePlanError> {
         self.plan_native(
             conn,
             target,
@@ -247,7 +274,7 @@ impl SourceTree {
         target: &ReleaseTarget,
         roles: &RuntimeRoles,
         reader: ReceiptReader,
-    ) -> Result<ReleasePlan> {
+    ) -> std::result::Result<ReleasePlan, ReleasePlanError> {
         self.plan_native(conn, target, roles, Some(reader), self.explicit_runtime_acl)
             .await
     }
@@ -258,7 +285,7 @@ impl SourceTree {
         conn: &mut PgConnection,
         target: &ReleaseTarget,
         roles: &RuntimeRoles,
-    ) -> Result<ReleasePlan> {
+    ) -> std::result::Result<ReleasePlan, ReleasePlanError> {
         self.plan_native(conn, target, roles, None, true).await
     }
 
@@ -269,9 +296,9 @@ impl SourceTree {
         roles: &RuntimeRoles,
         receipt_reader: Option<ReceiptReader>,
         explicit_runtime_acl: bool,
-    ) -> Result<ReleasePlan> {
+    ) -> std::result::Result<ReleasePlan, ReleasePlanError> {
         if self.files.is_empty() {
-            return Err("native migration source is empty".into());
+            return Err("native migration source is empty".to_string().into());
         }
         target.check_session(conn).await?;
         runtime_roles::verify(conn, roles).await?;
@@ -295,9 +322,9 @@ impl SourceTree {
         conn: &mut PgConnection,
         target: &ReleaseTarget,
         roles: &RuntimeRoles,
-    ) -> Result<ReleasePlan> {
+    ) -> std::result::Result<ReleasePlan, ReleasePlanError> {
         if self.files.is_empty() {
-            return Err("native migration source is empty".into());
+            return Err("native migration source is empty".to_string().into());
         }
         let (report, seal, _) = postgres::data_migrate::report(conn, self, target, roles).await?;
         Ok(ReleasePlan {
@@ -328,7 +355,7 @@ impl SourceTree {
         &self,
         report: &Report<'_>,
         native_roles: Option<&RuntimeRoles>,
-    ) -> Result<Vec<(String, String)>> {
+    ) -> std::result::Result<Vec<(String, String)>, ReleasePlanError> {
         // Pending SQL must pass the runner's lint before a release can roll.
         report
             .pending
@@ -337,12 +364,20 @@ impl SourceTree {
                 let m = &self.files[&file.id.parse::<i64>().expect("checked migration ID")];
                 let checked = crate::lint::admitted(m, true);
                 if let Some(d) = checked.diagnostics.first() {
-                    return Err(format!(
-                        "native migration lint failed: {} ({})",
-                        file.file, d.rule_id
-                    ));
+                    return Err(ReleasePlanError::LintRefused {
+                        reason: d.rule_id,
+                        diagnostic: format!(
+                            "native migration lint failed: {} ({})",
+                            file.file, d.rule_id
+                        ),
+                    });
                 }
-                checked.require_function_grant_authority(native_roles)?;
+                checked
+                    .require_function_grant_authority(native_roles)
+                    .map_err(|reason| ReleasePlanError::LintRefused {
+                        reason,
+                        diagnostic: reason.into(),
+                    })?;
                 Ok((m.file.clone(), m.sql.clone()))
             })
             .collect()
