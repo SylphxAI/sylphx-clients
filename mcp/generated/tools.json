@@ -29783,7 +29783,7 @@
       },
       "long_running": false,
       "method_id": "money.invoice_settlements.get",
-      "permission": "billing:read",
+      "permission": "billing:invoice_periods:read",
       "tool": "money_invoice_settlements_get"
     },
     {
@@ -32106,7 +32106,7 @@
       },
       "long_running": false,
       "method_id": "money.customer_subscriptions.get",
-      "permission": "billing:read",
+      "permission": "billing:invoice_periods:read",
       "tool": "money_customer_subscriptions_get"
     },
     {

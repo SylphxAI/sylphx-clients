@@ -89373,7 +89373,7 @@
           "RESOURCE_NOT_FOUND"
         ],
         "x-sylphx-method": "money.customer_subscriptions.get",
-        "x-sylphx-permission": "billing:read",
+        "x-sylphx-permission": "billing:invoice_periods:read",
         "x-sylphx-stage": "preview"
       }
     },
@@ -99235,7 +99235,7 @@
           "UNAVAILABLE"
         ],
         "x-sylphx-method": "money.invoice_settlements.get",
-        "x-sylphx-permission": "billing:read",
+        "x-sylphx-permission": "billing:invoice_periods:read",
         "x-sylphx-stage": "preview"
       }
     },
