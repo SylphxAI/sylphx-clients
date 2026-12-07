@@ -5427,7 +5427,7 @@ export const METHODS: Readonly<Record<string, MethodSpec>> = {
 		queryParams: [],
 		longRunning: false,
 		effect: 'read',
-		permission: 'billing:read',
+		permission: 'billing:invoice_periods:read',
 	},
 	'money.customer_subscriptions.list': {
 		id: 'money.customer_subscriptions.list',
@@ -5564,7 +5564,7 @@ export const METHODS: Readonly<Record<string, MethodSpec>> = {
 		queryParams: [],
 		longRunning: false,
 		effect: 'read',
-		permission: 'billing:read',
+		permission: 'billing:invoice_periods:read',
 	},
 	'money.licence_keys.generate': {
 		id: 'money.licence_keys.generate',

@@ -18642,7 +18642,7 @@
               "flags": [],
               "http": "GET /v1/{name=orgs/*/projects/*/envs/*/invoice_settlements/*}",
               "method": "money.invoice_settlements.get",
-              "permission": "billing:read",
+              "permission": "billing:invoice_periods:read",
               "positional": {
                 "arg": "NAME",
                 "default_from_context": false,
@@ -19937,7 +19937,7 @@
               "flags": [],
               "http": "GET /v1/{name=orgs/*/projects/*/envs/*/customer_subscriptions/*}",
               "method": "money.customer_subscriptions.get",
-              "permission": "billing:read",
+              "permission": "billing:invoice_periods:read",
               "positional": {
                 "arg": "NAME",
                 "default_from_context": false,

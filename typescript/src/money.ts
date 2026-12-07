@@ -5851,7 +5851,7 @@ export class InvoiceSettlementsCollection {
 	/**
 	 * Reads collected invoice principal and its committed reversal movements.
 	 *
-	 * `GET /v1/{name=orgs/*\/projects/*\/envs/*\/invoice_settlements/*}` · permission `billing:read` · effect `read`
+	 * `GET /v1/{name=orgs/*\/projects/*\/envs/*\/invoice_settlements/*}` · permission `billing:invoice_periods:read` · effect `read`
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `UNAVAILABLE`.
 	 */
@@ -6497,7 +6497,7 @@ export class CustomerSubscriptionsCollection {
 	/**
 	 * Gets a customer subscription.
 	 *
-	 * `GET /v1/{name=orgs/*\/projects/*\/envs/*\/customer_subscriptions/*}` · permission `billing:read` · effect `read`
+	 * `GET /v1/{name=orgs/*\/projects/*\/envs/*\/customer_subscriptions/*}` · permission `billing:invoice_periods:read` · effect `read`
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
