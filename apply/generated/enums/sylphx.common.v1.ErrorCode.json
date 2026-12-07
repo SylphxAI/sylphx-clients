@@ -201,6 +201,11 @@
       "number": 40,
       "proto_name": "ERROR_CODE_COMPLAINT_FUSE_ACTIVE",
       "wire": "COMPLAINT_FUSE_ACTIVE"
+    },
+    {
+      "number": 41,
+      "proto_name": "ERROR_CODE_LEASE_ENDED",
+      "wire": "LEASE_ENDED"
     }
   ]
 }

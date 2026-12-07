@@ -15432,7 +15432,8 @@
           "NO_LOG_STREAMS_MAPPED",
           "DEVICE_LOST",
           "FAILED_PRECONDITION",
-          "COMPLAINT_FUSE_ACTIVE"
+          "COMPLAINT_FUSE_ACTIVE",
+          "LEASE_ENDED"
         ],
         "type": "string"
       },
