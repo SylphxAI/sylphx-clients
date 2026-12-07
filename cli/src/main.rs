@@ -841,7 +841,7 @@ async fn compute_schedules(
                 .ok()
                 .filter(|u| !u.is_empty())
         })
-        .unwrap_or_else(|| "https://api.compute.sylphx.com".to_string());
+        .unwrap_or_else(|| "https://api.sylphx.com".to_string());
     let mut credential = context::resolve(api_key, base_url, org).ok_or_else(|| {
         Failure::Usage(
             "not signed in: run `sylphx login`, or give an Access key with SYLPHX_API_KEY".into(),
