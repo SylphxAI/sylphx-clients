@@ -874,7 +874,7 @@ export interface LeaseSpec {
 	 * ignored.
 	 */
 	device?: DeviceSpec
-	/** Cold non-root Kata workload; no interactive guest access or port tunnels. */
+	/** Starts a non-root workload without interactive access or port tunnels. */
 	hardenedNonRoot?: HardenedNonRootProfile
 }
 
@@ -1382,9 +1382,8 @@ export interface SetLeaseNetworkRequest {
 }
 
 /**
- * A Shape is one entry of the platform's machine catalog: OS, size, the cell
- * capability it needs, and its lease bounds. The catalog is read-only; adding
- * a shape is a Release of the catalog.
+ * A Shape describes a sandbox environment's OS, size, and lease bounds.
+ * The catalog is read-only.
  */
 export interface Shape {
 	/** `sandbox_shapes/{shape}`. */
@@ -1401,7 +1400,7 @@ export interface Shape {
 	readonly memoryMib?: number
 	/** Disk in GiB. */
 	readonly diskGib?: number
-	/** The cell capability Placement matches, for example `kata` or `macos`. */
+	/** Environment class: `linux_vm` or `macos_host`. It does not select a backend. */
 	readonly capability?: string
 	/** The shortest lease; 24 hours for macOS. */
 	readonly minLeaseDuration?: string
@@ -2493,8 +2492,8 @@ export class LeasesCollection {
 	}
 
 	/**
-	 * Creates a lease: granted now and returned READY (or GRANTED when
-	 * `wait_ready` is false), or refused with a typed error. There is no queue.
+	 * Creates a lease and waits for READY by default. Set `skip_wait_ready` to
+	 * true to return once the lease is GRANTED. A refused lease returns a typed error.
 	 *
 	 * `POST /v1/{parent=orgs/*\/projects/*\/envs/*}/leases` · permission `sandboxes:write` · effect `write`
 	 *

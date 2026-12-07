@@ -30102,7 +30102,7 @@
                 "summary": "The id segment of the new Resource's name; the server assigns one when omitted."
               },
               "resource_field": "lease",
-              "summary": "Creates a lease: granted now and returned READY (or GRANTED when `wait_ready` is false), or refused with a typed error. There is no queue.",
+              "summary": "Creates a lease and waits for READY by default. Set `skip_wait_ready` to true to return once the lease is GRANTED. A refused lease returns a typed error.",
               "verb": "create"
             },
             {

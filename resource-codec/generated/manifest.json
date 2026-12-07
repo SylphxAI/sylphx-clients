@@ -5528,7 +5528,7 @@
           "wire": "no_capacity"
         },
         {
-          "doc": "No Cell offers the shape's capability in the region.",
+          "doc": "The requested shape is not offered in the region.",
           "number": 2,
           "proto_name": "LEASE_REFUSAL_NO_MATCHING_CELL",
           "wire": "no_matching_cell"
@@ -5701,13 +5701,13 @@
       "package": "sylphx.sandboxes.v1",
       "values": [
         {
-          "doc": "A Linux microVM in a `kata` cell.",
+          "doc": "Linux.",
           "number": 1,
           "proto_name": "SHAPE_OS_LINUX",
           "wire": "linux"
         },
         {
-          "doc": "A whole Apple-hardware host in a `macos` cell.",
+          "doc": "macOS.",
           "number": 2,
           "proto_name": "SHAPE_OS_MACOS",
           "wire": "macos"
@@ -151301,7 +151301,7 @@
             "IMMUTABLE"
           ],
           "cli_flag": "",
-          "doc": "Cold non-root Kata workload; no interactive guest access or port tunnels.",
+          "doc": "Starts a non-root workload without interactive access or port tunnels.",
           "filterable": false,
           "name": "hardened_non_root",
           "number": 18,
@@ -154345,7 +154345,7 @@
       "package": "sylphx.sandboxes.v1"
     },
     {
-      "doc": "A Shape is one entry of the platform's machine catalog: OS, size, the cell\ncapability it needs, and its lease bounds. The catalog is read-only; adding\na shape is a Release of the catalog.",
+      "doc": "A Shape describes a sandbox environment's OS, size, and lease bounds.\nThe catalog is read-only.",
       "fields": [
         {
           "behaviors": [
@@ -154485,7 +154485,7 @@
             "OUTPUT_ONLY"
           ],
           "cli_flag": "",
-          "doc": "The cell capability Placement matches, for example `kata` or `macos`.",
+          "doc": "Environment class: `linux_vm` or `macos_host`. It does not select a backend.",
           "filterable": false,
           "name": "capability",
           "number": 14,
@@ -208413,7 +208413,7 @@
             {
               "cancellable": false,
               "cli_verb": "",
-              "doc": "Creates a lease: granted now and returned READY (or GRANTED when\n`wait_ready` is false), or refused with a typed error. There is no queue.",
+              "doc": "Creates a lease and waits for READY by default. Set `skip_wait_ready` to\ntrue to return once the lease is GRANTED. A refused lease returns a typed error.",
               "effect": "write",
               "errors": [
                 "UNAUTHENTICATED",

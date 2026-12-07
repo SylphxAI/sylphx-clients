@@ -2013,7 +2013,7 @@ pub struct LeaseSpec {
     /// Field behavior: `immutable`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub device: Option<DeviceSpec>,
-    /// Cold non-root Kata workload; no interactive guest access or port tunnels.
+    /// Starts a non-root workload without interactive access or port tunnels.
     ///
     /// Field behavior: `immutable`.
     #[serde(
@@ -3424,9 +3424,8 @@ pub struct SetLeaseNetworkRequest {
     pub network: Option<LeaseNetwork>,
 }
 
-/// A Shape is one entry of the platform's machine catalog: OS, size, the cell
-/// capability it needs, and its lease bounds. The catalog is read-only; adding
-/// a shape is a Release of the catalog.
+/// A Shape describes a sandbox environment's OS, size, and lease bounds.
+/// The catalog is read-only.
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]
 pub struct Shape {
@@ -3486,7 +3485,7 @@ pub struct Shape {
         alias = "diskGib"
     )]
     pub disk_gib: i32,
-    /// The cell capability Placement matches, for example `kata` or `macos`.
+    /// Environment class: `linux_vm` or `macos_host`. It does not select a backend.
     ///
     /// Field behavior: `output_only`.
     #[serde(
@@ -4773,7 +4772,7 @@ impl crate::runtime::QueryValue for LeaseKind {
 pub enum LeaseRefusal {
     /// No warm machine and no free cold-boot slot now; retry later.
     NoCapacity,
-    /// No Cell offers the shape's capability in the region.
+    /// The requested shape is not offered in the region.
     NoMatchingCell,
     /// The shape is not sold, for example macOS before Apple hardware exists.
     ShapeNotOffered,
@@ -5084,9 +5083,9 @@ impl crate::runtime::QueryValue for ScrollUnit {
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub enum ShapeOs {
-    /// A Linux microVM in a `kata` cell.
+    /// Linux.
     Linux,
-    /// A whole Apple-hardware host in a `macos` cell.
+    /// macOS.
     Macos,
     /// A value this SDK version does not know.
     Unknown(String),
@@ -5802,8 +5801,8 @@ impl<'a, T: crate::runtime::Transport> LeasesCollection<'a, T> {
         }
     }
 
-    /// Creates a lease: granted now and returned READY (or GRANTED when
-    /// `wait_ready` is false), or refused with a typed error. There is no queue.
+    /// Creates a lease and waits for READY by default. Set `skip_wait_ready` to
+    /// true to return once the lease is GRANTED. A refused lease returns a typed error.
     ///
     /// `POST /v1/{parent=orgs/*/projects/*/envs/*}/leases` · permission `sandboxes:write` · effect `write`
     ///
