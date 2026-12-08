@@ -931,6 +931,7 @@ mod tests {
             "billing.meters.get",
             "billing.billing_accounts.get",
             "billing.billing_accounts.list",
+            "billing.billing_accounts.update",
             "billing.billing_accounts.setup_payment_method",
             "billing.invoices.get",
             "billing.invoices.list",
@@ -947,8 +948,8 @@ mod tests {
             );
         }
         assert!(
-            !all_methods.contains(&"billing.billing_accounts.update"),
-            "expected unserved CLI method omitted: billing.billing_accounts.update"
+            !all_methods.contains(&"hosting.source_links.create"),
+            "expected unserved CLI method omitted: hosting.source_links.create"
         );
         assert!(!tree
             .services
