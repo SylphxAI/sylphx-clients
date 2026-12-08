@@ -332,6 +332,12 @@ export interface AgentSpec {
 	 * existing defaults. Standard and ZDR cannot name training-tagged models.
 	 */
 	dataPolicy?: string
+	/**
+	 * Long-term memory for this immutable Agent version. Omission means off.
+	 * Builtin enables explicitly declared native recall and remember tools.
+	 * Custom uses caller-declared tools only and never opens Sylphx agent memory.
+	 */
+	memory?: string
 }
 
 /** AgentStatus is the observed state of an Agent. */

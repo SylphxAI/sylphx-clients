@@ -11892,6 +11892,25 @@
             "kind": "scalar",
             "scalar": "string"
           }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Long-term memory for this immutable Agent version. Omission means off.\nBuiltin enables explicitly declared native recall and remember tools.\nCustom uses caller-declared tools only and never opens Sylphx agent memory.",
+          "filterable": false,
+          "name": "memory",
+          "number": 15,
+          "oneof": null,
+          "optional": true,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
         }
       ],
       "name": "sylphx.agents.v1.AgentSpec",

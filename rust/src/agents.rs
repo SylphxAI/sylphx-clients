@@ -838,6 +838,11 @@ pub struct AgentSpec {
     /// existing defaults. Standard and ZDR cannot name training-tagged models.
     #[serde(default, skip_serializing_if = "Option::is_none", alias = "dataPolicy")]
     pub data_policy: Option<String>,
+    /// Long-term memory for this immutable Agent version. Omission means off.
+    /// Builtin enables explicitly declared native recall and remember tools.
+    /// Custom uses caller-declared tools only and never opens Sylphx agent memory.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub memory: Option<String>,
 }
 
 /// AgentStatus is the observed state of an Agent.
