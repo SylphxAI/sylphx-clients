@@ -243,3 +243,278 @@ fn entitlement_batch_validates_cardinality_decision_and_parent() {
         }
     }
 }
+
+#[test]
+fn storefront_catalog_checkout_claim_redeem_portal_and_entitlement_match_live_wire() {
+    let client = Client::new(Recorder::replies([
+        json!({
+            "name": format!("{ENV}/price_catalogs/default"),
+            "uid": "cat_fs01abc",
+            "spec": {"currency_mode": "country_locked", "products": [{"key": "pro", "prices": [{"key": "pro_monthly", "unit_amounts": {"USD": "1999", "GBP": "1599"}}]}]},
+            "products": [{"key": "pro", "prices": [{"key": "pro_monthly", "unit_amounts": {"USD": "1999", "GBP": "1599"}}]}]
+        }),
+        json!({
+            "name": format!("{ENV}/checkout_sessions/chk_123"),
+            "url": "https://checkout.stripe.test/guest",
+            "guest": true,
+            "claimed": false,
+            "claim_secret": "clm_test_123"
+        }),
+        json!({"url": "https://checkout.stripe.test/user", "state": "open"}),
+        json!({
+            "name": format!("{ENV}/checkout_sessions/chk_123"),
+            "guest": true,
+            "claimed": true,
+            "claimed_by": "usr_123",
+            "claim_method": "claim_secret",
+            "idempotent_replay": true
+        }),
+        json!({
+            "name": format!("{ENV}/checkout_sessions/chk_123"),
+            "guest": true,
+            "claimed": true,
+            "claimed_by": "usr_123"
+        }),
+        json!({
+            "checkout_session": format!("{ENV}/checkout_sessions/chk_123"),
+            "mode": "payment",
+            "paid": true,
+            "payment_status": "paid",
+            "transaction_id": "pi_test_123",
+            "amount_total": 4900,
+            "amount_subtotal": "4900",
+            "currency_code": "USD",
+            "grant_token": "eyJ.grant.sig",
+            "licence_tokens": [{"line": 0, "token": "eyJ.lic.sig"}],
+            "invoice_pdf_url": "/v1/money/checkout_sessions/cs_test_123/invoice.pdf?token=inv_1"
+        }),
+        json!({"url": "https://billing.stripe.test/portal_1"}),
+        json!({"subject_id": "usr_123", "entitled": true, "limit": "250"}),
+    ]));
+
+    let catalog = ready(client.money().storefront().get_catalog(
+        serde_json::from_value(json!({"org": "o", "project": "p", "env": "e"})).unwrap(),
+    ))
+    .unwrap();
+    assert_eq!(catalog.products[0].prices[0].unit_amounts["GBP"], "1599");
+
+    let guest = ready(
+        client.money().storefront().create_checkout(
+            serde_json::from_value(json!({
+                "org": "o",
+                "project": "p",
+                "env": "e",
+                "price": "pro_monthly",
+                "quantity": 1,
+                "success_url": "https://store.example/return?session_id={CHECKOUT_SESSION_ID}",
+                "consent": {"terms_accepted": true, "terms_version": "v1", "terms_text": "Agreed"}
+            }))
+            .unwrap(),
+        ),
+    )
+    .unwrap();
+    assert_eq!(guest.guest, Some(true));
+    assert_eq!(guest.claimed, Some(false));
+    assert_eq!(guest.claim_secret, "clm_test_123");
+
+    let user_co = ready(
+        client.money().storefront().create_user_checkout(
+            serde_json::from_value(json!({
+                "org": "o",
+                "project": "p",
+                "env": "e",
+                "subject": {"end_user": "usr_123"},
+                "line_items": [{"price": "pro_monthly", "quantity": 1}],
+                "success_url": "https://app.example/done?session_id={CHECKOUT_SESSION_ID}"
+            }))
+            .unwrap(),
+        ),
+    )
+    .unwrap();
+    assert_eq!(user_co.url, "https://checkout.stripe.test/user");
+
+    let client_claimed = ready(
+        client.money().storefront().claim_checkout(
+            serde_json::from_value(json!({
+                "org": "o",
+                "project": "p",
+                "env": "e",
+                "checkout_session": "cs_test_123",
+                "claim_secret": "clm_test_123"
+            }))
+            .unwrap(),
+        ),
+    )
+    .unwrap();
+    assert_eq!(client_claimed.claimed, Some(true));
+    assert_eq!(client_claimed.idempotent_replay, Some(true));
+
+    let server_claimed = ready(
+        client.money().checkout_sessions().claim(
+            serde_json::from_value(json!({
+                "name": format!("{ENV}/checkout_sessions/cs_test_123"),
+                "claim_secret": "clm_test_123",
+                "subject": {"end_user": "usr_123"}
+            }))
+            .unwrap(),
+        ),
+    )
+    .unwrap();
+    assert_eq!(server_claimed.claimed_by, "usr_123");
+
+    let redeemed = ready(
+        client.money().storefront().redeem_checkout(
+            serde_json::from_value(json!({
+                "checkout_session": "cs_test_123",
+                "claim_secret": "clm_test_123"
+            }))
+            .unwrap(),
+        ),
+    )
+    .unwrap();
+    assert!(redeemed.paid);
+    assert_eq!(redeemed.amount_total, Some(4900));
+    assert_eq!(redeemed.amount_subtotal, Some(4900));
+    assert_eq!(redeemed.licence_tokens.len(), 1);
+    assert_eq!(redeemed.licence_tokens[0].token, "eyJ.lic.sig");
+
+    let portal = ready(
+        client.money().storefront().create_user_portal(
+            serde_json::from_value(json!({
+                "org": "o",
+                "project": "p",
+                "env": "e",
+                "subject": {"end_user": "usr_123"},
+                "return_url": "https://app.example/billing"
+            }))
+            .unwrap(),
+        ),
+    )
+    .unwrap();
+    assert_eq!(portal.url, "https://billing.stripe.test/portal_1");
+
+    let mine = ready(
+        client.money().storefront().get_my_entitlement(
+            serde_json::from_value(json!({
+                "org": "o",
+                "project": "p",
+                "env": "e",
+                "feature": "pro.exports",
+                "customer_organization": "org_cust_1"
+            }))
+            .unwrap(),
+        ),
+    )
+    .unwrap();
+    assert!(mine.entitled);
+    assert_eq!(mine.limit, "250");
+
+    let requests = client.transport().requests.lock().unwrap();
+    assert_eq!(requests[0].path, format!("/v1/money/{ENV}/catalog"));
+    assert_eq!(requests[0].origin, Some("https://api.sylphx.com"));
+    assert_eq!(
+        requests[1].path,
+        format!("/v1/money/{ENV}/checkout_sessions:clientCreate")
+    );
+    assert_eq!(requests[1].body.as_ref().unwrap().get("org"), None);
+    assert_eq!(
+        requests[2].path,
+        format!("/v1/money/{ENV}/checkout_sessions:userCreate")
+    );
+    assert_eq!(
+        requests[3].path,
+        format!("/v1/money/{ENV}/checkout_sessions/cs_test_123:claim")
+    );
+    assert_eq!(
+        requests[3].body,
+        Some(json!({"claim_secret": "clm_test_123"}))
+    );
+    assert_eq!(
+        requests[4].path,
+        format!("/v1/{ENV}/checkout_sessions/cs_test_123:claim")
+    );
+    assert_eq!(requests[4].origin, None);
+    assert_eq!(requests[5].path, "/v1/money/checkout_sessions:redeem");
+    assert_eq!(
+        requests[6].path,
+        format!("/v1/money/{ENV}/portal_sessions:userCreate")
+    );
+    assert_eq!(
+        requests[7].path,
+        format!("/v1/money/{ENV}/entitlement_grants:getMine")
+    );
+    assert_eq!(
+        requests[7].query,
+        vec![
+            ("feature".into(), "pro.exports".into()),
+            ("customer_organization".into(), "org_cust_1".into()),
+        ]
+    );
+}
+
+#[cfg(feature = "webhooks")]
+#[test]
+fn events_webhooks_cross_sdk_parity_with_typescript() {
+    use sylphx::events::webhooks::{
+        sign_webhook, verify_webhook, VerifyWebhookOptions, WebhookHeaderValues,
+        WebhookVerifyErrorCode,
+    };
+
+    // Shared cross-SDK vector A: UTF-8 CloudEvent payload (matches clients/typescript/test/events-webhooks.test.ts)
+    let utf8_secret = "whsec_c3lscGh4X3Rlc3Rfd2ViaG9va19zZWNyZXRfMzJi"; // gitleaks:allow
+    let utf8_id = "msg_01m9money_settled_utf8"; // gitleaks:allow
+    let utf8_ts = 1_765_195_200_i64;
+    let utf8_body = r#"{"id":"evt_01m9test","type":"money.checkout.settled","data":{"amount":"1999","label":"Pro — 專業版"}}"#;
+    let utf8_sig = "v1,njOWiWVFZGqxh6QXw2RyO+Az73lZpmiCZIks7lB3Bxk=";
+    assert_eq!(
+        sign_webhook(utf8_secret, utf8_id, utf8_ts, utf8_body).unwrap(),
+        utf8_sig
+    );
+    let parsed: Value = verify_webhook(
+        utf8_body,
+        WebhookHeaderValues {
+            id: utf8_id,
+            timestamp: "1765195200",
+            signature: utf8_sig,
+        },
+        utf8_secret,
+        VerifyWebhookOptions::default().with_now(utf8_ts),
+    )
+    .unwrap();
+    assert_eq!(parsed["data"]["label"], "Pro — 專業版");
+
+    // Shared cross-SDK vector B: RFC 2104 >64-byte key (80 x 0x42)
+    let long_secret = "whsec_QkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkI="; // gitleaks:allow
+    let long_id = "msg_01m9long_key_vector"; // gitleaks:allow
+    let long_body = r#"{"type":"events.ping","ok":true}"#;
+    let long_sig = "v1,AtCWY9RHaHmyogC3uYT6URjE22x2u11CXQCHhpFYwsk=";
+    assert_eq!(
+        sign_webhook(long_secret, long_id, utf8_ts, long_body).unwrap(),
+        long_sig
+    );
+    let mut header_map = [
+        ("Webhook-Id", long_id),
+        ("Webhook-Timestamp", "1765195200"),
+        ("Webhook-Signature", long_sig),
+    ];
+    let ok_val: Value = verify_webhook(
+        long_body,
+        header_map,
+        long_secret,
+        VerifyWebhookOptions::default().with_now(utf8_ts),
+    )
+    .unwrap();
+    assert_eq!(ok_val["ok"], true);
+    header_map[2].1 = "v1,wrongsig";
+    assert_eq!(
+        verify_webhook::<Value, _>(
+            long_body,
+            header_map,
+            long_secret,
+            VerifyWebhookOptions::default().with_now(utf8_ts),
+        )
+        .unwrap_err()
+        .code(),
+        WebhookVerifyErrorCode::Signature
+    );
+}

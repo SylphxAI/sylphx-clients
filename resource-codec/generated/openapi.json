@@ -31419,6 +31419,11 @@
             "readOnly": true,
             "type": "boolean"
           },
+          "idempotent_replay": {
+            "description": "True when a `:claim` request replayed a checkout already bound to the same owner.",
+            "readOnly": true,
+            "type": "boolean"
+          },
           "line_items": {
             "description": "What is bought: catalog prices by lookup key. One recurring price makes a\nsubscription; one-time prices make an order.",
             "items": {
@@ -31583,6 +31588,42 @@
         ],
         "type": "object"
       },
+      "sylphx.money.v1.ClaimCheckoutSessionRequest": {
+        "description": "The request of ClaimCheckoutSession.",
+        "properties": {
+          "claim_secret": {
+            "description": "Browser-held possession proof (`clm_...`) returned when the guest checkout was created.",
+            "type": "string",
+            "writeOnly": true,
+            "x-sylphx-sensitive": true
+          },
+          "name": {
+            "description": "The Money checkout resource to claim (`orgs/{org}/projects/{project}/envs/{env}/checkout_sessions/{id}`).\nThe final segment accepts either a Money checkout id (`chk-...`) or a Stripe session id (`cs_...`).",
+            "type": "string",
+            "x-sylphx-resource-reference": "money.sylphx.com/CheckoutSession"
+          },
+          "session_token": {
+            "description": "Auth session token for verified-email fallback claim or organization confirmation.",
+            "type": "string",
+            "writeOnly": true,
+            "x-sylphx-sensitive": true
+          },
+          "subject": {
+            "$ref": "#/components/schemas/sylphx.money.v1.Subject",
+            "description": "Target subject when claiming with a server secret key without `user_token` or `session_token`,\nor when claiming onto a customer organization."
+          },
+          "user_token": {
+            "description": "End-user Auth access token (`at+jwt`) identifying the claiming user.",
+            "type": "string",
+            "writeOnly": true,
+            "x-sylphx-sensitive": true
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
       "sylphx.money.v1.ClaimCodeReceipt": {
         "description": "ClaimCodeReceipt records one code and its exact seat disposition.",
         "properties": {
@@ -31703,6 +31744,186 @@
             "type": "string"
           }
         },
+        "type": "object"
+      },
+      "sylphx.money.v1.ClientCheckoutConsent": {
+        "description": "Pre-checkout consent attestation accepted by `ClientCreateCheckoutSession`.",
+        "properties": {
+          "terms_accepted": {
+            "description": "Whether the buyer accepted the terms wording.",
+            "type": "boolean"
+          },
+          "terms_text": {
+            "description": "Exact terms wording accepted by the buyer (1 to 2000 characters).",
+            "type": "string"
+          },
+          "terms_version": {
+            "description": "Version identifier of the accepted terms wording (1 to 64 characters).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "terms_accepted",
+          "terms_version",
+          "terms_text"
+        ],
+        "type": "object"
+      },
+      "sylphx.money.v1.ClientClaimCheckoutSessionRequest": {
+        "description": "Request of ClientClaimCheckoutSession.",
+        "properties": {
+          "checkout_session": {
+            "description": "Money checkout id (`chk-...`) or Stripe checkout session id (`cs_...`).",
+            "type": "string"
+          },
+          "claim_secret": {
+            "description": "Browser-held possession proof (`clm_...`) returned when the guest checkout was created.",
+            "type": "string",
+            "writeOnly": true,
+            "x-sylphx-sensitive": true
+          },
+          "env": {
+            "description": "Environment identifier.",
+            "type": "string"
+          },
+          "org": {
+            "description": "Organization identifier.",
+            "type": "string"
+          },
+          "project": {
+            "description": "Project identifier.",
+            "type": "string"
+          },
+          "session_token": {
+            "description": "Auth session token for verified-email fallback claim when `claim_secret` is absent.",
+            "type": "string",
+            "writeOnly": true,
+            "x-sylphx-sensitive": true
+          },
+          "subject": {
+            "$ref": "#/components/schemas/sylphx.money.v1.Subject",
+            "description": "Optional target subject."
+          },
+          "user_token": {
+            "description": "Optional end-user token.",
+            "type": "string",
+            "writeOnly": true,
+            "x-sylphx-sensitive": true
+          }
+        },
+        "required": [
+          "org",
+          "project",
+          "env",
+          "checkout_session"
+        ],
+        "type": "object"
+      },
+      "sylphx.money.v1.ClientCreateCheckoutSessionRequest": {
+        "description": "Request of ClientCreateCheckoutSession.",
+        "properties": {
+          "allow_promotion_codes": {
+            "description": "Whether the buyer may enter promotion codes on the hosted page.",
+            "type": "boolean"
+          },
+          "buyer_country_code": {
+            "description": "Optional buyer country hint, upper-case ISO 3166-1 alpha-2.",
+            "type": "string"
+          },
+          "buyer_email": {
+            "description": "Optional buyer email; omit for an anonymous claimable guest checkout.",
+            "type": "string"
+          },
+          "cancel_url": {
+            "description": "Optional HTTPS URL when the buyer cancels checkout.",
+            "type": "string"
+          },
+          "consent": {
+            "$ref": "#/components/schemas/sylphx.money.v1.ClientCheckoutConsent",
+            "description": "Optional pre-checkout buyer consent record."
+          },
+          "consent_collection": {
+            "$ref": "#/components/schemas/sylphx.money.v1.CheckoutConsentCollection",
+            "description": "Optional consent prompts to collect on the hosted checkout page."
+          },
+          "currency_code": {
+            "description": "Optional upper-case ISO 4217 currency code.",
+            "type": "string"
+          },
+          "customer_email": {
+            "description": "Alias for `buyer_email` when `buyer_email` is empty.",
+            "type": "string"
+          },
+          "disable_processor_recovery": {
+            "description": "Opt out of Stripe-hosted recovery links when checkout must be revocable.",
+            "type": "boolean"
+          },
+          "env": {
+            "description": "Environment identifier.",
+            "type": "string"
+          },
+          "line_items": {
+            "description": "Catalog price lines to purchase (1 to 20 items).",
+            "items": {
+              "$ref": "#/components/schemas/sylphx.money.v1.LineItem"
+            },
+            "type": "array"
+          },
+          "locale": {
+            "description": "Optional hosted checkout language tag (for example `en` or `zh-HK`).",
+            "type": "string"
+          },
+          "metadata": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Caller metadata copied onto the checkout and order (at most 20 keys).",
+            "type": "object"
+          },
+          "org": {
+            "description": "Organization identifier.",
+            "type": "string"
+          },
+          "payment_method": {
+            "description": "`stripe` (default) or `bank_transfer`.",
+            "type": "string"
+          },
+          "price": {
+            "description": "Single catalog price lookup key shorthand (used when `line_items` is empty).",
+            "type": "string"
+          },
+          "product": {
+            "description": "Optional catalog product key check; when set, every selected price must\nbelong to this product.",
+            "type": "string"
+          },
+          "project": {
+            "description": "Project identifier.",
+            "type": "string"
+          },
+          "quantity": {
+            "description": "Quantity for the single `price` shorthand; defaults to 1.",
+            "format": "int32",
+            "type": "integer"
+          },
+          "subject": {
+            "$ref": "#/components/schemas/sylphx.money.v1.Subject",
+            "description": "Explicit subject; allowed only when calling with a secret key."
+          },
+          "success_url": {
+            "description": "HTTPS return URL after payment; must include `{CHECKOUT_SESSION_ID}`.",
+            "type": "string"
+          },
+          "tax_id_collection": {
+            "$ref": "#/components/schemas/sylphx.money.v1.CheckoutTaxIdCollection",
+            "description": "Optional tax ID collection toggle on the hosted checkout page."
+          }
+        },
+        "required": [
+          "org",
+          "project",
+          "env",
+          "success_url"
+        ],
         "type": "object"
       },
       "sylphx.money.v1.ClientVerifyStorePurchaseRequest": {
@@ -32710,6 +32931,59 @@
         ],
         "type": "object"
       },
+      "sylphx.money.v1.GetMyEntitlementRequest": {
+        "description": "Request of GetMyEntitlement.",
+        "properties": {
+          "customer_organization": {
+            "description": "Optional customer organization id; checks org entitlements after Auth\nverifies live membership, never falling back to personal grants.",
+            "type": "string"
+          },
+          "env": {
+            "description": "Environment identifier.",
+            "type": "string"
+          },
+          "feature": {
+            "description": "Feature key to check (`^[a-z][a-z0-9_.]{0,63}$`).",
+            "type": "string"
+          },
+          "org": {
+            "description": "Organization identifier.",
+            "type": "string"
+          },
+          "project": {
+            "description": "Project identifier.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "org",
+          "project",
+          "env",
+          "feature"
+        ],
+        "type": "object"
+      },
+      "sylphx.money.v1.GetMyEntitlementResponse": {
+        "description": "Response of GetMyEntitlement.",
+        "properties": {
+          "entitled": {
+            "description": "Whether the subject holds an active grant for the requested feature.",
+            "readOnly": true,
+            "type": "boolean"
+          },
+          "limit": {
+            "description": "For a `limit` feature, the largest active allowance as a decimal string; empty otherwise.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "subject_id": {
+            "description": "Authenticated end-user or verified customer-organization subject id.",
+            "readOnly": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "sylphx.money.v1.GetPartnerEntitlementRequest": {
         "description": "GetPartnerEntitlementRequest looks up a committed order.",
         "properties": {
@@ -32865,6 +33139,29 @@
         },
         "required": [
           "name"
+        ],
+        "type": "object"
+      },
+      "sylphx.money.v1.GetStorefrontCatalogRequest": {
+        "description": "Request of GetStorefrontCatalog.",
+        "properties": {
+          "env": {
+            "description": "Environment identifier (for example `live` or `test`).",
+            "type": "string"
+          },
+          "org": {
+            "description": "Organization identifier.",
+            "type": "string"
+          },
+          "project": {
+            "description": "Project identifier.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "org",
+          "project",
+          "env"
         ],
         "type": "object"
       },
@@ -35374,6 +35671,163 @@
         ],
         "type": "object"
       },
+      "sylphx.money.v1.RedeemCheckoutSessionRequest": {
+        "description": "Request of RedeemCheckoutSession.",
+        "properties": {
+          "checkout_session": {
+            "description": "Stripe Checkout Session id (`cs_test_...` or `cs_live_...`).",
+            "type": "string"
+          },
+          "claim_secret": {
+            "description": "Optional browser-held guest checkout `claim_secret` (`clm_...`) required\nwhen redeeming offline licence tokens or a VAT invoice link without a\n`billing:read` secret key.",
+            "type": "string",
+            "writeOnly": true,
+            "x-sylphx-sensitive": true
+          }
+        },
+        "required": [
+          "checkout_session"
+        ],
+        "type": "object"
+      },
+      "sylphx.money.v1.RedeemCheckoutSessionResponse": {
+        "description": "Authoritative checkout redemption receipt returned by `POST /v1/money/checkout_sessions:redeem`.",
+        "properties": {
+          "amount_discount": {
+            "description": "Discount applied in minor units, when reported.",
+            "format": "int64",
+            "readOnly": true,
+            "type": "string"
+          },
+          "amount_shipping": {
+            "description": "Settled shipping charge excluding tax, in minor units.",
+            "format": "int64",
+            "readOnly": true,
+            "type": "string"
+          },
+          "amount_subtotal": {
+            "description": "Settled merchandise subtotal after discounts, excluding tax and shipping, in minor units.",
+            "format": "int64",
+            "readOnly": true,
+            "type": "string"
+          },
+          "amount_tax": {
+            "description": "Tax collected in minor units, when reported.",
+            "format": "int64",
+            "readOnly": true,
+            "type": "string"
+          },
+          "amount_total": {
+            "description": "Total settled amount in minor units.",
+            "format": "int64",
+            "readOnly": true,
+            "type": "string"
+          },
+          "checkout_session": {
+            "description": "Canonical Money CheckoutSession resource name.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "currency_code": {
+            "description": "Upper-case ISO 4217 currency code.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "customer_subscription": {
+            "description": "Mirrored CustomerSubscription resource name, when present.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "grant_token": {
+            "description": "Signed `money-grant+jwt` proof for paid one-time checkouts.",
+            "readOnly": true,
+            "type": "string",
+            "x-sylphx-sensitive": true
+          },
+          "invoice_pdf_url": {
+            "description": "Signed relative download URL for the VAT invoice PDF on keyed paid one-time checkouts.",
+            "readOnly": true,
+            "type": "string",
+            "x-sylphx-sensitive": true
+          },
+          "licence_tokens": {
+            "description": "Offline Ed25519 licence tokens for keyed paid one-time checkouts.",
+            "items": {
+              "$ref": "#/components/schemas/sylphx.money.v1.RedeemedLicenceToken"
+            },
+            "readOnly": true,
+            "type": "array"
+          },
+          "mode": {
+            "description": "Checkout mode: `payment` or `subscription`.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "paid": {
+            "description": "Whether payment settled (`true` for paid; `false` for no-payment trial starts).",
+            "readOnly": true,
+            "type": "boolean"
+          },
+          "payment_status": {
+            "description": "Processor payment status (`paid`, `no_payment_required`, etc.).",
+            "readOnly": true,
+            "type": "string"
+          },
+          "processor_invoice_id": {
+            "description": "Processor invoice identifier (for example `in_...`), when present.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "processor_payment_id": {
+            "description": "Processor payment identifier (for example `pi_...`), when present.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "processor_subscription_id": {
+            "description": "Processor subscription identifier (for example `sub_...`), when present.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "settled_items": {
+            "description": "Verified processor-settled line items, when keyed and paid.",
+            "items": {
+              "$ref": "#/components/schemas/sylphx.money.v1.SettledCheckoutItem"
+            },
+            "readOnly": true,
+            "type": "array"
+          },
+          "transaction_id": {
+            "description": "Deduplication transaction id matching `money.checkout.settled` `order_id`.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "wallet_token": {
+            "description": "Signed wallet session token when eligible and redeemed with a secret key.",
+            "readOnly": true,
+            "type": "string",
+            "x-sylphx-sensitive": true
+          }
+        },
+        "type": "object"
+      },
+      "sylphx.money.v1.RedeemedLicenceToken": {
+        "description": "One offline licence token returned by `RedeemCheckoutSession`.",
+        "properties": {
+          "line": {
+            "description": "Zero-based checkout line ordinal.",
+            "format": "int32",
+            "readOnly": true,
+            "type": "integer"
+          },
+          "token": {
+            "description": "Signed Ed25519 offline licence token (`<payload>.<signature>`).",
+            "readOnly": true,
+            "type": "string",
+            "x-sylphx-sensitive": true
+          }
+        },
+        "type": "object"
+      },
       "sylphx.money.v1.RefreshMerchantAccountRequest": {
         "description": "The request of RefreshMerchantAccount.",
         "properties": {
@@ -36849,6 +37303,45 @@
         },
         "type": "object"
       },
+      "sylphx.money.v1.StorefrontCatalog": {
+        "description": "Public regional storefront catalog view served by `GET /v1/money/.../catalog`.",
+        "properties": {
+          "meta": {
+            "$ref": "#/components/schemas/sylphx.common.v1.ResourceMeta",
+            "description": "Resource metadata, including the catalog revision and ETag.",
+            "readOnly": true
+          },
+          "name": {
+            "description": "`orgs/{org}/projects/{project}/envs/{env}/price_catalogs/default`.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "products": {
+            "description": "Top-level convenience mirror of `spec.products` for storefront rendering.",
+            "items": {
+              "$ref": "#/components/schemas/sylphx.money.v1.Product"
+            },
+            "readOnly": true,
+            "type": "array"
+          },
+          "spec": {
+            "$ref": "#/components/schemas/sylphx.money.v1.CatalogSpec",
+            "description": "Full catalog specification: features, products, currency mode, FX snapshot,\ncheckout branding, and public `application_data`.",
+            "readOnly": true
+          },
+          "status": {
+            "$ref": "#/components/schemas/sylphx.money.v1.CatalogStatus",
+            "description": "Observed sync status; publishable-key reads omit `processor_price_ids`.",
+            "readOnly": true
+          },
+          "uid": {
+            "description": "`cat_<cell><ulid>`; never reused.",
+            "readOnly": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "sylphx.money.v1.Subject": {
         "description": "A Subject is who pays and holds entitlements: exactly one of an end user\nor a customer organization of the app.",
         "properties": {
@@ -37736,6 +38229,135 @@
         "required": [
           "rank",
           "threshold_minor"
+        ],
+        "type": "object"
+      },
+      "sylphx.money.v1.UserCreateCheckoutSessionRequest": {
+        "description": "Request of UserCreateCheckoutSession.",
+        "properties": {
+          "allow_promotion_codes": {
+            "description": "Whether the buyer may enter promotion codes on the hosted page.",
+            "type": "boolean"
+          },
+          "buyer_country_code": {
+            "description": "Optional buyer country hint, upper-case ISO 3166-1 alpha-2.",
+            "type": "string"
+          },
+          "buyer_email": {
+            "description": "Optional buyer email hint.",
+            "type": "string"
+          },
+          "cancel_url": {
+            "description": "Optional HTTPS URL when the buyer cancels checkout.",
+            "type": "string"
+          },
+          "currency_code": {
+            "description": "Optional upper-case ISO 4217 currency code.",
+            "type": "string"
+          },
+          "customer_email": {
+            "description": "Optional customer email hint.",
+            "type": "string"
+          },
+          "env": {
+            "description": "Environment identifier.",
+            "type": "string"
+          },
+          "line_items": {
+            "description": "Catalog prices and quantities to purchase (1 to 20 catalog items).",
+            "items": {
+              "$ref": "#/components/schemas/sylphx.money.v1.LineItem"
+            },
+            "type": "array"
+          },
+          "locale": {
+            "description": "Optional hosted checkout language tag.",
+            "type": "string"
+          },
+          "metadata": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Caller metadata copied onto the checkout and order (at most 20 keys).",
+            "type": "object"
+          },
+          "org": {
+            "description": "Organization identifier.",
+            "type": "string"
+          },
+          "payment_method": {
+            "description": "`stripe` (default) or `bank_transfer`.",
+            "type": "string"
+          },
+          "project": {
+            "description": "Project identifier.",
+            "type": "string"
+          },
+          "subject": {
+            "$ref": "#/components/schemas/sylphx.money.v1.Subject",
+            "description": "Authenticated end-user subject (`end_user` must equal the verified caller)."
+          },
+          "success_url": {
+            "description": "HTTPS return URL after payment.",
+            "type": "string"
+          },
+          "tax_id_collection": {
+            "$ref": "#/components/schemas/sylphx.money.v1.CheckoutTaxIdCollection",
+            "description": "Optional tax ID collection toggle on the hosted checkout page."
+          }
+        },
+        "required": [
+          "org",
+          "project",
+          "env",
+          "subject",
+          "line_items",
+          "success_url"
+        ],
+        "type": "object"
+      },
+      "sylphx.money.v1.UserCreatePortalSessionRequest": {
+        "description": "Request of UserCreatePortalSession.",
+        "properties": {
+          "customer_subscription": {
+            "description": "Optional owned CustomerSubscription resource name whose processor customer opens the portal.",
+            "type": "string"
+          },
+          "env": {
+            "description": "Environment identifier.",
+            "type": "string"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/sylphx.money.v1.PortalSessionMode",
+            "description": "Optional portal session mode (for example `payment_method_only`)."
+          },
+          "org": {
+            "description": "Organization identifier.",
+            "type": "string"
+          },
+          "project": {
+            "description": "Project identifier.",
+            "type": "string"
+          },
+          "return_url": {
+            "description": "HTTPS URL the portal's back link returns to.",
+            "type": "string"
+          },
+          "subject": {
+            "$ref": "#/components/schemas/sylphx.money.v1.Subject",
+            "description": "Authenticated end-user subject (`end_user` must equal the verified caller)."
+          },
+          "switch_price": {
+            "description": "Optional eligible annual catalog price key for a hosted switch confirmation.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "org",
+          "project",
+          "env",
+          "subject",
+          "return_url"
         ],
         "type": "object"
       },
@@ -59369,6 +59991,928 @@
         ],
         "x-sylphx-method": "billing.meters.get",
         "x-sylphx-permission": "billing:read",
+        "x-sylphx-publishable-ok": true,
+        "x-sylphx-stage": "preview"
+      }
+    },
+    "/v1/money/checkout_sessions:redeem": {
+      "post": {
+        "description": "Redeems a Stripe Checkout Session id (`cs_test_*` or `cs_live_*`) for its\nauthoritative receipt, signed one-time grant token, and (when authenticated\nwith `claim_secret` or a `billing:read` secret key) licence tokens and VAT\ninvoice PDF download link.",
+        "operationId": "money_storefront_redeem_checkout",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SylphxVersion"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "checkout_session": {
+                    "description": "Stripe Checkout Session id (`cs_test_...` or `cs_live_...`).",
+                    "type": "string"
+                  },
+                  "claim_secret": {
+                    "description": "Optional browser-held guest checkout `claim_secret` (`clm_...`) required\nwhen redeeming offline licence tokens or a VAT invoice link without a\n`billing:read` secret key.",
+                    "type": "string",
+                    "writeOnly": true,
+                    "x-sylphx-sensitive": true
+                  }
+                },
+                "required": [
+                  "checkout_session"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/sylphx.money.v1.RedeemCheckoutSessionResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "servers": [
+          {
+            "url": "https://api.sylphx.com"
+          }
+        ],
+        "summary": "Redeems a Stripe Checkout Session id (`cs_test_*` or `cs_live_*`) for its authoritative receipt, signed one-time grant token, and (when authenticated with `claim_secret` or a `billing:read` secret key) licence tokens and VAT invoice PDF download link.",
+        "tags": [
+          "money"
+        ],
+        "x-sylphx-effect": "read",
+        "x-sylphx-errors": [
+          "UNAUTHENTICATED",
+          "PERMISSION_DENIED",
+          "RESOURCE_NOT_FOUND",
+          "INVALID_FIELD",
+          "INVALID_STATE",
+          "RATE_LIMITED",
+          "UNAVAILABLE"
+        ],
+        "x-sylphx-method": "money.storefront.redeem_checkout",
+        "x-sylphx-origin": "https://api.sylphx.com",
+        "x-sylphx-permission": "billing:client",
+        "x-sylphx-publishable-ok": true,
+        "x-sylphx-stage": "preview"
+      }
+    },
+    "/v1/money/orgs/{org}/projects/{project}/envs/{env}/catalog": {
+      "get": {
+        "description": "Reads the environment's public regional storefront catalog with products,\nlocalized prices, and application metadata. Publishable keys omit internal\nprocessor price ids from `status`.",
+        "operationId": "money_storefront_get_catalog",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "env",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/SylphxVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/sylphx.money.v1.StorefrontCatalog"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "servers": [
+          {
+            "url": "https://api.sylphx.com"
+          }
+        ],
+        "summary": "Reads the environment's public regional storefront catalog with products, localized prices, and application metadata. Publishable keys omit internal processor price ids from `status`.",
+        "tags": [
+          "money"
+        ],
+        "x-sylphx-effect": "read",
+        "x-sylphx-errors": [
+          "UNAUTHENTICATED",
+          "PERMISSION_DENIED",
+          "RESOURCE_NOT_FOUND",
+          "UNAVAILABLE"
+        ],
+        "x-sylphx-method": "money.storefront.get_catalog",
+        "x-sylphx-origin": "https://api.sylphx.com",
+        "x-sylphx-permission": "billing:client",
+        "x-sylphx-publishable-ok": true,
+        "x-sylphx-stage": "preview"
+      }
+    },
+    "/v1/money/orgs/{org}/projects/{project}/envs/{env}/checkout_sessions/{checkout_session}:claim": {
+      "post": {
+        "description": "Claims an unclaimed guest checkout session onto the authenticated end user\n(`X-Sylphx-Key: sylphx_pk_*` + `Authorization: Bearer <user_token>`).",
+        "operationId": "money_storefront_claim_checkout",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "env",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "checkout_session",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/SylphxVersion"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "claim_secret": {
+                    "description": "Browser-held possession proof (`clm_...`) returned when the guest checkout was created.",
+                    "type": "string",
+                    "writeOnly": true,
+                    "x-sylphx-sensitive": true
+                  },
+                  "session_token": {
+                    "description": "Auth session token for verified-email fallback claim when `claim_secret` is absent.",
+                    "type": "string",
+                    "writeOnly": true,
+                    "x-sylphx-sensitive": true
+                  },
+                  "subject": {
+                    "$ref": "#/components/schemas/sylphx.money.v1.Subject",
+                    "description": "Optional target subject."
+                  },
+                  "user_token": {
+                    "description": "Optional end-user token.",
+                    "type": "string",
+                    "writeOnly": true,
+                    "x-sylphx-sensitive": true
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/sylphx.money.v1.CheckoutSession"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "servers": [
+          {
+            "url": "https://api.sylphx.com"
+          }
+        ],
+        "summary": "Claims an unclaimed guest checkout session onto the authenticated end user (`X-Sylphx-Key: sylphx_pk_*` + `Authorization: Bearer <user_token>`).",
+        "tags": [
+          "money"
+        ],
+        "x-sylphx-effect": "write",
+        "x-sylphx-errors": [
+          "UNAUTHENTICATED",
+          "PERMISSION_DENIED",
+          "RESOURCE_NOT_FOUND",
+          "RESOURCE_ALREADY_EXISTS",
+          "INVALID_FIELD",
+          "INVALID_STATE",
+          "UNAVAILABLE"
+        ],
+        "x-sylphx-method": "money.storefront.claim_checkout",
+        "x-sylphx-origin": "https://api.sylphx.com",
+        "x-sylphx-permission": "billing:client",
+        "x-sylphx-publishable-ok": true,
+        "x-sylphx-stage": "preview"
+      }
+    },
+    "/v1/money/orgs/{org}/projects/{project}/envs/{env}/checkout_sessions:clientCreate": {
+      "post": {
+        "description": "Creates a hosted checkout session from a browser or static storefront\nusing a publishable key (`billing:client`) or secret key. Omit\n`buyer_email` for an unclaimed guest checkout that returns `claim_secret`.",
+        "operationId": "money_storefront_create_checkout",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "env",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/SylphxVersion"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "allow_promotion_codes": {
+                    "description": "Whether the buyer may enter promotion codes on the hosted page.",
+                    "type": "boolean"
+                  },
+                  "buyer_country_code": {
+                    "description": "Optional buyer country hint, upper-case ISO 3166-1 alpha-2.",
+                    "type": "string"
+                  },
+                  "buyer_email": {
+                    "description": "Optional buyer email; omit for an anonymous claimable guest checkout.",
+                    "type": "string"
+                  },
+                  "cancel_url": {
+                    "description": "Optional HTTPS URL when the buyer cancels checkout.",
+                    "type": "string"
+                  },
+                  "consent": {
+                    "$ref": "#/components/schemas/sylphx.money.v1.ClientCheckoutConsent",
+                    "description": "Optional pre-checkout buyer consent record."
+                  },
+                  "consent_collection": {
+                    "$ref": "#/components/schemas/sylphx.money.v1.CheckoutConsentCollection",
+                    "description": "Optional consent prompts to collect on the hosted checkout page."
+                  },
+                  "currency_code": {
+                    "description": "Optional upper-case ISO 4217 currency code.",
+                    "type": "string"
+                  },
+                  "customer_email": {
+                    "description": "Alias for `buyer_email` when `buyer_email` is empty.",
+                    "type": "string"
+                  },
+                  "disable_processor_recovery": {
+                    "description": "Opt out of Stripe-hosted recovery links when checkout must be revocable.",
+                    "type": "boolean"
+                  },
+                  "line_items": {
+                    "description": "Catalog price lines to purchase (1 to 20 items).",
+                    "items": {
+                      "$ref": "#/components/schemas/sylphx.money.v1.LineItem"
+                    },
+                    "type": "array"
+                  },
+                  "locale": {
+                    "description": "Optional hosted checkout language tag (for example `en` or `zh-HK`).",
+                    "type": "string"
+                  },
+                  "metadata": {
+                    "additionalProperties": {
+                      "type": "string"
+                    },
+                    "description": "Caller metadata copied onto the checkout and order (at most 20 keys).",
+                    "type": "object"
+                  },
+                  "payment_method": {
+                    "description": "`stripe` (default) or `bank_transfer`.",
+                    "type": "string"
+                  },
+                  "price": {
+                    "description": "Single catalog price lookup key shorthand (used when `line_items` is empty).",
+                    "type": "string"
+                  },
+                  "product": {
+                    "description": "Optional catalog product key check; when set, every selected price must\nbelong to this product.",
+                    "type": "string"
+                  },
+                  "quantity": {
+                    "description": "Quantity for the single `price` shorthand; defaults to 1.",
+                    "format": "int32",
+                    "type": "integer"
+                  },
+                  "subject": {
+                    "$ref": "#/components/schemas/sylphx.money.v1.Subject",
+                    "description": "Explicit subject; allowed only when calling with a secret key."
+                  },
+                  "success_url": {
+                    "description": "HTTPS return URL after payment; must include `{CHECKOUT_SESSION_ID}`.",
+                    "type": "string"
+                  },
+                  "tax_id_collection": {
+                    "$ref": "#/components/schemas/sylphx.money.v1.CheckoutTaxIdCollection",
+                    "description": "Optional tax ID collection toggle on the hosted checkout page."
+                  }
+                },
+                "required": [
+                  "success_url"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/sylphx.money.v1.CheckoutSession"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "servers": [
+          {
+            "url": "https://api.sylphx.com"
+          }
+        ],
+        "summary": "Creates a hosted checkout session from a browser or static storefront using a publishable key (`billing:client`) or secret key. Omit `buyer_email` for an unclaimed guest checkout that returns `claim_secret`.",
+        "tags": [
+          "money"
+        ],
+        "x-sylphx-effect": "write",
+        "x-sylphx-errors": [
+          "UNAUTHENTICATED",
+          "PERMISSION_DENIED",
+          "UNKNOWN_FIELD",
+          "INVALID_FIELD",
+          "INVALID_STATE",
+          "RATE_LIMITED",
+          "IDEMPOTENCY_KEY_REUSED",
+          "IDEMPOTENCY_IN_PROGRESS",
+          "UNAVAILABLE"
+        ],
+        "x-sylphx-method": "money.storefront.create_checkout",
+        "x-sylphx-origin": "https://api.sylphx.com",
+        "x-sylphx-permission": "billing:client",
+        "x-sylphx-publishable-ok": true,
+        "x-sylphx-stage": "preview"
+      }
+    },
+    "/v1/money/orgs/{org}/projects/{project}/envs/{env}/checkout_sessions:userCreate": {
+      "post": {
+        "description": "Creates a hosted checkout session for the authenticated end user\n(`X-Sylphx-Key: sylphx_pk_*` + `Authorization: Bearer <user_token>`).\n`subject` must match the authenticated end user.",
+        "operationId": "money_storefront_create_user_checkout",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "env",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/SylphxVersion"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "allow_promotion_codes": {
+                    "description": "Whether the buyer may enter promotion codes on the hosted page.",
+                    "type": "boolean"
+                  },
+                  "buyer_country_code": {
+                    "description": "Optional buyer country hint, upper-case ISO 3166-1 alpha-2.",
+                    "type": "string"
+                  },
+                  "buyer_email": {
+                    "description": "Optional buyer email hint.",
+                    "type": "string"
+                  },
+                  "cancel_url": {
+                    "description": "Optional HTTPS URL when the buyer cancels checkout.",
+                    "type": "string"
+                  },
+                  "currency_code": {
+                    "description": "Optional upper-case ISO 4217 currency code.",
+                    "type": "string"
+                  },
+                  "customer_email": {
+                    "description": "Optional customer email hint.",
+                    "type": "string"
+                  },
+                  "line_items": {
+                    "description": "Catalog prices and quantities to purchase (1 to 20 catalog items).",
+                    "items": {
+                      "$ref": "#/components/schemas/sylphx.money.v1.LineItem"
+                    },
+                    "type": "array"
+                  },
+                  "locale": {
+                    "description": "Optional hosted checkout language tag.",
+                    "type": "string"
+                  },
+                  "metadata": {
+                    "additionalProperties": {
+                      "type": "string"
+                    },
+                    "description": "Caller metadata copied onto the checkout and order (at most 20 keys).",
+                    "type": "object"
+                  },
+                  "payment_method": {
+                    "description": "`stripe` (default) or `bank_transfer`.",
+                    "type": "string"
+                  },
+                  "subject": {
+                    "$ref": "#/components/schemas/sylphx.money.v1.Subject",
+                    "description": "Authenticated end-user subject (`end_user` must equal the verified caller)."
+                  },
+                  "success_url": {
+                    "description": "HTTPS return URL after payment.",
+                    "type": "string"
+                  },
+                  "tax_id_collection": {
+                    "$ref": "#/components/schemas/sylphx.money.v1.CheckoutTaxIdCollection",
+                    "description": "Optional tax ID collection toggle on the hosted checkout page."
+                  }
+                },
+                "required": [
+                  "subject",
+                  "line_items",
+                  "success_url"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/sylphx.money.v1.CheckoutSession"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "servers": [
+          {
+            "url": "https://api.sylphx.com"
+          }
+        ],
+        "summary": "Creates a hosted checkout session for the authenticated end user (`X-Sylphx-Key: sylphx_pk_*` + `Authorization: Bearer <user_token>`). `subject` must match the authenticated end user.",
+        "tags": [
+          "money"
+        ],
+        "x-sylphx-effect": "write",
+        "x-sylphx-errors": [
+          "UNAUTHENTICATED",
+          "PERMISSION_DENIED",
+          "UNKNOWN_FIELD",
+          "INVALID_FIELD",
+          "INVALID_STATE",
+          "IDEMPOTENCY_KEY_REUSED",
+          "IDEMPOTENCY_IN_PROGRESS",
+          "UNAVAILABLE"
+        ],
+        "x-sylphx-method": "money.storefront.create_user_checkout",
+        "x-sylphx-origin": "https://api.sylphx.com",
+        "x-sylphx-permission": "billing:client",
+        "x-sylphx-publishable-ok": true,
+        "x-sylphx-stage": "preview"
+      }
+    },
+    "/v1/money/orgs/{org}/projects/{project}/envs/{env}/entitlement_grants:getMine": {
+      "get": {
+        "description": "Checks whether the authenticated end user (or a customer organization they\nbelong to) currently holds an active entitlement grant for a feature\n(`X-Sylphx-Key: sylphx_pk_*` + `Authorization: Bearer <user_token>`).",
+        "operationId": "money_storefront_get_my_entitlement",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "env",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Feature key to check (`^[a-z][a-z0-9_.]{0,63}$`).",
+            "in": "query",
+            "name": "feature",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional customer organization id; checks org entitlements after Auth\nverifies live membership, never falling back to personal grants.",
+            "in": "query",
+            "name": "customer_organization",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/SylphxVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/sylphx.money.v1.GetMyEntitlementResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "servers": [
+          {
+            "url": "https://api.sylphx.com"
+          }
+        ],
+        "summary": "Checks whether the authenticated end user (or a customer organization they belong to) currently holds an active entitlement grant for a feature (`X-Sylphx-Key: sylphx_pk_*` + `Authorization: Bearer <user_token>`).",
+        "tags": [
+          "money"
+        ],
+        "x-sylphx-effect": "read",
+        "x-sylphx-errors": [
+          "UNAUTHENTICATED",
+          "PERMISSION_DENIED",
+          "INVALID_FIELD",
+          "UNAVAILABLE"
+        ],
+        "x-sylphx-method": "money.storefront.get_my_entitlement",
+        "x-sylphx-origin": "https://api.sylphx.com",
+        "x-sylphx-permission": "billing:client",
+        "x-sylphx-publishable-ok": true,
+        "x-sylphx-stage": "preview"
+      }
+    },
+    "/v1/money/orgs/{org}/projects/{project}/envs/{env}/portal_sessions:userCreate": {
+      "post": {
+        "description": "Creates a hosted billing portal session for the authenticated end user\n(`X-Sylphx-Key: sylphx_pk_*` + `Authorization: Bearer <auth_access_token>`).",
+        "operationId": "money_storefront_create_user_portal",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "env",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/SylphxVersion"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "customer_subscription": {
+                    "description": "Optional owned CustomerSubscription resource name whose processor customer opens the portal.",
+                    "type": "string"
+                  },
+                  "mode": {
+                    "$ref": "#/components/schemas/sylphx.money.v1.PortalSessionMode",
+                    "description": "Optional portal session mode (for example `payment_method_only`)."
+                  },
+                  "return_url": {
+                    "description": "HTTPS URL the portal's back link returns to.",
+                    "type": "string"
+                  },
+                  "subject": {
+                    "$ref": "#/components/schemas/sylphx.money.v1.Subject",
+                    "description": "Authenticated end-user subject (`end_user` must equal the verified caller)."
+                  },
+                  "switch_price": {
+                    "description": "Optional eligible annual catalog price key for a hosted switch confirmation.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "subject",
+                  "return_url"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/sylphx.money.v1.PortalSession"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "servers": [
+          {
+            "url": "https://api.sylphx.com"
+          }
+        ],
+        "summary": "Creates a hosted billing portal session for the authenticated end user (`X-Sylphx-Key: sylphx_pk_*` + `Authorization: Bearer <auth_access_token>`).",
+        "tags": [
+          "money"
+        ],
+        "x-sylphx-effect": "write",
+        "x-sylphx-errors": [
+          "UNAUTHENTICATED",
+          "PERMISSION_DENIED",
+          "UNKNOWN_FIELD",
+          "INVALID_FIELD",
+          "RESOURCE_NOT_FOUND",
+          "INVALID_STATE",
+          "IDEMPOTENCY_KEY_REUSED",
+          "IDEMPOTENCY_IN_PROGRESS",
+          "UNAVAILABLE"
+        ],
+        "x-sylphx-method": "money.storefront.create_user_portal",
+        "x-sylphx-origin": "https://api.sylphx.com",
+        "x-sylphx-permission": "billing:client",
         "x-sylphx-publishable-ok": true,
         "x-sylphx-stage": "preview"
       }
@@ -83875,6 +85419,136 @@
         ],
         "x-sylphx-method": "money.checkout_sessions.get",
         "x-sylphx-permission": "billing:read",
+        "x-sylphx-stage": "preview"
+      }
+    },
+    "/v1/orgs/{org}/projects/{project}/envs/{env}/checkout_sessions/{checkout_session}:claim": {
+      "post": {
+        "description": "Claims an unclaimed guest checkout session onto a verified end user or\ncustomer organization (server secret-key door; accepts either a Money\ncheckout id or Stripe `cs_*` session id as the final segment of `name`).",
+        "operationId": "money_checkout_sessions_claim",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "env",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "checkout_session",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/SylphxVersion"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "claim_secret": {
+                    "description": "Browser-held possession proof (`clm_...`) returned when the guest checkout was created.",
+                    "type": "string",
+                    "writeOnly": true,
+                    "x-sylphx-sensitive": true
+                  },
+                  "session_token": {
+                    "description": "Auth session token for verified-email fallback claim or organization confirmation.",
+                    "type": "string",
+                    "writeOnly": true,
+                    "x-sylphx-sensitive": true
+                  },
+                  "subject": {
+                    "$ref": "#/components/schemas/sylphx.money.v1.Subject",
+                    "description": "Target subject when claiming with a server secret key without `user_token` or `session_token`,\nor when claiming onto a customer organization."
+                  },
+                  "user_token": {
+                    "description": "End-user Auth access token (`at+jwt`) identifying the claiming user.",
+                    "type": "string",
+                    "writeOnly": true,
+                    "x-sylphx-sensitive": true
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/sylphx.money.v1.CheckoutSession"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "summary": "Claims an unclaimed guest checkout session onto a verified end user or customer organization (server secret-key door; accepts either a Money checkout id or Stripe `cs_*` session id as the final segment of `name`).",
+        "tags": [
+          "money"
+        ],
+        "x-sylphx-effect": "write",
+        "x-sylphx-errors": [
+          "UNAUTHENTICATED",
+          "PERMISSION_DENIED",
+          "RESOURCE_NOT_FOUND",
+          "RESOURCE_ALREADY_EXISTS",
+          "INVALID_FIELD",
+          "INVALID_STATE",
+          "UNAVAILABLE"
+        ],
+        "x-sylphx-method": "money.checkout_sessions.claim",
+        "x-sylphx-permission": "billing:write",
         "x-sylphx-stage": "preview"
       }
     },

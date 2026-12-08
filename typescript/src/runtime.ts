@@ -40,10 +40,16 @@ function convert(type: string | undefined, value: unknown, toWire: boolean): unk
 			)
 		else out[name] = convert(spec[2], v, toWire)
 	}
-	// ProtoJSON omits the default false. Restore it for both single checks
-	// and entries in a batch without changing the authoritative decision.
-	if (!toWire && type === 'sylphx.money.v1.CheckEntitlementResponse') {
+	// ProtoJSON omits the default false. Restore it for entitlement checks
+	// and checkout redemption without changing the authoritative decision.
+	if (
+		!toWire &&
+		(type === 'sylphx.money.v1.CheckEntitlementResponse' || type === 'sylphx.money.v1.GetMyEntitlementResponse')
+	) {
 		out.entitled ??= false
+	}
+	if (!toWire && type === 'sylphx.money.v1.RedeemCheckoutSessionResponse') {
+		out.paid ??= false
 	}
 	return out
 }
@@ -58,6 +64,13 @@ export interface ClientOptions {
 	 * exists. A browser passes the publishable key explicitly.
 	 */
 	apiKey?: string
+	/**
+	 * A Sylphx environment publishable key (`sylphx_pk_…`), sent as
+	 * `X-Sylphx-Key` on browser/end-user protocol doors when `apiKey` carries
+	 * an end-user token (or used as `Authorization: Bearer` when `apiKey` is
+	 * omitted). Refuses secret keys.
+	 */
+	publishableKey?: string
 	/**
 	 * Defaults to `SYLPHX_BASE_URL`, then `https://api.sylphx.com`. A retired
 	 * per-project host (`<project>.api.sylphx.com`) is ignored with a warning.
@@ -230,6 +243,7 @@ function keyNotYetPropagated(status: number, raw: Record<string, unknown>): bool
 
 export class Client {
 	private readonly apiKey: string | undefined
+	private readonly publishableKey: string | undefined
 	private readonly baseUrl: string
 	private readonly apiVersion: string | undefined
 	private readonly timeoutMs: number | undefined
@@ -239,7 +253,18 @@ export class Client {
 
 	constructor(options: ClientOptions = {}) {
 		const env = typeof process === 'undefined' ? {} : process.env
-		this.apiKey = options.apiKey ?? env.SYLPHX_API_KEY ?? env.SYLPHX_PUBLISHABLE_KEY
+		if (options.publishableKey !== undefined && options.publishableKey !== '') {
+			if (!options.publishableKey.startsWith('sylphx_pk_')) {
+				throw new TypeError('publishableKey must start with `sylphx_pk_`')
+			}
+			this.publishableKey = options.publishableKey
+		} else if (options.apiKey?.startsWith('sylphx_pk_')) {
+			this.publishableKey = options.apiKey
+		}
+		this.apiKey = options.apiKey ?? this.publishableKey ?? env.SYLPHX_API_KEY ?? env.SYLPHX_PUBLISHABLE_KEY
+		if (this.publishableKey === undefined && this.apiKey?.startsWith('sylphx_pk_')) {
+			this.publishableKey = this.apiKey
+		}
 		for (const retired of ['SYLPHX_URL', 'SYLPHX_SECRET_URL'])
 			if (env[retired] !== undefined && env[retired] !== '')
 				warnOnce(
@@ -252,6 +277,35 @@ export class Client {
 		this.maxRetries = options.maxRetries ?? 3
 		this.fetchImpl = options.fetch ?? ((input, init) => fetch(input, init))
 		this.origins = options.origins ?? {}
+	}
+
+	/** Options for creating a derived client bound to an authenticated end user. */
+	protected userClientOptions(accessToken: string): ClientOptions {
+		if (this.publishableKey === undefined) {
+			throw new TypeError('asUser requires a publishable key (`sylphx_pk_...`)')
+		}
+		if (accessToken === '') {
+			throw new TypeError('asUser requires a non-empty user access token')
+		}
+		return {
+			publishableKey: this.publishableKey,
+			apiKey: accessToken,
+			baseUrl: this.baseUrl,
+			apiVersion: this.apiVersion,
+			timeoutMs: this.timeoutMs,
+			maxRetries: this.maxRetries,
+			fetch: this.fetchImpl,
+			origins: this.origins,
+		}
+	}
+
+	/**
+	 * Returns a client acting for an authenticated end user: sends this client's
+	 * publishable key as `X-Sylphx-Key` and `accessToken` as `Authorization: Bearer`
+	 * on end-user protocol doors. Refuses clients without a `sylphx_pk_` key.
+	 */
+	asUser(accessToken: string): Client {
+		return new Client(this.userClientOptions(accessToken))
 	}
 
 	/** Server-sent JSON messages; closing the iterator cancels its connection. */
@@ -328,10 +382,14 @@ export class Client {
 
 	async call<T>(call: Call): Promise<T> {
 		const protocol = call.origin !== undefined
-		// A white-label Auth origin never handles the platform's Data/Realtime calls.
-		const base = call.origin === undefined || (call.effectIds && call.origin === 'https://api.sylphx.com')
-			? this.baseUrl
-			: (this.origins[call.origin] ?? call.origin).replace(/\/$/, '')
+		const moneyClientDoor = protocol && call.path.startsWith('/v1/money/')
+		// A white-label Auth origin never handles the platform's Data/Realtime/Money calls.
+		const base =
+			call.origin === undefined ||
+			moneyClientDoor ||
+			(call.effectIds && call.origin === 'https://api.sylphx.com')
+				? this.baseUrl
+				: (this.origins[call.origin] ?? call.origin).replace(/\/$/, '')
 		const url = new URL(base + call.path)
 		for (const [key, value] of Object.entries(call.query ?? {})) {
 			if (value === undefined || value === null || value === '' || value === false || value === 0) continue
@@ -339,20 +397,25 @@ export class Client {
 		}
 		const headers: Record<string, string> = { accept: 'application/json' }
 		if (this.apiKey !== undefined && this.apiKey !== '') headers.authorization = `Bearer ${this.apiKey}`
+		if (protocol && this.publishableKey !== undefined && this.apiKey !== this.publishableKey) {
+			headers['x-sylphx-key'] = this.publishableKey
+		}
 		if (!protocol && this.apiVersion !== undefined && this.apiVersion !== '')
 			headers['sylphx-version'] = this.apiVersion
 		// One key per logical call, reused across its retries (§3.6): every
 		// mutation, and every call of an effect-id surface. The Resource API
-		// reads `Idempotency-Key`; Data and every effect-id surface read
-		// `Sylphx-Effect-Id`. One value, both names.
+		// and Money's browser doors read `Idempotency-Key` (and Money's CORS
+		// allow-list excludes `Sylphx-Effect-Id`); Data and every effect-id
+		// surface read `Sylphx-Effect-Id`.
 		if (call.mutation || call.effectIds === true) {
 			const key = uuidv7()
-			if (!protocol) headers['idempotency-key'] = key
-			headers['sylphx-effect-id'] = key
+			if (!protocol || moneyClientDoor) headers['idempotency-key'] = key
+			if (!moneyClientDoor) headers['sylphx-effect-id'] = key
 		}
 		// A protocol mutation without effect ids is not resent after an
-		// ambiguous result. An explicit pre-effect Access rejection is safe.
-		const once = protocol && call.mutation && call.effectIds !== true
+		// ambiguous result unless it carries an `Idempotency-Key` (Money's
+		// `/v1/money/` doors). An explicit pre-effect Access rejection is safe.
+		const once = protocol && call.mutation && call.effectIds !== true && !moneyClientDoor
 		let body: string | undefined
 		if (call.body !== undefined) {
 			headers['content-type'] = 'application/json'

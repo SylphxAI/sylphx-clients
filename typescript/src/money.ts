@@ -778,6 +778,8 @@ export interface CheckoutSession {
 	taxIdCollection?: CheckoutTaxIdCollection
 	/** Opt out of Stripe-hosted recovery when an application needs revocable checkout. */
 	disableProcessorRecovery?: boolean
+	/** True when a `:claim` request replayed a checkout already bound to the same owner. */
+	readonly idempotentReplay?: boolean
 }
 
 /** The exact immutable scope captured by Money at checkout creation. */
@@ -794,6 +796,26 @@ export interface CheckoutSessionScope {
 export interface CheckoutTaxIdCollection {
 	/** Explicit choice; false hides the tax ID prompt. */
 	enabled?: boolean
+}
+
+/** The request of ClaimCheckoutSession. */
+export interface ClaimCheckoutSessionRequest {
+	/**
+	 * The Money checkout resource to claim (`orgs/{org}/projects/{project}/envs/{env}/checkout_sessions/{id}`).
+	 * The final segment accepts either a Money checkout id (`chk-...`) or a Stripe session id (`cs_...`).
+	 */
+	name: string
+	/** Browser-held possession proof (`clm_...`) returned when the guest checkout was created. */
+	claimSecret?: string
+	/** Auth session token for verified-email fallback claim or organization confirmation. */
+	sessionToken?: string
+	/** End-user Auth access token (`at+jwt`) identifying the claiming user. */
+	userToken?: string
+	/**
+	 * Target subject when claiming with a server secret key without `user_token` or `session_token`,
+	 * or when claiming onto a customer organization.
+	 */
+	subject?: Subject
 }
 
 /** ClaimCodeReceipt records one code and its exact seat disposition. */
@@ -852,6 +874,87 @@ export interface ClaimRecipient {
 	email?: string
 	/** Canonical environment Auth end-user identifier. */
 	endUser?: string
+}
+
+/** Pre-checkout consent attestation accepted by `ClientCreateCheckoutSession`. */
+export interface ClientCheckoutConsent {
+	/** Whether the buyer accepted the terms wording. */
+	termsAccepted?: boolean
+	/** Version identifier of the accepted terms wording (1 to 64 characters). */
+	termsVersion?: string
+	/** Exact terms wording accepted by the buyer (1 to 2000 characters). */
+	termsText?: string
+}
+
+/** Request of ClientClaimCheckoutSession. */
+export interface ClientClaimCheckoutSessionRequest {
+	/** Organization identifier. */
+	org: string
+	/** Project identifier. */
+	project: string
+	/** Environment identifier. */
+	env: string
+	/** Money checkout id (`chk-...`) or Stripe checkout session id (`cs_...`). */
+	checkoutSession: string
+	/** Browser-held possession proof (`clm_...`) returned when the guest checkout was created. */
+	claimSecret?: string
+	/** Auth session token for verified-email fallback claim when `claim_secret` is absent. */
+	sessionToken?: string
+	/** Optional end-user token. */
+	userToken?: string
+	/** Optional target subject. */
+	subject?: Subject
+}
+
+/** Request of ClientCreateCheckoutSession. */
+export interface ClientCreateCheckoutSessionRequest {
+	/** Organization identifier. */
+	org: string
+	/** Project identifier. */
+	project: string
+	/** Environment identifier. */
+	env: string
+	/** `stripe` (default) or `bank_transfer`. */
+	paymentMethod?: string
+	/**
+	 * Optional catalog product key check; when set, every selected price must
+	 * belong to this product.
+	 */
+	product?: string
+	/** Single catalog price lookup key shorthand (used when `line_items` is empty). */
+	price?: string
+	/** Quantity for the single `price` shorthand; defaults to 1. */
+	quantity?: number
+	/** Catalog price lines to purchase (1 to 20 items). */
+	lineItems?: LineItem[]
+	/** Optional buyer email; omit for an anonymous claimable guest checkout. */
+	buyerEmail?: string
+	/** Alias for `buyer_email` when `buyer_email` is empty. */
+	customerEmail?: string
+	/** Explicit subject; allowed only when calling with a secret key. */
+	subject?: Subject
+	/** Optional pre-checkout buyer consent record. */
+	consent?: ClientCheckoutConsent
+	/** Optional consent prompts to collect on the hosted checkout page. */
+	consentCollection?: CheckoutConsentCollection
+	/** Optional tax ID collection toggle on the hosted checkout page. */
+	taxIdCollection?: CheckoutTaxIdCollection
+	/** HTTPS return URL after payment; must include `{CHECKOUT_SESSION_ID}`. */
+	successUrl: string
+	/** Optional HTTPS URL when the buyer cancels checkout. */
+	cancelUrl?: string
+	/** Optional upper-case ISO 4217 currency code. */
+	currencyCode?: string
+	/** Optional hosted checkout language tag (for example `en` or `zh-HK`). */
+	locale?: string
+	/** Whether the buyer may enter promotion codes on the hosted page. */
+	allowPromotionCodes?: boolean
+	/** Optional buyer country hint, upper-case ISO 3166-1 alpha-2. */
+	buyerCountryCode?: string
+	/** Caller metadata copied onto the checkout and order (at most 20 keys). */
+	metadata?: Record<string, string>
+	/** Opt out of Stripe-hosted recovery links when checkout must be revocable. */
+	disableProcessorRecovery?: boolean
 }
 
 /** The request of ClientVerifyStorePurchase. */
@@ -1395,6 +1498,33 @@ export interface GetMerchantAccountRequest {
 	name: string
 }
 
+/** Request of GetMyEntitlement. */
+export interface GetMyEntitlementRequest {
+	/** Organization identifier. */
+	org: string
+	/** Project identifier. */
+	project: string
+	/** Environment identifier. */
+	env: string
+	/** Feature key to check (`^[a-z][a-z0-9_.]{0,63}$`). */
+	feature: string
+	/**
+	 * Optional customer organization id; checks org entitlements after Auth
+	 * verifies live membership, never falling back to personal grants.
+	 */
+	customerOrganization?: string
+}
+
+/** Response of GetMyEntitlement. */
+export interface GetMyEntitlementResponse {
+	/** Authenticated end-user or verified customer-organization subject id. */
+	readonly subjectId?: string
+	/** Whether the subject holds an active grant for the requested feature. */
+	readonly entitled?: boolean
+	/** For a `limit` feature, the largest active allowance as a decimal string; empty otherwise. */
+	readonly limit?: string
+}
+
 /** GetPartnerEntitlementRequest looks up a committed order. */
 export interface GetPartnerEntitlementRequest {
 	/** Canonical resource name. */
@@ -1466,6 +1596,16 @@ export interface GetStoreConsumptionRequestRequest {
 export interface GetStorePurchaseRequest {
 	/** The name of the store purchase to get. */
 	name: string
+}
+
+/** Request of GetStorefrontCatalog. */
+export interface GetStorefrontCatalogRequest {
+	/** Organization identifier. */
+	org: string
+	/** Project identifier. */
+	project: string
+	/** Environment identifier (for example `live` or `test`). */
+	env: string
 }
 
 /** The request of GetTestClock. */
@@ -2735,6 +2875,70 @@ export interface RecordBankReceiptRequest {
 	ambiguous?: boolean
 }
 
+/** Request of RedeemCheckoutSession. */
+export interface RedeemCheckoutSessionRequest {
+	/** Stripe Checkout Session id (`cs_test_...` or `cs_live_...`). */
+	checkoutSession: string
+	/**
+	 * Optional browser-held guest checkout `claim_secret` (`clm_...`) required
+	 * when redeeming offline licence tokens or a VAT invoice link without a
+	 * `billing:read` secret key.
+	 */
+	claimSecret?: string
+}
+
+/** Authoritative checkout redemption receipt returned by `POST /v1/money/checkout_sessions:redeem`. */
+export interface RedeemCheckoutSessionResponse {
+	/** Canonical Money CheckoutSession resource name. */
+	readonly checkoutSession?: string
+	/** Checkout mode: `payment` or `subscription`. */
+	readonly mode?: string
+	/** Whether payment settled (`true` for paid; `false` for no-payment trial starts). */
+	readonly paid?: boolean
+	/** Processor payment status (`paid`, `no_payment_required`, etc.). */
+	readonly paymentStatus?: string
+	/** Deduplication transaction id matching `money.checkout.settled` `order_id`. */
+	readonly transactionId?: string
+	/** Settled merchandise subtotal after discounts, excluding tax and shipping, in minor units. */
+	readonly amountSubtotal?: string
+	/** Settled shipping charge excluding tax, in minor units. */
+	readonly amountShipping?: string
+	/** Verified processor-settled line items, when keyed and paid. */
+	readonly settledItems?: SettledCheckoutItem[]
+	/** Signed `money-grant+jwt` proof for paid one-time checkouts. */
+	readonly grantToken?: string
+	/** Signed wallet session token when eligible and redeemed with a secret key. */
+	readonly walletToken?: string
+	/** Total settled amount in minor units. */
+	readonly amountTotal?: string
+	/** Upper-case ISO 4217 currency code. */
+	readonly currencyCode?: string
+	/** Tax collected in minor units, when reported. */
+	readonly amountTax?: string
+	/** Discount applied in minor units, when reported. */
+	readonly amountDiscount?: string
+	/** Processor payment identifier (for example `pi_...`), when present. */
+	readonly processorPaymentId?: string
+	/** Processor invoice identifier (for example `in_...`), when present. */
+	readonly processorInvoiceId?: string
+	/** Processor subscription identifier (for example `sub_...`), when present. */
+	readonly processorSubscriptionId?: string
+	/** Mirrored CustomerSubscription resource name, when present. */
+	readonly customerSubscription?: string
+	/** Offline Ed25519 licence tokens for keyed paid one-time checkouts. */
+	readonly licenceTokens?: RedeemedLicenceToken[]
+	/** Signed relative download URL for the VAT invoice PDF on keyed paid one-time checkouts. */
+	readonly invoicePdfUrl?: string
+}
+
+/** One offline licence token returned by `RedeemCheckoutSession`. */
+export interface RedeemedLicenceToken {
+	/** Zero-based checkout line ordinal. */
+	readonly line?: number
+	/** Signed Ed25519 offline licence token (`<payload>.<signature>`). */
+	readonly token?: string
+}
+
 /** The request of RefreshMerchantAccount. */
 export interface RefreshMerchantAccountRequest {
 	/** The merchant account to read back. */
@@ -3517,6 +3721,25 @@ export interface StorePurchase {
 	readonly clawBack?: boolean
 }
 
+/** Public regional storefront catalog view served by `GET /v1/money/.../catalog`. */
+export interface StorefrontCatalog {
+	/** `orgs/{org}/projects/{project}/envs/{env}/price_catalogs/default`. */
+	readonly name?: string
+	/** `cat_<cell><ulid>`; never reused. */
+	readonly uid?: string
+	/** Resource metadata, including the catalog revision and ETag. */
+	readonly meta?: common.ResourceMeta
+	/**
+	 * Full catalog specification: features, products, currency mode, FX snapshot,
+	 * checkout branding, and public `application_data`.
+	 */
+	readonly spec?: CatalogSpec
+	/** Observed sync status; publishable-key reads omit `processor_price_ids`. */
+	readonly status?: CatalogStatus
+	/** Top-level convenience mirror of `spec.products` for storefront rendering. */
+	readonly products?: Product[]
+}
+
 /**
  * A Subject is who pays and holds entitlements: exactly one of an end user
  * or a customer organization of the app.
@@ -4017,6 +4240,62 @@ export interface UsageTier {
 	requiresPaidMinor?: string
 }
 
+/** Request of UserCreateCheckoutSession. */
+export interface UserCreateCheckoutSessionRequest {
+	/** Organization identifier. */
+	org: string
+	/** Project identifier. */
+	project: string
+	/** Environment identifier. */
+	env: string
+	/** Authenticated end-user subject (`end_user` must equal the verified caller). */
+	subject: Subject
+	/** Catalog prices and quantities to purchase (1 to 20 catalog items). */
+	lineItems: LineItem[]
+	/** HTTPS return URL after payment. */
+	successUrl: string
+	/** Optional HTTPS URL when the buyer cancels checkout. */
+	cancelUrl?: string
+	/** Optional upper-case ISO 4217 currency code. */
+	currencyCode?: string
+	/** Optional hosted checkout language tag. */
+	locale?: string
+	/** Caller metadata copied onto the checkout and order (at most 20 keys). */
+	metadata?: Record<string, string>
+	/** Whether the buyer may enter promotion codes on the hosted page. */
+	allowPromotionCodes?: boolean
+	/** Optional buyer country hint, upper-case ISO 3166-1 alpha-2. */
+	buyerCountryCode?: string
+	/** Optional customer email hint. */
+	customerEmail?: string
+	/** Optional buyer email hint. */
+	buyerEmail?: string
+	/** `stripe` (default) or `bank_transfer`. */
+	paymentMethod?: string
+	/** Optional tax ID collection toggle on the hosted checkout page. */
+	taxIdCollection?: CheckoutTaxIdCollection
+}
+
+/** Request of UserCreatePortalSession. */
+export interface UserCreatePortalSessionRequest {
+	/** Organization identifier. */
+	org: string
+	/** Project identifier. */
+	project: string
+	/** Environment identifier. */
+	env: string
+	/** Authenticated end-user subject (`end_user` must equal the verified caller). */
+	subject: Subject
+	/** HTTPS URL the portal's back link returns to. */
+	returnUrl: string
+	/** Optional owned CustomerSubscription resource name whose processor customer opens the portal. */
+	customerSubscription?: string
+	/** Optional eligible annual catalog price key for a hosted switch confirmation. */
+	switchPrice?: string
+	/** Optional portal session mode (for example `payment_method_only`). */
+	mode?: PortalSessionMode
+}
+
 /** The request of VerifyStorePurchase. */
 export interface VerifyStorePurchaseRequest {
 	/** The environment the purchase is verified in. */
@@ -4360,6 +4639,7 @@ runtime.registerSchemas({
 		['settledItems', 'settled_items', 'sylphx.money.v1.SettledCheckoutItem'],
 		['taxIdCollection', 'tax_id_collection', 'sylphx.money.v1.CheckoutTaxIdCollection'],
 		['disableProcessorRecovery', 'disable_processor_recovery'],
+		['idempotentReplay', 'idempotent_replay'],
 	],
 	'sylphx.money.v1.CheckoutSessionScope': [
 		['subject', 'subject', 'sylphx.money.v1.Subject'],
@@ -4367,6 +4647,12 @@ runtime.registerSchemas({
 		['metadataValue', 'metadata_value'],
 	],
 	'sylphx.money.v1.CheckoutTaxIdCollection': [],
+	'sylphx.money.v1.ClaimCheckoutSessionRequest': [
+		['claimSecret', 'claim_secret'],
+		['sessionToken', 'session_token'],
+		['userToken', 'user_token'],
+		['subject', 'subject', 'sylphx.money.v1.Subject'],
+	],
 	'sylphx.money.v1.ClaimCodeReceipt': [
 		['meta', 'meta', 'sylphx.common.v1.ResourceMeta'],
 		['codeId', 'code_id'],
@@ -4384,6 +4670,35 @@ runtime.registerSchemas({
 	],
 	'sylphx.money.v1.ClaimRecipient': [
 		['endUser', 'end_user'],
+	],
+	'sylphx.money.v1.ClientCheckoutConsent': [
+		['termsAccepted', 'terms_accepted'],
+		['termsVersion', 'terms_version'],
+		['termsText', 'terms_text'],
+	],
+	'sylphx.money.v1.ClientClaimCheckoutSessionRequest': [
+		['checkoutSession', 'checkout_session'],
+		['claimSecret', 'claim_secret'],
+		['sessionToken', 'session_token'],
+		['userToken', 'user_token'],
+		['subject', 'subject', 'sylphx.money.v1.Subject'],
+	],
+	'sylphx.money.v1.ClientCreateCheckoutSessionRequest': [
+		['paymentMethod', 'payment_method'],
+		['lineItems', 'line_items', 'sylphx.money.v1.LineItem'],
+		['buyerEmail', 'buyer_email'],
+		['customerEmail', 'customer_email'],
+		['subject', 'subject', 'sylphx.money.v1.Subject'],
+		['consent', 'consent', 'sylphx.money.v1.ClientCheckoutConsent'],
+		['consentCollection', 'consent_collection', 'sylphx.money.v1.CheckoutConsentCollection'],
+		['taxIdCollection', 'tax_id_collection', 'sylphx.money.v1.CheckoutTaxIdCollection'],
+		['successUrl', 'success_url'],
+		['cancelUrl', 'cancel_url'],
+		['currencyCode', 'currency_code'],
+		['allowPromotionCodes', 'allow_promotion_codes'],
+		['buyerCountryCode', 'buyer_country_code'],
+		['metadata', 'metadata', undefined, 'map'],
+		['disableProcessorRecovery', 'disable_processor_recovery'],
 	],
 	'sylphx.money.v1.ClientVerifyStorePurchaseRequest': [
 		['subject', 'subject', 'sylphx.money.v1.Subject'],
@@ -4518,6 +4833,12 @@ runtime.registerSchemas({
 	'sylphx.money.v1.GetInvoiceSettlementRequest': [],
 	'sylphx.money.v1.GetLicenceKeyRequest': [],
 	'sylphx.money.v1.GetMerchantAccountRequest': [],
+	'sylphx.money.v1.GetMyEntitlementRequest': [
+		['customerOrganization', 'customer_organization'],
+	],
+	'sylphx.money.v1.GetMyEntitlementResponse': [
+		['subjectId', 'subject_id'],
+	],
 	'sylphx.money.v1.GetPartnerEntitlementRequest': [],
 	'sylphx.money.v1.GetPartnerPriceCatalogRequest': [],
 	'sylphx.money.v1.GetPortalSessionRequest': [],
@@ -4532,6 +4853,7 @@ runtime.registerSchemas({
 	'sylphx.money.v1.GetStoreConnectionRequest': [],
 	'sylphx.money.v1.GetStoreConsumptionRequestRequest': [],
 	'sylphx.money.v1.GetStorePurchaseRequest': [],
+	'sylphx.money.v1.GetStorefrontCatalogRequest': [],
 	'sylphx.money.v1.GetTestClockRequest': [],
 	'sylphx.money.v1.GetUsageInvoiceRequest': [],
 	'sylphx.money.v1.GetUsageMeterRequest': [],
@@ -4928,6 +5250,31 @@ runtime.registerSchemas({
 		['receivedTime', 'received_time'],
 		['payerEvidence', 'payer_evidence'],
 	],
+	'sylphx.money.v1.RedeemCheckoutSessionRequest': [
+		['checkoutSession', 'checkout_session'],
+		['claimSecret', 'claim_secret'],
+	],
+	'sylphx.money.v1.RedeemCheckoutSessionResponse': [
+		['checkoutSession', 'checkout_session'],
+		['paymentStatus', 'payment_status'],
+		['transactionId', 'transaction_id'],
+		['amountSubtotal', 'amount_subtotal'],
+		['amountShipping', 'amount_shipping'],
+		['settledItems', 'settled_items', 'sylphx.money.v1.SettledCheckoutItem'],
+		['grantToken', 'grant_token'],
+		['walletToken', 'wallet_token'],
+		['amountTotal', 'amount_total'],
+		['currencyCode', 'currency_code'],
+		['amountTax', 'amount_tax'],
+		['amountDiscount', 'amount_discount'],
+		['processorPaymentId', 'processor_payment_id'],
+		['processorInvoiceId', 'processor_invoice_id'],
+		['processorSubscriptionId', 'processor_subscription_id'],
+		['customerSubscription', 'customer_subscription'],
+		['licenceTokens', 'licence_tokens', 'sylphx.money.v1.RedeemedLicenceToken'],
+		['invoicePdfUrl', 'invoice_pdf_url'],
+	],
+	'sylphx.money.v1.RedeemedLicenceToken': [],
 	'sylphx.money.v1.RefreshMerchantAccountRequest': [],
 	'sylphx.money.v1.Refund': [
 		['checkoutSession', 'checkout_session'],
@@ -5136,6 +5483,12 @@ runtime.registerSchemas({
 		['originalPurchaseTime', 'original_purchase_time'],
 		['clawBack', 'claw_back'],
 	],
+	'sylphx.money.v1.StorefrontCatalog': [
+		['meta', 'meta', 'sylphx.common.v1.ResourceMeta'],
+		['spec', 'spec', 'sylphx.money.v1.CatalogSpec'],
+		['status', 'status', 'sylphx.money.v1.CatalogStatus'],
+		['products', 'products', 'sylphx.money.v1.Product'],
+	],
 	'sylphx.money.v1.Subject': [
 		['endUser', 'end_user'],
 		['customerOrganization', 'customer_organization'],
@@ -5290,6 +5643,26 @@ runtime.registerSchemas({
 		['requiresPaidInvoices', 'requires_paid_invoices'],
 		['requiresPaidMinor', 'requires_paid_minor'],
 	],
+	'sylphx.money.v1.UserCreateCheckoutSessionRequest': [
+		['subject', 'subject', 'sylphx.money.v1.Subject'],
+		['lineItems', 'line_items', 'sylphx.money.v1.LineItem'],
+		['successUrl', 'success_url'],
+		['cancelUrl', 'cancel_url'],
+		['currencyCode', 'currency_code'],
+		['metadata', 'metadata', undefined, 'map'],
+		['allowPromotionCodes', 'allow_promotion_codes'],
+		['buyerCountryCode', 'buyer_country_code'],
+		['customerEmail', 'customer_email'],
+		['buyerEmail', 'buyer_email'],
+		['paymentMethod', 'payment_method'],
+		['taxIdCollection', 'tax_id_collection', 'sylphx.money.v1.CheckoutTaxIdCollection'],
+	],
+	'sylphx.money.v1.UserCreatePortalSessionRequest': [
+		['subject', 'subject', 'sylphx.money.v1.Subject'],
+		['returnUrl', 'return_url'],
+		['customerSubscription', 'customer_subscription'],
+		['switchPrice', 'switch_price'],
+	],
 	'sylphx.money.v1.VerifyStorePurchaseRequest': [
 		['subject', 'subject', 'sylphx.money.v1.Subject'],
 		['signedTransaction', 'signed_transaction'],
@@ -5392,6 +5765,8 @@ export class MoneyApi {
 	readonly revenueFacts: RevenueFactsCollection
 	/** The `exchange_rates` collection. */
 	readonly exchangeRates: ExchangeRatesCollection
+	/** The `storefront` collection. */
+	readonly storefront: StorefrontCollection
 
 	constructor(client: runtime.Client) {
 		this.resellerChannels = new ResellerChannelsCollection(client)
@@ -5429,6 +5804,7 @@ export class MoneyApi {
 		this.revenue = new RevenueCollection(client)
 		this.revenueFacts = new RevenueFactsCollection(client)
 		this.exchangeRates = new ExchangeRatesCollection(client)
+		this.storefront = new StorefrontCollection(client)
 	}
 }
 
@@ -7001,6 +7377,26 @@ export class CheckoutSessionsCollection {
 			mutation: true,
 		})
 	}
+
+	/**
+	 * Claims an unclaimed guest checkout session onto a verified end user or
+	 * customer organization (server secret-key door; accepts either a Money
+	 * checkout id or Stripe `cs_*` session id as the final segment of `name`).
+	 *
+	 * `POST /v1/{name=orgs/*\/projects/*\/envs/*\/checkout_sessions/*}:claim` · permission `billing:write` · effect `write`
+	 *
+	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `RESOURCE_ALREADY_EXISTS`, `INVALID_FIELD`, `INVALID_STATE`, `UNAVAILABLE`.
+	 */
+	async claim(request: ClaimCheckoutSessionRequest): Promise<CheckoutSession> {
+		return this.client.call<CheckoutSession>({
+			method: 'POST',
+			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/checkout_sessions/*', 'name')}:claim`,
+			body: runtime.omit(request, ['name']),
+			bodyType: 'sylphx.money.v1.ClaimCheckoutSessionRequest',
+			responseType: 'sylphx.money.v1.CheckoutSession',
+			mutation: true,
+		})
+	}
 }
 
 /** `tax_threshold_statuses` of Sylphx Money: Resource type `money.sylphx.com/TaxThresholdStatus`. */
@@ -8017,5 +8413,157 @@ export class ExchangeRatesCollection {
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
 		}
+	}
+}
+
+/** `storefront` of Sylphx Money: served at `https://api.sylphx.com`. */
+export class StorefrontCollection {
+	private readonly client: runtime.Client
+
+	constructor(client: runtime.Client) {
+		this.client = client
+	}
+
+	/**
+	 * Reads the environment's public regional storefront catalog with products,
+	 * localized prices, and application metadata. Publishable keys omit internal
+	 * processor price ids from `status`.
+	 *
+	 * `GET /v1/money/orgs/{org}/projects/{project}/envs/{env}/catalog` · permission `billing:client` · effect `read`
+	 *
+	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `UNAVAILABLE`.
+	 */
+	async getCatalog(request: GetStorefrontCatalogRequest): Promise<StorefrontCatalog> {
+		return this.client.call<StorefrontCatalog>({
+			method: 'GET',
+			path: `/v1/money/orgs/${runtime.protocolParam(request.org, false, 'org')}/projects/${runtime.protocolParam(request.project, false, 'project')}/envs/${runtime.protocolParam(request.env, false, 'env')}/catalog`,
+			responseType: 'sylphx.money.v1.StorefrontCatalog',
+			origin: 'https://api.sylphx.com',
+			mutation: false,
+		})
+	}
+
+	/**
+	 * Creates a hosted checkout session from a browser or static storefront
+	 * using a publishable key (`billing:client`) or secret key. Omit
+	 * `buyer_email` for an unclaimed guest checkout that returns `claim_secret`.
+	 *
+	 * `POST /v1/money/orgs/{org}/projects/{project}/envs/{env}/checkout_sessions:clientCreate` · permission `billing:client` · effect `write`
+	 *
+	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `INVALID_STATE`, `RATE_LIMITED`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `UNAVAILABLE`.
+	 */
+	async createCheckout(request: ClientCreateCheckoutSessionRequest): Promise<CheckoutSession> {
+		return this.client.call<CheckoutSession>({
+			method: 'POST',
+			path: `/v1/money/orgs/${runtime.protocolParam(request.org, false, 'org')}/projects/${runtime.protocolParam(request.project, false, 'project')}/envs/${runtime.protocolParam(request.env, false, 'env')}/checkout_sessions:clientCreate`,
+			body: runtime.omit(request, ['env', 'org', 'project']),
+			bodyType: 'sylphx.money.v1.ClientCreateCheckoutSessionRequest',
+			responseType: 'sylphx.money.v1.CheckoutSession',
+			origin: 'https://api.sylphx.com',
+			mutation: true,
+		})
+	}
+
+	/**
+	 * Creates a hosted checkout session for the authenticated end user
+	 * (`X-Sylphx-Key: sylphx_pk_*` + `Authorization: Bearer <user_token>`).
+	 * `subject` must match the authenticated end user.
+	 *
+	 * `POST /v1/money/orgs/{org}/projects/{project}/envs/{env}/checkout_sessions:userCreate` · permission `billing:client` · effect `write`
+	 *
+	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `UNAVAILABLE`.
+	 */
+	async createUserCheckout(request: UserCreateCheckoutSessionRequest): Promise<CheckoutSession> {
+		return this.client.call<CheckoutSession>({
+			method: 'POST',
+			path: `/v1/money/orgs/${runtime.protocolParam(request.org, false, 'org')}/projects/${runtime.protocolParam(request.project, false, 'project')}/envs/${runtime.protocolParam(request.env, false, 'env')}/checkout_sessions:userCreate`,
+			body: runtime.omit(request, ['env', 'org', 'project']),
+			bodyType: 'sylphx.money.v1.UserCreateCheckoutSessionRequest',
+			responseType: 'sylphx.money.v1.CheckoutSession',
+			origin: 'https://api.sylphx.com',
+			mutation: true,
+		})
+	}
+
+	/**
+	 * Claims an unclaimed guest checkout session onto the authenticated end user
+	 * (`X-Sylphx-Key: sylphx_pk_*` + `Authorization: Bearer <user_token>`).
+	 *
+	 * `POST /v1/money/orgs/{org}/projects/{project}/envs/{env}/checkout_sessions/{checkout_session}:claim` · permission `billing:client` · effect `write`
+	 *
+	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `RESOURCE_ALREADY_EXISTS`, `INVALID_FIELD`, `INVALID_STATE`, `UNAVAILABLE`.
+	 */
+	async claimCheckout(request: ClientClaimCheckoutSessionRequest): Promise<CheckoutSession> {
+		return this.client.call<CheckoutSession>({
+			method: 'POST',
+			path: `/v1/money/orgs/${runtime.protocolParam(request.org, false, 'org')}/projects/${runtime.protocolParam(request.project, false, 'project')}/envs/${runtime.protocolParam(request.env, false, 'env')}/checkout_sessions/${runtime.protocolParam(request.checkoutSession, false, 'checkout_session')}:claim`,
+			body: runtime.omit(request, ['checkoutSession', 'env', 'org', 'project']),
+			bodyType: 'sylphx.money.v1.ClientClaimCheckoutSessionRequest',
+			responseType: 'sylphx.money.v1.CheckoutSession',
+			origin: 'https://api.sylphx.com',
+			mutation: true,
+		})
+	}
+
+	/**
+	 * Redeems a Stripe Checkout Session id (`cs_test_*` or `cs_live_*`) for its
+	 * authoritative receipt, signed one-time grant token, and (when authenticated
+	 * with `claim_secret` or a `billing:read` secret key) licence tokens and VAT
+	 * invoice PDF download link.
+	 *
+	 * `POST /v1/money/checkout_sessions:redeem` · permission `billing:client` · effect `read`
+	 *
+	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `RATE_LIMITED`, `UNAVAILABLE`.
+	 */
+	async redeemCheckout(request: RedeemCheckoutSessionRequest): Promise<RedeemCheckoutSessionResponse> {
+		return this.client.call<RedeemCheckoutSessionResponse>({
+			method: 'POST',
+			path: `/v1/money/checkout_sessions:redeem`,
+			body: runtime.omit(request, []),
+			bodyType: 'sylphx.money.v1.RedeemCheckoutSessionRequest',
+			responseType: 'sylphx.money.v1.RedeemCheckoutSessionResponse',
+			origin: 'https://api.sylphx.com',
+			mutation: true,
+		})
+	}
+
+	/**
+	 * Creates a hosted billing portal session for the authenticated end user
+	 * (`X-Sylphx-Key: sylphx_pk_*` + `Authorization: Bearer <auth_access_token>`).
+	 *
+	 * `POST /v1/money/orgs/{org}/projects/{project}/envs/{env}/portal_sessions:userCreate` · permission `billing:client` · effect `write`
+	 *
+	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `RESOURCE_NOT_FOUND`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `UNAVAILABLE`.
+	 */
+	async createUserPortal(request: UserCreatePortalSessionRequest): Promise<PortalSession> {
+		return this.client.call<PortalSession>({
+			method: 'POST',
+			path: `/v1/money/orgs/${runtime.protocolParam(request.org, false, 'org')}/projects/${runtime.protocolParam(request.project, false, 'project')}/envs/${runtime.protocolParam(request.env, false, 'env')}/portal_sessions:userCreate`,
+			body: runtime.omit(request, ['env', 'org', 'project']),
+			bodyType: 'sylphx.money.v1.UserCreatePortalSessionRequest',
+			responseType: 'sylphx.money.v1.PortalSession',
+			origin: 'https://api.sylphx.com',
+			mutation: true,
+		})
+	}
+
+	/**
+	 * Checks whether the authenticated end user (or a customer organization they
+	 * belong to) currently holds an active entitlement grant for a feature
+	 * (`X-Sylphx-Key: sylphx_pk_*` + `Authorization: Bearer <user_token>`).
+	 *
+	 * `GET /v1/money/orgs/{org}/projects/{project}/envs/{env}/entitlement_grants:getMine` · permission `billing:client` · effect `read`
+	 *
+	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `UNAVAILABLE`.
+	 */
+	async getMyEntitlement(request: GetMyEntitlementRequest): Promise<GetMyEntitlementResponse> {
+		return this.client.call<GetMyEntitlementResponse>({
+			method: 'GET',
+			path: `/v1/money/orgs/${runtime.protocolParam(request.org, false, 'org')}/projects/${runtime.protocolParam(request.project, false, 'project')}/envs/${runtime.protocolParam(request.env, false, 'env')}/entitlement_grants:getMine`,
+			query: { feature: request.feature, customer_organization: request.customerOrganization },
+			responseType: 'sylphx.money.v1.GetMyEntitlementResponse',
+			origin: 'https://api.sylphx.com',
+			mutation: false,
+		})
 	}
 }

@@ -8174,3 +8174,7 @@ impl<'a, T: crate::runtime::Transport> ChatStickerPacksCollection<'a, T> {
         self.client.call(http).await
     }
 }
+
+/// Hand-written (not generated): see `events/webhooks.rs`.
+#[cfg(feature = "webhooks")]
+pub mod webhooks;

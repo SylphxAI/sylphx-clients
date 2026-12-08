@@ -33400,6 +33400,70 @@
     {
       "annotations": {
         "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Claims an unclaimed guest checkout session onto a verified end user or customer organization (server secret-key door; accepts either a Money checkout id or Stripe `cs_*` session id as the final segment of `name`)."
+      },
+      "description": "Claims an unclaimed guest checkout session onto a verified end user or\ncustomer organization (server secret-key door; accepts either a Money\ncheckout id or Stripe `cs_*` session id as the final segment of `name`).",
+      "effect": "write",
+      "http": "POST /v1/{name=orgs/*/projects/*/envs/*/checkout_sessions/*}:claim",
+      "input_schema": {
+        "additionalProperties": false,
+        "description": "The request of ClaimCheckoutSession.",
+        "properties": {
+          "claim_secret": {
+            "description": "Browser-held possession proof (`clm_...`) returned when the guest checkout was created.",
+            "type": "string",
+            "writeOnly": true,
+            "x-sylphx-sensitive": true
+          },
+          "name": {
+            "description": "The Money checkout resource to claim (`orgs/{org}/projects/{project}/envs/{env}/checkout_sessions/{id}`).\nThe final segment accepts either a Money checkout id (`chk-...`) or a Stripe session id (`cs_...`).",
+            "type": "string",
+            "x-sylphx-resource-reference": "money.sylphx.com/CheckoutSession"
+          },
+          "session_token": {
+            "description": "Auth session token for verified-email fallback claim or organization confirmation.",
+            "type": "string",
+            "writeOnly": true,
+            "x-sylphx-sensitive": true
+          },
+          "subject": {
+            "additionalProperties": false,
+            "description": "Target subject when claiming with a server secret key without `user_token` or `session_token`,\nor when claiming onto a customer organization.",
+            "properties": {
+              "customer_organization": {
+                "description": "A customer organization's id.",
+                "type": "string"
+              },
+              "end_user": {
+                "description": "An end user's id (Sylphx Auth, or the app's own OIDC issuer).",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "user_token": {
+            "description": "End-user Auth access token (`at+jwt`) identifying the claiming user.",
+            "type": "string",
+            "writeOnly": true,
+            "x-sylphx-sensitive": true
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "long_running": false,
+      "method_id": "money.checkout_sessions.claim",
+      "permission": "billing:write",
+      "tool": "money_checkout_sessions_claim"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": false,
         "readOnlyHint": true,

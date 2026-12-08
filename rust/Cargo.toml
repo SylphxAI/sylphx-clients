@@ -14,11 +14,13 @@ homepage.workspace = true
 
 [features]
 # `resource` and `stream` are default so CI tests and clippy build both.
-default = ["http", "verify", "resource", "stream"]
+default = ["http", "verify", "webhooks", "resource", "stream"]
 # The production transport (reqwest + rustls). Without it, bring a `Transport`.
 http = ["dep:reqwest", "dep:tokio", "dep:fastrand"]
-# Offline verification of Sylphx-signed tokens (`sylphx::auth::verify`).
-verify = ["dep:p256", "dep:ed25519-dalek", "dep:base64"]
+# Offline verification of Sylphx-signed tokens (`sylphx::auth::verify`) and webhooks.
+verify = ["dep:p256", "dep:ed25519-dalek", "dep:base64", "webhooks"]
+# Standard Webhooks HMAC-SHA256 verification (`sylphx::events::webhooks`).
+webhooks = ["dep:base64", "dep:sha2"]
 # The Sandboxes display stream protocol: frame types and the in-memory mock
 # machine (`sylphx::sandboxes::stream`, `sylphx::sandboxes::stream_mock`).
 stream = ["dep:base64"]

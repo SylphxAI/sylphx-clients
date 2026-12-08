@@ -155,6 +155,15 @@ export class Sylphx extends Client {
 	}
 
 	/**
+	 * Returns a Sylphx client acting for an authenticated end user: sends this
+	 * client's publishable key (`sylphx_pk_...`) as `X-Sylphx-Key` and
+	 * `accessToken` as `Authorization: Bearer` on end-user protocol doors.
+	 */
+	override asUser(accessToken: string): Sylphx {
+		return new Sylphx(this.userClientOptions(accessToken))
+	}
+
+	/**
 	 * Calls any method by id (`access.api_keys.revoke`) with its request as wire
 	 * JSON (snake_case) and resolves to the wire JSON response. The CLI and the
 	 * MCP server's `sylphx_call` use the same table.

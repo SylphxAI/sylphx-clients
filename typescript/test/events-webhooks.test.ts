@@ -75,4 +75,37 @@ describe('verifyWebhook', () => {
 			),
 		).toBe('malformed')
 	})
+
+	test('matches shared cross-SDK UTF-8 CloudEvent and >64-byte key vectors with Rust sylphx::events::webhooks', async () => {
+		// Shared cross-SDK vector A: UTF-8 CloudEvent payload
+		const utf8Secret = 'whsec_c3lscGh4X3Rlc3Rfd2ViaG9va19zZWNyZXRfMzJi' // gitleaks:allow
+		const utf8Id = 'msg_01m9money_settled_utf8' // gitleaks:allow
+		const utf8Ts = 1765195200
+		const utf8Body =
+			'{"id":"evt_01m9test","type":"money.checkout.settled","data":{"amount":"1999","label":"Pro — 專業版"}}'
+		const utf8Sig = 'v1,njOWiWVFZGqxh6QXw2RyO+Az73lZpmiCZIks7lB3Bxk='
+		expect(await signWebhook(utf8Secret, utf8Id, utf8Ts, utf8Body)).toBe(utf8Sig)
+		const verified = await verifyWebhook<{ id: string; data: { label: string } }>(
+			utf8Body,
+			headers(utf8Sig, utf8Ts, utf8Id),
+			utf8Secret,
+			{ now: utf8Ts },
+		)
+		expect(verified.data.label).toBe('Pro — 專業版')
+
+		// Shared cross-SDK vector B: RFC 2104 >64-byte key (80 x 0x42)
+		const longSecret =
+			'whsec_QkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkI=' // gitleaks:allow
+		const longId = 'msg_01m9long_key_vector' // gitleaks:allow
+		const longBody = '{"type":"events.ping","ok":true}'
+		const longSig = 'v1,AtCWY9RHaHmyogC3uYT6URjE22x2u11CXQCHhpFYwsk='
+		expect(await signWebhook(longSecret, longId, utf8Ts, longBody)).toBe(longSig)
+		const longEvent = await verifyWebhook<{ ok: boolean }>(
+			longBody,
+			headers(`v2,ignored ${longSig}`, utf8Ts, longId),
+			longSecret,
+			{ now: utf8Ts },
+		)
+		expect(longEvent.ok).toBe(true)
+	})
 })

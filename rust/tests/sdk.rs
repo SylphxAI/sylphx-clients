@@ -1526,6 +1526,178 @@ mod http {
         );
     }
 
+    #[tokio::test]
+    async fn money_storefront_doors_use_base_url_cors_safe_idempotency_and_dual_credentials() {
+        let (url, seen) = serve(vec![
+            (
+                200,
+                "",
+                json!({
+                    "name": "orgs/o/projects/p/envs/e/price_catalogs/default",
+                    "products": [{"key": "pro"}]
+                }),
+            ),
+            (
+                503,
+                "retry-after: 0\r\n",
+                json!({"code": "UNAVAILABLE", "detail": "try again", "retryable": true}),
+            ),
+            (
+                200,
+                "",
+                json!({"url": "https://checkout.stripe.test/guest", "guest": true, "claimed": false}),
+            ),
+            (
+                200,
+                "",
+                json!({"claimed": true, "claimed_by": "usr_123", "idempotent_replay": true}),
+            ),
+            (
+                200,
+                "",
+                json!({"subject_id": "usr_123", "entitled": true, "limit": ""}),
+            ),
+        ])
+        .await;
+
+        let pk = "sylphx_pk_live_storefront_test";
+        let user_jwt = "eyJhbGciOiJFUzI1NiJ9.eyJzdWIiOiJ1c3JfMTIzIn0.sig";
+        let pub_client = Client::new(
+            HttpTransport::builder()
+                .base_url(&url)
+                .origin("https://api.sylphx.com", "https://auth.custom.invalid")
+                .publishable_key(pk)
+                .max_retries(2)
+                .build()
+                .unwrap(),
+        );
+
+        let cat = pub_client
+            .money()
+            .storefront()
+            .get_catalog(
+                serde_json::from_value(json!({"org": "o", "project": "p", "env": "e"})).unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(cat.products[0].key, "pro");
+
+        let guest = pub_client
+            .money()
+            .storefront()
+            .create_checkout(
+                serde_json::from_value(json!({
+                    "org": "o",
+                    "project": "p",
+                    "env": "e",
+                    "price": "pro_monthly",
+                    "success_url": "https://store.example/return?session_id={CHECKOUT_SESSION_ID}"
+                }))
+                .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(guest.guest, Some(true));
+
+        let user_client = pub_client.as_user(user_jwt).unwrap();
+        let claimed = user_client
+            .money()
+            .storefront()
+            .claim_checkout(
+                serde_json::from_value(json!({
+                    "org": "o",
+                    "project": "p",
+                    "env": "e",
+                    "checkout_session": "cs_test_123",
+                    "claim_secret": "clm_secret"
+                }))
+                .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(claimed.idempotent_replay, Some(true));
+
+        let ent = user_client
+            .money()
+            .storefront()
+            .get_my_entitlement(
+                serde_json::from_value(json!({
+                    "org": "o",
+                    "project": "p",
+                    "env": "e",
+                    "feature": "pro"
+                }))
+                .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert!(ent.entitled);
+
+        let seen = seen.lock().unwrap();
+        assert_eq!(seen.len(), 5);
+        // 0: GET catalog (publishable key bearer, no x-sylphx-key, no idempotency/effect headers)
+        assert!(seen[0]
+            .head
+            .starts_with("GET /v1/money/orgs/o/projects/p/envs/e/catalog "));
+        assert_eq!(
+            header(&seen[0].head, "authorization"),
+            Some("Bearer sylphx_pk_live_storefront_test")
+        );
+        assert!(header(&seen[0].head, "x-sylphx-key").is_none());
+        assert!(header(&seen[0].head, "sylphx-effect-id").is_none());
+
+        // 1 & 2: POST :clientCreate + retry (same Idempotency-Key, zero Sylphx-Effect-Id)
+        let k1 = header(&seen[1].head, "idempotency-key").unwrap();
+        assert_eq!(uuid_version(k1), '7');
+        assert_eq!(header(&seen[2].head, "idempotency-key"), Some(k1));
+        assert!(header(&seen[1].head, "sylphx-effect-id").is_none());
+
+        // 3 & 4: end-user doors carry BOTH X-Sylphx-Key and Bearer user token, zero Sylphx-Effect-Id
+        assert_eq!(header(&seen[3].head, "x-sylphx-key"), Some(pk));
+        assert_eq!(
+            header(&seen[3].head, "authorization"),
+            Some("Bearer eyJhbGciOiJFUzI1NiJ9.eyJzdWIiOiJ1c3JfMTIzIn0.sig")
+        );
+        assert!(header(&seen[3].head, "idempotency-key").is_some());
+        assert!(header(&seen[3].head, "sylphx-effect-id").is_none());
+
+        assert_eq!(header(&seen[4].head, "x-sylphx-key"), Some(pk));
+        assert_eq!(
+            header(&seen[4].head, "authorization"),
+            Some("Bearer eyJhbGciOiJFUzI1NiJ9.eyJzdWIiOiJ1c3JfMTIzIn0.sig")
+        );
+        assert!(seen[4].head.starts_with(
+            "GET /v1/money/orgs/o/projects/p/envs/e/entitlement_grants:getMine?feature=pro "
+        ));
+    }
+
+    #[test]
+    fn publishable_key_and_as_user_fail_closed_on_secret_keys_or_empty_token() {
+        assert!(matches!(
+            Client::with_publishable_key("sylphx_sk_live_nope"),
+            Err(Error::InvalidArgument(_))
+        ));
+        assert!(matches!(
+            Client::with_user_token("sylphx_sk_live_nope", "tok"),
+            Err(Error::InvalidArgument(_))
+        ));
+        assert!(matches!(
+            Client::with_user_token("sylphx_pk_live_ok", ""),
+            Err(Error::InvalidArgument(_))
+        ));
+        let sk_client = Client::with_api_key("sylphx_sk_live_nope").unwrap();
+        assert!(matches!(
+            sk_client.as_user("tok"),
+            Err(Error::InvalidArgument(_))
+        ));
+        let pk_client = Client::with_publishable_key("sylphx_pk_live_ok").unwrap();
+        assert!(matches!(
+            pk_client.as_user(""),
+            Err(Error::InvalidArgument(_))
+        ));
+        assert!(pk_client.as_user("user_tok").is_ok());
+    }
+
     fn uuid_version(s: &str) -> char {
         s.chars().nth(14).unwrap()
     }
