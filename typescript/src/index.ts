@@ -6,7 +6,6 @@ import * as agents from './agents.js'
 import * as ai from './ai.js'
 import * as analytics from './analytics.js'
 import * as artifacts from './artifacts.js'
-import * as assets from './assets.js'
 import * as auth from './auth.js'
 import * as billing from './billing.js'
 import * as broker from './broker.js'
@@ -20,7 +19,6 @@ import * as events from './events.js'
 import * as hosting from './hosting.js'
 import * as keys from './keys.js'
 import * as knowledge from './knowledge.js'
-import * as localization from './localization.js'
 import * as money from './money.js'
 import * as network from './network.js'
 import * as notify from './notify.js'
@@ -30,12 +28,11 @@ import * as release from './release.js'
 import * as runners from './runners.js'
 import * as sandboxes from './sandboxes.js'
 import * as secrets from './secrets.js'
-import * as support from './support.js'
 import * as workflows from './workflows.js'
 import { METHODS } from './methods.js'
 import { Client, type ClientOptions, requestFor } from './runtime.js'
 
-export { access, agents, ai, analytics, artifacts, assets, auth, billing, broker, build, common, config, connections, data, entitlement, events, hosting, keys, knowledge, localization, money, network, notify, observability, realtime, release, runners, sandboxes, secrets, support, workflows }
+export { access, agents, ai, analytics, artifacts, auth, billing, broker, build, common, config, connections, data, entitlement, events, hosting, keys, knowledge, money, network, notify, observability, realtime, release, runners, sandboxes, secrets, workflows }
 export {
 	Client,
 	type ClientOptions,
@@ -69,8 +66,6 @@ export class Sylphx extends Client {
 	readonly analytics: analytics.AnalyticsApi
 	/** Sylphx Artifacts (`preview`). */
 	readonly artifacts: artifacts.ArtifactsApi
-	/** Sylphx Generated Assets (`preview`). */
-	readonly assets: assets.AssetsApi
 	/** Sylphx Auth (`preview`). */
 	readonly auth: auth.AuthApi
 	/** Sylphx Billing (`preview`). */
@@ -95,8 +90,6 @@ export class Sylphx extends Client {
 	readonly keys: keys.KeysApi
 	/** Sylphx Knowledge (`preview`). */
 	readonly knowledge: knowledge.KnowledgeApi
-	/** Sylphx Localization (`preview`). */
-	readonly localization: localization.LocalizationApi
 	/** Sylphx Money (`preview`). */
 	readonly money: money.MoneyApi
 	/** Sylphx Network (`preview`). */
@@ -115,8 +108,6 @@ export class Sylphx extends Client {
 	readonly sandboxes: sandboxes.SandboxesApi
 	/** Sylphx Secrets (`preview`). */
 	readonly secrets: secrets.SecretsApi
-	/** Sylphx Support (`preview`). */
-	readonly support: support.SupportApi
 	/** Sylphx Workflows (`preview`). */
 	readonly workflows: workflows.WorkflowsApi
 
@@ -127,7 +118,6 @@ export class Sylphx extends Client {
 		this.ai = new ai.AiApi(this)
 		this.analytics = new analytics.AnalyticsApi(this)
 		this.artifacts = new artifacts.ArtifactsApi(this)
-		this.assets = new assets.AssetsApi(this)
 		this.auth = new auth.AuthApi(this)
 		this.billing = new billing.BillingApi(this)
 		this.broker = new broker.BrokerApi(this)
@@ -140,7 +130,6 @@ export class Sylphx extends Client {
 		this.hosting = new hosting.HostingApi(this)
 		this.keys = new keys.KeysApi(this)
 		this.knowledge = new knowledge.KnowledgeApi(this)
-		this.localization = new localization.LocalizationApi(this)
 		this.money = new money.MoneyApi(this)
 		this.network = new network.NetworkApi(this)
 		this.notify = new notify.NotifyApi(this)
@@ -150,7 +139,6 @@ export class Sylphx extends Client {
 		this.runners = new runners.RunnersApi(this)
 		this.sandboxes = new sandboxes.SandboxesApi(this)
 		this.secrets = new secrets.SecretsApi(this)
-		this.support = new support.SupportApi(this)
 		this.workflows = new workflows.WorkflowsApi(this)
 	}
 
