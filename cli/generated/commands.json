@@ -20858,6 +20858,49 @@
               },
               "summary": "Refund all or part of a paid one-time checkout.",
               "verb": "refund"
+            },
+            {
+              "effect": "write",
+              "flags": [
+                {
+                  "field": "claim_secret",
+                  "flag": "--claim-secret",
+                  "sensitive": true,
+                  "summary": "Browser-held possession proof (`clm_...`) returned when the guest checkout was created.",
+                  "type": "string"
+                },
+                {
+                  "field": "session_token",
+                  "flag": "--session-token",
+                  "sensitive": true,
+                  "summary": "Auth session token for verified-email fallback claim or organization confirmation.",
+                  "type": "string"
+                },
+                {
+                  "field": "user_token",
+                  "flag": "--user-token",
+                  "sensitive": true,
+                  "summary": "End-user Auth access token (`at+jwt`) identifying the claiming user.",
+                  "type": "string"
+                },
+                {
+                  "field": "subject",
+                  "flag": "--subject",
+                  "summary": "Target subject when claiming with a server secret key without `user_token` or `session_token`, or when claiming onto a customer organization.",
+                  "type": "json"
+                }
+              ],
+              "http": "POST /v1/{name=orgs/*/projects/*/envs/*/checkout_sessions/*}:claim",
+              "method": "money.checkout_sessions.claim",
+              "permission": "billing:write",
+              "positional": {
+                "arg": "NAME",
+                "default_from_context": false,
+                "field": "name",
+                "pattern": "orgs/{org}/projects/{project}/envs/{env}/checkout_sessions/{checkout_session}"
+              },
+              "summary": "Claims an unclaimed guest checkout session onto a verified end user or customer organization (server secret-key door; accepts either a Money checkout id or Stripe `cs_*` session id as the final segment of `name`).",
+              "verb": "claim"
             }
           ],
           "noun": "checkout-sessions",

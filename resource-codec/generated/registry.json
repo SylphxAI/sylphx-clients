@@ -96533,6 +96533,25 @@
             "kind": "scalar",
             "scalar": "bool"
           }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "True when a `:claim` request replayed a checkout already bound to the same owner.",
+          "filterable": false,
+          "name": "idempotent_replay",
+          "number": 55,
+          "oneof": null,
+          "optional": true,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "bool"
+          }
         }
       ],
       "name": "sylphx.money.v1.CheckoutSession",
@@ -96626,6 +96645,111 @@
         }
       ],
       "name": "sylphx.money.v1.CheckoutTaxIdCollection",
+      "package": "sylphx.money.v1"
+    },
+    {
+      "doc": "The request of ClaimCheckoutSession.",
+      "fields": [
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "The Money checkout resource to claim (`orgs/{org}/projects/{project}/envs/{env}/checkout_sessions/{id}`).\nThe final segment accepts either a Money checkout id (`chk-...`) or a Stripe session id (`cs_...`).",
+          "filterable": false,
+          "name": "name",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": "money.sylphx.com/CheckoutSession",
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL",
+            "INPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Browser-held possession proof (`clm_...`) returned when the guest checkout was created.",
+          "filterable": false,
+          "name": "claim_secret",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": true,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL",
+            "INPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Auth session token for verified-email fallback claim or organization confirmation.",
+          "filterable": false,
+          "name": "session_token",
+          "number": 3,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": true,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL",
+            "INPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "End-user Auth access token (`at+jwt`) identifying the claiming user.",
+          "filterable": false,
+          "name": "user_token",
+          "number": 4,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": true,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Target subject when claiming with a server secret key without `user_token` or `session_token`,\nor when claiming onto a customer organization.",
+          "filterable": false,
+          "name": "subject",
+          "number": 5,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "message",
+            "name": "sylphx.money.v1.Subject"
+          }
+        }
+      ],
+      "name": "sylphx.money.v1.ClaimCheckoutSessionRequest",
       "package": "sylphx.money.v1"
     },
     {
@@ -97027,6 +97151,660 @@
         }
       ],
       "name": "sylphx.money.v1.ClaimRecipient",
+      "package": "sylphx.money.v1"
+    },
+    {
+      "doc": "Pre-checkout consent attestation accepted by `ClientCreateCheckoutSession`.",
+      "fields": [
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Whether the buyer accepted the terms wording.",
+          "filterable": false,
+          "name": "terms_accepted",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "bool"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Version identifier of the accepted terms wording (1 to 64 characters).",
+          "filterable": false,
+          "name": "terms_version",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Exact terms wording accepted by the buyer (1 to 2000 characters).",
+          "filterable": false,
+          "name": "terms_text",
+          "number": 3,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        }
+      ],
+      "name": "sylphx.money.v1.ClientCheckoutConsent",
+      "package": "sylphx.money.v1"
+    },
+    {
+      "doc": "Request of ClientClaimCheckoutSession.",
+      "fields": [
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Organization identifier.",
+          "filterable": false,
+          "name": "org",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Project identifier.",
+          "filterable": false,
+          "name": "project",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Environment identifier.",
+          "filterable": false,
+          "name": "env",
+          "number": 3,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Money checkout id (`chk-...`) or Stripe checkout session id (`cs_...`).",
+          "filterable": false,
+          "name": "checkout_session",
+          "number": 4,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL",
+            "INPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Browser-held possession proof (`clm_...`) returned when the guest checkout was created.",
+          "filterable": false,
+          "name": "claim_secret",
+          "number": 5,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": true,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL",
+            "INPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Auth session token for verified-email fallback claim when `claim_secret` is absent.",
+          "filterable": false,
+          "name": "session_token",
+          "number": 6,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": true,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL",
+            "INPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Optional end-user token.",
+          "filterable": false,
+          "name": "user_token",
+          "number": 7,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": true,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Optional target subject.",
+          "filterable": false,
+          "name": "subject",
+          "number": 8,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "message",
+            "name": "sylphx.money.v1.Subject"
+          }
+        }
+      ],
+      "name": "sylphx.money.v1.ClientClaimCheckoutSessionRequest",
+      "package": "sylphx.money.v1"
+    },
+    {
+      "doc": "Request of ClientCreateCheckoutSession.",
+      "fields": [
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Organization identifier.",
+          "filterable": false,
+          "name": "org",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Project identifier.",
+          "filterable": false,
+          "name": "project",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Environment identifier.",
+          "filterable": false,
+          "name": "env",
+          "number": 3,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "`stripe` (default) or `bank_transfer`.",
+          "filterable": false,
+          "name": "payment_method",
+          "number": 4,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Optional catalog product key check; when set, every selected price must\nbelong to this product.",
+          "filterable": false,
+          "name": "product",
+          "number": 5,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Single catalog price lookup key shorthand (used when `line_items` is empty).",
+          "filterable": false,
+          "name": "price",
+          "number": 6,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Quantity for the single `price` shorthand; defaults to 1.",
+          "filterable": false,
+          "name": "quantity",
+          "number": 7,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "int32"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Catalog price lines to purchase (1 to 20 items).",
+          "filterable": false,
+          "name": "line_items",
+          "number": 8,
+          "oneof": null,
+          "optional": false,
+          "repeated": true,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "message",
+            "name": "sylphx.money.v1.LineItem"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Optional buyer email; omit for an anonymous claimable guest checkout.",
+          "filterable": false,
+          "name": "buyer_email",
+          "number": 9,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Alias for `buyer_email` when `buyer_email` is empty.",
+          "filterable": false,
+          "name": "customer_email",
+          "number": 10,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Explicit subject; allowed only when calling with a secret key.",
+          "filterable": false,
+          "name": "subject",
+          "number": 11,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "message",
+            "name": "sylphx.money.v1.Subject"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Optional pre-checkout buyer consent record.",
+          "filterable": false,
+          "name": "consent",
+          "number": 12,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "message",
+            "name": "sylphx.money.v1.ClientCheckoutConsent"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Optional consent prompts to collect on the hosted checkout page.",
+          "filterable": false,
+          "name": "consent_collection",
+          "number": 13,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "message",
+            "name": "sylphx.money.v1.CheckoutConsentCollection"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Optional tax ID collection toggle on the hosted checkout page.",
+          "filterable": false,
+          "name": "tax_id_collection",
+          "number": 14,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "message",
+            "name": "sylphx.money.v1.CheckoutTaxIdCollection"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "HTTPS return URL after payment; must include `{CHECKOUT_SESSION_ID}`.",
+          "filterable": false,
+          "name": "success_url",
+          "number": 15,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Optional HTTPS URL when the buyer cancels checkout.",
+          "filterable": false,
+          "name": "cancel_url",
+          "number": 16,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Optional upper-case ISO 4217 currency code.",
+          "filterable": false,
+          "name": "currency_code",
+          "number": 17,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Optional hosted checkout language tag (for example `en` or `zh-HK`).",
+          "filterable": false,
+          "name": "locale",
+          "number": 18,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Whether the buyer may enter promotion codes on the hosted page.",
+          "filterable": false,
+          "name": "allow_promotion_codes",
+          "number": 19,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "bool"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Optional buyer country hint, upper-case ISO 3166-1 alpha-2.",
+          "filterable": false,
+          "name": "buyer_country_code",
+          "number": 20,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Caller metadata copied onto the checkout and order (at most 20 keys).",
+          "filterable": false,
+          "name": "metadata",
+          "number": 21,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "map",
+            "value": {
+              "kind": "scalar",
+              "scalar": "string"
+            }
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Opt out of Stripe-hosted recovery links when checkout must be revocable.",
+          "filterable": false,
+          "name": "disable_processor_recovery",
+          "number": 22,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "bool"
+          }
+        }
+      ],
+      "name": "sylphx.money.v1.ClientCreateCheckoutSessionRequest",
       "package": "sylphx.money.v1"
     },
     {
@@ -99859,6 +100637,172 @@
       "package": "sylphx.money.v1"
     },
     {
+      "doc": "Request of GetMyEntitlement.",
+      "fields": [
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Organization identifier.",
+          "filterable": false,
+          "name": "org",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Project identifier.",
+          "filterable": false,
+          "name": "project",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Environment identifier.",
+          "filterable": false,
+          "name": "env",
+          "number": 3,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Feature key to check (`^[a-z][a-z0-9_.]{0,63}$`).",
+          "filterable": false,
+          "name": "feature",
+          "number": 4,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Optional customer organization id; checks org entitlements after Auth\nverifies live membership, never falling back to personal grants.",
+          "filterable": false,
+          "name": "customer_organization",
+          "number": 5,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        }
+      ],
+      "name": "sylphx.money.v1.GetMyEntitlementRequest",
+      "package": "sylphx.money.v1"
+    },
+    {
+      "doc": "Response of GetMyEntitlement.",
+      "fields": [
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Authenticated end-user or verified customer-organization subject id.",
+          "filterable": false,
+          "name": "subject_id",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Whether the subject holds an active grant for the requested feature.",
+          "filterable": false,
+          "name": "entitled",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "bool"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "For a `limit` feature, the largest active allowance as a decimal string; empty otherwise.",
+          "filterable": false,
+          "name": "limit",
+          "number": 3,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        }
+      ],
+      "name": "sylphx.money.v1.GetMyEntitlementResponse",
+      "package": "sylphx.money.v1"
+    },
+    {
       "doc": "GetPartnerEntitlementRequest looks up a committed order.",
       "fields": [
         {
@@ -100242,6 +101186,70 @@
         }
       ],
       "name": "sylphx.money.v1.GetStorePurchaseRequest",
+      "package": "sylphx.money.v1"
+    },
+    {
+      "doc": "Request of GetStorefrontCatalog.",
+      "fields": [
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Organization identifier.",
+          "filterable": false,
+          "name": "org",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Project identifier.",
+          "filterable": false,
+          "name": "project",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Environment identifier (for example `live` or `test`).",
+          "filterable": false,
+          "name": "env",
+          "number": 3,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        }
+      ],
+      "name": "sylphx.money.v1.GetStorefrontCatalogRequest",
       "package": "sylphx.money.v1"
     },
     {
@@ -107715,6 +108723,484 @@
       "package": "sylphx.money.v1"
     },
     {
+      "doc": "Request of RedeemCheckoutSession.",
+      "fields": [
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Stripe Checkout Session id (`cs_test_...` or `cs_live_...`).",
+          "filterable": false,
+          "name": "checkout_session",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL",
+            "INPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Optional browser-held guest checkout `claim_secret` (`clm_...`) required\nwhen redeeming offline licence tokens or a VAT invoice link without a\n`billing:read` secret key.",
+          "filterable": false,
+          "name": "claim_secret",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": true,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        }
+      ],
+      "name": "sylphx.money.v1.RedeemCheckoutSessionRequest",
+      "package": "sylphx.money.v1"
+    },
+    {
+      "doc": "Authoritative checkout redemption receipt returned by `POST /v1/money/checkout_sessions:redeem`.",
+      "fields": [
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Canonical Money CheckoutSession resource name.",
+          "filterable": false,
+          "name": "checkout_session",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Checkout mode: `payment` or `subscription`.",
+          "filterable": false,
+          "name": "mode",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Whether payment settled (`true` for paid; `false` for no-payment trial starts).",
+          "filterable": false,
+          "name": "paid",
+          "number": 3,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "bool"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Processor payment status (`paid`, `no_payment_required`, etc.).",
+          "filterable": false,
+          "name": "payment_status",
+          "number": 4,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Deduplication transaction id matching `money.checkout.settled` `order_id`.",
+          "filterable": false,
+          "name": "transaction_id",
+          "number": 5,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Settled merchandise subtotal after discounts, excluding tax and shipping, in minor units.",
+          "filterable": false,
+          "name": "amount_subtotal",
+          "number": 6,
+          "oneof": null,
+          "optional": true,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "int64"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Settled shipping charge excluding tax, in minor units.",
+          "filterable": false,
+          "name": "amount_shipping",
+          "number": 7,
+          "oneof": null,
+          "optional": true,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "int64"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Verified processor-settled line items, when keyed and paid.",
+          "filterable": false,
+          "name": "settled_items",
+          "number": 8,
+          "oneof": null,
+          "optional": false,
+          "repeated": true,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "message",
+            "name": "sylphx.money.v1.SettledCheckoutItem"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Signed `money-grant+jwt` proof for paid one-time checkouts.",
+          "filterable": false,
+          "name": "grant_token",
+          "number": 9,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": true,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Signed wallet session token when eligible and redeemed with a secret key.",
+          "filterable": false,
+          "name": "wallet_token",
+          "number": 10,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": true,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Total settled amount in minor units.",
+          "filterable": false,
+          "name": "amount_total",
+          "number": 11,
+          "oneof": null,
+          "optional": true,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "int64"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Upper-case ISO 4217 currency code.",
+          "filterable": false,
+          "name": "currency_code",
+          "number": 12,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Tax collected in minor units, when reported.",
+          "filterable": false,
+          "name": "amount_tax",
+          "number": 13,
+          "oneof": null,
+          "optional": true,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "int64"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Discount applied in minor units, when reported.",
+          "filterable": false,
+          "name": "amount_discount",
+          "number": 14,
+          "oneof": null,
+          "optional": true,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "int64"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Processor payment identifier (for example `pi_...`), when present.",
+          "filterable": false,
+          "name": "processor_payment_id",
+          "number": 15,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Processor invoice identifier (for example `in_...`), when present.",
+          "filterable": false,
+          "name": "processor_invoice_id",
+          "number": 16,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Processor subscription identifier (for example `sub_...`), when present.",
+          "filterable": false,
+          "name": "processor_subscription_id",
+          "number": 17,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Mirrored CustomerSubscription resource name, when present.",
+          "filterable": false,
+          "name": "customer_subscription",
+          "number": 18,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Offline Ed25519 licence tokens for keyed paid one-time checkouts.",
+          "filterable": false,
+          "name": "licence_tokens",
+          "number": 19,
+          "oneof": null,
+          "optional": false,
+          "repeated": true,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "message",
+            "name": "sylphx.money.v1.RedeemedLicenceToken"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Signed relative download URL for the VAT invoice PDF on keyed paid one-time checkouts.",
+          "filterable": false,
+          "name": "invoice_pdf_url",
+          "number": 20,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": true,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        }
+      ],
+      "name": "sylphx.money.v1.RedeemCheckoutSessionResponse",
+      "package": "sylphx.money.v1"
+    },
+    {
+      "doc": "One offline licence token returned by `RedeemCheckoutSession`.",
+      "fields": [
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Zero-based checkout line ordinal.",
+          "filterable": false,
+          "name": "line",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "int32"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Signed Ed25519 offline licence token (`<payload>.<signature>`).",
+          "filterable": false,
+          "name": "token",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": true,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        }
+      ],
+      "name": "sylphx.money.v1.RedeemedLicenceToken",
+      "package": "sylphx.money.v1"
+    },
+    {
       "doc": "The request of RefreshMerchantAccount.",
       "fields": [
         {
@@ -112319,6 +113805,127 @@
       "package": "sylphx.money.v1"
     },
     {
+      "doc": "Public regional storefront catalog view served by `GET /v1/money/.../catalog`.",
+      "fields": [
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "`orgs/{org}/projects/{project}/envs/{env}/price_catalogs/default`.",
+          "filterable": false,
+          "name": "name",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "`cat_<cell><ulid>`; never reused.",
+          "filterable": false,
+          "name": "uid",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Resource metadata, including the catalog revision and ETag.",
+          "filterable": false,
+          "name": "meta",
+          "number": 3,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "message",
+            "name": "sylphx.common.v1.ResourceMeta"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Full catalog specification: features, products, currency mode, FX snapshot,\ncheckout branding, and public `application_data`.",
+          "filterable": false,
+          "name": "spec",
+          "number": 4,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "message",
+            "name": "sylphx.money.v1.CatalogSpec"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Observed sync status; publishable-key reads omit `processor_price_ids`.",
+          "filterable": false,
+          "name": "status",
+          "number": 5,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "message",
+            "name": "sylphx.money.v1.CatalogStatus"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Top-level convenience mirror of `spec.products` for storefront rendering.",
+          "filterable": false,
+          "name": "products",
+          "number": 6,
+          "oneof": null,
+          "optional": false,
+          "repeated": true,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "message",
+            "name": "sylphx.money.v1.Product"
+          }
+        }
+      ],
+      "name": "sylphx.money.v1.StorefrontCatalog",
+      "package": "sylphx.money.v1"
+    },
+    {
       "doc": "A Subject is who pays and holds entitlements: exactly one of an end user\nor a customer organization of the app.",
       "fields": [
         {
@@ -115279,6 +116886,479 @@
         }
       ],
       "name": "sylphx.money.v1.UsageTier",
+      "package": "sylphx.money.v1"
+    },
+    {
+      "doc": "Request of UserCreateCheckoutSession.",
+      "fields": [
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Organization identifier.",
+          "filterable": false,
+          "name": "org",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Project identifier.",
+          "filterable": false,
+          "name": "project",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Environment identifier.",
+          "filterable": false,
+          "name": "env",
+          "number": 3,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Authenticated end-user subject (`end_user` must equal the verified caller).",
+          "filterable": false,
+          "name": "subject",
+          "number": 4,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "message",
+            "name": "sylphx.money.v1.Subject"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Catalog prices and quantities to purchase (1 to 20 catalog items).",
+          "filterable": false,
+          "name": "line_items",
+          "number": 5,
+          "oneof": null,
+          "optional": false,
+          "repeated": true,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "message",
+            "name": "sylphx.money.v1.LineItem"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "HTTPS return URL after payment.",
+          "filterable": false,
+          "name": "success_url",
+          "number": 6,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Optional HTTPS URL when the buyer cancels checkout.",
+          "filterable": false,
+          "name": "cancel_url",
+          "number": 7,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Optional upper-case ISO 4217 currency code.",
+          "filterable": false,
+          "name": "currency_code",
+          "number": 8,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Optional hosted checkout language tag.",
+          "filterable": false,
+          "name": "locale",
+          "number": 9,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Caller metadata copied onto the checkout and order (at most 20 keys).",
+          "filterable": false,
+          "name": "metadata",
+          "number": 10,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "map",
+            "value": {
+              "kind": "scalar",
+              "scalar": "string"
+            }
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Whether the buyer may enter promotion codes on the hosted page.",
+          "filterable": false,
+          "name": "allow_promotion_codes",
+          "number": 11,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "bool"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Optional buyer country hint, upper-case ISO 3166-1 alpha-2.",
+          "filterable": false,
+          "name": "buyer_country_code",
+          "number": 12,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Optional customer email hint.",
+          "filterable": false,
+          "name": "customer_email",
+          "number": 13,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Optional buyer email hint.",
+          "filterable": false,
+          "name": "buyer_email",
+          "number": 14,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "`stripe` (default) or `bank_transfer`.",
+          "filterable": false,
+          "name": "payment_method",
+          "number": 15,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Optional tax ID collection toggle on the hosted checkout page.",
+          "filterable": false,
+          "name": "tax_id_collection",
+          "number": 16,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "message",
+            "name": "sylphx.money.v1.CheckoutTaxIdCollection"
+          }
+        }
+      ],
+      "name": "sylphx.money.v1.UserCreateCheckoutSessionRequest",
+      "package": "sylphx.money.v1"
+    },
+    {
+      "doc": "Request of UserCreatePortalSession.",
+      "fields": [
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Organization identifier.",
+          "filterable": false,
+          "name": "org",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Project identifier.",
+          "filterable": false,
+          "name": "project",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Environment identifier.",
+          "filterable": false,
+          "name": "env",
+          "number": 3,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Authenticated end-user subject (`end_user` must equal the verified caller).",
+          "filterable": false,
+          "name": "subject",
+          "number": 4,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "message",
+            "name": "sylphx.money.v1.Subject"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "HTTPS URL the portal's back link returns to.",
+          "filterable": false,
+          "name": "return_url",
+          "number": 5,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Optional owned CustomerSubscription resource name whose processor customer opens the portal.",
+          "filterable": false,
+          "name": "customer_subscription",
+          "number": 6,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Optional eligible annual catalog price key for a hosted switch confirmation.",
+          "filterable": false,
+          "name": "switch_price",
+          "number": 7,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Optional portal session mode (for example `payment_method_only`).",
+          "filterable": false,
+          "name": "mode",
+          "number": 8,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "enum",
+            "name": "sylphx.money.v1.PortalSessionMode"
+          }
+        }
+      ],
+      "name": "sylphx.money.v1.UserCreatePortalSessionRequest",
       "package": "sylphx.money.v1"
     },
     {
@@ -197856,6 +199936,49 @@
               "supports_validate_only": false,
               "validate_only_unsupported": false,
               "verb": "refund"
+            },
+            {
+              "cancellable": false,
+              "cli_verb": "",
+              "doc": "Claims an unclaimed guest checkout session onto a verified end user or\ncustomer organization (server secret-key door; accepts either a Money\ncheckout id or Stripe `cs_*` session id as the final segment of `name`).",
+              "effect": "write",
+              "errors": [
+                "UNAUTHENTICATED",
+                "PERMISSION_DENIED",
+                "RESOURCE_NOT_FOUND",
+                "RESOURCE_ALREADY_EXISTS",
+                "INVALID_FIELD",
+                "INVALID_STATE",
+                "UNAVAILABLE"
+              ],
+              "http": {
+                "body": "*",
+                "method": "POST",
+                "path_params": [
+                  {
+                    "field": "name",
+                    "named_pattern": "orgs/{org}/projects/{project}/envs/{env}/checkout_sessions/{checkout_session}",
+                    "pattern": "orgs/*/projects/*/envs/*/checkout_sessions/*"
+                  }
+                ],
+                "query_params": [],
+                "template": "/v1/{name=orgs/*/projects/*/envs/*/checkout_sessions/*}:claim"
+              },
+              "id": "money.checkout_sessions.claim",
+              "kind": "custom",
+              "lro": null,
+              "mcp": "default",
+              "page": null,
+              "permission": "billing:write",
+              "proto": "sylphx.money.v1.MoneyService.ClaimCheckoutSession",
+              "publishable_ok": false,
+              "rate_class": "default",
+              "request": "sylphx.money.v1.ClaimCheckoutSessionRequest",
+              "resource_field": null,
+              "response": "sylphx.money.v1.CheckoutSession",
+              "supports_validate_only": false,
+              "validate_only_unsupported": false,
+              "verb": "claim"
             }
           ],
           "name": "checkout_sessions",
@@ -199752,6 +201875,381 @@
           ],
           "name": "exchange_rates",
           "resource_type": "money.sylphx.com/ExchangeRate"
+        },
+        {
+          "methods": [
+            {
+              "cancellable": false,
+              "cli_verb": "",
+              "doc": "Reads the environment's public regional storefront catalog with products,\nlocalized prices, and application metadata. Publishable keys omit internal\nprocessor price ids from `status`.",
+              "effect": "read",
+              "errors": [
+                "UNAUTHENTICATED",
+                "PERMISSION_DENIED",
+                "RESOURCE_NOT_FOUND",
+                "UNAVAILABLE"
+              ],
+              "http": {
+                "body": null,
+                "method": "GET",
+                "path_params": [
+                  {
+                    "field": "org",
+                    "named_pattern": "{org}",
+                    "pattern": "*"
+                  },
+                  {
+                    "field": "project",
+                    "named_pattern": "{project}",
+                    "pattern": "*"
+                  },
+                  {
+                    "field": "env",
+                    "named_pattern": "{env}",
+                    "pattern": "*"
+                  }
+                ],
+                "query_params": [],
+                "template": "/v1/money/orgs/{org}/projects/{project}/envs/{env}/catalog"
+              },
+              "id": "money.storefront.get_catalog",
+              "kind": "custom",
+              "lro": null,
+              "mcp": "hidden",
+              "origin": "https://api.sylphx.com",
+              "page": null,
+              "permission": "billing:client",
+              "proto": "sylphx.money.v1.MoneyClientService.GetStorefrontCatalog",
+              "publishable_ok": true,
+              "rate_class": "default",
+              "request": "sylphx.money.v1.GetStorefrontCatalogRequest",
+              "resource_field": null,
+              "response": "sylphx.money.v1.StorefrontCatalog",
+              "supports_validate_only": false,
+              "validate_only_unsupported": false,
+              "verb": "get_catalog"
+            },
+            {
+              "cancellable": false,
+              "cli_verb": "",
+              "doc": "Creates a hosted checkout session from a browser or static storefront\nusing a publishable key (`billing:client`) or secret key. Omit\n`buyer_email` for an unclaimed guest checkout that returns `claim_secret`.",
+              "effect": "write",
+              "errors": [
+                "UNAUTHENTICATED",
+                "PERMISSION_DENIED",
+                "UNKNOWN_FIELD",
+                "INVALID_FIELD",
+                "INVALID_STATE",
+                "RATE_LIMITED",
+                "IDEMPOTENCY_KEY_REUSED",
+                "IDEMPOTENCY_IN_PROGRESS",
+                "UNAVAILABLE"
+              ],
+              "http": {
+                "body": "*",
+                "method": "POST",
+                "path_params": [
+                  {
+                    "field": "org",
+                    "named_pattern": "{org}",
+                    "pattern": "*"
+                  },
+                  {
+                    "field": "project",
+                    "named_pattern": "{project}",
+                    "pattern": "*"
+                  },
+                  {
+                    "field": "env",
+                    "named_pattern": "{env}",
+                    "pattern": "*"
+                  }
+                ],
+                "query_params": [],
+                "template": "/v1/money/orgs/{org}/projects/{project}/envs/{env}/checkout_sessions:clientCreate"
+              },
+              "id": "money.storefront.create_checkout",
+              "kind": "custom",
+              "lro": null,
+              "mcp": "hidden",
+              "origin": "https://api.sylphx.com",
+              "page": null,
+              "permission": "billing:client",
+              "proto": "sylphx.money.v1.MoneyClientService.ClientCreateCheckoutSession",
+              "publishable_ok": true,
+              "rate_class": "default",
+              "request": "sylphx.money.v1.ClientCreateCheckoutSessionRequest",
+              "resource_field": null,
+              "response": "sylphx.money.v1.CheckoutSession",
+              "supports_validate_only": false,
+              "validate_only_unsupported": false,
+              "verb": "create_checkout"
+            },
+            {
+              "cancellable": false,
+              "cli_verb": "",
+              "doc": "Creates a hosted checkout session for the authenticated end user\n(`X-Sylphx-Key: sylphx_pk_*` + `Authorization: Bearer <user_token>`).\n`subject` must match the authenticated end user.",
+              "effect": "write",
+              "errors": [
+                "UNAUTHENTICATED",
+                "PERMISSION_DENIED",
+                "UNKNOWN_FIELD",
+                "INVALID_FIELD",
+                "INVALID_STATE",
+                "IDEMPOTENCY_KEY_REUSED",
+                "IDEMPOTENCY_IN_PROGRESS",
+                "UNAVAILABLE"
+              ],
+              "http": {
+                "body": "*",
+                "method": "POST",
+                "path_params": [
+                  {
+                    "field": "org",
+                    "named_pattern": "{org}",
+                    "pattern": "*"
+                  },
+                  {
+                    "field": "project",
+                    "named_pattern": "{project}",
+                    "pattern": "*"
+                  },
+                  {
+                    "field": "env",
+                    "named_pattern": "{env}",
+                    "pattern": "*"
+                  }
+                ],
+                "query_params": [],
+                "template": "/v1/money/orgs/{org}/projects/{project}/envs/{env}/checkout_sessions:userCreate"
+              },
+              "id": "money.storefront.create_user_checkout",
+              "kind": "custom",
+              "lro": null,
+              "mcp": "hidden",
+              "origin": "https://api.sylphx.com",
+              "page": null,
+              "permission": "billing:client",
+              "proto": "sylphx.money.v1.MoneyClientService.UserCreateCheckoutSession",
+              "publishable_ok": true,
+              "rate_class": "default",
+              "request": "sylphx.money.v1.UserCreateCheckoutSessionRequest",
+              "resource_field": null,
+              "response": "sylphx.money.v1.CheckoutSession",
+              "supports_validate_only": false,
+              "validate_only_unsupported": false,
+              "verb": "create_user_checkout"
+            },
+            {
+              "cancellable": false,
+              "cli_verb": "",
+              "doc": "Claims an unclaimed guest checkout session onto the authenticated end user\n(`X-Sylphx-Key: sylphx_pk_*` + `Authorization: Bearer <user_token>`).",
+              "effect": "write",
+              "errors": [
+                "UNAUTHENTICATED",
+                "PERMISSION_DENIED",
+                "RESOURCE_NOT_FOUND",
+                "RESOURCE_ALREADY_EXISTS",
+                "INVALID_FIELD",
+                "INVALID_STATE",
+                "UNAVAILABLE"
+              ],
+              "http": {
+                "body": "*",
+                "method": "POST",
+                "path_params": [
+                  {
+                    "field": "org",
+                    "named_pattern": "{org}",
+                    "pattern": "*"
+                  },
+                  {
+                    "field": "project",
+                    "named_pattern": "{project}",
+                    "pattern": "*"
+                  },
+                  {
+                    "field": "env",
+                    "named_pattern": "{env}",
+                    "pattern": "*"
+                  },
+                  {
+                    "field": "checkout_session",
+                    "named_pattern": "{checkout_session}",
+                    "pattern": "*"
+                  }
+                ],
+                "query_params": [],
+                "template": "/v1/money/orgs/{org}/projects/{project}/envs/{env}/checkout_sessions/{checkout_session}:claim"
+              },
+              "id": "money.storefront.claim_checkout",
+              "kind": "custom",
+              "lro": null,
+              "mcp": "hidden",
+              "origin": "https://api.sylphx.com",
+              "page": null,
+              "permission": "billing:client",
+              "proto": "sylphx.money.v1.MoneyClientService.ClientClaimCheckoutSession",
+              "publishable_ok": true,
+              "rate_class": "default",
+              "request": "sylphx.money.v1.ClientClaimCheckoutSessionRequest",
+              "resource_field": null,
+              "response": "sylphx.money.v1.CheckoutSession",
+              "supports_validate_only": false,
+              "validate_only_unsupported": false,
+              "verb": "claim_checkout"
+            },
+            {
+              "cancellable": false,
+              "cli_verb": "",
+              "doc": "Redeems a Stripe Checkout Session id (`cs_test_*` or `cs_live_*`) for its\nauthoritative receipt, signed one-time grant token, and (when authenticated\nwith `claim_secret` or a `billing:read` secret key) licence tokens and VAT\ninvoice PDF download link.",
+              "effect": "read",
+              "errors": [
+                "UNAUTHENTICATED",
+                "PERMISSION_DENIED",
+                "RESOURCE_NOT_FOUND",
+                "INVALID_FIELD",
+                "INVALID_STATE",
+                "RATE_LIMITED",
+                "UNAVAILABLE"
+              ],
+              "http": {
+                "body": "*",
+                "method": "POST",
+                "path_params": [],
+                "query_params": [],
+                "template": "/v1/money/checkout_sessions:redeem"
+              },
+              "id": "money.storefront.redeem_checkout",
+              "kind": "custom",
+              "lro": null,
+              "mcp": "hidden",
+              "origin": "https://api.sylphx.com",
+              "page": null,
+              "permission": "billing:client",
+              "proto": "sylphx.money.v1.MoneyClientService.RedeemCheckoutSession",
+              "publishable_ok": true,
+              "rate_class": "default",
+              "request": "sylphx.money.v1.RedeemCheckoutSessionRequest",
+              "resource_field": null,
+              "response": "sylphx.money.v1.RedeemCheckoutSessionResponse",
+              "supports_validate_only": false,
+              "validate_only_unsupported": false,
+              "verb": "redeem_checkout"
+            },
+            {
+              "cancellable": false,
+              "cli_verb": "",
+              "doc": "Creates a hosted billing portal session for the authenticated end user\n(`X-Sylphx-Key: sylphx_pk_*` + `Authorization: Bearer <auth_access_token>`).",
+              "effect": "write",
+              "errors": [
+                "UNAUTHENTICATED",
+                "PERMISSION_DENIED",
+                "UNKNOWN_FIELD",
+                "INVALID_FIELD",
+                "RESOURCE_NOT_FOUND",
+                "INVALID_STATE",
+                "IDEMPOTENCY_KEY_REUSED",
+                "IDEMPOTENCY_IN_PROGRESS",
+                "UNAVAILABLE"
+              ],
+              "http": {
+                "body": "*",
+                "method": "POST",
+                "path_params": [
+                  {
+                    "field": "org",
+                    "named_pattern": "{org}",
+                    "pattern": "*"
+                  },
+                  {
+                    "field": "project",
+                    "named_pattern": "{project}",
+                    "pattern": "*"
+                  },
+                  {
+                    "field": "env",
+                    "named_pattern": "{env}",
+                    "pattern": "*"
+                  }
+                ],
+                "query_params": [],
+                "template": "/v1/money/orgs/{org}/projects/{project}/envs/{env}/portal_sessions:userCreate"
+              },
+              "id": "money.storefront.create_user_portal",
+              "kind": "custom",
+              "lro": null,
+              "mcp": "hidden",
+              "origin": "https://api.sylphx.com",
+              "page": null,
+              "permission": "billing:client",
+              "proto": "sylphx.money.v1.MoneyClientService.UserCreatePortalSession",
+              "publishable_ok": true,
+              "rate_class": "default",
+              "request": "sylphx.money.v1.UserCreatePortalSessionRequest",
+              "resource_field": null,
+              "response": "sylphx.money.v1.PortalSession",
+              "supports_validate_only": false,
+              "validate_only_unsupported": false,
+              "verb": "create_user_portal"
+            },
+            {
+              "cancellable": false,
+              "cli_verb": "",
+              "doc": "Checks whether the authenticated end user (or a customer organization they\nbelong to) currently holds an active entitlement grant for a feature\n(`X-Sylphx-Key: sylphx_pk_*` + `Authorization: Bearer <user_token>`).",
+              "effect": "read",
+              "errors": [
+                "UNAUTHENTICATED",
+                "PERMISSION_DENIED",
+                "INVALID_FIELD",
+                "UNAVAILABLE"
+              ],
+              "http": {
+                "body": null,
+                "method": "GET",
+                "path_params": [
+                  {
+                    "field": "org",
+                    "named_pattern": "{org}",
+                    "pattern": "*"
+                  },
+                  {
+                    "field": "project",
+                    "named_pattern": "{project}",
+                    "pattern": "*"
+                  },
+                  {
+                    "field": "env",
+                    "named_pattern": "{env}",
+                    "pattern": "*"
+                  }
+                ],
+                "query_params": [
+                  "feature",
+                  "customer_organization"
+                ],
+                "template": "/v1/money/orgs/{org}/projects/{project}/envs/{env}/entitlement_grants:getMine"
+              },
+              "id": "money.storefront.get_my_entitlement",
+              "kind": "custom",
+              "lro": null,
+              "mcp": "hidden",
+              "origin": "https://api.sylphx.com",
+              "page": null,
+              "permission": "billing:client",
+              "proto": "sylphx.money.v1.MoneyClientService.GetMyEntitlement",
+              "publishable_ok": true,
+              "rate_class": "default",
+              "request": "sylphx.money.v1.GetMyEntitlementRequest",
+              "resource_field": null,
+              "response": "sylphx.money.v1.GetMyEntitlementResponse",
+              "supports_validate_only": false,
+              "validate_only_unsupported": false,
+              "verb": "get_my_entitlement"
+            }
+          ],
+          "name": "storefront",
+          "resource_type": ""
         }
       ],
       "display_name": "Sylphx Money",
@@ -199760,7 +202258,8 @@
       "name": "money",
       "package": "sylphx.money.v1",
       "proto_services": [
-        "sylphx.money.v1.MoneyService"
+        "sylphx.money.v1.MoneyService",
+        "sylphx.money.v1.MoneyClientService"
       ],
       "stage": "preview"
     },

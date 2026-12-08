@@ -194,6 +194,45 @@ impl Client<HttpTransport> {
         ))
     }
 
+    /// A client authenticated with an environment publishable key
+    /// (`sylphx_pk_…`) against the default base URL. Refuses secret keys.
+    pub fn with_publishable_key(publishable_key: impl Into<String>) -> Result<Self, Error> {
+        Ok(Self::new(
+            HttpTransport::builder()
+                .publishable_key(publishable_key)
+                .build()?,
+        ))
+    }
+
+    /// A client acting for an authenticated end user against the default base
+    /// URL: sends `publishable_key` as `X-Sylphx-Key` and `access_token` as
+    /// `Authorization: Bearer` on end-user protocol doors.
+    pub fn with_user_token(
+        publishable_key: impl Into<String>,
+        access_token: impl Into<String>,
+    ) -> Result<Self, Error> {
+        let token = access_token.into();
+        if token.is_empty() {
+            return Err(Error::InvalidArgument(
+                "with_user_token requires a non-empty user access token".into(),
+            ));
+        }
+        Ok(Self::new(
+            HttpTransport::builder()
+                .publishable_key(publishable_key)
+                .api_key(token)
+                .build()?,
+        ))
+    }
+
+    /// A copy of this client acting for an authenticated end user: preserves
+    /// base URL, timeouts, retries, and HTTP client while sending this client's
+    /// publishable key (`sylphx_pk_…`) as `X-Sylphx-Key` and `access_token` as
+    /// `Authorization: Bearer`. Refuses clients without a publishable key.
+    pub fn as_user(&self, access_token: impl Into<String>) -> Result<Self, Error> {
+        Ok(Self::new(self.transport.as_user(access_token)?))
+    }
+
     /// A copy of this client whose calls share one absolute deadline: every
     /// request and every retry of a retryable answer must finish by then, and
     /// a retry that would start past it returns the last answer instead, so
@@ -778,6 +817,7 @@ pub struct HttpTransport {
     http: reqwest::Client,
     base_url: String,
     api_key: Option<String>,
+    publishable_key: Option<String>,
     api_version: Option<String>,
     timeout: Option<std::time::Duration>,
     deadline: Option<std::time::Instant>,
@@ -791,6 +831,7 @@ pub struct HttpTransport {
 pub struct HttpTransportBuilder {
     base_url: Option<String>,
     api_key: Option<String>,
+    publishable_key: Option<String>,
     api_version: Option<String>,
     timeout: Option<std::time::Duration>,
     max_retries: Option<u32>,
@@ -816,6 +857,14 @@ impl HttpTransportBuilder {
     /// A Sylphx Access key (`sylphx_sk_…`) or OAuth access token.
     pub fn api_key(mut self, key: impl Into<String>) -> Self {
         self.api_key = Some(key.into());
+        self
+    }
+    /// A Sylphx environment publishable key (`sylphx_pk_…`), sent as
+    /// `X-Sylphx-Key` on browser/end-user protocol doors when `api_key`
+    /// carries an end-user token (or as `Authorization: Bearer` when
+    /// `api_key` is unset). Refuses secret keys at `build()`.
+    pub fn publishable_key(mut self, key: impl Into<String>) -> Self {
+        self.publishable_key = Some(key.into());
         self
     }
     /// Pins `Sylphx-Version` (spec §5); by default the key's or org's pin applies.
@@ -852,6 +901,25 @@ impl HttpTransportBuilder {
                 .build()
                 .map_err(|e| Error::Transport(e.to_string()))?,
         };
+        let publishable_key = match self.publishable_key {
+            Some(ref k) if !k.is_empty() => {
+                if !k.starts_with("sylphx_pk_") {
+                    return Err(Error::InvalidArgument(
+                        "publishable_key must start with `sylphx_pk_`".into(),
+                    ));
+                }
+                Some(k.clone())
+            }
+            _ => self
+                .api_key
+                .as_ref()
+                .filter(|k| k.starts_with("sylphx_pk_"))
+                .cloned(),
+        };
+        let api_key = self
+            .api_key
+            .filter(|k| !k.is_empty())
+            .or_else(|| publishable_key.clone());
         Ok(HttpTransport {
             http,
             base_url: self
@@ -860,7 +928,8 @@ impl HttpTransportBuilder {
                 .unwrap_or_else(|| DEFAULT_BASE_URL.to_string())
                 .trim_end_matches('/')
                 .to_string(),
-            api_key: self.api_key,
+            api_key,
+            publishable_key,
             api_version: self.api_version,
             timeout: self.timeout,
             deadline: None,
@@ -940,9 +1009,11 @@ impl HttpTransport {
     }
 
     fn request_base(&self, request: &HttpRequest) -> &str {
+        let money_client_door = request.origin.is_some() && request.path.starts_with("/v1/money/");
         match request.origin {
-            // A white-label Auth origin never handles the platform's Data/Realtime calls.
+            // A white-label Auth origin never handles the platform's Data/Realtime/Money calls.
             None => &self.base_url,
+            Some(_) if money_client_door => &self.base_url,
             Some(DEFAULT_BASE_URL) if request.effect_ids => &self.base_url,
             Some(origin) => self
                 .origins
@@ -951,6 +1022,27 @@ impl HttpTransport {
                 .unwrap_or(origin)
                 .trim_end_matches('/'),
         }
+    }
+
+    /// A copy of this transport acting for an authenticated end user: sends
+    /// this transport's publishable key (`sylphx_pk_…`) as `X-Sylphx-Key` and
+    /// `access_token` as `Authorization: Bearer` on end-user protocol doors.
+    /// Fails closed when no publishable key is configured or `access_token` is empty.
+    pub fn as_user(&self, access_token: impl Into<String>) -> Result<Self, Error> {
+        let token = access_token.into();
+        if self.publishable_key.is_none() {
+            return Err(Error::InvalidArgument(
+                "as_user requires a publishable key (`sylphx_pk_...`)".into(),
+            ));
+        }
+        if token.is_empty() {
+            return Err(Error::InvalidArgument(
+                "as_user requires a non-empty user access token".into(),
+            ));
+        }
+        let mut t = self.clone();
+        t.api_key = Some(token);
+        Ok(t)
     }
 
     /// A copy of this transport whose calls share `deadline` (see
@@ -972,6 +1064,7 @@ impl HttpTransport {
             .map_err(|e| Error::InvalidArgument(e.to_string()))?;
         let base = self.request_base(request);
         let protocol = request.origin.is_some();
+        let money_client_door = protocol && request.path.starts_with("/v1/money/");
         let mut rb = self
             .http
             .request(method, format!("{base}{}", request.path))
@@ -982,16 +1075,26 @@ impl HttpTransport {
         if let Some(key) = &self.api_key {
             rb = rb.bearer_auth(key);
         }
+        if protocol {
+            if let Some(pk) = &self.publishable_key {
+                if self.api_key.as_deref() != Some(pk.as_str()) {
+                    rb = rb.header("X-Sylphx-Key", pk);
+                }
+            }
+        }
         if let Some(v) = self.api_version.as_ref().filter(|_| !protocol) {
             rb = rb.header("Sylphx-Version", v);
         }
         if let Some(k) = effect_id {
-            // The Resource API reads `Idempotency-Key`; Data and every
-            // effect-id surface read `Sylphx-Effect-Id`. One value, both names.
-            if !protocol {
+            // The Resource API and Money's browser doors read `Idempotency-Key`
+            // (and Money's CORS allow-list excludes `Sylphx-Effect-Id`); Data
+            // and every effect-id surface read `Sylphx-Effect-Id`.
+            if !protocol || money_client_door {
                 rb = rb.header("Idempotency-Key", k);
             }
-            rb = rb.header("Sylphx-Effect-Id", k);
+            if !money_client_door {
+                rb = rb.header("Sylphx-Effect-Id", k);
+            }
         }
         for (k, v) in extra
             .iter()
@@ -1091,9 +1194,14 @@ impl HttpTransport {
             .or_else(|| {
                 (request.effect_ids || request.mutation).then(|| uuid::Uuid::now_v7().to_string())
             });
+        let money_client_door = request.origin.is_some() && request.path.starts_with("/v1/money/");
         // A protocol mutation without effect ids is not resent after an
-        // ambiguous result. An explicit pre-effect Access rejection is safe.
-        let resend = !(request.mutation && request.origin.is_some() && !request.effect_ids);
+        // ambiguous result unless it carries an `Idempotency-Key` (Money's
+        // `/v1/money/` doors). An explicit pre-effect Access rejection is safe.
+        let resend = !(request.mutation
+            && request.origin.is_some()
+            && !request.effect_ids
+            && !money_client_door);
         // The shared deadline never widens a shorter per-call timeout:
         // whichever ends first bounds the call and its retries.
         let deadline = match (self.deadline, self.timeout) {

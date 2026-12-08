@@ -2179,6 +2179,15 @@ pub struct CheckoutSession {
         alias = "disableProcessorRecovery"
     )]
     pub disable_processor_recovery: bool,
+    /// True when a `:claim` request replayed a checkout already bound to the same owner.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        alias = "idempotentReplay"
+    )]
+    pub idempotent_replay: Option<bool>,
 }
 
 /// The exact immutable scope captured by Money at checkout creation.
@@ -2221,6 +2230,56 @@ pub struct CheckoutTaxIdCollection {
     /// Field behavior: `required`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub enabled: Option<bool>,
+}
+
+/// The request of ClaimCheckoutSession.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct ClaimCheckoutSessionRequest {
+    /// The Money checkout resource to claim (`orgs/{org}/projects/{project}/envs/{env}/checkout_sessions/{id}`).
+    /// The final segment accepts either a Money checkout id (`chk-...`) or a Stripe session id (`cs_...`).
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub name: String,
+    /// Browser-held possession proof (`clm_...`) returned when the guest checkout was created.
+    ///
+    /// Field behavior: `input_only`, `sensitive`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "claimSecret"
+    )]
+    pub claim_secret: String,
+    /// Auth session token for verified-email fallback claim or organization confirmation.
+    ///
+    /// Field behavior: `input_only`, `sensitive`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "sessionToken"
+    )]
+    pub session_token: String,
+    /// End-user Auth access token (`at+jwt`) identifying the claiming user.
+    ///
+    /// Field behavior: `input_only`, `sensitive`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "userToken"
+    )]
+    pub user_token: String,
+    /// Target subject when claiming with a server secret key without `user_token` or `session_token`,
+    /// or when claiming onto a customer organization.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub subject: Option<Subject>,
 }
 
 /// ClaimCodeReceipt records one code and its exact seat disposition.
@@ -2413,6 +2472,289 @@ pub struct ClaimRecipient {
         alias = "endUser"
     )]
     pub end_user: String,
+}
+
+/// Pre-checkout consent attestation accepted by `ClientCreateCheckoutSession`.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct ClientCheckoutConsent {
+    /// Whether the buyer accepted the terms wording.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "termsAccepted"
+    )]
+    pub terms_accepted: bool,
+    /// Version identifier of the accepted terms wording (1 to 64 characters).
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "termsVersion"
+    )]
+    pub terms_version: String,
+    /// Exact terms wording accepted by the buyer (1 to 2000 characters).
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "termsText"
+    )]
+    pub terms_text: String,
+}
+
+/// Request of ClientClaimCheckoutSession.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct ClientClaimCheckoutSessionRequest {
+    /// Organization identifier.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub org: String,
+    /// Project identifier.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub project: String,
+    /// Environment identifier.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub env: String,
+    /// Money checkout id (`chk-...`) or Stripe checkout session id (`cs_...`).
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "checkoutSession"
+    )]
+    pub checkout_session: String,
+    /// Browser-held possession proof (`clm_...`) returned when the guest checkout was created.
+    ///
+    /// Field behavior: `input_only`, `sensitive`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "claimSecret"
+    )]
+    pub claim_secret: String,
+    /// Auth session token for verified-email fallback claim when `claim_secret` is absent.
+    ///
+    /// Field behavior: `input_only`, `sensitive`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "sessionToken"
+    )]
+    pub session_token: String,
+    /// Optional end-user token.
+    ///
+    /// Field behavior: `input_only`, `sensitive`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "userToken"
+    )]
+    pub user_token: String,
+    /// Optional target subject.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub subject: Option<Subject>,
+}
+
+/// Request of ClientCreateCheckoutSession.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct ClientCreateCheckoutSessionRequest {
+    /// Organization identifier.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub org: String,
+    /// Project identifier.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub project: String,
+    /// Environment identifier.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub env: String,
+    /// `stripe` (default) or `bank_transfer`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "paymentMethod"
+    )]
+    pub payment_method: String,
+    /// Optional catalog product key check; when set, every selected price must
+    /// belong to this product.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub product: String,
+    /// Single catalog price lookup key shorthand (used when `line_items` is empty).
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub price: String,
+    /// Quantity for the single `price` shorthand; defaults to 1.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub quantity: i32,
+    /// Catalog price lines to purchase (1 to 20 items).
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "lineItems"
+    )]
+    pub line_items: Vec<LineItem>,
+    /// Optional buyer email; omit for an anonymous claimable guest checkout.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "buyerEmail"
+    )]
+    pub buyer_email: String,
+    /// Alias for `buyer_email` when `buyer_email` is empty.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "customerEmail"
+    )]
+    pub customer_email: String,
+    /// Explicit subject; allowed only when calling with a secret key.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub subject: Option<Subject>,
+    /// Optional pre-checkout buyer consent record.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub consent: Option<ClientCheckoutConsent>,
+    /// Optional consent prompts to collect on the hosted checkout page.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        alias = "consentCollection"
+    )]
+    pub consent_collection: Option<CheckoutConsentCollection>,
+    /// Optional tax ID collection toggle on the hosted checkout page.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        alias = "taxIdCollection"
+    )]
+    pub tax_id_collection: Option<CheckoutTaxIdCollection>,
+    /// HTTPS return URL after payment; must include `{CHECKOUT_SESSION_ID}`.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "successUrl"
+    )]
+    pub success_url: String,
+    /// Optional HTTPS URL when the buyer cancels checkout.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "cancelUrl"
+    )]
+    pub cancel_url: String,
+    /// Optional upper-case ISO 4217 currency code.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "currencyCode"
+    )]
+    pub currency_code: String,
+    /// Optional hosted checkout language tag (for example `en` or `zh-HK`).
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub locale: String,
+    /// Whether the buyer may enter promotion codes on the hosted page.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "allowPromotionCodes"
+    )]
+    pub allow_promotion_codes: bool,
+    /// Optional buyer country hint, upper-case ISO 3166-1 alpha-2.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "buyerCountryCode"
+    )]
+    pub buyer_country_code: String,
+    /// Caller metadata copied onto the checkout and order (at most 20 keys).
+    #[serde(
+        default,
+        skip_serializing_if = "std::collections::BTreeMap::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub metadata: std::collections::BTreeMap<String, String>,
+    /// Opt out of Stripe-hosted recovery links when checkout must be revocable.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "disableProcessorRecovery"
+    )]
+    pub disable_processor_recovery: bool,
 }
 
 /// The request of ClientVerifyStorePurchase.
@@ -3813,6 +4155,91 @@ pub struct GetMerchantAccountRequest {
     pub name: String,
 }
 
+/// Request of GetMyEntitlement.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct GetMyEntitlementRequest {
+    /// Organization identifier.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub org: String,
+    /// Project identifier.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub project: String,
+    /// Environment identifier.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub env: String,
+    /// Feature key to check (`^[a-z][a-z0-9_.]{0,63}$`).
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub feature: String,
+    /// Optional customer organization id; checks org entitlements after Auth
+    /// verifies live membership, never falling back to personal grants.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "customerOrganization"
+    )]
+    pub customer_organization: String,
+}
+
+/// Response of GetMyEntitlement.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct GetMyEntitlementResponse {
+    /// Authenticated end-user or verified customer-organization subject id.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "subjectId"
+    )]
+    pub subject_id: String,
+    /// Whether the subject holds an active grant for the requested feature.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub entitled: bool,
+    /// For a `limit` feature, the largest active allowance as a decimal string; empty otherwise.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub limit: String,
+}
+
 /// GetPartnerEntitlementRequest looks up a committed order.
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]
@@ -4007,6 +4434,39 @@ pub struct GetStorePurchaseRequest {
         deserialize_with = "crate::runtime::null_default"
     )]
     pub name: String,
+}
+
+/// Request of GetStorefrontCatalog.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct GetStorefrontCatalogRequest {
+    /// Organization identifier.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub org: String,
+    /// Project identifier.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub project: String,
+    /// Environment identifier (for example `live` or `test`).
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub env: String,
 }
 
 /// The request of GetTestClock.
@@ -7667,6 +8127,262 @@ pub struct RecordBankReceiptRequest {
     pub ambiguous: bool,
 }
 
+/// Request of RedeemCheckoutSession.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct RedeemCheckoutSessionRequest {
+    /// Stripe Checkout Session id (`cs_test_...` or `cs_live_...`).
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "checkoutSession"
+    )]
+    pub checkout_session: String,
+    /// Optional browser-held guest checkout `claim_secret` (`clm_...`) required
+    /// when redeeming offline licence tokens or a VAT invoice link without a
+    /// `billing:read` secret key.
+    ///
+    /// Field behavior: `input_only`, `sensitive`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "claimSecret"
+    )]
+    pub claim_secret: String,
+}
+
+/// Authoritative checkout redemption receipt returned by `POST /v1/money/checkout_sessions:redeem`.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct RedeemCheckoutSessionResponse {
+    /// Canonical Money CheckoutSession resource name.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "checkoutSession"
+    )]
+    pub checkout_session: String,
+    /// Checkout mode: `payment` or `subscription`.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub mode: String,
+    /// Whether payment settled (`true` for paid; `false` for no-payment trial starts).
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub paid: bool,
+    /// Processor payment status (`paid`, `no_payment_required`, etc.).
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "paymentStatus"
+    )]
+    pub payment_status: String,
+    /// Deduplication transaction id matching `money.checkout.settled` `order_id`.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "transactionId"
+    )]
+    pub transaction_id: String,
+    /// Settled merchandise subtotal after discounts, excluding tax and shipping, in minor units.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        with = "crate::runtime::opt_int64",
+        alias = "amountSubtotal"
+    )]
+    pub amount_subtotal: Option<i64>,
+    /// Settled shipping charge excluding tax, in minor units.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        with = "crate::runtime::opt_int64",
+        alias = "amountShipping"
+    )]
+    pub amount_shipping: Option<i64>,
+    /// Verified processor-settled line items, when keyed and paid.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "settledItems"
+    )]
+    pub settled_items: Vec<SettledCheckoutItem>,
+    /// Signed `money-grant+jwt` proof for paid one-time checkouts.
+    ///
+    /// Field behavior: `output_only`, `sensitive`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "grantToken"
+    )]
+    pub grant_token: String,
+    /// Signed wallet session token when eligible and redeemed with a secret key.
+    ///
+    /// Field behavior: `output_only`, `sensitive`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "walletToken"
+    )]
+    pub wallet_token: String,
+    /// Total settled amount in minor units.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        with = "crate::runtime::opt_int64",
+        alias = "amountTotal"
+    )]
+    pub amount_total: Option<i64>,
+    /// Upper-case ISO 4217 currency code.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "currencyCode"
+    )]
+    pub currency_code: String,
+    /// Tax collected in minor units, when reported.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        with = "crate::runtime::opt_int64",
+        alias = "amountTax"
+    )]
+    pub amount_tax: Option<i64>,
+    /// Discount applied in minor units, when reported.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        with = "crate::runtime::opt_int64",
+        alias = "amountDiscount"
+    )]
+    pub amount_discount: Option<i64>,
+    /// Processor payment identifier (for example `pi_...`), when present.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "processorPaymentId"
+    )]
+    pub processor_payment_id: String,
+    /// Processor invoice identifier (for example `in_...`), when present.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "processorInvoiceId"
+    )]
+    pub processor_invoice_id: String,
+    /// Processor subscription identifier (for example `sub_...`), when present.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "processorSubscriptionId"
+    )]
+    pub processor_subscription_id: String,
+    /// Mirrored CustomerSubscription resource name, when present.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "customerSubscription"
+    )]
+    pub customer_subscription: String,
+    /// Offline Ed25519 licence tokens for keyed paid one-time checkouts.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "licenceTokens"
+    )]
+    pub licence_tokens: Vec<RedeemedLicenceToken>,
+    /// Signed relative download URL for the VAT invoice PDF on keyed paid one-time checkouts.
+    ///
+    /// Field behavior: `output_only`, `sensitive`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "invoicePdfUrl"
+    )]
+    pub invoice_pdf_url: String,
+}
+
+/// One offline licence token returned by `RedeemCheckoutSession`.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct RedeemedLicenceToken {
+    /// Zero-based checkout line ordinal.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub line: i32,
+    /// Signed Ed25519 offline licence token (`<payload>.<signature>`).
+    ///
+    /// Field behavior: `output_only`, `sensitive`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub token: String,
+}
+
 /// The request of RefreshMerchantAccount.
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]
@@ -9983,6 +10699,55 @@ pub struct StorePurchase {
     pub claw_back: bool,
 }
 
+/// Public regional storefront catalog view served by `GET /v1/money/.../catalog`.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct StorefrontCatalog {
+    /// `orgs/{org}/projects/{project}/envs/{env}/price_catalogs/default`.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub name: String,
+    /// `cat_<cell><ulid>`; never reused.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub uid: String,
+    /// Resource metadata, including the catalog revision and ETag.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub meta: Option<crate::common::ResourceMeta>,
+    /// Full catalog specification: features, products, currency mode, FX snapshot,
+    /// checkout branding, and public `application_data`.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub spec: Option<CatalogSpec>,
+    /// Observed sync status; publishable-key reads omit `processor_price_ids`.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub status: Option<CatalogStatus>,
+    /// Top-level convenience mirror of `spec.products` for storefront rendering.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub products: Vec<Product>,
+}
+
 /// A Subject is who pays and holds entitlements: exactly one of an end user
 /// or a customer organization of the app.
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -11397,6 +12162,208 @@ pub struct UsageTier {
     pub requires_paid_minor: String,
 }
 
+/// Request of UserCreateCheckoutSession.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct UserCreateCheckoutSessionRequest {
+    /// Organization identifier.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub org: String,
+    /// Project identifier.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub project: String,
+    /// Environment identifier.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub env: String,
+    /// Authenticated end-user subject (`end_user` must equal the verified caller).
+    ///
+    /// Field behavior: `required`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub subject: Option<Subject>,
+    /// Catalog prices and quantities to purchase (1 to 20 catalog items).
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "lineItems"
+    )]
+    pub line_items: Vec<LineItem>,
+    /// HTTPS return URL after payment.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "successUrl"
+    )]
+    pub success_url: String,
+    /// Optional HTTPS URL when the buyer cancels checkout.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "cancelUrl"
+    )]
+    pub cancel_url: String,
+    /// Optional upper-case ISO 4217 currency code.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "currencyCode"
+    )]
+    pub currency_code: String,
+    /// Optional hosted checkout language tag.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub locale: String,
+    /// Caller metadata copied onto the checkout and order (at most 20 keys).
+    #[serde(
+        default,
+        skip_serializing_if = "std::collections::BTreeMap::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub metadata: std::collections::BTreeMap<String, String>,
+    /// Whether the buyer may enter promotion codes on the hosted page.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "allowPromotionCodes"
+    )]
+    pub allow_promotion_codes: bool,
+    /// Optional buyer country hint, upper-case ISO 3166-1 alpha-2.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "buyerCountryCode"
+    )]
+    pub buyer_country_code: String,
+    /// Optional customer email hint.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "customerEmail"
+    )]
+    pub customer_email: String,
+    /// Optional buyer email hint.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "buyerEmail"
+    )]
+    pub buyer_email: String,
+    /// `stripe` (default) or `bank_transfer`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "paymentMethod"
+    )]
+    pub payment_method: String,
+    /// Optional tax ID collection toggle on the hosted checkout page.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        alias = "taxIdCollection"
+    )]
+    pub tax_id_collection: Option<CheckoutTaxIdCollection>,
+}
+
+/// Request of UserCreatePortalSession.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct UserCreatePortalSessionRequest {
+    /// Organization identifier.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub org: String,
+    /// Project identifier.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub project: String,
+    /// Environment identifier.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub env: String,
+    /// Authenticated end-user subject (`end_user` must equal the verified caller).
+    ///
+    /// Field behavior: `required`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub subject: Option<Subject>,
+    /// HTTPS URL the portal's back link returns to.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "returnUrl"
+    )]
+    pub return_url: String,
+    /// Optional owned CustomerSubscription resource name whose processor customer opens the portal.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "customerSubscription"
+    )]
+    pub customer_subscription: String,
+    /// Optional eligible annual catalog price key for a hosted switch confirmation.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "switchPrice"
+    )]
+    pub switch_price: String,
+    /// Optional portal session mode (for example `payment_method_only`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mode: Option<PortalSessionMode>,
+}
+
 /// The request of VerifyStorePurchase.
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]
@@ -12322,6 +13289,13 @@ impl<'a, T: crate::runtime::Transport> MoneyApi<'a, T> {
     /// The `exchange_rates` collection.
     pub fn exchange_rates(&self) -> ExchangeRatesCollection<'a, T> {
         ExchangeRatesCollection {
+            client: self.client,
+        }
+    }
+
+    /// The `storefront` collection.
+    pub fn storefront(&self) -> StorefrontCollection<'a, T> {
+        StorefrontCollection {
             client: self.client,
         }
     }
@@ -14773,6 +15747,38 @@ impl<'a, T: crate::runtime::Transport> CheckoutSessionsCollection<'a, T> {
         };
         self.client.call(http).await
     }
+
+    /// Claims an unclaimed guest checkout session onto a verified end user or
+    /// customer organization (server secret-key door; accepts either a Money
+    /// checkout id or Stripe `cs_*` session id as the final segment of `name`).
+    ///
+    /// `POST /v1/{name=orgs/*/projects/*/envs/*/checkout_sessions/*}:claim` · permission `billing:write` · effect `write`
+    ///
+    /// Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `RESOURCE_ALREADY_EXISTS`, `INVALID_FIELD`, `INVALID_STATE`, `UNAVAILABLE`.
+    pub async fn claim(
+        &self,
+        request: ClaimCheckoutSessionRequest,
+    ) -> Result<CheckoutSession, crate::runtime::Error> {
+        let path = format!(
+            "/v1/{}:claim",
+            crate::runtime::path_param(
+                &request.name,
+                "orgs/*/projects/*/envs/*/checkout_sessions/*",
+                "name"
+            )?
+        );
+        let query = crate::runtime::Query::default();
+        let http = crate::runtime::HttpRequest {
+            method: "POST",
+            path,
+            query: query.0,
+            body: Some(crate::runtime::body_without(&request, &["name"])?),
+            mutation: true,
+            origin: None,
+            effect_ids: false,
+        };
+        self.client.call(http).await
+    }
 }
 
 /// `tax_threshold_statuses` of Sylphx Money: Resource type `money.sylphx.com/TaxThresholdStatus`.
@@ -16296,6 +17302,232 @@ impl<'a, T: crate::runtime::Transport> ExchangeRatesCollection<'a, T> {
             }
             request.page_token = page.next_page_token;
         }
+    }
+}
+
+/// `storefront` of Sylphx Money: served at `https://api.sylphx.com`.
+pub struct StorefrontCollection<'a, T> {
+    client: &'a crate::runtime::Client<T>,
+}
+
+impl<'a, T: crate::runtime::Transport> StorefrontCollection<'a, T> {
+    /// Reads the environment's public regional storefront catalog with products,
+    /// localized prices, and application metadata. Publishable keys omit internal
+    /// processor price ids from `status`.
+    ///
+    /// `GET /v1/money/orgs/{org}/projects/{project}/envs/{env}/catalog` · permission `billing:client` · effect `read`
+    ///
+    /// Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `UNAVAILABLE`.
+    pub async fn get_catalog(
+        &self,
+        request: GetStorefrontCatalogRequest,
+    ) -> Result<StorefrontCatalog, crate::runtime::Error> {
+        let path = format!(
+            "/v1/money/orgs/{}/projects/{}/envs/{}/catalog",
+            crate::runtime::protocol_param(&request.org, false, "org")?,
+            crate::runtime::protocol_param(&request.project, false, "project")?,
+            crate::runtime::protocol_param(&request.env, false, "env")?
+        );
+        let query = crate::runtime::Query::default();
+        let http = crate::runtime::HttpRequest {
+            method: "GET",
+            path,
+            query: query.0,
+            body: None,
+            mutation: false,
+            origin: Some("https://api.sylphx.com"),
+            effect_ids: false,
+        };
+        self.client.call(http).await
+    }
+
+    /// Creates a hosted checkout session from a browser or static storefront
+    /// using a publishable key (`billing:client`) or secret key. Omit
+    /// `buyer_email` for an unclaimed guest checkout that returns `claim_secret`.
+    ///
+    /// `POST /v1/money/orgs/{org}/projects/{project}/envs/{env}/checkout_sessions:clientCreate` · permission `billing:client` · effect `write`
+    ///
+    /// Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `INVALID_STATE`, `RATE_LIMITED`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `UNAVAILABLE`.
+    pub async fn create_checkout(
+        &self,
+        request: ClientCreateCheckoutSessionRequest,
+    ) -> Result<CheckoutSession, crate::runtime::Error> {
+        let path = format!(
+            "/v1/money/orgs/{}/projects/{}/envs/{}/checkout_sessions:clientCreate",
+            crate::runtime::protocol_param(&request.org, false, "org")?,
+            crate::runtime::protocol_param(&request.project, false, "project")?,
+            crate::runtime::protocol_param(&request.env, false, "env")?
+        );
+        let query = crate::runtime::Query::default();
+        let http = crate::runtime::HttpRequest {
+            method: "POST",
+            path,
+            query: query.0,
+            body: Some(crate::runtime::body_without(
+                &request,
+                &["org", "project", "env"],
+            )?),
+            mutation: true,
+            origin: Some("https://api.sylphx.com"),
+            effect_ids: false,
+        };
+        self.client.call(http).await
+    }
+
+    /// Creates a hosted checkout session for the authenticated end user
+    /// (`X-Sylphx-Key: sylphx_pk_*` + `Authorization: Bearer <user_token>`).
+    /// `subject` must match the authenticated end user.
+    ///
+    /// `POST /v1/money/orgs/{org}/projects/{project}/envs/{env}/checkout_sessions:userCreate` · permission `billing:client` · effect `write`
+    ///
+    /// Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `UNAVAILABLE`.
+    pub async fn create_user_checkout(
+        &self,
+        request: UserCreateCheckoutSessionRequest,
+    ) -> Result<CheckoutSession, crate::runtime::Error> {
+        let path = format!(
+            "/v1/money/orgs/{}/projects/{}/envs/{}/checkout_sessions:userCreate",
+            crate::runtime::protocol_param(&request.org, false, "org")?,
+            crate::runtime::protocol_param(&request.project, false, "project")?,
+            crate::runtime::protocol_param(&request.env, false, "env")?
+        );
+        let query = crate::runtime::Query::default();
+        let http = crate::runtime::HttpRequest {
+            method: "POST",
+            path,
+            query: query.0,
+            body: Some(crate::runtime::body_without(
+                &request,
+                &["org", "project", "env"],
+            )?),
+            mutation: true,
+            origin: Some("https://api.sylphx.com"),
+            effect_ids: false,
+        };
+        self.client.call(http).await
+    }
+
+    /// Claims an unclaimed guest checkout session onto the authenticated end user
+    /// (`X-Sylphx-Key: sylphx_pk_*` + `Authorization: Bearer <user_token>`).
+    ///
+    /// `POST /v1/money/orgs/{org}/projects/{project}/envs/{env}/checkout_sessions/{checkout_session}:claim` · permission `billing:client` · effect `write`
+    ///
+    /// Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `RESOURCE_ALREADY_EXISTS`, `INVALID_FIELD`, `INVALID_STATE`, `UNAVAILABLE`.
+    pub async fn claim_checkout(
+        &self,
+        request: ClientClaimCheckoutSessionRequest,
+    ) -> Result<CheckoutSession, crate::runtime::Error> {
+        let path = format!(
+            "/v1/money/orgs/{}/projects/{}/envs/{}/checkout_sessions/{}:claim",
+            crate::runtime::protocol_param(&request.org, false, "org")?,
+            crate::runtime::protocol_param(&request.project, false, "project")?,
+            crate::runtime::protocol_param(&request.env, false, "env")?,
+            crate::runtime::protocol_param(&request.checkout_session, false, "checkout_session")?
+        );
+        let query = crate::runtime::Query::default();
+        let http = crate::runtime::HttpRequest {
+            method: "POST",
+            path,
+            query: query.0,
+            body: Some(crate::runtime::body_without(
+                &request,
+                &["org", "project", "env", "checkout_session"],
+            )?),
+            mutation: true,
+            origin: Some("https://api.sylphx.com"),
+            effect_ids: false,
+        };
+        self.client.call(http).await
+    }
+
+    /// Redeems a Stripe Checkout Session id (`cs_test_*` or `cs_live_*`) for its
+    /// authoritative receipt, signed one-time grant token, and (when authenticated
+    /// with `claim_secret` or a `billing:read` secret key) licence tokens and VAT
+    /// invoice PDF download link.
+    ///
+    /// `POST /v1/money/checkout_sessions:redeem` · permission `billing:client` · effect `read`
+    ///
+    /// Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `RATE_LIMITED`, `UNAVAILABLE`.
+    pub async fn redeem_checkout(
+        &self,
+        request: RedeemCheckoutSessionRequest,
+    ) -> Result<RedeemCheckoutSessionResponse, crate::runtime::Error> {
+        let path = "/v1/money/checkout_sessions:redeem".to_string();
+        let query = crate::runtime::Query::default();
+        let http = crate::runtime::HttpRequest {
+            method: "POST",
+            path,
+            query: query.0,
+            body: Some(crate::runtime::body_without(&request, &[])?),
+            mutation: true,
+            origin: Some("https://api.sylphx.com"),
+            effect_ids: false,
+        };
+        self.client.call(http).await
+    }
+
+    /// Creates a hosted billing portal session for the authenticated end user
+    /// (`X-Sylphx-Key: sylphx_pk_*` + `Authorization: Bearer <auth_access_token>`).
+    ///
+    /// `POST /v1/money/orgs/{org}/projects/{project}/envs/{env}/portal_sessions:userCreate` · permission `billing:client` · effect `write`
+    ///
+    /// Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `RESOURCE_NOT_FOUND`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `UNAVAILABLE`.
+    pub async fn create_user_portal(
+        &self,
+        request: UserCreatePortalSessionRequest,
+    ) -> Result<PortalSession, crate::runtime::Error> {
+        let path = format!(
+            "/v1/money/orgs/{}/projects/{}/envs/{}/portal_sessions:userCreate",
+            crate::runtime::protocol_param(&request.org, false, "org")?,
+            crate::runtime::protocol_param(&request.project, false, "project")?,
+            crate::runtime::protocol_param(&request.env, false, "env")?
+        );
+        let query = crate::runtime::Query::default();
+        let http = crate::runtime::HttpRequest {
+            method: "POST",
+            path,
+            query: query.0,
+            body: Some(crate::runtime::body_without(
+                &request,
+                &["org", "project", "env"],
+            )?),
+            mutation: true,
+            origin: Some("https://api.sylphx.com"),
+            effect_ids: false,
+        };
+        self.client.call(http).await
+    }
+
+    /// Checks whether the authenticated end user (or a customer organization they
+    /// belong to) currently holds an active entitlement grant for a feature
+    /// (`X-Sylphx-Key: sylphx_pk_*` + `Authorization: Bearer <user_token>`).
+    ///
+    /// `GET /v1/money/orgs/{org}/projects/{project}/envs/{env}/entitlement_grants:getMine` · permission `billing:client` · effect `read`
+    ///
+    /// Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `UNAVAILABLE`.
+    pub async fn get_my_entitlement(
+        &self,
+        request: GetMyEntitlementRequest,
+    ) -> Result<GetMyEntitlementResponse, crate::runtime::Error> {
+        let path = format!(
+            "/v1/money/orgs/{}/projects/{}/envs/{}/entitlement_grants:getMine",
+            crate::runtime::protocol_param(&request.org, false, "org")?,
+            crate::runtime::protocol_param(&request.project, false, "project")?,
+            crate::runtime::protocol_param(&request.env, false, "env")?
+        );
+        let mut query = crate::runtime::Query::default();
+        query.push("feature", &request.feature);
+        query.push("customer_organization", &request.customer_organization);
+        let http = crate::runtime::HttpRequest {
+            method: "GET",
+            path,
+            query: query.0,
+            body: None,
+            mutation: false,
+            origin: Some("https://api.sylphx.com"),
+            effect_ids: false,
+        };
+        self.client.call(http).await
     }
 }
 

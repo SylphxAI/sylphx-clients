@@ -49,6 +49,13 @@
           },
           "id": "money.checkout_sessions.refund",
           "kind": "custom"
+        },
+        {
+          "http": {
+            "query_params": []
+          },
+          "id": "money.checkout_sessions.claim",
+          "kind": "custom"
         }
       ],
       "resource_type": "money.sylphx.com/CheckoutSession"
