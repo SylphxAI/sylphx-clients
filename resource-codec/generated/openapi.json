@@ -1971,6 +1971,10 @@
             },
             "type": "array"
           },
+          "memory": {
+            "description": "Long-term memory for this immutable Agent version. Omission means off.\nBuiltin enables explicitly declared native recall and remember tools.\nCustom uses caller-declared tools only and never opens Sylphx agent memory.",
+            "type": "string"
+          },
           "memory_stores": {
             "description": "The memory stores the agent recalls from and writes to, as MemoryStore\nnames; at most 8.",
             "items": {
