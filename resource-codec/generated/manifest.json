@@ -175990,7 +175990,6 @@
               "request": "sylphx.billing.v1.UpdateBillingAccountRequest",
               "resource_field": "billing_account",
               "response": "sylphx.billing.v1.BillingAccount",
-              "served": false,
               "supports_validate_only": false,
               "validate_only_unsupported": false,
               "verb": "update"

@@ -12423,7 +12423,7 @@
         "readOnlyHint": false,
         "title": "Updates a billing account: changes plan, spend limit, or billing email."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Updates a billing account: changes plan, spend limit, or billing email.",
+      "description": "Updates a billing account: changes plan, spend limit, or billing email.",
       "effect": "write",
       "http": "PATCH /v1/{billing_account.name=orgs/*/billing_accounts/*}",
       "input_schema": {
@@ -12562,7 +12562,6 @@
       "long_running": false,
       "method_id": "billing.billing_accounts.update",
       "permission": "billing:admin",
-      "served": false,
       "tool": "billing_billing_accounts_update"
     },
     {

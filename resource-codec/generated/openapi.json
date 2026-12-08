@@ -60666,7 +60666,7 @@
         "x-sylphx-stage": "preview"
       },
       "patch": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nUpdates a billing account: changes plan, spend limit, or billing email.",
+        "description": "Updates a billing account: changes plan, spend limit, or billing email.",
         "operationId": "billing_billing_accounts_update",
         "parameters": [
           {
@@ -60771,7 +60771,6 @@
         ],
         "x-sylphx-method": "billing.billing_accounts.update",
         "x-sylphx-permission": "billing:admin",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       }
     },
