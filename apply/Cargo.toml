@@ -1,6 +1,6 @@
 [package]
 name = "sylphx-apply"
-version = "0.1.75"
+version = "0.1.76"
 description = "Declared Resources in sylphx.toml: parse, check, plan and apply them through the Sylphx Resource API (docs/specs/one-platform/sylphx-apply.md)."
 keywords = ["sylphx", "declarative", "apply"]
 categories = ["api-bindings"]
