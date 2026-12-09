@@ -1,4 +1,5 @@
 {
+  "cli_hidden": true,
   "collection": "masked_aliases",
   "controller": "",
   "deletion_protection": false,

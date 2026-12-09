@@ -43,7 +43,7 @@ mod runner_lease;
 mod store;
 mod sync;
 
-pub use cli_args::{command, logs, logs_command};
+pub use cli_args::{command, logs, logs_command, logs_for_target};
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::Write;

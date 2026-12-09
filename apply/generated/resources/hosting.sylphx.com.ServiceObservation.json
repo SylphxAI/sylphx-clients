@@ -1,4 +1,5 @@
 {
+  "cli_hidden": true,
   "collection": "service_observations",
   "controller": "",
   "deletion_protection": false,

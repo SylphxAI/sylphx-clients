@@ -1,4 +1,5 @@
 {
+  "cli_hidden": true,
   "collection": "partner_entitlements",
   "controller": "",
   "deletion_protection": false,

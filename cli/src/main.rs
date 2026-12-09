@@ -16,9 +16,11 @@ mod context;
 mod devices;
 mod docs_cmd;
 mod enable;
+mod env_cmd;
 mod events_listen;
 mod hosting_gitlab;
 mod invoke;
+mod logs_cmd;
 mod migrate;
 mod names;
 mod output;
@@ -66,7 +68,7 @@ fn cli(tree: &Tree) -> Command {
     let global = |a: Arg| a.global(true);
     let mut cmd = Command::new("sylphx")
         .version(env!("CARGO_PKG_VERSION"))
-        .about("Sylphx: one API, one key, every service. https://sylphx.com/docs")
+        .about("Sylphx: deploy, store, and scale AI & cloud infrastructure. https://sylphx.com/docs")
         .subcommand_required(true)
         .arg_required_else_help(true)
         .arg(global(
@@ -291,6 +293,8 @@ fn cli(tree: &Tree) -> Command {
                 ),
         )
         .subcommand(devices::command())
+        .subcommand(env_cmd::command())
+        .subcommand(logs_cmd::command())
         .subcommands(release_cmd::commands())
         .subcommand(migrate::command())
         .subcommand(porcelain::command())
@@ -355,7 +359,147 @@ fn cli(tree: &Tree) -> Command {
                 .subcommand(ai_aliases::command()),
         );
     }
-    cmd
+    let root_help = grouped_root_help(&cmd);
+    cmd.override_help(root_help)
+}
+
+const HELP_GROUPS: &[(&str, &[&str])] = &[
+    (
+        "Workflow",
+        &[
+            "up", "logs", "env", "init", "link", "deploy", "status", "rollback",
+        ],
+    ),
+    ("Compute", &["hosting", "sandboxes", "build", "release"]),
+    ("Data", &["data", "artifacts"]),
+    (
+        "Security",
+        &[
+            "auth",
+            "access",
+            "secrets",
+            "keys",
+            "broker",
+            "connections",
+        ],
+    ),
+    ("Flow", &["workflows", "events"]),
+    ("Comms", &["notify"]),
+    ("Observe", &["observability", "analytics", "config"]),
+    ("AI", &["ai", "agents"]),
+    ("Money", &["money", "billing"]),
+    (
+        "Account & Tools",
+        &[
+            "login",
+            "logout",
+            "whoami",
+            "org",
+            "token",
+            "apply",
+            "api",
+            "mcp",
+            "devices",
+            "migrate",
+            "completion",
+            "help",
+        ],
+    ),
+];
+
+fn grouped_root_help(cmd: &Command) -> String {
+    use std::fmt::Write as _;
+
+    let visible: std::collections::BTreeMap<&str, &Command> = cmd
+        .get_subcommands()
+        .filter(|s| !s.is_hide_set())
+        .map(|s| (s.get_name(), s))
+        .collect();
+    let max_name = visible
+        .keys()
+        .map(|k| k.len())
+        .chain(std::iter::once("help".len()))
+        .max()
+        .unwrap_or(12);
+    let col_width = max_name + 2;
+
+    let mut out = String::new();
+    if let Some(about) = cmd.get_about() {
+        let _ = writeln!(out, "{about}\n");
+    }
+    let _ = writeln!(out, "Usage: sylphx [OPTIONS] <COMMAND>");
+
+    let mut placed = std::collections::BTreeSet::new();
+    for (heading, names) in HELP_GROUPS {
+        let mut lines = Vec::new();
+        for &name in *names {
+            if let Some(sub) = visible.get(name) {
+                placed.insert(name);
+                let about = sub
+                    .get_about()
+                    .map(ToString::to_string)
+                    .unwrap_or_default();
+                lines.push(format!("  {name:<col_width$}{about}"));
+            } else if name == "help" {
+                placed.insert("help");
+                lines.push(format!(
+                    "  {:<col_width$}Print this message or the help of the given subcommand(s)",
+                    "help"
+                ));
+            }
+        }
+        if !lines.is_empty() {
+            let _ = writeln!(out, "\n{heading}:");
+            for line in lines {
+                let _ = writeln!(out, "{line}");
+            }
+        }
+    }
+
+    let extra: Vec<_> = visible
+        .iter()
+        .filter(|(name, _)| !placed.contains(*name))
+        .collect();
+    if !extra.is_empty() {
+        let _ = writeln!(out, "\nOther:");
+        for (name, sub) in extra {
+            let about = sub
+                .get_about()
+                .map(ToString::to_string)
+                .unwrap_or_default();
+            let _ = writeln!(out, "  {name:<col_width$}{about}");
+        }
+    }
+
+    let _ = writeln!(out, "\nOptions:");
+    for arg in cmd.get_arguments().filter(|a| !a.is_hide_set()) {
+        let short = arg
+            .get_short()
+            .map(|c| format!("-{c}, "))
+            .unwrap_or_else(|| "    ".to_string());
+        let long = arg
+            .get_long()
+            .map(|l| format!("--{l}"))
+            .unwrap_or_default();
+        let val = if arg.get_action().takes_values() {
+            arg.get_value_names()
+                .and_then(|v| v.first())
+                .map(|v| format!(" <{v}>"))
+                .unwrap_or_default()
+        } else {
+            String::new()
+        };
+        let label = format!("{short}{long}{val}");
+        let help = arg.get_help().map(ToString::to_string).unwrap_or_default();
+        let _ = writeln!(out, "  {label:<24}{help}");
+    }
+    let _ = writeln!(
+        out,
+        "  {:<24}Print help (see a command's options with `sylphx <command> --help`)",
+        "-h, --help"
+    );
+    let _ = write!(out, "  {:<24}Print version", "-V, --version");
+    out
 }
 
 #[tokio::main]
@@ -624,10 +768,22 @@ async fn run(tree: &Tree, m: &ArgMatches) -> Result<(), Failure> {
             }
         }
         "devices" => devices::run(&client().await?, sub).await,
-        "deploy" | "status" | "rollback" => {
+        "env" => {
+            env_cmd::run(
+                &client().await?,
+                sub,
+                org,
+                format,
+                m.get_flag("yes"),
+            )
+            .await
+        }
+        "logs" => logs_cmd::run(&client().await?, sub, org, format).await,
+        "up" | "deploy" | "status" | "rollback" => {
+            let release_verb = if name == "up" { "deploy" } else { name };
             release_cmd::run(
                 &client().await?,
-                name,
+                release_verb,
                 sub,
                 org,
                 format,
@@ -786,16 +942,7 @@ async fn run(tree: &Tree, m: &ArgMatches) -> Result<(), Failure> {
             ) {
                 return compute_schedules(api_key, base_url, org, method, &mm, format).await;
             }
-            let result = invoke::generated(&client().await?, method, &mm, m, format).await;
-            if service == "runners" {
-                if let Err(Failure::Api(error @ Error::Api { status: 501, .. })) = &result {
-                    return Err(Failure::Refused(format!(
-                        "{}\nCI runner management is not available at this API yet. Verify the API endpoint and retry when it is enabled.",
-                        describe(error),
-                    )));
-                }
-            }
-            result
+            invoke::generated(&client().await?, method, &mm, m, format).await
         }
     }
 }
@@ -1459,6 +1606,90 @@ mod hosting_contract_tests {
         ] {
             let error = cmd.clone().try_get_matches_from(args).unwrap_err();
             assert_eq!(error.kind(), clap::error::ErrorKind::InvalidSubcommand);
+        }
+    }
+
+    #[test]
+    fn root_help_groups_commands_under_the_eight_flagship_pillars_without_cruft() {
+        let tree = tree::load();
+        let mut cmd = cli(&tree);
+        let help = cmd.render_help().to_string();
+        for heading in [
+            "Workflow:",
+            "Compute:",
+            "Data:",
+            "Security:",
+            "Flow:",
+            "Comms:",
+            "Observe:",
+            "AI:",
+            "Money:",
+            "Account & Tools:",
+        ] {
+            assert!(help.contains(heading), "missing pillar heading {heading} in:\n{help}");
+        }
+        assert!(!help.contains("Universes:"), "unexpected pillar Universes in:\n{help}");
+        assert!(!help.contains("Flow & Signal:"), "unexpected `&` heading in:\n{help}");
+        assert!(!help.contains("AI & Commerce:"), "unexpected `&` heading in:\n{help}");
+        for top in ["up", "logs", "env"] {
+            assert!(help.contains(&format!("  {top} ")), "missing `{top}` in:\n{help}");
+            assert!(cmd
+                .clone()
+                .try_get_matches_from(["sylphx", top, "--help"])
+                .unwrap_err()
+                .to_string()
+                .contains("Usage: sylphx"));
+        }
+        for leaked in [
+            "runners",
+            "scale-sets",
+            "realtime",
+            "entitlement",
+            "porcelain-manifest",
+            "Other:",
+        ] {
+            assert!(!help.contains(leaked), "leaked `{leaked}` in:\n{help}");
+        }
+    }
+
+    #[test]
+    fn customer_cli_tree_excludes_internal_and_weird_collections() {
+        let tree = tree::load();
+        let blocked = [
+            "platform_usage_holds",
+            "scale_sets",
+            "service_observations",
+            "uptime_manifests",
+            "revenue_facts",
+            "revenue_sources",
+            "chat_sticker_packs",
+            "chat_reports",
+            "chat_profiles",
+            "masked_aliases",
+            "app_passwords",
+            "mailbox_oauth_apps",
+            "mailbox_connect_links",
+            "reseller_channels",
+            "partner_entitlements",
+            "bank_transfer_accounts",
+            "bank_receipts",
+            "tax_threshold_statuses",
+            "exchange_rates",
+            "store_consumption_requests",
+            "invoice_settlements",
+            "processor_events",
+            "price_catalog",
+        ];
+        for svc in &tree.services {
+            assert_ne!(svc.noun, "runners", "runners service must stay hidden");
+            for c in &svc.collections {
+                assert!(
+                    !blocked.contains(&c.collection.as_str()),
+                    "internal collection `{}` in `{}` leaked into CLI tree",
+                    c.collection,
+                    svc.noun
+                );
+            }
         }
     }
 }

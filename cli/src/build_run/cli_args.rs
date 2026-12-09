@@ -66,8 +66,17 @@ pub fn logs_command() -> Command {
 pub async fn logs(client: Result<Client, Failure>, m: &ArgMatches) -> Result<(), Failure> {
     let client = client?;
     let arg = m.get_one::<String>("build").cloned().unwrap_or_default();
-    if native_logs::is_attempt(&arg) {
-        return native_logs::run(&client, &arg, m).await;
+    logs_for_target(&client, &arg, m).await
+}
+
+/// Shared build / build-attempt log streamer for `sylphx build logs` and `sylphx logs <id>`.
+pub async fn logs_for_target(
+    client: &Client,
+    arg: &str,
+    m: &ArgMatches,
+) -> Result<(), Failure> {
+    if native_logs::is_attempt(arg) {
+        return native_logs::run(client, arg, m).await;
     }
     if m.get_one::<String>("cursor").is_some() || m.get_flag("show-cursor") {
         return Err(Failure::Usage(
@@ -75,10 +84,10 @@ pub async fn logs(client: Result<Client, Failure>, m: &ArgMatches) -> Result<(),
         ));
     }
     let name = if arg.starts_with("orgs/") {
-        arg
+        arg.to_string()
     } else {
         let project = match remote::project(
-            &client,
+            client,
             m.try_get_one::<String>("org")
                 .ok()
                 .flatten()
@@ -97,7 +106,7 @@ pub async fn logs(client: Result<Client, Failure>, m: &ArgMatches) -> Result<(),
         quiet: false,
     };
     tokio::select! {
-        r = remote::follow(&client, &name, &out, m.get_flag("follow")) => match r {
+        r = remote::follow(client, &name, &out, m.get_flag("follow")) => match r {
             Ok(()) => Ok(()),
             Err(Outcome::Platform { reason, .. }) => Err(Failure::Refused(reason)),
             Err(_) => Err(Failure::Exit(EXIT_PLATFORM)),

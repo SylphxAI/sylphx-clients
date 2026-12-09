@@ -1,4 +1,5 @@
 {
+  "cli_hidden": true,
   "collection": "chat_sticker_packs",
   "controller": "",
   "deletion_protection": false,
