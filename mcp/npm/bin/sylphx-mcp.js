@@ -8,14 +8,78 @@ const PILLAR_SUMMARY = {
 	package: '@sylphx/mcp',
 	sdk_parity: '@sylphx/sdk',
 	pillars: [
-		{ id: 'compute', sdk: 'sylphx.compute', highlights: ['Zero-config deploy & rollback', 'MicroVM sandbox snapshot & fork', 'Preview environments'] },
-		{ id: 'data', sdk: 'sylphx.data', highlights: ['Managed Postgres & HTTP SQL', 'Copy-on-write DB branching', 'Upstash-compatible KV', 'S3 storage & hybrid search'] },
-		{ id: 'security', sdk: 'sylphx.security', highlights: ['OIDC/Clerk-style Auth', 'Access & API keys', 'Secrets, KMS & Credential Broker'] },
-		{ id: 'flow', sdk: 'sylphx.flow', highlights: ['Durable workflows (defineWorkflow)', 'Run & replay history inspection', 'Schedules & Standard-Webhooks'] },
-		{ id: 'comms', sdk: 'sylphx.comms', highlights: ['Resend-grade transactional & batch email', 'Multi-channel notifications & mail domains'] },
-		{ id: 'observe', sdk: 'sylphx.observe', highlights: ['Sentry-grade error groups', 'OpenTelemetry traces & logs', 'Analytics & OpenFeature flags'] },
-		{ id: 'ai', sdk: 'sylphx.ai', highlights: ['OpenAI-compatible AI Gateway', 'Managed agents & pinned skills', 'Memory stores'] },
-		{ id: 'money', sdk: 'sylphx.money', highlights: ['Checkout, subscriptions & portal', 'Entitlements & usage metering', 'Platform billing'] },
+		{
+			id: 'compute',
+			sdk: 'sylphx.compute',
+			highlights: [
+				'Zero-config deploy & rollback',
+				'MicroVM sandbox snapshot & fork',
+				'Preview environments',
+			],
+		},
+		{
+			id: 'data',
+			sdk: 'sylphx.data',
+			highlights: [
+				'Managed Postgres & HTTP SQL',
+				'Copy-on-write DB branching',
+				'Upstash-compatible KV',
+				'S3 storage & hybrid search',
+			],
+		},
+		{
+			id: 'security',
+			sdk: 'sylphx.security',
+			highlights: [
+				'OIDC/Clerk-style Auth',
+				'Access & API keys',
+				'Secrets, KMS & Credential Broker',
+			],
+		},
+		{
+			id: 'flow',
+			sdk: 'sylphx.flow',
+			highlights: [
+				'Durable workflows (defineWorkflow)',
+				'Run & replay history inspection',
+				'Schedules & Standard-Webhooks',
+			],
+		},
+		{
+			id: 'comms',
+			sdk: 'sylphx.comms',
+			highlights: [
+				'Resend-grade transactional & batch email',
+				'Multi-channel notifications & mail domains',
+			],
+		},
+		{
+			id: 'observe',
+			sdk: 'sylphx.observe',
+			highlights: [
+				'Sentry-grade error groups',
+				'OpenTelemetry traces & logs',
+				'Analytics & OpenFeature flags',
+			],
+		},
+		{
+			id: 'ai',
+			sdk: 'sylphx.ai',
+			highlights: [
+				'OpenAI-compatible AI Gateway',
+				'Managed agents & pinned skills',
+				'Memory stores',
+			],
+		},
+		{
+			id: 'money',
+			sdk: 'sylphx.money',
+			highlights: [
+				'Checkout, subscriptions & portal',
+				'Entitlements & usage metering',
+				'Platform billing',
+			],
+		},
 	],
 	agent_tools: [
 		'sylphx_pillars_overview',
