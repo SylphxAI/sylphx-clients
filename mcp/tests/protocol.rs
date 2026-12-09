@@ -557,3 +557,398 @@ async fn project_bootstrap_unclaimed_is_refused_in_remote_read_only_mode() {
     .await;
     assert_eq!(r["result"]["isError"], true);
 }
+
+#[tokio::test]
+async fn initialize_advertises_tools_resources_and_prompts() {
+    let s = server(vec![]);
+    let r = call(&s, "initialize", json!({"protocolVersion": "2026-07-28"})).await;
+    assert!(r["result"]["capabilities"]["tools"].is_object());
+    assert!(r["result"]["capabilities"]["resources"].is_object());
+    assert!(r["result"]["capabilities"]["prompts"].is_object());
+}
+
+#[tokio::test]
+async fn pillars_overview_covers_all_eight_pillars_offline_and_by_filter() {
+    let s: Server<Recorder> = Server::new(None);
+    let r = call(
+        &s,
+        "tools/call",
+        json!({"name": "sylphx_pillars_overview", "arguments": {}}),
+    )
+    .await;
+    assert_eq!(r["result"]["isError"], false, "{r}");
+    assert_eq!(r["result"]["structuredContent"]["pillar_count"], 8);
+    let ids: Vec<&str> = r["result"]["structuredContent"]["pillars"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|p| p["id"].as_str().unwrap())
+        .collect();
+    assert_eq!(
+        ids,
+        vec!["compute", "data", "security", "flow", "comms", "observe", "ai", "money"]
+    );
+
+    let r = call(
+        &s,
+        "tools/call",
+        json!({"name": "sylphx_pillars_overview", "arguments": {"pillar": "flow"}}),
+    )
+    .await;
+    assert_eq!(r["result"]["isError"], false, "{r}");
+    assert_eq!(
+        r["result"]["structuredContent"]["sdk_entrypoint"],
+        "sylphx.flow"
+    );
+    assert!(r["result"]["structuredContent"]["visible_methods"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|m| m["method_id"] == "workflows.runs.read_history"));
+}
+
+#[tokio::test]
+async fn search_methods_supports_pillar_filter() {
+    let s: Server<Recorder> = Server::new(None);
+    let r = call(
+        &s,
+        "tools/call",
+        json!({"name": "sylphx_search_methods", "arguments": {"query": "list", "pillar": "data"}}),
+    )
+    .await;
+    assert_eq!(r["result"]["isError"], false, "{r}");
+    let hits = r["result"]["structuredContent"]["methods"]
+        .as_array()
+        .unwrap();
+    assert!(!hits.is_empty());
+    assert!(hits.iter().all(|h| h["pillar"] == "data"));
+}
+
+#[tokio::test]
+async fn diagnose_protocols_runs_offline_and_live_probes() {
+    let offline: Server<Recorder> = Server::new(None);
+    let r = call(
+        &offline,
+        "tools/call",
+        json!({"name": "sylphx_diagnose_protocols", "arguments": {}}),
+    )
+    .await;
+    assert_eq!(r["result"]["isError"], false, "{r}");
+    assert_eq!(r["result"]["structuredContent"]["live_probes_executed"], 0);
+    assert!(
+        r["result"]["structuredContent"]["summary"]["total_protocols"]
+            .as_u64()
+            .unwrap()
+            >= 8
+    );
+
+    let rec = Recorder::default();
+    rec.replies.lock().unwrap().extend([
+        (
+            200,
+            json!({"workflows": [{"name": "orgs/o/projects/p/envs/e/workflows/w1"}]}),
+        ),
+        (200, json!({"ai_models": [{"name": "aiModels/gpt-4o"}]})),
+    ]);
+    let live = Server::new(Some(Client::new(rec.clone())));
+    let r = call(
+        &live,
+        "tools/call",
+        json!({
+            "name": "sylphx_diagnose_protocols",
+            "arguments": {
+                "parent": "orgs/o/projects/p/envs/e",
+                "pillars": ["flow", "ai"]
+            }
+        }),
+    )
+    .await;
+    assert_eq!(r["result"]["isError"], false, "{r}");
+    assert_eq!(r["result"]["structuredContent"]["live_probes_executed"], 2);
+    let protos = r["result"]["structuredContent"]["protocols"]
+        .as_array()
+        .unwrap();
+    assert_eq!(protos.len(), 2);
+    assert!(protos.iter().all(|p| p["status"] == "live_ok"));
+}
+
+#[tokio::test]
+async fn compute_deploy_zero_config_deploys_and_is_local_only() {
+    let rec = Recorder::default();
+    rec.replies.lock().unwrap().push_back((
+        200,
+        json!({
+            "name": "orgs/o/projects/p/envs/e/operations/op_1",
+            "done": true,
+            "response": {
+                "@type": "type.sylphx.com/release.Release",
+                "name": "orgs/o/projects/p/envs/e/releases/rel_1",
+                "state": "SERVING"
+            }
+        }),
+    ));
+    let s = Server::new(Some(Client::new(rec.clone())));
+    let r = call(
+        &s,
+        "tools/call",
+        json!({
+            "name": "compute_deploy_zero_config",
+            "arguments": {"parent": "orgs/o/projects/p/envs/e"}
+        }),
+    )
+    .await;
+    assert_eq!(r["result"]["isError"], false, "{r}");
+    assert_eq!(
+        r["result"]["structuredContent"]["name"],
+        "orgs/o/projects/p/envs/e/releases/rel_1"
+    );
+
+    let r_remote = call(
+        &Server::remote(None::<Client<Recorder>>),
+        "tools/call",
+        json!({
+            "name": "compute_deploy_zero_config",
+            "arguments": {"parent": "orgs/o/projects/p/envs/e"}
+        }),
+    )
+    .await;
+    assert_eq!(r_remote["result"]["isError"], true);
+}
+
+#[tokio::test]
+async fn compute_sandbox_fork_snapshots_and_boots_forked_lease() {
+    let rec = Recorder::default();
+    rec.replies.lock().unwrap().extend([
+        (
+            200,
+            json!({
+                "name": "orgs/o/projects/p/envs/e/snapshots/snap_1",
+                "spec": {"source_lease": "orgs/o/projects/p/envs/e/leases/l_src"}
+            }),
+        ),
+        (
+            200,
+            json!({
+                "name": "orgs/o/projects/p/envs/e/leases/l_fork",
+                "spec": {"source_snapshot": "orgs/o/projects/p/envs/e/snapshots/snap_1"}
+            }),
+        ),
+    ]);
+    let s = Server::new(Some(Client::new(rec.clone())));
+    let r = call(
+        &s,
+        "tools/call",
+        json!({
+            "name": "compute_sandbox_fork",
+            "arguments": {
+                "parent": "orgs/o/projects/p/envs/e",
+                "source_lease": "orgs/o/projects/p/envs/e/leases/l_src",
+                "ttl": "600s"
+            }
+        }),
+    )
+    .await;
+    assert_eq!(r["result"]["isError"], false, "{r}");
+    assert_eq!(
+        r["result"]["structuredContent"]["snapshot"]["name"],
+        "orgs/o/projects/p/envs/e/snapshots/snap_1"
+    );
+    assert_eq!(
+        r["result"]["structuredContent"]["lease"]["name"],
+        "orgs/o/projects/p/envs/e/leases/l_fork"
+    );
+    assert_eq!(rec.sent.lock().unwrap().len(), 2);
+}
+
+#[tokio::test]
+async fn data_database_branch_and_branches_list_call_branch_endpoints() {
+    let rec = Recorder::default();
+    rec.replies.lock().unwrap().extend([
+        (200, json!({"id": "db_branch_1", "status": "creating"})),
+        (
+            200,
+            json!({"branches": [{"id": "db_branch_1", "status": "ready"}]}),
+        ),
+    ]);
+    let s = Server::new(Some(Client::new(rec.clone())));
+    let created = call(
+        &s,
+        "tools/call",
+        json!({
+            "name": "data_database_branch",
+            "arguments": {"database_id": "db_main", "name": "pr-42", "fast": true}
+        }),
+    )
+    .await;
+    assert_eq!(created["result"]["isError"], false, "{created}");
+    assert_eq!(created["result"]["structuredContent"]["id"], "db_branch_1");
+
+    let listed = call(
+        &s,
+        "tools/call",
+        json!({
+            "name": "data_database_branches_list",
+            "arguments": {"project_id": "prj_1"}
+        }),
+    )
+    .await;
+    assert_eq!(listed["result"]["isError"], false, "{listed}");
+    assert_eq!(
+        listed["result"]["structuredContent"]["branches"][0]["id"],
+        "db_branch_1"
+    );
+
+    {
+        let sent = rec.sent.lock().unwrap();
+        assert_eq!(sent[0].method, "POST");
+        assert_eq!(sent[0].path, "/resources/db_main/branch");
+        assert_eq!(sent[1].method, "GET");
+        assert_eq!(sent[1].path, "/projects/prj_1/preview-envs/branch-dbs");
+    }
+
+    // Branch creation is refused remotely; listing remains read-only.
+    let remote_s = Server::remote(None::<Client<Recorder>>);
+    let refused = call(
+        &remote_s,
+        "tools/call",
+        json!({
+            "name": "data_database_branch",
+            "arguments": {"database_id": "db_main"}
+        }),
+    )
+    .await;
+    assert_eq!(refused["result"]["isError"], true);
+    assert!(remote_s
+        .tools()
+        .iter()
+        .any(|t| t["name"] == "data_database_branches_list"));
+    assert!(remote_s
+        .tools()
+        .iter()
+        .all(|t| t["name"] != "data_database_branch"));
+}
+
+#[tokio::test]
+async fn flow_workflow_inspect_fetches_run_and_history() {
+    let run_name = "orgs/o/projects/p/envs/e/workflows/wf_1/runs/run_1";
+    let rec = Recorder::default();
+    rec.replies.lock().unwrap().extend([
+        (
+            200,
+            json!({
+                "name": run_name,
+                "state": "RUNNING"
+            }),
+        ),
+        (
+            200,
+            json!({
+                "events": [{"seq": 1, "type": "step.completed"}],
+                "next_page_token": ""
+            }),
+        ),
+    ]);
+    let s = Server::remote(Some(Client::new(rec)));
+    let r = call(
+        &s,
+        "tools/call",
+        json!({
+            "name": "flow_workflow_inspect",
+            "arguments": {"name": run_name, "history_page_size": 25}
+        }),
+    )
+    .await;
+    assert_eq!(r["result"]["isError"], false, "{r}");
+    assert_eq!(r["result"]["structuredContent"]["run"]["state"], "RUNNING");
+    assert_eq!(
+        r["result"]["structuredContent"]["summary"]["event_count"],
+        1
+    );
+    assert_eq!(
+        r["result"]["structuredContent"]["summary"]["protocol"]["invocation_schema"],
+        "sylphx.workflows.invocation.v1"
+    );
+}
+
+#[tokio::test]
+async fn resources_and_templates_respect_remote_visibility() {
+    let s = server(vec![]);
+    let list = call(&s, "resources/list", json!({})).await;
+    let uris: Vec<&str> = list["result"]["resources"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|r| r["uri"].as_str().unwrap())
+        .collect();
+    assert!(uris.contains(&"sylphx://pillars"));
+    assert!(uris.contains(&"sylphx://protocols/drop-in"));
+    assert!(uris.contains(&"sylphx://pillars/compute"));
+    assert!(uris.contains(&"sylphx://pillars/money"));
+
+    let templates = call(&s, "resources/templates/list", json!({})).await;
+    assert_eq!(
+        templates["result"]["resourceTemplates"]
+            .as_array()
+            .unwrap()
+            .len(),
+        2
+    );
+
+    let read = call(
+        &s,
+        "resources/read",
+        json!({"uri": "sylphx://pillars/data"}),
+    )
+    .await;
+    let body: Value =
+        serde_json::from_str(read["result"]["contents"][0]["text"].as_str().unwrap()).unwrap();
+    assert_eq!(body["sdk_entrypoint"], "sylphx.data");
+
+    // Remote read-only hides secrets catalog entries from resources/read.
+    let remote_s = remote(vec![]);
+    let ok_whoami = call(
+        &remote_s,
+        "resources/read",
+        json!({"uri": "sylphx://catalog/access.whoami"}),
+    )
+    .await;
+    assert!(ok_whoami["result"]["contents"].is_array());
+    let hidden_secret = call(
+        &remote_s,
+        "resources/read",
+        json!({"uri": "sylphx://catalog/secrets.secrets.get"}),
+    )
+    .await;
+    assert_eq!(hidden_secret["error"]["code"], -32002);
+}
+
+#[tokio::test]
+async fn prompts_list_and_get_validate_arguments() {
+    let s = server(vec![]);
+    let list = call(&s, "prompts/list", json!({})).await;
+    let prompts = list["result"]["prompts"].as_array().unwrap();
+    assert_eq!(prompts.len(), 8);
+
+    let rendered = call(
+        &s,
+        "prompts/get",
+        json!({
+            "name": "deploy_zero_config",
+            "arguments": {"parent": "orgs/o/projects/p/envs/e"}
+        }),
+    )
+    .await;
+    let text = rendered["result"]["messages"][0]["content"]["text"]
+        .as_str()
+        .unwrap();
+    assert!(text.contains("compute_deploy_zero_config"));
+    assert!(text.contains("orgs/o/projects/p/envs/e"));
+
+    let missing = call(
+        &s,
+        "prompts/get",
+        json!({"name": "deploy_zero_config", "arguments": {}}),
+    )
+    .await;
+    assert_eq!(missing["error"]["code"], -32602);
+}

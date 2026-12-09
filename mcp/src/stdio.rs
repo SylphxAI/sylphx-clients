@@ -1,11 +1,18 @@
 //! The stdio server and client setup, on `sylphx-mcp-kit`: rmcp (the
 //! official Rust MCP SDK) speaks the protocol, so version negotiation,
-//! cancellation, pagination and per-version result shapes track the MCP spec
+//! cancellation, pagination, tools, resources, and prompts track the MCP spec
 //! with the SDK instead of a hand-written JSON-RPC loop.
 
-use mcp_kit::rmcp::model::CallToolResult;
-use mcp_kit::server::{App, Call, Info};
-use serde_json::Value;
+use mcp_kit::rmcp::model::{
+    CallToolRequestParams, CallToolResponse, CallToolResult, GetPromptRequestParams,
+    GetPromptResponse, GetPromptResult, Implementation, ListPromptsResult,
+    ListResourceTemplatesResult, ListResourcesResult, ListToolsResult, PaginatedRequestParams,
+    ReadResourceRequestParams, ReadResourceResponse, ReadResourceResult, ServerCapabilities,
+    ServerConfig,
+};
+use mcp_kit::rmcp::service::RequestContext;
+use mcp_kit::rmcp::{ErrorData, RoleServer, ServerHandler, ServiceExt};
+use serde_json::{json, Value};
 use sylphx::Transport;
 
 use crate::{tool_error, Server, INSTRUCTIONS};
@@ -14,39 +21,106 @@ use crate::{tool_error, Server, INSTRUCTIONS};
 const NAME: &str = "sylphx";
 const PACKAGE: &str = "@sylphx/mcp";
 
-/// A [`Server`] as an mcp-kit app.
+/// A [`Server`] speaking full MCP (tools, resources, resource templates, prompts) over rmcp.
 struct Stdio<T>(Server<T>);
 
-impl<T: Transport + Send + Sync + 'static> App for Stdio<T> {
-    fn info(&self) -> Info {
-        Info {
-            name: NAME.into(),
-            title: "Sylphx".into(),
-            version: env!("CARGO_PKG_VERSION").into(),
-            website: "https://sylphx.com/docs".into(),
-            instructions: INSTRUCTIONS.into(),
-        }
+impl<T: Transport + Send + Sync + 'static> ServerHandler for Stdio<T> {
+    fn get_info(&self) -> ServerConfig {
+        let capabilities = ServerCapabilities::builder()
+            .enable_tools()
+            .enable_resources()
+            .enable_prompts()
+            .build();
+        let mut info = ServerConfig::new(capabilities).with_instructions(INSTRUCTIONS);
+        info.server_info = Implementation::new(NAME, env!("CARGO_PKG_VERSION"))
+            .with_title("Sylphx")
+            .with_website_url("https://sylphx.com/docs");
+        info
     }
 
-    fn tools(&self) -> Vec<Value> {
-        self.0.tools()
+    async fn list_tools(
+        &self,
+        _request: Option<PaginatedRequestParams>,
+        _context: RequestContext<RoleServer>,
+    ) -> Result<ListToolsResult, ErrorData> {
+        serde_json::from_value(json!({ "tools": self.0.tools() }))
+            .map_err(|e| ErrorData::internal_error(format!("bad tool list: {e}"), None))
     }
 
-    fn call(&self, name: &str, args: &Value, _call: &Call) -> Result<String, String> {
-        Err(format!("unknown tool: {name} ({args})"))
-    }
-
-    /// The kit runs this on a blocking thread of the server's runtime, so the
-    /// async SDK call is driven on that runtime's handle.
-    fn call_result(&self, name: &str, args: &Value, _call: &Call) -> CallToolResult {
-        let handle = tokio::runtime::Handle::current();
-        let result = handle
-            .block_on(self.0.call_tool(name, args.clone()))
+    async fn call_tool(
+        &self,
+        request: CallToolRequestParams,
+        _context: RequestContext<RoleServer>,
+    ) -> Result<CallToolResponse, ErrorData> {
+        let args = request
+            .arguments
+            .map(Value::Object)
+            .unwrap_or_else(|| json!({}));
+        let result = self
+            .0
+            .call_tool(request.name.as_ref(), args)
+            .await
             .unwrap_or_else(|(_, message)| tool_error(&message));
-        serde_json::from_value(result).unwrap_or_else(|e| {
-            serde_json::from_value(tool_error(&format!("bad tool result: {e}")))
-                .expect("a text tool error is a CallToolResult")
-        })
+        let parsed: CallToolResult = serde_json::from_value(result)
+            .map_err(|e| ErrorData::internal_error(format!("bad tool result: {e}"), None))?;
+        Ok(parsed.into())
+    }
+
+    async fn list_resources(
+        &self,
+        _request: Option<PaginatedRequestParams>,
+        _context: RequestContext<RoleServer>,
+    ) -> Result<ListResourcesResult, ErrorData> {
+        serde_json::from_value(json!({ "resources": self.0.resources() }))
+            .map_err(|e| ErrorData::internal_error(format!("bad resource list: {e}"), None))
+    }
+
+    async fn list_resource_templates(
+        &self,
+        _request: Option<PaginatedRequestParams>,
+        _context: RequestContext<RoleServer>,
+    ) -> Result<ListResourceTemplatesResult, ErrorData> {
+        serde_json::from_value(json!({ "resourceTemplates": self.0.resource_templates() })).map_err(
+            |e| ErrorData::internal_error(format!("bad resource template list: {e}"), None),
+        )
+    }
+
+    async fn read_resource(
+        &self,
+        request: ReadResourceRequestParams,
+        _context: RequestContext<RoleServer>,
+    ) -> Result<ReadResourceResponse, ErrorData> {
+        let value = self
+            .0
+            .read_resource(&request.uri)
+            .map_err(|(_, msg)| ErrorData::resource_not_found(msg, None))?;
+        let parsed: ReadResourceResult = serde_json::from_value(value)
+            .map_err(|e| ErrorData::internal_error(format!("bad resource result: {e}"), None))?;
+        Ok(parsed.into())
+    }
+
+    async fn list_prompts(
+        &self,
+        _request: Option<PaginatedRequestParams>,
+        _context: RequestContext<RoleServer>,
+    ) -> Result<ListPromptsResult, ErrorData> {
+        serde_json::from_value(json!({ "prompts": self.0.prompts() }))
+            .map_err(|e| ErrorData::internal_error(format!("bad prompt list: {e}"), None))
+    }
+
+    async fn get_prompt(
+        &self,
+        request: GetPromptRequestParams,
+        _context: RequestContext<RoleServer>,
+    ) -> Result<GetPromptResponse, ErrorData> {
+        let args = request.arguments.unwrap_or_default();
+        let value = self
+            .0
+            .get_prompt(&request.name, &args)
+            .map_err(|(_, msg)| ErrorData::invalid_params(msg, None))?;
+        let parsed: GetPromptResult = serde_json::from_value(value)
+            .map_err(|e| ErrorData::internal_error(format!("bad prompt result: {e}"), None))?;
+        Ok(parsed.into())
     }
 }
 
@@ -64,9 +138,12 @@ where
     IO: mcp_kit::rmcp::transport::IntoTransport<mcp_kit::rmcp::RoleServer, E, M>,
     E: std::error::Error + Send + Sync + 'static,
 {
-    mcp_kit::server::serve(Stdio(server), transport)
+    let running = Stdio(server)
+        .serve(transport)
         .await
-        .map_err(std::io::Error::other)
+        .map_err(std::io::Error::other)?;
+    running.waiting().await.map_err(std::io::Error::other)?;
+    Ok(())
 }
 
 /// What `sylphx mcp setup` changes.

@@ -31,6 +31,7 @@ use sylphx::{Client, Error, HttpRequest, Transport};
 
 pub mod docs;
 mod knowledge;
+pub mod pillars;
 #[cfg(feature = "stdio")]
 mod stdio;
 #[cfg(feature = "stdio")]
@@ -48,12 +49,16 @@ pub const PROTOCOL_VERSIONS: &[&str] = &[
     "2024-11-05",
 ];
 
-const INSTRUCTIONS: &str = "Sylphx is one API for every Sylphx service. Call access_whoami \
-first to learn your org, project, and env — or call project_bootstrap_unclaimed to start \
-a temporary unclaimed project with zero prior credentials. Resource names are full paths such as \
-orgs/{org}/projects/{project}/envs/{env}/databases/{id}. Use sylphx_search_methods to find a \
-method, sylphx_describe_method for its input schema, and sylphx_call to call it; destructive \
-methods need confirm: true.";
+const INSTRUCTIONS: &str = "Sylphx is one 8-pillar API (compute, data, security, flow, comms, \
+observe, ai, money) in parity with @sylphx/sdk. Call access_whoami first to learn your org, \
+project, and env — or call project_bootstrap_unclaimed to start a temporary unclaimed project \
+with zero prior credentials. Use sylphx_pillars_overview and sylphx_diagnose_protocols (or read \
+sylphx://pillars and sylphx://protocols/drop-in resources) to explore all 8 pillars and drop-in \
+protocols. High-level agent tools include compute_deploy_zero_config, compute_sandbox_fork, \
+data_database_branch, data_database_branches_list, and flow_workflow_inspect. Resource names are \
+full paths such as orgs/{org}/projects/{project}/envs/{env}/databases/{id}. Use \
+sylphx_search_methods to find any method, sylphx_describe_method for its input schema, and \
+sylphx_call to call it; destructive methods need confirm: true.";
 
 /// How many search hits `sylphx_search_methods` returns.
 const SEARCH_LIMIT: usize = 20;
@@ -118,6 +123,22 @@ impl Catalog {
                     if let Some(title) = o.get("annotations").and_then(|a| a.get("title")).cloned()
                     {
                         o.insert("title".into(), title);
+                    }
+                    if o.get("name").and_then(Value::as_str) == Some("sylphx_search_methods") {
+                        if let Some(props) = o
+                            .get_mut("inputSchema")
+                            .and_then(|s| s.get_mut("properties"))
+                            .and_then(Value::as_object_mut)
+                        {
+                            props.insert(
+                                "pillar".into(),
+                                json!({
+                                    "type": "string",
+                                    "enum": ["compute", "data", "security", "flow", "comms", "observe", "ai", "money"],
+                                    "description": "Optional pillar filter (compute, data, security, flow, comms, observe, ai, money)."
+                                }),
+                            );
+                        }
                     }
                 }
                 t
@@ -249,6 +270,7 @@ impl<T: Transport> Server<T> {
             tools.extend(docs_tools());
         }
         tools.extend(self.agent_knowledge_tools());
+        tools.extend(self.pillar_tools());
         tools
     }
 
@@ -294,8 +316,30 @@ impl<T: Transport> Server<T> {
                     .unwrap_or_else(|| json!({}));
                 self.call_tool(name, args).await
             }
-            "resources/list" => Ok(json!({ "resources": [] })),
-            "prompts/list" => Ok(json!({ "prompts": [] })),
+            "resources/list" => Ok(json!({ "resources": self.resources() })),
+            "resources/templates/list" => {
+                Ok(json!({ "resourceTemplates": self.resource_templates() }))
+            }
+            "resources/read" => {
+                let uri = params
+                    .get("uri")
+                    .and_then(Value::as_str)
+                    .unwrap_or_default();
+                self.read_resource(uri)
+            }
+            "prompts/list" => Ok(json!({ "prompts": self.prompts() })),
+            "prompts/get" => {
+                let name = params
+                    .get("name")
+                    .and_then(Value::as_str)
+                    .unwrap_or_default();
+                let args = params
+                    .get("arguments")
+                    .and_then(Value::as_object)
+                    .cloned()
+                    .unwrap_or_default();
+                self.get_prompt(name, &args)
+            }
             other => Err((-32601, format!("method not found: {other}"))),
         };
         Some(match result {
@@ -317,7 +361,11 @@ impl<T: Transport> Server<T> {
             .unwrap_or(&PROTOCOL_VERSIONS[0]);
         json!({
             "protocolVersion": version,
-            "capabilities": { "tools": { "listChanged": false } },
+            "capabilities": {
+                "tools": { "listChanged": false },
+                "resources": { "subscribe": false, "listChanged": false },
+                "prompts": { "listChanged": false }
+            },
             "serverInfo": { "name": "sylphx", "title": "Sylphx", "version": env!("CARGO_PKG_VERSION") },
             "instructions": INSTRUCTIONS,
         })
@@ -333,12 +381,32 @@ impl<T: Transport> Server<T> {
             "docs_search" | "docs_read" => Ok(self.call_docs(name, &args).await),
             "knowledge_search" | "skill_load" => Ok(self.call_agent_knowledge(name, args).await),
             "project_bootstrap_unclaimed" => Ok(self.call_project_bootstrap_unclaimed(&args).await),
+            "sylphx_pillars_overview"
+            | "sylphx_diagnose_protocols"
+            | "data_database_branches_list"
+            | "flow_workflow_inspect"
+            | "compute_deploy_zero_config"
+            | "compute_sandbox_fork"
+            | "data_database_branch" => Ok(self.call_pillar_tool(name, &args).await),
             "sylphx_search_methods" => {
                 let query = args
                     .get("query")
                     .and_then(Value::as_str)
                     .unwrap_or_default();
-                Ok(tool_ok(json!({ "methods": self.search(query) })))
+                let pillar = match args.get("pillar").and_then(Value::as_str) {
+                    Some(raw) if !raw.trim().is_empty() => {
+                        let Some(id) = pillars::PillarId::parse(raw) else {
+                            return Ok(tool_error(&format!(
+                                "unknown pillar `{raw}`; expected one of: compute, data, security, flow, comms, observe, ai, money"
+                            )));
+                        };
+                        Some(id)
+                    }
+                    _ => None,
+                };
+                Ok(tool_ok(
+                    json!({ "methods": self.search_in_pillar(query, pillar) }),
+                ))
             }
             "sylphx_describe_method" => {
                 let id = args
@@ -489,6 +557,11 @@ impl<T: Transport> Server<T> {
     /// Every catalog entry scored by how many query words its id, tool name,
     /// or description contains; best first.
     pub fn search(&self, query: &str) -> Vec<Value> {
+        self.search_in_pillar(query, None)
+    }
+
+    /// Searches visible catalog entries, optionally restricted to one of the 8 pillars.
+    pub fn search_in_pillar(&self, query: &str, pillar: Option<pillars::PillarId>) -> Vec<Value> {
         let words: Vec<String> = query
             .split(|c: char| !c.is_alphanumeric() && c != '_')
             .filter(|w| !w.is_empty())
@@ -499,6 +572,12 @@ impl<T: Transport> Server<T> {
             .catalog
             .iter()
             .filter(|e| self.visible(e))
+            .filter(|e| {
+                pillar.is_none_or(|p| {
+                    pillars::pillar_for_method(e["method_id"].as_str().unwrap_or_default())
+                        == Some(p)
+                })
+            })
             .filter_map(|e| {
                 let hay = format!(
                     "{} {} {}",
@@ -518,9 +597,11 @@ impl<T: Transport> Server<T> {
         hits.into_iter()
             .take(SEARCH_LIMIT)
             .map(|(_, e)| {
+                let method_id = e["method_id"].as_str().unwrap_or_default();
                 json!({
                     "method_id": e["method_id"],
                     "tool": e["tool"],
+                    "pillar": pillars::pillar_for_method(method_id).map(pillars::PillarId::as_str),
                     "effect": e["effect"],
                     "long_running": e["long_running"],
                     "summary": e["description"].as_str().unwrap_or_default().split("\n\n").next().unwrap_or_default().replace('\n', " "),

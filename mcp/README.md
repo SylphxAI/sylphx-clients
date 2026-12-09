@@ -1,10 +1,12 @@
 # sylphx-mcp
 
-The Sylphx MCP server: every Sylphx API method available to an agent, from
-the same schema as the SDKs and the CLI.
+The Sylphx 8-pillar Agent-Native MCP server: tools, resources, and prompts in
+1:1 parity with `@sylphx/sdk` (`compute`, `data`, `security`, `flow`, `comms`,
+`observe`, `ai`, `money`), generated from the same schema as the SDKs and CLI.
 
 ```sh
 npx @sylphx/mcp          # or: sylphx mcp, or: cargo install sylphx-mcp && sylphx-mcp
+npx @sylphx/mcp --pillars # inspect the 8-pillar tools, resources & prompts manifest
 ```
 
 Register it with every MCP client on this machine (Claude Code, Codex,
@@ -21,28 +23,44 @@ Or by hand (stdio):
 { "mcpServers": { "sylphx": { "command": "npx", "args": ["-y", "@sylphx/mcp"], "env": { "SYLPHX_API_KEY": "sylphx_sk_…" } } } }
 ```
 
-- Core tools for the lead offer (`access_whoami`, `access_projects_create`,
-  `data_databases_create`, `hosting_services_create`, …), each with its input
-  schema.
-- `sylphx_search_methods`, `sylphx_describe_method`, and `sylphx_call` reach
-  every other method without flooding the context.
-- Tool annotations come from each method's effect; destructive calls need
+## 8-Pillar Agent-Native Capabilities
+
+| Pillar | `@sylphx/sdk` | Highlights & Agent-Native MCP Tools |
+|---|---|---|
+| **Compute** | `sylphx.compute` | `compute_deploy_zero_config` (`release.releases.deploy`), `compute_sandbox_fork` (snapshot + forked lease), Hosting, Builds, Previews, Runners |
+| **Data** | `sylphx.data` | `data_database_branch` (copy-on-write DB branching), `data_database_branches_list`, Postgres/HTTP SQL, Upstash KV, S3 Storage, Hybrid Search |
+| **Security** | `sylphx.security` | `access_whoami`, `project_bootstrap_unclaimed`, OIDC Auth, Access/API keys, Secrets, KMS Keys, Credential Broker |
+| **Flow** | `sylphx.flow` | `flow_workflow_inspect` (run + replay history for `sylphx.workflows.invocation.v1` / `step.v1`), Durable Workflows, Schedules, Events |
+| **Comms** | `sylphx.comms` | Resend-grade transactional & batch email, mail domains, mailboxes, multi-channel notifications |
+| **Observe** | `sylphx.observe` | Sentry-grade error groups, OpenTelemetry traces & structured logs, product analytics, OpenFeature flags |
+| **AI** | `sylphx.ai` | OpenAI-compatible AI Gateway, Managed Agents & Sessions, `skill_load` (immutable `AgentVersion`), Memory stores |
+| **Money** | `sylphx.money` | Checkout, Portal, Subscriptions, Credits, Entitlements, Usage Metering, Platform Billing |
+
+## Tools, Resources & Prompts
+
+- **Core & Meta Tools**: lead offer core tools (`access_whoami`,
+  `access_projects_create`, `data_databases_create`, `workflows_start`, …) plus
+  `sylphx_search_methods` (with optional `pillar` filter),
+  `sylphx_describe_method`, and `sylphx_call`. Destructive calls require
   `confirm: true`.
-- `knowledge_remember` and `knowledge_recall` expose the generated Knowledge
-  episode/recall requests directly. `knowledge_search` uses the same recall
-  contract: readable spaces only, bounded expansion, episode citations, and
-  source freshness. A stale claim is a pointer to re-read, not a current fact.
-- `skill_load` takes `agent_version` (the immutable version pinned by the
-  session) and `name`, returning only that version's selected skill. It never
-  fetches mutable instructions from an arbitrary URL. Remote MCP keeps search,
-  recall, and skill loading read-only; remembering requires a local API-key
-  connection and the ordinary Knowledge write permission.
-- `docs_search` and `docs_read`, read-only, when `SYLPHX_DOCS_INDEX` names a
-  search index of the key's environment (and `SYLPHX_DOCS_SOURCE` a source,
-  when the index holds several): Markdown docs chunked by heading, answered
-  as `path:line` hits and read back by path and line range. The index is
-  filled by `sylphx data docs sync` on each merge of the docs' repository,
-  so a reader needs `data:read` on that environment, not the repository.
+- **8-Pillar High-Level Tools**: `sylphx_pillars_overview`,
+  `sylphx_diagnose_protocols` (offline catalog + live read-only environment
+  probes across all drop-in protocols), `compute_deploy_zero_config`,
+  `compute_sandbox_fork`, `data_database_branch`, `data_database_branches_list`,
+  and `flow_workflow_inspect`.
+- **MCP Resources**: `sylphx://pillars`, `sylphx://pillars/{pillar}`,
+  `sylphx://protocols/drop-in`, and `sylphx://catalog/{method_id}` (respecting
+  served flags and remote read-only boundaries).
+- **MCP Prompts**: `deploy_zero_config`, `branch_database_for_preview`,
+  `fork_sandbox_experiment`, `inspect_durable_workflow`,
+  `diagnose_drop_in_protocols`, `audit_security_posture`,
+  `triage_production_incident`, and `wire_monetization_and_ai`.
+- **Pinned Skills & Knowledge**: `skill_load` loads one skill from an immutable
+  `AgentVersion` pinned by the session. `knowledge_search` is exposed when the
+  Knowledge service is served.
+- **Docs Tools**: `docs_search` and `docs_read`, read-only, when
+  `SYLPHX_DOCS_INDEX` names a search index of the key's environment (and
+  `SYLPHX_DOCS_SOURCE` a source, when the index holds several).
 
 ```sh
 sylphx data docs sync --index docs --revision "$GITHUB_SHA" README.md 'docs/**/*.md'

@@ -5,7 +5,7 @@
 use std::collections::VecDeque;
 use std::sync::Mutex;
 
-use rmcp::model::CallToolRequestParams;
+use rmcp::model::{CallToolRequestParams, GetPromptRequestParams, ReadResourceRequestParams};
 use rmcp::ServiceExt;
 use serde_json::{json, Value};
 use sylphx::{Client, Error, HttpRequest, HttpResponse, Transport};
@@ -61,6 +61,8 @@ async fn an_rmcp_client_lists_and_calls_tools() {
         .as_deref()
         .is_some_and(|i| i.contains("access_whoami")));
     assert!(info.capabilities.tools.is_some());
+    assert!(info.capabilities.resources.is_some());
+    assert!(info.capabilities.prompts.is_some());
 
     let tools = client.list_all_tools().await.unwrap();
     let names: Vec<&str> = tools.iter().map(|t| t.name.as_ref()).collect();
@@ -119,6 +121,45 @@ async fn an_rmcp_client_lists_and_calls_tools() {
         .await
         .unwrap();
     assert_eq!(r.is_error, Some(true));
+
+    // 8-pillar tools, resources, resource templates, and prompts work over rmcp stdio.
+    let r = client
+        .call_tool(CallToolRequestParams::new("sylphx_pillars_overview"))
+        .await
+        .unwrap();
+    assert_eq!(r.is_error, Some(false));
+    assert_eq!(r.structured_content.unwrap()["pillar_count"], 8);
+
+    let resources = client.list_all_resources().await.unwrap();
+    assert!(resources.iter().any(|r| r.uri == "sylphx://pillars"));
+    assert!(resources
+        .iter()
+        .any(|r| r.uri == "sylphx://protocols/drop-in"));
+    assert!(resources
+        .iter()
+        .any(|r| r.uri == "sylphx://pillars/compute"));
+
+    let templates = client.list_all_resource_templates().await.unwrap();
+    assert_eq!(templates.len(), 2);
+
+    let res = client
+        .read_resource(ReadResourceRequestParams::new("sylphx://pillars/compute"))
+        .await
+        .unwrap();
+    assert_eq!(res.contents.len(), 1);
+
+    let prompts = client.list_all_prompts().await.unwrap();
+    assert_eq!(prompts.len(), 8);
+
+    let prompt = client
+        .get_prompt(
+            GetPromptRequestParams::new("inspect_durable_workflow").with_arguments(args(json!({
+                "run_name": "orgs/o/projects/p/envs/e/workflows/wf_1/runs/r1"
+            }))),
+        )
+        .await
+        .unwrap();
+    assert_eq!(prompt.messages.len(), 1);
 
     client.cancel().await.unwrap();
 }
