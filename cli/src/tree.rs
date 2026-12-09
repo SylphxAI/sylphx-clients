@@ -152,6 +152,9 @@ impl MethodCmd {
 
 pub fn load() -> Tree {
     let mut tree: Tree = serde_json::from_str(TREE).expect("generated/commands.json is valid");
+    // Keep internal/platform-only services out of the customer CLI tree.
+    tree.services
+        .retain(|s| !matches!(s.noun.as_str(), "entitlement" | "runners"));
     // The generated contract includes binding mutations, but the public API
     // currently serves only get/list. Do not advertise or dispatch those writes.
     let is_supported = |m: &MethodCmd| {
@@ -949,13 +952,15 @@ mod tests {
             );
         }
         assert!(
-            !all_methods.contains(&"hosting.source_links.create"),
-            "expected unserved CLI method omitted: hosting.source_links.create"
+            all_methods.contains(&"hosting.source_links.create"),
+            "expected served CLI method present: hosting.source_links.create"
         );
+        assert!(tree.services.iter().any(|s| s.noun == "network"));
+        assert!(tree.services.iter().any(|s| s.noun == "knowledge"));
         assert!(!tree
             .services
             .iter()
-            .any(|s| matches!(s.noun.as_str(), "entitlement" | "network" | "realtime")));
+            .any(|s| matches!(s.noun.as_str(), "entitlement" | "runners" | "realtime")));
     }
 
     #[test]

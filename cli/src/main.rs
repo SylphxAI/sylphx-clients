@@ -395,7 +395,10 @@ const HELP_GROUPS: &[(&str, &[&str])] = &[
             "up", "logs", "env", "init", "link", "deploy", "status", "rollback",
         ],
     ),
-    ("Compute", &["hosting", "sandboxes", "build", "release"]),
+    (
+        "Compute",
+        &["hosting", "sandboxes", "build", "release", "network"],
+    ),
     ("Data", &["data", "artifacts"]),
     (
         "Security",
@@ -404,7 +407,7 @@ const HELP_GROUPS: &[(&str, &[&str])] = &[
     ("Flow", &["workflows", "events"]),
     ("Comms", &["notify"]),
     ("Observe", &["observability", "analytics", "config"]),
-    ("AI", &["ai", "agents"]),
+    ("AI", &["ai", "agents", "knowledge"]),
     ("Money", &["money", "billing"]),
     (
         "Account & Tools",

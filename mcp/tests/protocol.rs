@@ -340,16 +340,19 @@ async fn local_never_lists_an_unserved_tool() {
 
 #[tokio::test]
 async fn remote_refuses_writes_and_unserved_methods_and_hides_them() {
-    let m = manifest();
+    let mut m = manifest();
+    let unserved = "access.projects.list";
+    for entry in m["catalog"].as_array_mut().unwrap() {
+        if entry["method_id"] == unserved {
+            entry["served"] = json!(false);
+        }
+    }
     let cat = m["catalog"].as_array().unwrap();
-    let unserved = cat
-        .iter()
-        .find(|e| e["served"] == false && e["effect"] == "read")
-        .unwrap()["method_id"]
-        .as_str()
-        .unwrap()
-        .to_string();
-    let s = remote(vec![]);
+    let s = Server::with_catalog(
+        Some(Client::new(Recorder::default())),
+        Arc::new(sylphx_mcp::Catalog::from_manifest(m.clone())),
+        sylphx_mcp::Mode::RemoteReadOnly,
+    );
     let r = call(&s, "tools/call", json!({"name": "sylphx_call", "arguments": {"method_id": "access.projects.create", "args": {}}})).await;
     assert_eq!(r["result"]["isError"], true);
     assert!(r["result"]["content"][0]["text"]
@@ -379,7 +382,7 @@ async fn remote_refuses_writes_and_unserved_methods_and_hides_them() {
     let hits = r["result"]["structuredContent"]["methods"]
         .as_array()
         .unwrap();
-    assert!(hits.iter().all(|h| h["method_id"] != unserved.as_str()));
+    assert!(hits.iter().all(|h| h["method_id"] != unserved));
     // Read-effect methods that return credentials or secrets are refused
     // and hidden, whatever key the bearer is: a database's connection
     // credentials (`data:write`), a secret's value, a sandbox file.
@@ -470,7 +473,17 @@ async fn skill_load_rejects_mutable_agent_reference() {
 
 #[tokio::test]
 async fn retired_knowledge_search_is_refused_when_service_unserved() {
-    let s = server(vec![]);
+    let mut m = manifest();
+    for entry in m["catalog"].as_array_mut().unwrap() {
+        if entry["method_id"] == "knowledge.entities.recall" {
+            entry["served"] = json!(false);
+        }
+    }
+    let s = Server::with_catalog(
+        Some(Client::new(Recorder::default())),
+        Arc::new(sylphx_mcp::Catalog::from_manifest(m)),
+        sylphx_mcp::Mode::Local,
+    );
     let r = call(&s,"tools/call",json!({"name":"knowledge_search","arguments":{
         "parent":"orgs/o/projects/p/envs/e","query":"customer preference","max_hops":0,"max_facts":2}})).await;
     assert_eq!(r["result"]["isError"], true);
@@ -481,15 +494,15 @@ async fn retired_knowledge_search_is_refused_when_service_unserved() {
 }
 
 #[tokio::test]
-async fn remote_mode_hides_retired_knowledge_tools_and_keeps_skill_load() {
+async fn remote_mode_exposes_served_read_only_knowledge_tools_and_hides_writes() {
     let s = Server::remote(None::<Client<Recorder>>);
     let names: Vec<Value> = s
         .tools()
         .into_iter()
         .map(|tool| tool["name"].clone())
         .collect();
-    assert!(!names.contains(&json!("knowledge_search")));
-    assert!(!names.contains(&json!("knowledge_recall")));
+    assert!(names.contains(&json!("knowledge_search")));
+    assert!(names.contains(&json!("knowledge_recall")));
     assert!(!names.contains(&json!("knowledge_remember")));
     assert!(names.contains(&json!("skill_load")));
     assert!(!names.contains(&json!("project_bootstrap_unclaimed")));

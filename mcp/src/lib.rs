@@ -109,6 +109,11 @@ fn remote_callable(entry: &Value) -> bool {
 impl Catalog {
     fn parse() -> Self {
         let manifest: Value = serde_json::from_str(MANIFEST).expect("generated/tools.json is JSON");
+        Self::from_manifest(manifest)
+    }
+
+    /// Parses a tool manifest JSON value into a [`Catalog`].
+    pub fn from_manifest(manifest: Value) -> Self {
         let catalog: Vec<Value> = manifest["catalog"].as_array().cloned().unwrap_or_default();
         let entry_of = |tool: &str| catalog.iter().find(|e| e["tool"] == tool);
         let local_tools: Vec<Value> = manifest["tools"]
