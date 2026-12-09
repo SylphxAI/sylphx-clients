@@ -97,10 +97,7 @@ impl Declaration {
 
 pub(super) type Declarations = BTreeMap<i64, Declaration>;
 
-pub(super) fn declarations(files: &Files, explicit: bool) -> Result<Declarations> {
-    if !explicit {
-        return Ok(BTreeMap::new());
-    }
+pub(super) fn declarations(files: &Files) -> Result<Declarations> {
     files
         .values()
         .filter_map(|m| {

@@ -103,6 +103,30 @@ fn workflows_immutable_files_match_exact_qualification() {
 }
 
 #[test]
+fn agents_immutable_file_matches_exact_qualification_without_explicit_acl() {
+    let sql =
+        std::fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(
+            "../../services/agents/migrations/20270119000000_agents_checkpoint_kind_index.sql",
+        ))
+        .unwrap();
+    let d = qualified::Declaration::parse(&sql).unwrap().unwrap();
+    assert_eq!(d.index, "agent_turn_checkpoints_session_turn_kind_seq_idx");
+    assert_eq!(d.lock_timeout_ms, 3000);
+    assert_eq!(d.statement_timeout_ms, 180000);
+    let tree = SourceTree::from_blobs(
+        vec![(
+            "20270119000000_agents_checkpoint_kind_index.sql".into(),
+            sql,
+        )],
+        None,
+    )
+    .unwrap();
+    assert!(tree.lint().is_empty());
+    let declarations = qualified::declarations(&tree.files).unwrap();
+    assert_eq!(declarations.get(&20270119000000), Some(&d));
+}
+
+#[test]
 #[ignore = "requires Atlas and the disposable localhost PostgreSQL at port 15432; uses fixed protocol ledger names"]
 fn postgres_qualified_recovery_proof() {
     tokio::runtime::Builder::new_current_thread().enable_all().build().unwrap().block_on(async {
@@ -123,7 +147,14 @@ fn postgres_qualified_recovery_proof() {
         std::fs::create_dir(&dir).unwrap();
         std::fs::write(dir.join(&file), &sql).unwrap();
         let tree = SourceTree::from_blobs(vec![(file, sql)], None).unwrap().with_explicit_runtime_acl();
-        let plain = SourceTree::load(&dir, None).unwrap();
+        let plain = SourceTree::from_blobs(
+            vec![(
+                format!("{VERSION}_fixture.sql"),
+                format!("-- atlas:txmode none\n{create}\n"),
+            )],
+            None,
+        )
+        .unwrap();
         run(&mut admin, &format!("CREATE ROLE {user} LOGIN; GRANT CREATE ON SCHEMA public TO {user}; CREATE TABLE public.{table} (id int, other int, deleted_at date); ALTER TABLE public.{table} OWNER TO {user};")).await;
         let (table, index) = (table.clone(), index.clone());
         let cleanup_table = table.clone();
