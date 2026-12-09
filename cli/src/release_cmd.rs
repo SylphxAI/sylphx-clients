@@ -59,6 +59,12 @@ fn deploy_command(name: &'static str, about: &'static str) -> Command {
                     .long("redeploy")
                     .action(ArgAction::SetTrue)
                     .help("Deploy the live Release's artifacts again, nothing rebuilt"),
+            )
+            .arg(
+                Arg::new("detect")
+                    .long("detect")
+                    .action(ArgAction::SetTrue)
+                    .help("Show zero-config detected framework and runtime before deploying"),
             ),
     )
 }
@@ -110,9 +116,14 @@ pub(crate) async fn environment(
         None => Link::from_whoami(&client.invoke("access.whoami", json!({})).await?),
     };
     if link.env.is_empty() {
-        return Err(Failure::Usage(
-            "no environment: pass --env, or run `sylphx link --env …`".into(),
-        ));
+        let hint = match crate::detect::detect_project(&cwd) {
+            Some(d) => format!(
+                "no environment linked (detected {} / {} on port {}): run `sylphx init --unclaimed --write-config` for instant zero-config setup, or `sylphx link --env …`, or pass --env",
+                d.framework, d.runtime, d.port
+            ),
+            None => "no environment: pass --env, or run `sylphx link --env …` (or `sylphx init --unclaimed`)".to_owned(),
+        };
+        return Err(Failure::Usage(hint));
     }
     names::resolve(client, &link.env).await
 }
@@ -323,6 +334,16 @@ pub async fn run(
             println!("{rendered}");
         }
         return Ok(());
+    }
+    if matches!(verb, "deploy" | "up") && sub.get_flag("detect") {
+        if let Ok(cwd) = std::env::current_dir() {
+            if let Some(d) = crate::detect::detect_project(&cwd) {
+                eprintln!(
+                    "detected {} ({}) service={} port={} health={}",
+                    d.framework, d.runtime, d.service_name, d.port, d.healthcheck_path
+                );
+            }
+        }
     }
     let op = if matches!(verb, "deploy" | "up") {
         let commit = match sub.get_one::<String>("commit") {

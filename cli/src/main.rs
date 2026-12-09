@@ -13,6 +13,7 @@ mod build_cache;
 mod build_run;
 mod build_source;
 mod context;
+mod detect;
 mod devices;
 mod docs_cmd;
 mod enable;
@@ -201,6 +202,18 @@ fn cli(tree: &Tree) -> Command {
                         .long("env")
                         .value_name("NAME")
                         .help("orgs/{org}/projects/{project}/envs/{env}"),
+                )
+                .arg(
+                    Arg::new("detect")
+                        .long("detect")
+                        .action(ArgAction::SetTrue)
+                        .help("Auto-detect framework/runtime in current directory (no API call unless --unclaimed or linking)"),
+                )
+                .arg(
+                    Arg::new("write-config")
+                        .long("write-config")
+                        .action(ArgAction::SetTrue)
+                        .help("Write a minimal schema v2 sylphx.toml from the auto-detected framework when absent"),
                 ),
         )
         .subcommand(
@@ -242,6 +255,18 @@ fn cli(tree: &Tree) -> Command {
                         .long("env")
                         .value_name("NAME")
                         .help("orgs/{org}/projects/{project}/envs/{env}"),
+                )
+                .arg(
+                    Arg::new("detect")
+                        .long("detect")
+                        .action(ArgAction::SetTrue)
+                        .help("Auto-detect framework/runtime in current directory (no API call unless --unclaimed or linking)"),
+                )
+                .arg(
+                    Arg::new("write-config")
+                        .long("write-config")
+                        .action(ArgAction::SetTrue)
+                        .help("Write a minimal schema v2 sylphx.toml from the auto-detected framework when absent"),
                 ),
         )
         .subcommand(
@@ -743,8 +768,18 @@ async fn run(tree: &Tree, m: &ArgMatches) -> Result<(), Failure> {
             );
             Ok(())
         }
-        "link" => link(&client().await?, sub).await,
+        "link" => {
+            let cwd = std::env::current_dir().map_err(|e| e.to_string())?;
+            if handle_zero_config_flags(&cwd, sub, format, false)? {
+                return Ok(());
+            }
+            link(&client().await?, sub).await
+        }
         "init" => {
+            let cwd = std::env::current_dir().map_err(|e| e.to_string())?;
+            if handle_zero_config_flags(&cwd, sub, format, false)? {
+                return Ok(());
+            }
             if sub.get_flag("unclaimed") {
                 init_unclaimed(base_url.clone(), sub, format).await
             } else {
@@ -1385,6 +1420,66 @@ async fn init_unclaimed(
         }
     }
     Ok(())
+}
+
+fn handle_zero_config_flags(
+    cwd: &std::path::Path,
+    sub: &ArgMatches,
+    format: Format,
+    _reserved: bool,
+) -> Result<bool, Failure> {
+    let want_detect = sub.get_flag("detect");
+    let want_write = sub.get_flag("write-config");
+    if !want_detect && !want_write {
+        return Ok(false);
+    }
+    let detected = detect::detect_project(cwd);
+    if want_write {
+        let toml_path = cwd.join("sylphx.toml");
+        if !toml_path.exists() {
+            let info = detected.as_ref().ok_or_else(|| {
+                Failure::Usage(
+                    "could not detect a supported runtime/framework in current directory".into(),
+                )
+            })?;
+            let rendered = detect::render_minimal_sylphx_toml(info);
+            std::fs::write(&toml_path, rendered)
+                .map_err(|e| format!("write {}: {e}", toml_path.display()))?;
+            if matches!(format, Format::Table) {
+                println!(
+                    "Wrote minimal sylphx.toml for {} ({}/{}, port {}).",
+                    info.service_name, info.runtime, info.framework, info.port
+                );
+            }
+        } else if matches!(format, Format::Table) {
+            println!("sylphx.toml already exists; keeping existing configuration.");
+        }
+    }
+    let explicit_remote = sub
+        .try_get_one::<bool>("unclaimed")
+        .ok()
+        .flatten()
+        .copied()
+        .unwrap_or(false)
+        || sub.get_one::<String>("project").is_some()
+        || sub.get_one::<String>("env").is_some();
+    if want_detect && !explicit_remote {
+        let Some(info) = detected else {
+            return Err(Failure::Usage(
+                "no supported framework or Dockerfile detected in current directory".into(),
+            ));
+        };
+        match format {
+            Format::Json | Format::Yaml => println!("{}", output::render(&json!(info), format)),
+            Format::Name => println!("{}", info.framework),
+            Format::Table => println!(
+                "Detected {} ({})  service={}  port={}  health={}",
+                info.framework, info.runtime, info.service_name, info.port, info.healthcheck_path
+            ),
+        }
+        return Ok(true);
+    }
+    Ok(want_write && !explicit_remote)
 }
 
 async fn link(client: &Client, sub: &ArgMatches) -> Result<(), Failure> {
