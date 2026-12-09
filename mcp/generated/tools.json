@@ -19269,7 +19269,7 @@
         "readOnlyHint": true,
         "title": "Gets an org's entitlement."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Gets an org's entitlement.",
+      "description": "Gets an org's entitlement.",
       "effect": "read",
       "http": "GET /v1/{name=orgs/*/entitlements/*}",
       "input_schema": {
@@ -19290,7 +19290,6 @@
       "long_running": false,
       "method_id": "entitlement.entitlements.get",
       "permission": "entitlement:read",
-      "served": false,
       "tool": "entitlement_entitlements_get"
     },
     {
@@ -19301,7 +19300,7 @@
         "readOnlyHint": true,
         "title": "Lists an org's entitlements: exactly one, `default`."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Lists an org's entitlements: exactly one, `default`.",
+      "description": "Lists an org's entitlements: exactly one, `default`.",
       "effect": "read",
       "http": "GET /v1/{parent=orgs/*}/entitlements",
       "input_schema": {
@@ -19339,7 +19338,6 @@
       "long_running": false,
       "method_id": "entitlement.entitlements.list",
       "permission": "entitlement:read",
-      "served": false,
       "tool": "entitlement_entitlements_list"
     },
     {
@@ -24053,7 +24051,7 @@
         "readOnlyHint": false,
         "title": "Deletes a service."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Deletes a service.",
+      "description": "Deletes a service.",
       "effect": "destructive",
       "http": "DELETE /v1/{name=orgs/*/projects/*/envs/*/services/*}",
       "input_schema": {
@@ -24096,7 +24094,6 @@
       "long_running": true,
       "method_id": "hosting.services.delete",
       "permission": "hosting:write",
-      "served": false,
       "tool": "hosting_services_delete"
     },
     {
@@ -24222,7 +24219,7 @@
         "readOnlyHint": false,
         "title": "Creates a rollout."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Creates a rollout.",
+      "description": "Creates a rollout.",
       "effect": "write",
       "http": "POST /v1/{parent=orgs/*/projects/*/envs/*/services/*}/service_rollouts",
       "input_schema": {
@@ -24304,7 +24301,6 @@
       "long_running": false,
       "method_id": "hosting.service_rollouts.create",
       "permission": "hosting:write",
-      "served": false,
       "tool": "hosting_service_rollouts_create"
     },
     {
@@ -24315,7 +24311,7 @@
         "readOnlyHint": false,
         "title": "Holds a Rollout at its current wave."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Holds a Rollout at its current wave.",
+      "description": "Holds a Rollout at its current wave.",
       "effect": "write",
       "http": "POST /v1/{name=orgs/*/projects/*/envs/*/services/*/service_rollouts/*}:pause",
       "input_schema": {
@@ -24344,7 +24340,6 @@
       "long_running": false,
       "method_id": "hosting.service_rollouts.pause",
       "permission": "hosting:write",
-      "served": false,
       "tool": "hosting_service_rollouts_pause"
     },
     {
@@ -24355,7 +24350,7 @@
         "readOnlyHint": false,
         "title": "Resumes a paused Rollout."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Resumes a paused Rollout.",
+      "description": "Resumes a paused Rollout.",
       "effect": "write",
       "http": "POST /v1/{name=orgs/*/projects/*/envs/*/services/*/service_rollouts/*}:resume",
       "input_schema": {
@@ -24384,7 +24379,6 @@
       "long_running": false,
       "method_id": "hosting.service_rollouts.resume",
       "permission": "hosting:write",
-      "served": false,
       "tool": "hosting_service_rollouts_resume"
     },
     {
@@ -24395,7 +24389,7 @@
         "readOnlyHint": false,
         "title": "Stops a Rollout; the cells it reached return to the previous Release."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Stops a Rollout; the cells it reached return to the previous Release.",
+      "description": "Stops a Rollout; the cells it reached return to the previous Release.",
       "effect": "destructive",
       "http": "POST /v1/{name=orgs/*/projects/*/envs/*/services/*/service_rollouts/*}:abort",
       "input_schema": {
@@ -24430,7 +24424,6 @@
       "long_running": false,
       "method_id": "hosting.service_rollouts.abort",
       "permission": "hosting:write",
-      "served": false,
       "tool": "hosting_service_rollouts_abort"
     },
     {
@@ -24751,7 +24744,7 @@
         "readOnlyHint": false,
         "title": "Creates a source link. The Operation is done when the controller settles it."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Creates a source link. The Operation is done when the controller settles\nit.",
+      "description": "Creates a source link. The Operation is done when the controller settles\nit.",
       "effect": "write",
       "http": "POST /v1/{parent=orgs/*/projects/*}/source_links",
       "input_schema": {
@@ -24850,7 +24843,6 @@
       "long_running": true,
       "method_id": "hosting.source_links.create",
       "permission": "hosting:write",
-      "served": false,
       "tool": "hosting_source_links_create"
     },
     {
@@ -24861,7 +24853,7 @@
         "readOnlyHint": false,
         "title": "Updates a source link."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Updates a source link.",
+      "description": "Updates a source link.",
       "effect": "write",
       "http": "PATCH /v1/{source_link.name=orgs/*/projects/*/source_links/*}",
       "input_schema": {
@@ -24958,7 +24950,6 @@
       "long_running": true,
       "method_id": "hosting.source_links.update",
       "permission": "hosting:write",
-      "served": false,
       "tool": "hosting_source_links_update"
     },
     {
@@ -24969,7 +24960,7 @@
         "readOnlyHint": false,
         "title": "Deletes a source link."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Deletes a source link.",
+      "description": "Deletes a source link.",
       "effect": "destructive",
       "http": "DELETE /v1/{name=orgs/*/projects/*/source_links/*}",
       "input_schema": {
@@ -25008,7 +24999,6 @@
       "long_running": true,
       "method_id": "hosting.source_links.delete",
       "permission": "hosting:write",
-      "served": false,
       "tool": "hosting_source_links_delete"
     },
     {
@@ -25821,7 +25811,7 @@
         "readOnlyHint": true,
         "title": "Gets a space."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Gets a space.",
+      "description": "Gets a space.",
       "effect": "read",
       "http": "GET /v1/{name=orgs/*/projects/*/envs/*/spaces/*}",
       "input_schema": {
@@ -25842,7 +25832,6 @@
       "long_running": false,
       "method_id": "knowledge.spaces.get",
       "permission": "knowledge:read",
-      "served": false,
       "tool": "knowledge_spaces_get"
     },
     {
@@ -25853,7 +25842,7 @@
         "readOnlyHint": true,
         "title": "Lists spaces."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Lists spaces.",
+      "description": "Lists spaces.",
       "effect": "read",
       "http": "GET /v1/{parent=orgs/*/projects/*/envs/*}/spaces",
       "input_schema": {
@@ -25891,7 +25880,6 @@
       "long_running": false,
       "method_id": "knowledge.spaces.list",
       "permission": "knowledge:read",
-      "served": false,
       "tool": "knowledge_spaces_list"
     },
     {
@@ -25902,7 +25890,7 @@
         "readOnlyHint": false,
         "title": "Creates a space."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Creates a space.",
+      "description": "Creates a space.",
       "effect": "write",
       "http": "POST /v1/{parent=orgs/*/projects/*/envs/*}/spaces",
       "input_schema": {
@@ -26042,7 +26030,6 @@
       "long_running": false,
       "method_id": "knowledge.spaces.create",
       "permission": "knowledge:write",
-      "served": false,
       "tool": "knowledge_spaces_create"
     },
     {
@@ -26053,7 +26040,7 @@
         "readOnlyHint": false,
         "title": "Updates a space."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Updates a space.",
+      "description": "Updates a space.",
       "effect": "write",
       "http": "PATCH /v1/{space.name=orgs/*/projects/*/envs/*/spaces/*}",
       "input_schema": {
@@ -26191,7 +26178,6 @@
       "long_running": false,
       "method_id": "knowledge.spaces.update",
       "permission": "knowledge:write",
-      "served": false,
       "tool": "knowledge_spaces_update"
     },
     {
@@ -26202,7 +26188,7 @@
         "readOnlyHint": false,
         "title": "Deletes a space. A space that still holds records is refused with `INVALID_STATE` unless `force` is set, which deletes its episodes and facts too."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Deletes a space. A space that still holds records is refused with\n`INVALID_STATE` unless `force` is set, which deletes its episodes and\nfacts too.",
+      "description": "Deletes a space. A space that still holds records is refused with\n`INVALID_STATE` unless `force` is set, which deletes its episodes and\nfacts too.",
       "effect": "destructive",
       "http": "DELETE /v1/{name=orgs/*/projects/*/envs/*/spaces/*}",
       "input_schema": {
@@ -26245,7 +26231,6 @@
       "long_running": false,
       "method_id": "knowledge.spaces.delete",
       "permission": "knowledge:write",
-      "served": false,
       "tool": "knowledge_spaces_delete"
     },
     {
@@ -26256,7 +26241,7 @@
         "readOnlyHint": true,
         "title": "Gets a knowledge schema."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Gets a knowledge schema.",
+      "description": "Gets a knowledge schema.",
       "effect": "read",
       "http": "GET /v1/{name=orgs/*/projects/*/envs/*/knowledge_schemas/*}",
       "input_schema": {
@@ -26277,7 +26262,6 @@
       "long_running": false,
       "method_id": "knowledge.knowledge_schemas.get",
       "permission": "knowledge:read",
-      "served": false,
       "tool": "knowledge_knowledge_schemas_get"
     },
     {
@@ -26288,7 +26272,7 @@
         "readOnlyHint": true,
         "title": "Lists knowledge schemas."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Lists knowledge schemas.",
+      "description": "Lists knowledge schemas.",
       "effect": "read",
       "http": "GET /v1/{parent=orgs/*/projects/*/envs/*}/knowledge_schemas",
       "input_schema": {
@@ -26326,7 +26310,6 @@
       "long_running": false,
       "method_id": "knowledge.knowledge_schemas.list",
       "permission": "knowledge:read",
-      "served": false,
       "tool": "knowledge_knowledge_schemas_list"
     },
     {
@@ -26337,7 +26320,7 @@
         "readOnlyHint": false,
         "title": "Creates a knowledge schema."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Creates a knowledge schema.",
+      "description": "Creates a knowledge schema.",
       "effect": "write",
       "http": "POST /v1/{parent=orgs/*/projects/*/envs/*}/knowledge_schemas",
       "input_schema": {
@@ -26483,7 +26466,6 @@
       "long_running": false,
       "method_id": "knowledge.knowledge_schemas.create",
       "permission": "knowledge:write",
-      "served": false,
       "tool": "knowledge_knowledge_schemas_create"
     },
     {
@@ -26494,7 +26476,7 @@
         "readOnlyHint": false,
         "title": "Updates a knowledge schema. An accepted update publishes a new revision; a change that would invalidate existing records is refused with `INVALID_FIELD`."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Updates a knowledge schema. An accepted update publishes a new\nrevision; a change that would invalidate existing records is refused\nwith `INVALID_FIELD`.",
+      "description": "Updates a knowledge schema. An accepted update publishes a new\nrevision; a change that would invalidate existing records is refused\nwith `INVALID_FIELD`.",
       "effect": "write",
       "http": "PATCH /v1/{knowledge_schema.name=orgs/*/projects/*/envs/*/knowledge_schemas/*}",
       "input_schema": {
@@ -26638,7 +26620,6 @@
       "long_running": false,
       "method_id": "knowledge.knowledge_schemas.update",
       "permission": "knowledge:write",
-      "served": false,
       "tool": "knowledge_knowledge_schemas_update"
     },
     {
@@ -26649,7 +26630,7 @@
         "readOnlyHint": false,
         "title": "Deletes a knowledge schema. A schema a space still accepts is refused with `RESOURCE_IN_USE`."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Deletes a knowledge schema. A schema a space still accepts is refused\nwith `RESOURCE_IN_USE`.",
+      "description": "Deletes a knowledge schema. A schema a space still accepts is refused\nwith `RESOURCE_IN_USE`.",
       "effect": "destructive",
       "http": "DELETE /v1/{name=orgs/*/projects/*/envs/*/knowledge_schemas/*}",
       "input_schema": {
@@ -26688,7 +26669,6 @@
       "long_running": false,
       "method_id": "knowledge.knowledge_schemas.delete",
       "permission": "knowledge:write",
-      "served": false,
       "tool": "knowledge_knowledge_schemas_delete"
     },
     {
@@ -26699,7 +26679,7 @@
         "readOnlyHint": true,
         "title": "Gets an episode."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Gets an episode.",
+      "description": "Gets an episode.",
       "effect": "read",
       "http": "GET /v1/{name=orgs/*/projects/*/envs/*/spaces/*/episodes/*}",
       "input_schema": {
@@ -26720,7 +26700,6 @@
       "long_running": false,
       "method_id": "knowledge.episodes.get",
       "permission": "knowledge:read",
-      "served": false,
       "tool": "knowledge_episodes_get"
     },
     {
@@ -26731,7 +26710,7 @@
         "readOnlyHint": true,
         "title": "Lists a space's episodes, newest first. The filter is limited to `kind` and `extraction`."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Lists a space's episodes, newest first. The filter is limited to\n`kind` and `extraction`.",
+      "description": "Lists a space's episodes, newest first. The filter is limited to\n`kind` and `extraction`.",
       "effect": "read",
       "http": "GET /v1/{parent=orgs/*/projects/*/envs/*/spaces/*}/episodes",
       "input_schema": {
@@ -26765,7 +26744,6 @@
       "long_running": false,
       "method_id": "knowledge.episodes.list",
       "permission": "knowledge:read",
-      "served": false,
       "tool": "knowledge_episodes_list"
     },
     {
@@ -26776,7 +26754,7 @@
         "readOnlyHint": false,
         "title": "Records an episode and returns at once (`remember`); extraction reads it afterwards."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Records an episode and returns at once (`remember`); extraction reads\nit afterwards.",
+      "description": "Records an episode and returns at once (`remember`); extraction reads\nit afterwards.",
       "effect": "write",
       "http": "POST /v1/{parent=orgs/*/projects/*/envs/*/spaces/*}/episodes",
       "input_schema": {
@@ -26925,7 +26903,6 @@
       "long_running": false,
       "method_id": "knowledge.episodes.create",
       "permission": "knowledge:write",
-      "served": false,
       "tool": "knowledge_remember"
     },
     {
@@ -26936,7 +26913,7 @@
         "readOnlyHint": false,
         "title": "Deletes an episode, the facts that cite only it, and its search and embedding entries; facts that also cite other episodes are re-scored."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Deletes an episode, the facts that cite only it, and its search and\nembedding entries; facts that also cite other episodes are re-scored.",
+      "description": "Deletes an episode, the facts that cite only it, and its search and\nembedding entries; facts that also cite other episodes are re-scored.",
       "effect": "destructive",
       "http": "DELETE /v1/{name=orgs/*/projects/*/envs/*/spaces/*/episodes/*}",
       "input_schema": {
@@ -26975,7 +26952,6 @@
       "long_running": false,
       "method_id": "knowledge.episodes.delete",
       "permission": "knowledge:write",
-      "served": false,
       "tool": "knowledge_episodes_delete"
     },
     {
@@ -26986,7 +26962,7 @@
         "readOnlyHint": true,
         "title": "Gets an entity."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Gets an entity.",
+      "description": "Gets an entity.",
       "effect": "read",
       "http": "GET /v1/{name=orgs/*/projects/*/envs/*/entities/*}",
       "input_schema": {
@@ -27007,7 +26983,6 @@
       "long_running": false,
       "method_id": "knowledge.entities.get",
       "permission": "knowledge:read",
-      "served": false,
       "tool": "knowledge_entities_get"
     },
     {
@@ -27018,7 +26993,7 @@
         "readOnlyHint": true,
         "title": "Lists the entities the caller may see. The filter is limited to `entity_type` and `lifecycle`."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Lists the entities the caller may see. The filter is limited to\n`entity_type` and `lifecycle`.",
+      "description": "Lists the entities the caller may see. The filter is limited to\n`entity_type` and `lifecycle`.",
       "effect": "read",
       "http": "GET /v1/{parent=orgs/*/projects/*/envs/*}/entities",
       "input_schema": {
@@ -27052,7 +27027,6 @@
       "long_running": false,
       "method_id": "knowledge.entities.list",
       "permission": "knowledge:read",
-      "served": false,
       "tool": "knowledge_entities_list"
     },
     {
@@ -27063,7 +27037,7 @@
         "readOnlyHint": false,
         "title": "Creates an entity in a space. An entity whose external id already names one in the graph is refused with `RESOURCE_ALREADY_EXISTS`, which names it; use Update with `allow_missing` to upsert."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Creates an entity in a space. An entity whose external id already\nnames one in the graph is refused with `RESOURCE_ALREADY_EXISTS`, which\nnames it; use Update with `allow_missing` to upsert.",
+      "description": "Creates an entity in a space. An entity whose external id already\nnames one in the graph is refused with `RESOURCE_ALREADY_EXISTS`, which\nnames it; use Update with `allow_missing` to upsert.",
       "effect": "write",
       "http": "POST /v1/{parent=orgs/*/projects/*/envs/*}/entities",
       "input_schema": {
@@ -27183,7 +27157,6 @@
       "long_running": false,
       "method_id": "knowledge.entities.create",
       "permission": "knowledge:write",
-      "served": false,
       "tool": "knowledge_entities_create"
     },
     {
@@ -27194,7 +27167,7 @@
         "readOnlyHint": false,
         "title": "Updates an entity. With `allow_missing` it is the structured upsert (`upsert_entity`): an entity matched by `external_ids` is updated, otherwise one is created."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Updates an entity. With `allow_missing` it is the structured upsert\n(`upsert_entity`): an entity matched by `external_ids` is updated,\notherwise one is created.",
+      "description": "Updates an entity. With `allow_missing` it is the structured upsert\n(`upsert_entity`): an entity matched by `external_ids` is updated,\notherwise one is created.",
       "effect": "write",
       "http": "PATCH /v1/{entity.name=orgs/*/projects/*/envs/*/entities/*}",
       "input_schema": {
@@ -27312,7 +27285,6 @@
       "long_running": false,
       "method_id": "knowledge.entities.update",
       "permission": "knowledge:write",
-      "served": false,
       "tool": "knowledge_entities_update"
     },
     {
@@ -27323,7 +27295,7 @@
         "readOnlyHint": false,
         "title": "Deletes an entity and every fact about it. With `force` it is a data-rights erasure: the episodes the person wrote are deleted too, with their search and embedding entries."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Deletes an entity and every fact about it. With `force` it is a\ndata-rights erasure: the episodes the person wrote are deleted too, with\ntheir search and embedding entries.",
+      "description": "Deletes an entity and every fact about it. With `force` it is a\ndata-rights erasure: the episodes the person wrote are deleted too, with\ntheir search and embedding entries.",
       "effect": "destructive",
       "http": "DELETE /v1/{name=orgs/*/projects/*/envs/*/entities/*}",
       "input_schema": {
@@ -27366,7 +27338,6 @@
       "long_running": false,
       "method_id": "knowledge.entities.delete",
       "permission": "knowledge:write",
-      "served": false,
       "tool": "knowledge_entities_delete"
     },
     {
@@ -27377,7 +27348,7 @@
         "readOnlyHint": false,
         "title": "Merges other entities into this one: their facts and external ids resolve to it. The merge is recorded and reversible with `:split`; it is never a silent rewrite."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Merges other entities into this one: their facts and external ids\nresolve to it. The merge is recorded and reversible with `:split`; it is\nnever a silent rewrite.",
+      "description": "Merges other entities into this one: their facts and external ids\nresolve to it. The merge is recorded and reversible with `:split`; it is\nnever a silent rewrite.",
       "effect": "write",
       "http": "POST /v1/{name=orgs/*/projects/*/envs/*/entities/*}:merge",
       "input_schema": {
@@ -27411,7 +27382,6 @@
       "long_running": false,
       "method_id": "knowledge.entities.merge",
       "permission": "knowledge:write",
-      "served": false,
       "tool": "knowledge_entities_merge"
     },
     {
@@ -27422,7 +27392,7 @@
         "readOnlyHint": false,
         "title": "Splits a merged entity back out of this one, with the facts and external ids it brought."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Splits a merged entity back out of this one, with the facts and\nexternal ids it brought.",
+      "description": "Splits a merged entity back out of this one, with the facts and\nexternal ids it brought.",
       "effect": "write",
       "http": "POST /v1/{name=orgs/*/projects/*/envs/*/entities/*}:split",
       "input_schema": {
@@ -27449,7 +27419,6 @@
       "long_running": false,
       "method_id": "knowledge.entities.split",
       "permission": "knowledge:write",
-      "served": false,
       "tool": "knowledge_entities_split"
     },
     {
@@ -27460,7 +27429,7 @@
         "readOnlyHint": true,
         "title": "Returns one entity's profile in one call (`entity`): the entity, its current facts in both directions, the entities they name and the recent episodes about it, trimmed to what the caller may see. A read with a request body."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Returns one entity's profile in one call (`entity`): the entity, its\ncurrent facts in both directions, the entities they name and the recent\nepisodes about it, trimmed to what the caller may see. A read with a\nrequest body.",
+      "description": "Returns one entity's profile in one call (`entity`): the entity, its\ncurrent facts in both directions, the entities they name and the recent\nepisodes about it, trimmed to what the caller may see. A read with a\nrequest body.",
       "effect": "read",
       "http": "POST /v1/{name=orgs/*/projects/*/envs/*/entities/*}:profile",
       "input_schema": {
@@ -27491,7 +27460,6 @@
       "long_running": false,
       "method_id": "knowledge.entities.profile",
       "permission": "knowledge:read",
-      "served": false,
       "tool": "knowledge_entity"
     },
     {
@@ -27502,7 +27470,7 @@
         "readOnlyHint": true,
         "title": "Searches the graph (`recall`): hybrid lexical and semantic search over episodes and facts, fused by reciprocal rank, then at most two hops of expansion from the top entities. Returns a context pack with citations, built only from records the caller may see."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Searches the graph (`recall`): hybrid lexical and semantic search over\nepisodes and facts, fused by reciprocal rank, then at most two hops of\nexpansion from the top entities. Returns a context pack with citations,\nbuilt only from records the caller may see.",
+      "description": "Searches the graph (`recall`): hybrid lexical and semantic search over\nepisodes and facts, fused by reciprocal rank, then at most two hops of\nexpansion from the top entities. Returns a context pack with citations,\nbuilt only from records the caller may see.",
       "effect": "read",
       "http": "POST /v1/{parent=orgs/*/projects/*/envs/*}/entities:recall",
       "input_schema": {
@@ -27560,7 +27528,6 @@
       "long_running": false,
       "method_id": "knowledge.entities.recall",
       "permission": "knowledge:read",
-      "served": false,
       "tool": "knowledge_recall"
     },
     {
@@ -27571,7 +27538,7 @@
         "readOnlyHint": true,
         "title": "Answers a question through Sylphx AI (`ask`), from a context pack built only from records the caller may see, with citations to its episodes."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Answers a question through Sylphx AI (`ask`), from a context pack built\nonly from records the caller may see, with citations to its episodes.",
+      "description": "Answers a question through Sylphx AI (`ask`), from a context pack built\nonly from records the caller may see, with citations to its episodes.",
       "effect": "read",
       "http": "POST /v1/{parent=orgs/*/projects/*/envs/*}/entities:ask",
       "input_schema": {
@@ -27610,7 +27577,6 @@
       "long_running": false,
       "method_id": "knowledge.entities.ask",
       "permission": "knowledge:read",
-      "served": false,
       "tool": "knowledge_ask"
     },
     {
@@ -27621,7 +27587,7 @@
         "readOnlyHint": true,
         "title": "Gets a relation."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Gets a relation.",
+      "description": "Gets a relation.",
       "effect": "read",
       "http": "GET /v1/{name=orgs/*/projects/*/envs/*/spaces/*/relations/*}",
       "input_schema": {
@@ -27642,7 +27608,6 @@
       "long_running": false,
       "method_id": "knowledge.relations.get",
       "permission": "knowledge:read",
-      "served": false,
       "tool": "knowledge_relations_get"
     },
     {
@@ -27653,7 +27618,7 @@
         "readOnlyHint": true,
         "title": "Lists a space's facts. The filter is limited to `subject`, `predicate`, `object` and `provenance.channel`; superseded facts are listed only with `show_superseded`."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Lists a space's facts. The filter is limited to `subject`, `predicate`,\n`object` and `provenance.channel`; superseded facts are listed only with\n`show_superseded`.",
+      "description": "Lists a space's facts. The filter is limited to `subject`, `predicate`,\n`object` and `provenance.channel`; superseded facts are listed only with\n`show_superseded`.",
       "effect": "read",
       "http": "GET /v1/{parent=orgs/*/projects/*/envs/*/spaces/*}/relations",
       "input_schema": {
@@ -27696,7 +27661,6 @@
       "long_running": false,
       "method_id": "knowledge.relations.list",
       "permission": "knowledge:read",
-      "served": false,
       "tool": "knowledge_relations_list"
     },
     {
@@ -27707,7 +27671,7 @@
         "readOnlyHint": false,
         "title": "Records a fact in a space (`relate`). A fact that contradicts a current one with the same subject and a single-valued predicate closes the older fact; nothing is overwritten."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Records a fact in a space (`relate`). A fact that contradicts a current\none with the same subject and a single-valued predicate closes the older\nfact; nothing is overwritten.",
+      "description": "Records a fact in a space (`relate`). A fact that contradicts a current\none with the same subject and a single-valued predicate closes the older\nfact; nothing is overwritten.",
       "effect": "write",
       "http": "POST /v1/{parent=orgs/*/projects/*/envs/*/spaces/*}/relations",
       "input_schema": {
@@ -27816,7 +27780,6 @@
       "long_running": false,
       "method_id": "knowledge.relations.create",
       "permission": "knowledge:write",
-      "served": false,
       "tool": "knowledge_relate"
     },
     {
@@ -27827,7 +27790,7 @@
         "readOnlyHint": false,
         "title": "Deletes a fact. Deletion is for data that must go; a fact that stopped being true is closed with `:close`."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Deletes a fact. Deletion is for data that must go; a fact that stopped\nbeing true is closed with `:close`.",
+      "description": "Deletes a fact. Deletion is for data that must go; a fact that stopped\nbeing true is closed with `:close`.",
       "effect": "destructive",
       "http": "DELETE /v1/{name=orgs/*/projects/*/envs/*/spaces/*/relations/*}",
       "input_schema": {
@@ -27866,7 +27829,6 @@
       "long_running": false,
       "method_id": "knowledge.relations.delete",
       "permission": "knowledge:write",
-      "served": false,
       "tool": "knowledge_relations_delete"
     },
     {
@@ -27877,7 +27839,7 @@
         "readOnlyHint": false,
         "title": "Closes a fact (`close_fact`): it stopped holding in the world at `valid_end_time`. The fact stays readable for questions about the time before the close."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Closes a fact (`close_fact`): it stopped holding in the world at\n`valid_end_time`. The fact stays readable for questions about the time\nbefore the close.",
+      "description": "Closes a fact (`close_fact`): it stopped holding in the world at\n`valid_end_time`. The fact stays readable for questions about the time\nbefore the close.",
       "effect": "write",
       "http": "POST /v1/{name=orgs/*/projects/*/envs/*/spaces/*/relations/*}:close",
       "input_schema": {
@@ -27907,7 +27869,6 @@
       "long_running": false,
       "method_id": "knowledge.relations.close",
       "permission": "knowledge:write",
-      "served": false,
       "tool": "knowledge_close_fact"
     },
     {
@@ -34366,7 +34327,7 @@
         "readOnlyHint": true,
         "title": "Gets a domain."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Gets a domain.",
+      "description": "Gets a domain.",
       "effect": "read",
       "http": "GET /v1/{name=orgs/*/projects/*/domains/*}",
       "input_schema": {
@@ -34387,7 +34348,6 @@
       "long_running": false,
       "method_id": "network.domains.get",
       "permission": "network:read",
-      "served": false,
       "tool": "network_domains_get"
     },
     {
@@ -34398,7 +34358,7 @@
         "readOnlyHint": true,
         "title": "Lists domains in a project."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Lists domains in a project.",
+      "description": "Lists domains in a project.",
       "effect": "read",
       "http": "GET /v1/{parent=orgs/*/projects/*}/domains",
       "input_schema": {
@@ -34436,7 +34396,6 @@
       "long_running": false,
       "method_id": "network.domains.list",
       "permission": "network:read",
-      "served": false,
       "tool": "network_domains_list"
     },
     {
@@ -34447,7 +34406,7 @@
         "readOnlyHint": false,
         "title": "Creates a domain. The Operation is done when the controller settles it."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Creates a domain. The Operation is done when the controller settles it.",
+      "description": "Creates a domain. The Operation is done when the controller settles it.",
       "effect": "write",
       "http": "POST /v1/{parent=orgs/*/projects/*}/domains",
       "input_schema": {
@@ -34539,7 +34498,6 @@
       "long_running": true,
       "method_id": "network.domains.create",
       "permission": "network:write",
-      "served": false,
       "tool": "network_domains_create"
     },
     {
@@ -34550,7 +34508,7 @@
         "readOnlyHint": false,
         "title": "Updates a domain."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Updates a domain.",
+      "description": "Updates a domain.",
       "effect": "write",
       "http": "PATCH /v1/{domain.name=orgs/*/projects/*/domains/*}",
       "input_schema": {
@@ -34640,7 +34598,6 @@
       "long_running": true,
       "method_id": "network.domains.update",
       "permission": "network:write",
-      "served": false,
       "tool": "network_domains_update"
     },
     {
@@ -34651,7 +34608,7 @@
         "readOnlyHint": false,
         "title": "Deletes a domain."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Deletes a domain.",
+      "description": "Deletes a domain.",
       "effect": "destructive",
       "http": "DELETE /v1/{name=orgs/*/projects/*/domains/*}",
       "input_schema": {
@@ -34690,7 +34647,6 @@
       "long_running": true,
       "method_id": "network.domains.delete",
       "permission": "network:write",
-      "served": false,
       "tool": "network_domains_delete"
     },
     {
@@ -34701,7 +34657,7 @@
         "readOnlyHint": false,
         "title": "Checks the verification record now instead of at the next sweep."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Checks the verification record now instead of at the next sweep.",
+      "description": "Checks the verification record now instead of at the next sweep.",
       "effect": "write",
       "http": "POST /v1/{name=orgs/*/projects/*/domains/*}:verify",
       "input_schema": {
@@ -34722,7 +34678,6 @@
       "long_running": true,
       "method_id": "network.domains.verify",
       "permission": "network:write",
-      "served": false,
       "tool": "network_domains_verify"
     },
     {
@@ -34733,7 +34688,7 @@
         "readOnlyHint": true,
         "title": "Gets a certificate."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Gets a certificate.",
+      "description": "Gets a certificate.",
       "effect": "read",
       "http": "GET /v1/{name=orgs/*/projects/*/certificates/*}",
       "input_schema": {
@@ -34754,7 +34709,6 @@
       "long_running": false,
       "method_id": "network.certificates.get",
       "permission": "network:read",
-      "served": false,
       "tool": "network_certificates_get"
     },
     {
@@ -34765,7 +34719,7 @@
         "readOnlyHint": true,
         "title": "Lists certificates in a project."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Lists certificates in a project.",
+      "description": "Lists certificates in a project.",
       "effect": "read",
       "http": "GET /v1/{parent=orgs/*/projects/*}/certificates",
       "input_schema": {
@@ -34803,7 +34757,6 @@
       "long_running": false,
       "method_id": "network.certificates.list",
       "permission": "network:read",
-      "served": false,
       "tool": "network_certificates_list"
     },
     {
@@ -34814,7 +34767,7 @@
         "readOnlyHint": true,
         "title": "Gets a route."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Gets a route.",
+      "description": "Gets a route.",
       "effect": "read",
       "http": "GET /v1/{name=orgs/*/projects/*/envs/*/routes/*}",
       "input_schema": {
@@ -34835,7 +34788,6 @@
       "long_running": false,
       "method_id": "network.routes.get",
       "permission": "network:read",
-      "served": false,
       "tool": "network_routes_get"
     },
     {
@@ -34846,7 +34798,7 @@
         "readOnlyHint": true,
         "title": "Lists routes in a environment."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Lists routes in a environment.",
+      "description": "Lists routes in a environment.",
       "effect": "read",
       "http": "GET /v1/{parent=orgs/*/projects/*/envs/*}/routes",
       "input_schema": {
@@ -34884,7 +34836,6 @@
       "long_running": false,
       "method_id": "network.routes.list",
       "permission": "network:read",
-      "served": false,
       "tool": "network_routes_list"
     },
     {
@@ -34895,7 +34846,7 @@
         "readOnlyHint": false,
         "title": "Creates a route. The Operation is done when the controller settles it."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Creates a route. The Operation is done when the controller settles it.",
+      "description": "Creates a route. The Operation is done when the controller settles it.",
       "effect": "write",
       "http": "POST /v1/{parent=orgs/*/projects/*/envs/*}/routes",
       "input_schema": {
@@ -35006,7 +34957,6 @@
       "long_running": true,
       "method_id": "network.routes.create",
       "permission": "network:write",
-      "served": false,
       "tool": "network_routes_create"
     },
     {
@@ -35017,7 +34967,7 @@
         "readOnlyHint": false,
         "title": "Updates a route."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Updates a route.",
+      "description": "Updates a route.",
       "effect": "write",
       "http": "PATCH /v1/{route.name=orgs/*/projects/*/envs/*/routes/*}",
       "input_schema": {
@@ -35126,7 +35076,6 @@
       "long_running": true,
       "method_id": "network.routes.update",
       "permission": "network:write",
-      "served": false,
       "tool": "network_routes_update"
     },
     {
@@ -35137,7 +35086,7 @@
         "readOnlyHint": false,
         "title": "Deletes a route."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Deletes a route.",
+      "description": "Deletes a route.",
       "effect": "destructive",
       "http": "DELETE /v1/{name=orgs/*/projects/*/envs/*/routes/*}",
       "input_schema": {
@@ -35176,7 +35125,6 @@
       "long_running": true,
       "method_id": "network.routes.delete",
       "permission": "network:write",
-      "served": false,
       "tool": "network_routes_delete"
     },
     {
@@ -35187,7 +35135,7 @@
         "readOnlyHint": true,
         "title": "Gets an egress identity."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Gets an egress identity.",
+      "description": "Gets an egress identity.",
       "effect": "read",
       "http": "GET /v1/{name=orgs/*/projects/*/egress_identities/*}",
       "input_schema": {
@@ -35208,7 +35156,6 @@
       "long_running": false,
       "method_id": "network.egress_identities.get",
       "permission": "network:read",
-      "served": false,
       "tool": "network_egress_identities_get"
     },
     {
@@ -35219,7 +35166,7 @@
         "readOnlyHint": true,
         "title": "Lists egress identitys in a project."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Lists egress identitys in a project.",
+      "description": "Lists egress identitys in a project.",
       "effect": "read",
       "http": "GET /v1/{parent=orgs/*/projects/*}/egress_identities",
       "input_schema": {
@@ -35257,7 +35204,6 @@
       "long_running": false,
       "method_id": "network.egress_identities.list",
       "permission": "network:read",
-      "served": false,
       "tool": "network_egress_identities_list"
     },
     {
@@ -35268,7 +35214,7 @@
         "readOnlyHint": false,
         "title": "Creates an egress identity. The Operation is done when the controller settles it."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Creates an egress identity. The Operation is done when the controller\nsettles it.",
+      "description": "Creates an egress identity. The Operation is done when the controller\nsettles it.",
       "effect": "write",
       "http": "POST /v1/{parent=orgs/*/projects/*}/egress_identities",
       "input_schema": {
@@ -35352,7 +35298,6 @@
       "long_running": true,
       "method_id": "network.egress_identities.create",
       "permission": "network:write",
-      "served": false,
       "tool": "network_egress_identities_create"
     },
     {
@@ -35363,7 +35308,7 @@
         "readOnlyHint": false,
         "title": "Updates an egress identity."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Updates an egress identity.",
+      "description": "Updates an egress identity.",
       "effect": "write",
       "http": "PATCH /v1/{egress_identity.name=orgs/*/projects/*/egress_identities/*}",
       "input_schema": {
@@ -35445,7 +35390,6 @@
       "long_running": true,
       "method_id": "network.egress_identities.update",
       "permission": "network:write",
-      "served": false,
       "tool": "network_egress_identities_update"
     },
     {
@@ -35456,7 +35400,7 @@
         "readOnlyHint": false,
         "title": "Deletes an egress identity."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Deletes an egress identity.",
+      "description": "Deletes an egress identity.",
       "effect": "destructive",
       "http": "DELETE /v1/{name=orgs/*/projects/*/egress_identities/*}",
       "input_schema": {
@@ -35495,7 +35439,6 @@
       "long_running": true,
       "method_id": "network.egress_identities.delete",
       "permission": "network:write",
-      "served": false,
       "tool": "network_egress_identities_delete"
     },
     {
@@ -35506,7 +35449,7 @@
         "readOnlyHint": true,
         "title": "Gets a private link."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Gets a private link.",
+      "description": "Gets a private link.",
       "effect": "read",
       "http": "GET /v1/{name=orgs/*/projects/*/envs/*/private_links/*}",
       "input_schema": {
@@ -35527,7 +35470,6 @@
       "long_running": false,
       "method_id": "network.private_links.get",
       "permission": "network:read",
-      "served": false,
       "tool": "network_private_links_get"
     },
     {
@@ -35538,7 +35480,7 @@
         "readOnlyHint": true,
         "title": "Lists private links in a environment."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Lists private links in a environment.",
+      "description": "Lists private links in a environment.",
       "effect": "read",
       "http": "GET /v1/{parent=orgs/*/projects/*/envs/*}/private_links",
       "input_schema": {
@@ -35576,7 +35518,6 @@
       "long_running": false,
       "method_id": "network.private_links.list",
       "permission": "network:read",
-      "served": false,
       "tool": "network_private_links_list"
     },
     {
@@ -35587,7 +35528,7 @@
         "readOnlyHint": false,
         "title": "Creates a private link. The Operation is done when the controller settles it."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Creates a private link. The Operation is done when the controller settles\nit.",
+      "description": "Creates a private link. The Operation is done when the controller settles\nit.",
       "effect": "write",
       "http": "POST /v1/{parent=orgs/*/projects/*/envs/*}/private_links",
       "input_schema": {
@@ -35686,7 +35627,6 @@
       "long_running": true,
       "method_id": "network.private_links.create",
       "permission": "network:write",
-      "served": false,
       "tool": "network_private_links_create"
     },
     {
@@ -35697,7 +35637,7 @@
         "readOnlyHint": false,
         "title": "Updates a private link."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Updates a private link.",
+      "description": "Updates a private link.",
       "effect": "write",
       "http": "PATCH /v1/{private_link.name=orgs/*/projects/*/envs/*/private_links/*}",
       "input_schema": {
@@ -35794,7 +35734,6 @@
       "long_running": true,
       "method_id": "network.private_links.update",
       "permission": "network:write",
-      "served": false,
       "tool": "network_private_links_update"
     },
     {
@@ -35805,7 +35744,7 @@
         "readOnlyHint": false,
         "title": "Deletes a private link."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Deletes a private link.",
+      "description": "Deletes a private link.",
       "effect": "destructive",
       "http": "DELETE /v1/{name=orgs/*/projects/*/envs/*/private_links/*}",
       "input_schema": {
@@ -35844,7 +35783,6 @@
       "long_running": true,
       "method_id": "network.private_links.delete",
       "permission": "network:write",
-      "served": false,
       "tool": "network_private_links_delete"
     },
     {
@@ -43784,7 +43722,7 @@
         "readOnlyHint": false,
         "title": "Creates or replaces a namespace's rules. Existing channels follow the new rules from their next message; shortening history trims at the next publish."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Creates or replaces a namespace's rules. Existing channels follow the new\nrules from their next message; shortening history trims at the next\npublish.",
+      "description": "Creates or replaces a namespace's rules. Existing channels follow the new\nrules from their next message; shortening history trims at the next\npublish.",
       "effect": "write",
       "http": "PUT /v1/namespaces/{name}",
       "input_schema": {
@@ -43821,7 +43759,6 @@
       "long_running": false,
       "method_id": "realtime.namespaces.put",
       "permission": "realtime:write",
-      "served": false,
       "tool": "realtime_namespaces_put"
     },
     {
@@ -43832,7 +43769,7 @@
         "readOnlyHint": true,
         "title": "Reads a namespace."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Reads a namespace.",
+      "description": "Reads a namespace.",
       "effect": "read",
       "http": "GET /v1/namespaces/{name}",
       "input_schema": {
@@ -43852,7 +43789,6 @@
       "long_running": false,
       "method_id": "realtime.namespaces.get",
       "permission": "realtime:read",
-      "served": false,
       "tool": "realtime_namespaces_get"
     },
     {
@@ -43863,7 +43799,7 @@
         "readOnlyHint": true,
         "title": "Lists the environment's namespaces."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Lists the environment's namespaces.",
+      "description": "Lists the environment's namespaces.",
       "effect": "read",
       "http": "GET /v1/namespaces",
       "input_schema": {
@@ -43885,7 +43821,6 @@
       "long_running": false,
       "method_id": "realtime.namespaces.list",
       "permission": "realtime:read",
-      "served": false,
       "tool": "realtime_namespaces_list"
     },
     {
@@ -43896,7 +43831,7 @@
         "readOnlyHint": false,
         "title": "Deletes a namespace, its channels' history and presence, and closes the subscriptions on them."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Deletes a namespace, its channels' history and presence, and closes the\nsubscriptions on them.",
+      "description": "Deletes a namespace, its channels' history and presence, and closes the\nsubscriptions on them.",
       "effect": "destructive",
       "http": "DELETE /v1/namespaces/{name}",
       "input_schema": {
@@ -43922,7 +43857,6 @@
       "long_running": false,
       "method_id": "realtime.namespaces.delete",
       "permission": "realtime:write",
-      "served": false,
       "tool": "realtime_namespaces_delete"
     },
     {
@@ -43933,7 +43867,7 @@
         "readOnlyHint": false,
         "title": "Publishes a message to a channel. The namespace must exist. The server publishes regardless of `client_publish`. A repeated Sylphx-Effect-Id publishes once."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Publishes a message to a channel. The namespace must exist. The server\npublishes regardless of `client_publish`. A repeated Sylphx-Effect-Id\npublishes once.",
+      "description": "Publishes a message to a channel. The namespace must exist. The server\npublishes regardless of `client_publish`. A repeated Sylphx-Effect-Id\npublishes once.",
       "effect": "write",
       "http": "POST /v1/channels:publish",
       "input_schema": {
@@ -43961,7 +43895,6 @@
       "long_running": false,
       "method_id": "realtime.channels.publish",
       "permission": "realtime:publish",
-      "served": false,
       "tool": "realtime_channels_publish"
     },
     {
@@ -43972,7 +43905,7 @@
         "readOnlyHint": true,
         "title": "Lists a channel's messages after a cursor, oldest first. With `wait_seconds`, an empty result waits up to that long for the first new message and answers as soon as one arrives: this is how an agent subscribes."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Lists a channel's messages after a cursor, oldest first. With\n`wait_seconds`, an empty result waits up to that long for the first new\nmessage and answers as soon as one arrives: this is how an agent\nsubscribes.",
+      "description": "Lists a channel's messages after a cursor, oldest first. With\n`wait_seconds`, an empty result waits up to that long for the first new\nmessage and answers as soon as one arrives: this is how an agent\nsubscribes.",
       "effect": "read",
       "http": "GET /v1/channels/{channel}/messages",
       "input_schema": {
@@ -44006,7 +43939,6 @@
       "long_running": false,
       "method_id": "realtime.channels.history",
       "permission": "realtime:read",
-      "served": false,
       "tool": "realtime_channels_history"
     },
     {
@@ -44017,7 +43949,7 @@
         "readOnlyHint": true,
         "title": "Lists who is present on a channel."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Lists who is present on a channel.",
+      "description": "Lists who is present on a channel.",
       "effect": "read",
       "http": "GET /v1/channels/{channel}/presence",
       "input_schema": {
@@ -44046,7 +43978,6 @@
       "long_running": false,
       "method_id": "realtime.channels.presence",
       "permission": "realtime:read",
-      "served": false,
       "tool": "realtime_channels_presence"
     },
     {
@@ -44057,7 +43988,7 @@
         "readOnlyHint": false,
         "title": "Mints a connection or channel token for an end user. The customer's server calls it with the secret key after authenticating the user, and hands the token to the client."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Mints a connection or channel token for an end user. The customer's\nserver calls it with the secret key after authenticating the user, and\nhands the token to the client.",
+      "description": "Mints a connection or channel token for an end user. The customer's\nserver calls it with the secret key after authenticating the user, and\nhands the token to the client.",
       "effect": "write",
       "http": "POST /v1/tokens:issue",
       "input_schema": {
@@ -44123,7 +44054,6 @@
       "long_running": false,
       "method_id": "realtime.tokens.issue",
       "permission": "realtime:token",
-      "served": false,
       "tool": "realtime_tokens_issue"
     },
     {
@@ -44134,7 +44064,7 @@
         "readOnlyHint": false,
         "title": "Binds a bus Subscription's matching events to a channel: each event the Subscription matches is published to the channel, with the event's CloudEvents `type` as the message event and its `data` as the payload. The Subscription itself is an Events Resource (`sylphx.events.v1`); this call only names the channel it feeds, and replaces the Subscription's earlier binding."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Binds a bus Subscription's matching events to a channel: each event the\nSubscription matches is published to the channel, with the event's\nCloudEvents `type` as the message event and its `data` as the payload. The\nSubscription itself is an Events Resource (`sylphx.events.v1`); this call\nonly names the channel it feeds, and replaces the Subscription's earlier\nbinding.",
+      "description": "Binds a bus Subscription's matching events to a channel: each event the\nSubscription matches is published to the channel, with the event's\nCloudEvents `type` as the message event and its `data` as the payload. The\nSubscription itself is an Events Resource (`sylphx.events.v1`); this call\nonly names the channel it feeds, and replaces the Subscription's earlier\nbinding.",
       "effect": "write",
       "http": "POST /v1/subscription-bindings",
       "input_schema": {
@@ -44159,7 +44089,6 @@
       "long_running": false,
       "method_id": "realtime.bindings.create",
       "permission": "realtime:write",
-      "served": false,
       "tool": "realtime_bindings_create"
     },
     {
@@ -44866,7 +44795,7 @@
         "readOnlyHint": true,
         "title": "Gets a runner."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Gets a runner.",
+      "description": "Gets a runner.",
       "effect": "read",
       "http": "GET /v1/{name=orgs/*/scale_sets/*/runners/*}",
       "input_schema": {
@@ -44887,7 +44816,6 @@
       "long_running": false,
       "method_id": "runners.runners.get",
       "permission": "runners:read",
-      "served": false,
       "tool": "runners_runners_get"
     },
     {
@@ -44898,7 +44826,7 @@
         "readOnlyHint": true,
         "title": "Lists runners in a scale set."
       },
-      "description": "Not available yet (answers 501 UNIMPLEMENTED). Lists runners in a scale set.",
+      "description": "Lists runners in a scale set.",
       "effect": "read",
       "http": "GET /v1/{parent=orgs/*/scale_sets/*}/runners",
       "input_schema": {
@@ -44936,7 +44864,6 @@
       "long_running": false,
       "method_id": "runners.runners.list",
       "permission": "runners:read",
-      "served": false,
       "tool": "runners_runners_list"
     },
     {
@@ -56219,6 +56146,252 @@
       },
       "name": "data_databases_create",
       "x-sylphx-method": "data.databases.create"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Gets an org's entitlement."
+      },
+      "description": "Gets an org's entitlement.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "The request of GetEntitlement.",
+        "properties": {
+          "name": {
+            "description": "The name of the entitlement to get.",
+            "type": "string",
+            "x-sylphx-resource-reference": "entitlement.sylphx.com/Entitlement"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "name": "entitlement_entitlements_get",
+      "x-sylphx-method": "entitlement.entitlements.get"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Records an episode and returns at once (`remember`); extraction reads it afterwards."
+      },
+      "description": "Records an episode and returns at once (`remember`); extraction reads\nit afterwards.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "The request of CreateEpisode.",
+        "properties": {
+          "episode": {
+            "additionalProperties": false,
+            "description": "The episode to create; only caller-writable fields are read.",
+            "properties": {
+              "data": {
+                "additionalProperties": true,
+                "description": "Structured content, for a caller that already knows the shape (an\nimported row, a form).",
+                "type": "object"
+              },
+              "entities": {
+                "description": "The entities the caller says the episode is about, as resource names;\nextraction adds the ones it finds. At most 50.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "x-sylphx-resource-reference": "knowledge.sylphx.com/Entity"
+              },
+              "kind": {
+                "description": "What the episode is.",
+                "enum": [
+                  "note",
+                  "message",
+                  "step_result",
+                  "document_chunk",
+                  "imported_row",
+                  "structured"
+                ],
+                "type": "string"
+              },
+              "meta": {
+                "additionalProperties": false,
+                "description": "Resource metadata.",
+                "properties": {
+                  "annotations": {
+                    "additionalProperties": {
+                      "type": "string"
+                    },
+                    "description": "Caller-writable, unindexed annotations.",
+                    "type": "object"
+                  },
+                  "display_name": {
+                    "description": "Caller-writable human-readable name.",
+                    "type": "string"
+                  },
+                  "labels": {
+                    "additionalProperties": {
+                      "type": "string"
+                    },
+                    "description": "Caller-writable, indexed labels (AIP-122 label rules).",
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              },
+              "name": {
+                "description": "`orgs/{org}/projects/{project}/envs/{env}/spaces/{space}/episodes/{episode}`.",
+                "type": "string"
+              },
+              "occur_time": {
+                "description": "When it happened in the world; default the time it was recorded.",
+                "format": "date-time",
+                "type": "string"
+              },
+              "provenance": {
+                "additionalProperties": false,
+                "description": "Where it came from and who wrote it.",
+                "properties": {
+                  "method": {
+                    "description": "How the content was produced; default `SOURCE_METHOD_STATED`. Only the\nservice writes `SOURCE_METHOD_EXTRACTED`.",
+                    "enum": [
+                      "stated",
+                      "extracted",
+                      "imported"
+                    ],
+                    "type": "string"
+                  },
+                  "references": {
+                    "description": "References to where the content came from: a run and step, a work item,\na message, a URL. At most 20.",
+                    "items": {
+                      "additionalProperties": false,
+                      "description": "A SourceRef points at where a record's content came from.",
+                      "properties": {
+                        "label": {
+                          "description": "A short label to show with a citation.",
+                          "type": "string"
+                        },
+                        "pinned_version": {
+                          "description": "Immutable version of the source observed when this claim was recorded.",
+                          "type": "string"
+                        },
+                        "uri": {
+                          "description": "A URI: a URL, or a URN of a platform record such as a Workflows run step.",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "uri"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              },
+              "text": {
+                "description": "The text as written, at most 64 KiB. An episode has `text`, `data`, or\nboth.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "type": "object"
+          },
+          "episode_id": {
+            "description": "The episode id, the final name segment; the server assigns one when\nempty.",
+            "type": "string"
+          },
+          "parent": {
+            "description": "The parent to create in.",
+            "type": "string",
+            "x-sylphx-resource-reference": "knowledge.sylphx.com/Episode"
+          },
+          "skip_extraction": {
+            "description": "Record the episode without extraction, for content that is already\nstructured or must not be read by a model.",
+            "type": "boolean"
+          },
+          "validate_only": {
+            "description": "Validate and return the result without writing anything.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "parent",
+          "episode"
+        ],
+        "type": "object"
+      },
+      "name": "knowledge_remember",
+      "x-sylphx-method": "knowledge.episodes.create"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Searches the graph (`recall`): hybrid lexical and semantic search over episodes and facts, fused by reciprocal rank, then at most two hops of expansion from the top entities. Returns a context pack with citations, built only from records the caller may see."
+      },
+      "description": "Searches the graph (`recall`): hybrid lexical and semantic search over\nepisodes and facts, fused by reciprocal rank, then at most two hops of\nexpansion from the top entities. Returns a context pack with citations,\nbuilt only from records the caller may see.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "The request of RecallEntities.",
+        "properties": {
+          "entity_types": {
+            "description": "Only entities of these types; default every type.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "max_facts": {
+            "description": "At most this many facts in the pack; default 30, clamped to 200.",
+            "format": "int32",
+            "type": "integer"
+          },
+          "max_hops": {
+            "description": "How many hops to expand from the top entities, 0 to 2; default 2.",
+            "format": "int32",
+            "maximum": 2,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "parent": {
+            "description": "The environment whose graph to search.",
+            "type": "string",
+            "x-sylphx-resource-reference": "knowledge.sylphx.com/Entity"
+          },
+          "query": {
+            "description": "What to recall, in natural language; 1 to 4000 characters.",
+            "type": "string"
+          },
+          "spaces": {
+            "description": "The spaces to search, as resource names; default every space the caller\nmay read. At most 50.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "x-sylphx-resource-reference": "knowledge.sylphx.com/Space"
+          },
+          "valid_time": {
+            "description": "Recall the graph as it was valid at this time; default now.",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "parent",
+          "query"
+        ],
+        "type": "object"
+      },
+      "name": "knowledge_recall",
+      "x-sylphx-method": "knowledge.entities.recall"
     },
     {
       "annotations": {

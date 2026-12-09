@@ -55058,7 +55058,7 @@
     },
     "/v1/channels/{channel}/messages": {
       "get": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nLists a channel's messages after a cursor, oldest first. With\n`wait_seconds`, an empty result waits up to that long for the first new\nmessage and answers as soon as one arrives: this is how an agent\nsubscribes.",
+        "description": "Lists a channel's messages after a cursor, oldest first. With\n`wait_seconds`, an empty result waits up to that long for the first new\nmessage and answers as soon as one arrives: this is how an agent\nsubscribes.",
         "operationId": "realtime_channels_history",
         "parameters": [
           {
@@ -55148,13 +55148,12 @@
         "x-sylphx-method": "realtime.channels.history",
         "x-sylphx-origin": "https://api.sylphx.com",
         "x-sylphx-permission": "realtime:read",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       }
     },
     "/v1/channels/{channel}/presence": {
       "get": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nLists who is present on a channel.",
+        "description": "Lists who is present on a channel.",
         "operationId": "realtime_channels_presence",
         "parameters": [
           {
@@ -55234,13 +55233,12 @@
         "x-sylphx-method": "realtime.channels.presence",
         "x-sylphx-origin": "https://api.sylphx.com",
         "x-sylphx-permission": "realtime:read",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       }
     },
     "/v1/channels:publish": {
       "post": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nPublishes a message to a channel. The namespace must exist. The server\npublishes regardless of `client_publish`. A repeated Sylphx-Effect-Id\npublishes once.",
+        "description": "Publishes a message to a channel. The namespace must exist. The server\npublishes regardless of `client_publish`. A repeated Sylphx-Effect-Id\npublishes once.",
         "operationId": "realtime_channels_publish",
         "parameters": [
           {
@@ -55323,7 +55321,6 @@
         "x-sylphx-method": "realtime.channels.publish",
         "x-sylphx-origin": "https://api.sylphx.com",
         "x-sylphx-permission": "realtime:publish",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       }
     },
@@ -58770,7 +58767,7 @@
     },
     "/v1/namespaces": {
       "get": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nLists the environment's namespaces.",
+        "description": "Lists the environment's namespaces.",
         "operationId": "realtime_namespaces_list",
         "parameters": [
           {
@@ -58838,13 +58835,12 @@
         "x-sylphx-method": "realtime.namespaces.list",
         "x-sylphx-origin": "https://api.sylphx.com",
         "x-sylphx-permission": "realtime:read",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       }
     },
     "/v1/namespaces/{name}": {
       "delete": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nDeletes a namespace, its channels' history and presence, and closes the\nsubscriptions on them.",
+        "description": "Deletes a namespace, its channels' history and presence, and closes the\nsubscriptions on them.",
         "operationId": "realtime_namespaces_delete",
         "parameters": [
           {
@@ -58904,11 +58900,10 @@
         "x-sylphx-method": "realtime.namespaces.delete",
         "x-sylphx-origin": "https://api.sylphx.com",
         "x-sylphx-permission": "realtime:write",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       },
       "get": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nReads a namespace.",
+        "description": "Reads a namespace.",
         "operationId": "realtime_namespaces_get",
         "parameters": [
           {
@@ -58965,11 +58960,10 @@
         "x-sylphx-method": "realtime.namespaces.get",
         "x-sylphx-origin": "https://api.sylphx.com",
         "x-sylphx-permission": "realtime:read",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       },
       "put": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nCreates or replaces a namespace's rules. Existing channels follow the new\nrules from their next message; shortening history trims at the next\npublish.",
+        "description": "Creates or replaces a namespace's rules. Existing channels follow the new\nrules from their next message; shortening history trims at the next\npublish.",
         "operationId": "realtime_namespaces_put",
         "parameters": [
           {
@@ -59057,7 +59051,6 @@
         "x-sylphx-method": "realtime.namespaces.put",
         "x-sylphx-origin": "https://api.sylphx.com",
         "x-sylphx-permission": "realtime:write",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       }
     },
@@ -62881,7 +62874,7 @@
     },
     "/v1/orgs/{org}/entitlements": {
       "get": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nLists an org's entitlements: exactly one, `default`.",
+        "description": "Lists an org's entitlements: exactly one, `default`.",
         "operationId": "entitlement_entitlements_list",
         "parameters": [
           {
@@ -62970,13 +62963,12 @@
         ],
         "x-sylphx-method": "entitlement.entitlements.list",
         "x-sylphx-permission": "entitlement:read",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       }
     },
     "/v1/orgs/{org}/entitlements/{entitlement}": {
       "get": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nGets an org's entitlement.",
+        "description": "Gets an org's entitlement.",
         "operationId": "entitlement_entitlements_get",
         "parameters": [
           {
@@ -63035,7 +63027,6 @@
         ],
         "x-sylphx-method": "entitlement.entitlements.get",
         "x-sylphx-permission": "entitlement:read",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       }
     },
@@ -66821,7 +66812,7 @@
     },
     "/v1/orgs/{org}/projects/{project}/certificates": {
       "get": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nLists certificates in a project.",
+        "description": "Lists certificates in a project.",
         "operationId": "network_certificates_list",
         "parameters": [
           {
@@ -66918,13 +66909,12 @@
         ],
         "x-sylphx-method": "network.certificates.list",
         "x-sylphx-permission": "network:read",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       }
     },
     "/v1/orgs/{org}/projects/{project}/certificates/{certificate}": {
       "get": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nGets a certificate.",
+        "description": "Gets a certificate.",
         "operationId": "network_certificates_get",
         "parameters": [
           {
@@ -66991,13 +66981,12 @@
         ],
         "x-sylphx-method": "network.certificates.get",
         "x-sylphx-permission": "network:read",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       }
     },
     "/v1/orgs/{org}/projects/{project}/domains": {
       "get": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nLists domains in a project.",
+        "description": "Lists domains in a project.",
         "operationId": "network_domains_list",
         "parameters": [
           {
@@ -67094,11 +67083,10 @@
         ],
         "x-sylphx-method": "network.domains.list",
         "x-sylphx-permission": "network:read",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       },
       "post": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nCreates a domain. The Operation is done when the controller settles it.",
+        "description": "Creates a domain. The Operation is done when the controller settles it.",
         "operationId": "network_domains_create",
         "parameters": [
           {
@@ -67207,13 +67195,12 @@
         },
         "x-sylphx-method": "network.domains.create",
         "x-sylphx-permission": "network:write",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       }
     },
     "/v1/orgs/{org}/projects/{project}/domains/{domain}": {
       "delete": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nDeletes a domain.",
+        "description": "Deletes a domain.",
         "operationId": "network_domains_delete",
         "parameters": [
           {
@@ -67327,11 +67314,10 @@
         },
         "x-sylphx-method": "network.domains.delete",
         "x-sylphx-permission": "network:write",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       },
       "get": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nGets a domain.",
+        "description": "Gets a domain.",
         "operationId": "network_domains_get",
         "parameters": [
           {
@@ -67398,11 +67384,10 @@
         ],
         "x-sylphx-method": "network.domains.get",
         "x-sylphx-permission": "network:read",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       },
       "patch": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nUpdates a domain.",
+        "description": "Updates a domain.",
         "operationId": "network_domains_update",
         "parameters": [
           {
@@ -67528,13 +67513,12 @@
         },
         "x-sylphx-method": "network.domains.update",
         "x-sylphx-permission": "network:write",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       }
     },
     "/v1/orgs/{org}/projects/{project}/domains/{domain}:verify": {
       "post": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nChecks the verification record now instead of at the next sweep.",
+        "description": "Checks the verification record now instead of at the next sweep.",
         "operationId": "network_domains_verify",
         "parameters": [
           {
@@ -67631,13 +67615,12 @@
         },
         "x-sylphx-method": "network.domains.verify",
         "x-sylphx-permission": "network:write",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       }
     },
     "/v1/orgs/{org}/projects/{project}/egress_identities": {
       "get": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nLists egress identitys in a project.",
+        "description": "Lists egress identitys in a project.",
         "operationId": "network_egress_identities_list",
         "parameters": [
           {
@@ -67734,11 +67717,10 @@
         ],
         "x-sylphx-method": "network.egress_identities.list",
         "x-sylphx-permission": "network:read",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       },
       "post": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nCreates an egress identity. The Operation is done when the controller\nsettles it.",
+        "description": "Creates an egress identity. The Operation is done when the controller\nsettles it.",
         "operationId": "network_egress_identities_create",
         "parameters": [
           {
@@ -67847,13 +67829,12 @@
         },
         "x-sylphx-method": "network.egress_identities.create",
         "x-sylphx-permission": "network:write",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       }
     },
     "/v1/orgs/{org}/projects/{project}/egress_identities/{egress_identity}": {
       "delete": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nDeletes an egress identity.",
+        "description": "Deletes an egress identity.",
         "operationId": "network_egress_identities_delete",
         "parameters": [
           {
@@ -67967,11 +67948,10 @@
         },
         "x-sylphx-method": "network.egress_identities.delete",
         "x-sylphx-permission": "network:write",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       },
       "get": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nGets an egress identity.",
+        "description": "Gets an egress identity.",
         "operationId": "network_egress_identities_get",
         "parameters": [
           {
@@ -68038,11 +68018,10 @@
         ],
         "x-sylphx-method": "network.egress_identities.get",
         "x-sylphx-permission": "network:read",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       },
       "patch": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nUpdates an egress identity.",
+        "description": "Updates an egress identity.",
         "operationId": "network_egress_identities_update",
         "parameters": [
           {
@@ -68168,7 +68147,6 @@
         },
         "x-sylphx-method": "network.egress_identities.update",
         "x-sylphx-permission": "network:write",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       }
     },
@@ -92217,7 +92195,7 @@
     },
     "/v1/orgs/{org}/projects/{project}/envs/{env}/entities": {
       "get": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nLists the entities the caller may see. The filter is limited to\n`entity_type` and `lifecycle`.",
+        "description": "Lists the entities the caller may see. The filter is limited to\n`entity_type` and `lifecycle`.",
         "operationId": "knowledge_entities_list",
         "parameters": [
           {
@@ -92313,11 +92291,10 @@
         ],
         "x-sylphx-method": "knowledge.entities.list",
         "x-sylphx-permission": "knowledge:read",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       },
       "post": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nCreates an entity in a space. An entity whose external id already\nnames one in the graph is refused with `RESOURCE_ALREADY_EXISTS`, which\nnames it; use Update with `allow_missing` to upsert.",
+        "description": "Creates an entity in a space. An entity whose external id already\nnames one in the graph is refused with `RESOURCE_ALREADY_EXISTS`, which\nnames it; use Update with `allow_missing` to upsert.",
         "operationId": "knowledge_entities_create",
         "parameters": [
           {
@@ -92430,13 +92407,12 @@
         ],
         "x-sylphx-method": "knowledge.entities.create",
         "x-sylphx-permission": "knowledge:write",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       }
     },
     "/v1/orgs/{org}/projects/{project}/envs/{env}/entities/{entity}": {
       "delete": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nDeletes an entity and every fact about it. With `force` it is a\ndata-rights erasure: the episodes the person wrote are deleted too, with\ntheir search and embedding entries.",
+        "description": "Deletes an entity and every fact about it. With `force` it is a\ndata-rights erasure: the episodes the person wrote are deleted too, with\ntheir search and embedding entries.",
         "operationId": "knowledge_entities_delete",
         "parameters": [
           {
@@ -92559,11 +92535,10 @@
         ],
         "x-sylphx-method": "knowledge.entities.delete",
         "x-sylphx-permission": "knowledge:write",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       },
       "get": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nGets an entity.",
+        "description": "Gets an entity.",
         "operationId": "knowledge_entities_get",
         "parameters": [
           {
@@ -92638,11 +92613,10 @@
         ],
         "x-sylphx-method": "knowledge.entities.get",
         "x-sylphx-permission": "knowledge:read",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       },
       "patch": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nUpdates an entity. With `allow_missing` it is the structured upsert\n(`upsert_entity`): an entity matched by `external_ids` is updated,\notherwise one is created.",
+        "description": "Updates an entity. With `allow_missing` it is the structured upsert\n(`upsert_entity`): an entity matched by `external_ids` is updated,\notherwise one is created.",
         "operationId": "knowledge_entities_update",
         "parameters": [
           {
@@ -92772,13 +92746,12 @@
         ],
         "x-sylphx-method": "knowledge.entities.update",
         "x-sylphx-permission": "knowledge:write",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       }
     },
     "/v1/orgs/{org}/projects/{project}/envs/{env}/entities/{entity}:merge": {
       "post": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nMerges other entities into this one: their facts and external ids\nresolve to it. The merge is recorded and reversible with `:split`; it is\nnever a silent rewrite.",
+        "description": "Merges other entities into this one: their facts and external ids\nresolve to it. The merge is recorded and reversible with `:split`; it is\nnever a silent rewrite.",
         "operationId": "knowledge_entities_merge",
         "parameters": [
           {
@@ -92896,13 +92869,12 @@
         ],
         "x-sylphx-method": "knowledge.entities.merge",
         "x-sylphx-permission": "knowledge:write",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       }
     },
     "/v1/orgs/{org}/projects/{project}/envs/{env}/entities/{entity}:profile": {
       "post": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nReturns one entity's profile in one call (`entity`): the entity, its\ncurrent facts in both directions, the entities they name and the recent\nepisodes about it, trimmed to what the caller may see. A read with a\nrequest body.",
+        "description": "Returns one entity's profile in one call (`entity`): the entity, its\ncurrent facts in both directions, the entities they name and the recent\nepisodes about it, trimmed to what the caller may see. A read with a\nrequest body.",
         "operationId": "knowledge_entities_profile",
         "parameters": [
           {
@@ -93006,13 +92978,12 @@
         ],
         "x-sylphx-method": "knowledge.entities.profile",
         "x-sylphx-permission": "knowledge:read",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       }
     },
     "/v1/orgs/{org}/projects/{project}/envs/{env}/entities/{entity}:split": {
       "post": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nSplits a merged entity back out of this one, with the facts and\nexternal ids it brought.",
+        "description": "Splits a merged entity back out of this one, with the facts and\nexternal ids it brought.",
         "operationId": "knowledge_entities_split",
         "parameters": [
           {
@@ -93123,13 +93094,12 @@
         ],
         "x-sylphx-method": "knowledge.entities.split",
         "x-sylphx-permission": "knowledge:write",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       }
     },
     "/v1/orgs/{org}/projects/{project}/envs/{env}/entities:ask": {
       "post": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nAnswers a question through Sylphx AI (`ask`), from a context pack built\nonly from records the caller may see, with citations to its episodes.",
+        "description": "Answers a question through Sylphx AI (`ask`), from a context pack built\nonly from records the caller may see, with citations to its episodes.",
         "operationId": "knowledge_entities_ask",
         "parameters": [
           {
@@ -93248,13 +93218,12 @@
         ],
         "x-sylphx-method": "knowledge.entities.ask",
         "x-sylphx-permission": "knowledge:read",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       }
     },
     "/v1/orgs/{org}/projects/{project}/envs/{env}/entities:recall": {
       "post": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nSearches the graph (`recall`): hybrid lexical and semantic search over\nepisodes and facts, fused by reciprocal rank, then at most two hops of\nexpansion from the top entities. Returns a context pack with citations,\nbuilt only from records the caller may see.",
+        "description": "Searches the graph (`recall`): hybrid lexical and semantic search over\nepisodes and facts, fused by reciprocal rank, then at most two hops of\nexpansion from the top entities. Returns a context pack with citations,\nbuilt only from records the caller may see.",
         "operationId": "knowledge_entities_recall",
         "parameters": [
           {
@@ -93388,7 +93357,6 @@
         ],
         "x-sylphx-method": "knowledge.entities.recall",
         "x-sylphx-permission": "knowledge:read",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       }
     },
@@ -99053,7 +99021,7 @@
     },
     "/v1/orgs/{org}/projects/{project}/envs/{env}/knowledge_schemas": {
       "get": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nLists knowledge schemas.",
+        "description": "Lists knowledge schemas.",
         "operationId": "knowledge_knowledge_schemas_list",
         "parameters": [
           {
@@ -99158,11 +99126,10 @@
         ],
         "x-sylphx-method": "knowledge.knowledge_schemas.list",
         "x-sylphx-permission": "knowledge:read",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       },
       "post": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nCreates a knowledge schema.",
+        "description": "Creates a knowledge schema.",
         "operationId": "knowledge_knowledge_schemas_create",
         "parameters": [
           {
@@ -99274,13 +99241,12 @@
         ],
         "x-sylphx-method": "knowledge.knowledge_schemas.create",
         "x-sylphx-permission": "knowledge:write",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       }
     },
     "/v1/orgs/{org}/projects/{project}/envs/{env}/knowledge_schemas/{knowledge_schema}": {
       "delete": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nDeletes a knowledge schema. A schema a space still accepts is refused\nwith `RESOURCE_IN_USE`.",
+        "description": "Deletes a knowledge schema. A schema a space still accepts is refused\nwith `RESOURCE_IN_USE`.",
         "operationId": "knowledge_knowledge_schemas_delete",
         "parameters": [
           {
@@ -99395,11 +99361,10 @@
         ],
         "x-sylphx-method": "knowledge.knowledge_schemas.delete",
         "x-sylphx-permission": "knowledge:write",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       },
       "get": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nGets a knowledge schema.",
+        "description": "Gets a knowledge schema.",
         "operationId": "knowledge_knowledge_schemas_get",
         "parameters": [
           {
@@ -99474,11 +99439,10 @@
         ],
         "x-sylphx-method": "knowledge.knowledge_schemas.get",
         "x-sylphx-permission": "knowledge:read",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       },
       "patch": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nUpdates a knowledge schema. An accepted update publishes a new\nrevision; a change that would invalidate existing records is refused\nwith `INVALID_FIELD`.",
+        "description": "Updates a knowledge schema. An accepted update publishes a new\nrevision; a change that would invalidate existing records is refused\nwith `INVALID_FIELD`.",
         "operationId": "knowledge_knowledge_schemas_update",
         "parameters": [
           {
@@ -99608,7 +99572,6 @@
         ],
         "x-sylphx-method": "knowledge.knowledge_schemas.update",
         "x-sylphx-permission": "knowledge:write",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       }
     },
@@ -115314,7 +115277,7 @@
     },
     "/v1/orgs/{org}/projects/{project}/envs/{env}/private_links": {
       "get": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nLists private links in a environment.",
+        "description": "Lists private links in a environment.",
         "operationId": "network_private_links_list",
         "parameters": [
           {
@@ -115419,11 +115382,10 @@
         ],
         "x-sylphx-method": "network.private_links.list",
         "x-sylphx-permission": "network:read",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       },
       "post": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nCreates a private link. The Operation is done when the controller settles\nit.",
+        "description": "Creates a private link. The Operation is done when the controller settles\nit.",
         "operationId": "network_private_links_create",
         "parameters": [
           {
@@ -115540,13 +115502,12 @@
         },
         "x-sylphx-method": "network.private_links.create",
         "x-sylphx-permission": "network:write",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       }
     },
     "/v1/orgs/{org}/projects/{project}/envs/{env}/private_links/{private_link}": {
       "delete": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nDeletes a private link.",
+        "description": "Deletes a private link.",
         "operationId": "network_private_links_delete",
         "parameters": [
           {
@@ -115668,11 +115629,10 @@
         },
         "x-sylphx-method": "network.private_links.delete",
         "x-sylphx-permission": "network:write",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       },
       "get": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nGets a private link.",
+        "description": "Gets a private link.",
         "operationId": "network_private_links_get",
         "parameters": [
           {
@@ -115747,11 +115707,10 @@
         ],
         "x-sylphx-method": "network.private_links.get",
         "x-sylphx-permission": "network:read",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       },
       "patch": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nUpdates a private link.",
+        "description": "Updates a private link.",
         "operationId": "network_private_links_update",
         "parameters": [
           {
@@ -115885,7 +115844,6 @@
         },
         "x-sylphx-method": "network.private_links.update",
         "x-sylphx-permission": "network:write",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       }
     },
@@ -123583,7 +123541,7 @@
     },
     "/v1/orgs/{org}/projects/{project}/envs/{env}/routes": {
       "get": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nLists routes in a environment.",
+        "description": "Lists routes in a environment.",
         "operationId": "network_routes_list",
         "parameters": [
           {
@@ -123688,11 +123646,10 @@
         ],
         "x-sylphx-method": "network.routes.list",
         "x-sylphx-permission": "network:read",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       },
       "post": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nCreates a route. The Operation is done when the controller settles it.",
+        "description": "Creates a route. The Operation is done when the controller settles it.",
         "operationId": "network_routes_create",
         "parameters": [
           {
@@ -123809,13 +123766,12 @@
         },
         "x-sylphx-method": "network.routes.create",
         "x-sylphx-permission": "network:write",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       }
     },
     "/v1/orgs/{org}/projects/{project}/envs/{env}/routes/{route}": {
       "delete": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nDeletes a route.",
+        "description": "Deletes a route.",
         "operationId": "network_routes_delete",
         "parameters": [
           {
@@ -123937,11 +123893,10 @@
         },
         "x-sylphx-method": "network.routes.delete",
         "x-sylphx-permission": "network:write",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       },
       "get": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nGets a route.",
+        "description": "Gets a route.",
         "operationId": "network_routes_get",
         "parameters": [
           {
@@ -124016,11 +123971,10 @@
         ],
         "x-sylphx-method": "network.routes.get",
         "x-sylphx-permission": "network:read",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       },
       "patch": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nUpdates a route.",
+        "description": "Updates a route.",
         "operationId": "network_routes_update",
         "parameters": [
           {
@@ -124154,7 +124108,6 @@
         },
         "x-sylphx-method": "network.routes.update",
         "x-sylphx-permission": "network:write",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       }
     },
@@ -129563,7 +129516,7 @@
     },
     "/v1/orgs/{org}/projects/{project}/envs/{env}/services/{service}": {
       "delete": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nDeletes a service.",
+        "description": "Deletes a service.",
         "operationId": "hosting_services_delete",
         "parameters": [
           {
@@ -129694,7 +129647,6 @@
         },
         "x-sylphx-method": "hosting.services.delete",
         "x-sylphx-permission": "hosting:write",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       },
       "get": {
@@ -129907,7 +129859,7 @@
         "x-sylphx-stage": "preview"
       },
       "post": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nCreates a rollout.",
+        "description": "Creates a rollout.",
         "operationId": "hosting_service_rollouts_create",
         "parameters": [
           {
@@ -130028,7 +129980,6 @@
         ],
         "x-sylphx-method": "hosting.service_rollouts.create",
         "x-sylphx-permission": "hosting:write",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       }
     },
@@ -130126,7 +130077,7 @@
     },
     "/v1/orgs/{org}/projects/{project}/envs/{env}/services/{service}/service_rollouts/{rollout}:abort": {
       "post": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nStops a Rollout; the cells it reached return to the previous Release.",
+        "description": "Stops a Rollout; the cells it reached return to the previous Release.",
         "operationId": "hosting_service_rollouts_abort",
         "parameters": [
           {
@@ -130245,13 +130196,12 @@
         ],
         "x-sylphx-method": "hosting.service_rollouts.abort",
         "x-sylphx-permission": "hosting:write",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       }
     },
     "/v1/orgs/{org}/projects/{project}/envs/{env}/services/{service}/service_rollouts/{rollout}:pause": {
       "post": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nHolds a Rollout at its current wave.",
+        "description": "Holds a Rollout at its current wave.",
         "operationId": "hosting_service_rollouts_pause",
         "parameters": [
           {
@@ -130370,13 +130320,12 @@
         ],
         "x-sylphx-method": "hosting.service_rollouts.pause",
         "x-sylphx-permission": "hosting:write",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       }
     },
     "/v1/orgs/{org}/projects/{project}/envs/{env}/services/{service}/service_rollouts/{rollout}:resume": {
       "post": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nResumes a paused Rollout.",
+        "description": "Resumes a paused Rollout.",
         "operationId": "hosting_service_rollouts_resume",
         "parameters": [
           {
@@ -130495,7 +130444,6 @@
         ],
         "x-sylphx-method": "hosting.service_rollouts.resume",
         "x-sylphx-permission": "hosting:write",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       }
     },
@@ -132646,7 +132594,7 @@
     },
     "/v1/orgs/{org}/projects/{project}/envs/{env}/spaces": {
       "get": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nLists spaces.",
+        "description": "Lists spaces.",
         "operationId": "knowledge_spaces_list",
         "parameters": [
           {
@@ -132751,11 +132699,10 @@
         ],
         "x-sylphx-method": "knowledge.spaces.list",
         "x-sylphx-permission": "knowledge:read",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       },
       "post": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nCreates a space.",
+        "description": "Creates a space.",
         "operationId": "knowledge_spaces_create",
         "parameters": [
           {
@@ -132867,13 +132814,12 @@
         ],
         "x-sylphx-method": "knowledge.spaces.create",
         "x-sylphx-permission": "knowledge:write",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       }
     },
     "/v1/orgs/{org}/projects/{project}/envs/{env}/spaces/{space}": {
       "delete": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nDeletes a space. A space that still holds records is refused with\n`INVALID_STATE` unless `force` is set, which deletes its episodes and\nfacts too.",
+        "description": "Deletes a space. A space that still holds records is refused with\n`INVALID_STATE` unless `force` is set, which deletes its episodes and\nfacts too.",
         "operationId": "knowledge_spaces_delete",
         "parameters": [
           {
@@ -133000,11 +132946,10 @@
         ],
         "x-sylphx-method": "knowledge.spaces.delete",
         "x-sylphx-permission": "knowledge:write",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       },
       "get": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nGets a space.",
+        "description": "Gets a space.",
         "operationId": "knowledge_spaces_get",
         "parameters": [
           {
@@ -133079,11 +133024,10 @@
         ],
         "x-sylphx-method": "knowledge.spaces.get",
         "x-sylphx-permission": "knowledge:read",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       },
       "patch": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nUpdates a space.",
+        "description": "Updates a space.",
         "operationId": "knowledge_spaces_update",
         "parameters": [
           {
@@ -133213,13 +133157,12 @@
         ],
         "x-sylphx-method": "knowledge.spaces.update",
         "x-sylphx-permission": "knowledge:write",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       }
     },
     "/v1/orgs/{org}/projects/{project}/envs/{env}/spaces/{space}/episodes": {
       "get": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nLists a space's episodes, newest first. The filter is limited to\n`kind` and `extraction`.",
+        "description": "Lists a space's episodes, newest first. The filter is limited to\n`kind` and `extraction`.",
         "operationId": "knowledge_episodes_list",
         "parameters": [
           {
@@ -133323,11 +133266,10 @@
         ],
         "x-sylphx-method": "knowledge.episodes.list",
         "x-sylphx-permission": "knowledge:read",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       },
       "post": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nRecords an episode and returns at once (`remember`); extraction reads\nit afterwards.",
+        "description": "Records an episode and returns at once (`remember`); extraction reads\nit afterwards.",
         "operationId": "knowledge_episodes_create",
         "parameters": [
           {
@@ -133465,13 +133407,12 @@
         ],
         "x-sylphx-method": "knowledge.episodes.create",
         "x-sylphx-permission": "knowledge:write",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       }
     },
     "/v1/orgs/{org}/projects/{project}/envs/{env}/spaces/{space}/episodes/{episode}": {
       "delete": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nDeletes an episode, the facts that cite only it, and its search and\nembedding entries; facts that also cite other episodes are re-scored.",
+        "description": "Deletes an episode, the facts that cite only it, and its search and\nembedding entries; facts that also cite other episodes are re-scored.",
         "operationId": "knowledge_episodes_delete",
         "parameters": [
           {
@@ -133593,11 +133534,10 @@
         ],
         "x-sylphx-method": "knowledge.episodes.delete",
         "x-sylphx-permission": "knowledge:write",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       },
       "get": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nGets an episode.",
+        "description": "Gets an episode.",
         "operationId": "knowledge_episodes_get",
         "parameters": [
           {
@@ -133680,13 +133620,12 @@
         ],
         "x-sylphx-method": "knowledge.episodes.get",
         "x-sylphx-permission": "knowledge:read",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       }
     },
     "/v1/orgs/{org}/projects/{project}/envs/{env}/spaces/{space}/relations": {
       "get": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nLists a space's facts. The filter is limited to `subject`, `predicate`,\n`object` and `provenance.channel`; superseded facts are listed only with\n`show_superseded`.",
+        "description": "Lists a space's facts. The filter is limited to `subject`, `predicate`,\n`object` and `provenance.channel`; superseded facts are listed only with\n`show_superseded`.",
         "operationId": "knowledge_relations_list",
         "parameters": [
           {
@@ -133809,11 +133748,10 @@
         ],
         "x-sylphx-method": "knowledge.relations.list",
         "x-sylphx-permission": "knowledge:read",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       },
       "post": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nRecords a fact in a space (`relate`). A fact that contradicts a current\none with the same subject and a single-valued predicate closes the older\nfact; nothing is overwritten.",
+        "description": "Records a fact in a space (`relate`). A fact that contradicts a current\none with the same subject and a single-valued predicate closes the older\nfact; nothing is overwritten.",
         "operationId": "knowledge_relations_create",
         "parameters": [
           {
@@ -133934,13 +133872,12 @@
         ],
         "x-sylphx-method": "knowledge.relations.create",
         "x-sylphx-permission": "knowledge:write",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       }
     },
     "/v1/orgs/{org}/projects/{project}/envs/{env}/spaces/{space}/relations/{relation}": {
       "delete": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nDeletes a fact. Deletion is for data that must go; a fact that stopped\nbeing true is closed with `:close`.",
+        "description": "Deletes a fact. Deletion is for data that must go; a fact that stopped\nbeing true is closed with `:close`.",
         "operationId": "knowledge_relations_delete",
         "parameters": [
           {
@@ -134062,11 +133999,10 @@
         ],
         "x-sylphx-method": "knowledge.relations.delete",
         "x-sylphx-permission": "knowledge:write",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       },
       "get": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nGets a relation.",
+        "description": "Gets a relation.",
         "operationId": "knowledge_relations_get",
         "parameters": [
           {
@@ -134149,13 +134085,12 @@
         ],
         "x-sylphx-method": "knowledge.relations.get",
         "x-sylphx-permission": "knowledge:read",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       }
     },
     "/v1/orgs/{org}/projects/{project}/envs/{env}/spaces/{space}/relations/{relation}:close": {
       "post": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nCloses a fact (`close_fact`): it stopped holding in the world at\n`valid_end_time`. The fact stays readable for questions about the time\nbefore the close.",
+        "description": "Closes a fact (`close_fact`): it stopped holding in the world at\n`valid_end_time`. The fact stays readable for questions about the time\nbefore the close.",
         "operationId": "knowledge_relations_close",
         "parameters": [
           {
@@ -134276,7 +134211,6 @@
         ],
         "x-sylphx-method": "knowledge.relations.close",
         "x-sylphx-permission": "knowledge:write",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       }
     },
@@ -146140,7 +146074,7 @@
         "x-sylphx-stage": "preview"
       },
       "post": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nCreates a source link. The Operation is done when the controller settles\nit.",
+        "description": "Creates a source link. The Operation is done when the controller settles\nit.",
         "operationId": "hosting_source_links_create",
         "parameters": [
           {
@@ -146249,13 +146183,12 @@
         },
         "x-sylphx-method": "hosting.source_links.create",
         "x-sylphx-permission": "hosting:write",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       }
     },
     "/v1/orgs/{org}/projects/{project}/source_links/{source_link}": {
       "delete": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nDeletes a source link.",
+        "description": "Deletes a source link.",
         "operationId": "hosting_source_links_delete",
         "parameters": [
           {
@@ -146369,7 +146302,6 @@
         },
         "x-sylphx-method": "hosting.source_links.delete",
         "x-sylphx-permission": "hosting:write",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       },
       "get": {
@@ -146447,7 +146379,7 @@
         "x-sylphx-stage": "preview"
       },
       "patch": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nUpdates a source link.",
+        "description": "Updates a source link.",
         "operationId": "hosting_source_links_update",
         "parameters": [
           {
@@ -146573,7 +146505,6 @@
         },
         "x-sylphx-method": "hosting.source_links.update",
         "x-sylphx-permission": "hosting:write",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       }
     },
@@ -147848,7 +147779,7 @@
     },
     "/v1/orgs/{org}/scale_sets/{scale_set}/runners": {
       "get": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nLists runners in a scale set.",
+        "description": "Lists runners in a scale set.",
         "operationId": "runners_runners_list",
         "parameters": [
           {
@@ -147945,13 +147876,12 @@
         ],
         "x-sylphx-method": "runners.runners.list",
         "x-sylphx-permission": "runners:read",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       }
     },
     "/v1/orgs/{org}/scale_sets/{scale_set}/runners/{runner}": {
       "get": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nGets a runner.",
+        "description": "Gets a runner.",
         "operationId": "runners_runners_get",
         "parameters": [
           {
@@ -148018,7 +147948,6 @@
         ],
         "x-sylphx-method": "runners.runners.get",
         "x-sylphx-permission": "runners:read",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       }
     },
@@ -149777,7 +149706,7 @@
     },
     "/v1/subscription-bindings": {
       "post": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nBinds a bus Subscription's matching events to a channel: each event the\nSubscription matches is published to the channel, with the event's\nCloudEvents `type` as the message event and its `data` as the payload. The\nSubscription itself is an Events Resource (`sylphx.events.v1`); this call\nonly names the channel it feeds, and replaces the Subscription's earlier\nbinding.",
+        "description": "Binds a bus Subscription's matching events to a channel: each event the\nSubscription matches is published to the channel, with the event's\nCloudEvents `type` as the message event and its `data` as the payload. The\nSubscription itself is an Events Resource (`sylphx.events.v1`); this call\nonly names the channel it feeds, and replaces the Subscription's earlier\nbinding.",
         "operationId": "realtime_bindings_create",
         "parameters": [
           {
@@ -149857,13 +149786,12 @@
         "x-sylphx-method": "realtime.bindings.create",
         "x-sylphx-origin": "https://api.sylphx.com",
         "x-sylphx-permission": "realtime:write",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       }
     },
     "/v1/tokens:issue": {
       "post": {
-        "description": "Not available yet: this method answers 501 UNIMPLEMENTED.\n\nMints a connection or channel token for an end user. The customer's\nserver calls it with the secret key after authenticating the user, and\nhands the token to the client.",
+        "description": "Mints a connection or channel token for an end user. The customer's\nserver calls it with the secret key after authenticating the user, and\nhands the token to the client.",
         "operationId": "realtime_tokens_issue",
         "parameters": [
           {
@@ -149951,7 +149879,6 @@
         "x-sylphx-method": "realtime.tokens.issue",
         "x-sylphx-origin": "https://api.sylphx.com",
         "x-sylphx-permission": "realtime:token",
-        "x-sylphx-served": false,
         "x-sylphx-stage": "preview"
       }
     },

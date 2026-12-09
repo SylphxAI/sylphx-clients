@@ -182291,7 +182291,6 @@
       "proto_services": [
         "sylphx.entitlement.v1.EntitlementService"
       ],
-      "served": false,
       "stage": "preview"
     },
     {
@@ -186054,7 +186053,6 @@
               "request": "sylphx.hosting.v1.DeleteServiceRequest",
               "resource_field": null,
               "response": "sylphx.common.v1.Operation",
-              "served": false,
               "supports_validate_only": false,
               "validate_only_unsupported": false,
               "verb": "delete"
@@ -186245,7 +186243,6 @@
               "request": "sylphx.hosting.v1.CreateRolloutRequest",
               "resource_field": "rollout",
               "response": "sylphx.hosting.v1.Rollout",
-              "served": false,
               "supports_validate_only": false,
               "validate_only_unsupported": false,
               "verb": "create"
@@ -186289,7 +186286,6 @@
               "request": "sylphx.hosting.v1.PauseRolloutRequest",
               "resource_field": null,
               "response": "sylphx.hosting.v1.Rollout",
-              "served": false,
               "supports_validate_only": true,
               "validate_only_unsupported": false,
               "verb": "pause"
@@ -186333,7 +186329,6 @@
               "request": "sylphx.hosting.v1.ResumeRolloutRequest",
               "resource_field": null,
               "response": "sylphx.hosting.v1.Rollout",
-              "served": false,
               "supports_validate_only": true,
               "validate_only_unsupported": false,
               "verb": "resume"
@@ -186377,7 +186372,6 @@
               "request": "sylphx.hosting.v1.AbortRolloutRequest",
               "resource_field": null,
               "response": "sylphx.hosting.v1.Rollout",
-              "served": false,
               "supports_validate_only": true,
               "validate_only_unsupported": false,
               "verb": "abort"
@@ -186719,7 +186713,6 @@
               "request": "sylphx.hosting.v1.CreateSourceLinkRequest",
               "resource_field": "source_link",
               "response": "sylphx.common.v1.Operation",
-              "served": false,
               "supports_validate_only": false,
               "validate_only_unsupported": false,
               "verb": "create"
@@ -186771,7 +186764,6 @@
               "request": "sylphx.hosting.v1.UpdateSourceLinkRequest",
               "resource_field": "source_link",
               "response": "sylphx.common.v1.Operation",
-              "served": false,
               "supports_validate_only": false,
               "validate_only_unsupported": false,
               "verb": "update"
@@ -186822,7 +186814,6 @@
               "request": "sylphx.hosting.v1.DeleteSourceLinkRequest",
               "resource_field": null,
               "response": "sylphx.common.v1.Operation",
-              "served": false,
               "supports_validate_only": false,
               "validate_only_unsupported": false,
               "verb": "delete"
@@ -188908,7 +188899,6 @@
       "proto_services": [
         "sylphx.knowledge.v1.KnowledgeService"
       ],
-      "served": false,
       "stage": "preview"
     },
     {
@@ -195599,7 +195589,6 @@
       "proto_services": [
         "sylphx.network.v1.NetworkService"
       ],
-      "served": false,
       "stage": "preview"
     },
     {
@@ -201911,7 +201900,6 @@
       "proto_services": [
         "sylphx.realtime.v1.ChannelService"
       ],
-      "served": false,
       "stage": "preview"
     },
     {
@@ -202635,7 +202623,6 @@
               "request": "sylphx.runners.v1.GetRunnerRequest",
               "resource_field": null,
               "response": "sylphx.runners.v1.Runner",
-              "served": false,
               "supports_validate_only": false,
               "validate_only_unsupported": false,
               "verb": "get"
@@ -202684,7 +202671,6 @@
               "request": "sylphx.runners.v1.ListRunnersRequest",
               "resource_field": null,
               "response": "sylphx.runners.v1.ListRunnersResponse",
-              "served": false,
               "supports_validate_only": false,
               "validate_only_unsupported": false,
               "verb": "list"
