@@ -25,14 +25,19 @@
  * interfaces structurally, so this package keeps zero dependencies.
  */
 
-import type { Sylphx } from '../index.js'
 import type {
+	ConfigApi,
 	ConfigFlagSpec,
 	ConfigSegmentSpec,
 	EvaluationReason,
 	TargetingCondition,
 	TargetingRule,
 } from '../config.js'
+
+/** Minimal client contract required by `Flags` (satisfied by both `Sylphx` and `{ config: ConfigApi }`). */
+export interface FlagsClientLike {
+	readonly config: ConfigApi
+}
 
 /** Who and what an evaluation is for. */
 export interface FlagContext {
@@ -282,7 +287,7 @@ export function evaluate(
 
 export interface FlagsOptions {
 	/** The Sylphx client: a secret key for `local`, a publishable key for `remote`. */
-	client: Sylphx
+	client: FlagsClientLike
 	/** The environment: `orgs/{org}/projects/{project}/envs/{env}`. */
 	parent: string
 	/** `local` evaluates from the downloaded ruleset; `remote` asks the API. Default `remote`. */
@@ -316,7 +321,7 @@ const NOT_FOUND: FlagEvaluation = { value: null, reason: 'not_found' }
 /** Evaluates an environment's flags, locally or through the API. */
 export class Flags {
 	readonly mode: 'local' | 'remote'
-	private readonly client: Sylphx
+	private readonly client: FlagsClientLike
 	private readonly parent: string
 	private readonly ttl: number
 	private readonly now: () => number

@@ -10,6 +10,34 @@ npm install @sylphx/sdk
 ```
 
 ```ts
+import { createSylphx } from '@sylphx/sdk'
+
+const sylphx = createSylphx({
+	apiKey: process.env.SYLPHX_API_KEY,
+	env: 'orgs/acme/projects/web/envs/production',
+})
+
+// 8 unified pillars: compute, data, security, flow, comms, observe, ai, money
+const { rows } = await sylphx.data.sql.query('SELECT id, email FROM users WHERE active = $1', [true])
+await sylphx.comms.emails.send({
+	from: 'Acme <no-reply@acme.dev>',
+	to: 'ada@acme.dev',
+	subject: 'Welcome',
+	html: '<p>Ready.</p>',
+})
+
+// Code-first durable workflows (`sylphx.flow.defineWorkflow`)
+export const onboarding = sylphx.flow.defineWorkflow('onboarding', async (ctx, step) => {
+	const user = await step.run('load-user', async () => rows[0])
+	await step.sleep('cool-off', '1h')
+	const approval = await step.waitForHuman('manager-approval', { timeout: '7d' })
+	return { user, approved: approval.approved }
+})
+```
+
+The lower-level `new Sylphx()` client remains available and exposes every individual service namespace (`sylphx.data`, `sylphx.hosting`, `sylphx.observability`, …) plus `sylphx.compute`, `sylphx.security`, `sylphx.flow`, `sylphx.comms`, `sylphx.observe`, and `sylphx.pillars`:
+
+```ts
 import { Sylphx } from '@sylphx/sdk'
 
 const sylphx = new Sylphx() // reads SYLPHX_API_KEY (and SYLPHX_BASE_URL)

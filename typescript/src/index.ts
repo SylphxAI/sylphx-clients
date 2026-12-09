@@ -47,14 +47,60 @@ export * from './auth/client.js'
 export * from './wallet-auto-top-up.js'
 export * from './ai-model-aliases.js'
 export * from './agents-stream.js'
+export * from './pillars/index.js'
 
 import { Flags, FlagsHandle, type FlagsHandleOptions } from './flags.js'
+import {
+	type CommsPillar,
+	type ComputePillar,
+	createEightPillars,
+	type EightPillars,
+	type FlowPillar,
+	type ObservePillar,
+	type SecurityPillar,
+	type SylphxClientOptions,
+	type SylphxPillarConfig,
+} from './pillars/index.js'
 export { FlagsHandle, type FlagsHandleOptions } from './flags.js'
 
 export class Sylphx extends Client {
+	private readonly pillarConfig: SylphxPillarConfig
+	private _pillars?: EightPillars
+
 	/** Bind typed flags to one environment and subject. Keep the handle for offline values. */
 	flags(options: FlagsHandleOptions): FlagsHandle {
 		return new FlagsHandle(new Flags({ ...options, client: this }), options.context)
+	}
+
+	/** Lazy unified 8-pillar facade (`compute`, `data`, `security`, `flow`, `comms`, `observe`, `ai`, `money`). */
+	get pillars(): EightPillars {
+		this._pillars ??= createEightPillars(this, this.pillarConfig)
+		return this._pillars
+	}
+
+	/** Compute pillar (`services`, `builds`, `sandboxes`, `domains`, `releases`). */
+	get compute(): ComputePillar {
+		return this.pillars.compute
+	}
+
+	/** Security pillar (`auth`, `access`, `secrets`, `keys`, `broker`, `connections`). */
+	get security(): SecurityPillar {
+		return this.pillars.security
+	}
+
+	/** Flow pillar (`defineWorkflow`, `runs`, `schedules`, `events`, `queues`, `webhooks`). */
+	get flow(): FlowPillar {
+		return this.pillars.flow
+	}
+
+	/** Comms pillar (`emails.send`, `emails.batch`, `notifications`, `inbox`). */
+	get comms(): CommsPillar {
+		return this.pillars.comms
+	}
+
+	/** Observe pillar (`captureException`, `traces`, `logs`, `analytics`, `flags`). */
+	get observe(): ObservePillar {
+		return this.pillars.observe
 	}
 	/** Sylphx Access (`preview`). */
 	readonly access: access.AccessApi
@@ -111,8 +157,35 @@ export class Sylphx extends Client {
 	/** Sylphx Workflows (`preview`). */
 	readonly workflows: workflows.WorkflowsApi
 
-	constructor(options: ClientOptions = {}) {
-		super(options)
+	constructor(options: SylphxClientOptions = {}) {
+		const {
+			env,
+			sqlEndpoint,
+			sqlDatabaseId,
+			sqlExecutor,
+			kvNamespaceId,
+			bucketId,
+			searchIndexId,
+			defaultFrom,
+			defaultFromName,
+			serviceName,
+			release: pillarRelease,
+			...clientOptions
+		} = options
+		super(clientOptions)
+		this.pillarConfig = {
+			env,
+			sqlEndpoint,
+			sqlDatabaseId,
+			sqlExecutor,
+			kvNamespaceId,
+			bucketId,
+			searchIndexId,
+			defaultFrom,
+			defaultFromName,
+			serviceName,
+			release: pillarRelease,
+		}
 		this.access = new access.AccessApi(this)
 		this.agents = new agents.AgentsApi(this)
 		this.ai = new ai.AiApi(this)
@@ -148,7 +221,7 @@ export class Sylphx extends Client {
 	 * `accessToken` as `Authorization: Bearer` on end-user protocol doors.
 	 */
 	override asUser(accessToken: string): Sylphx {
-		return new Sylphx(this.userClientOptions(accessToken))
+		return new Sylphx({ ...this.pillarConfig, ...this.userClientOptions(accessToken) })
 	}
 
 	/**

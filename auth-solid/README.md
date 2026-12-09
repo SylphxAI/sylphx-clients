@@ -107,4 +107,55 @@ configured with `smsOtp: true`, `<SylphxSignIn>` displays **Continue with phone*
 Pass `getSmsCaptchaToken` if the instance requires CAPTCHA. It is called for
 each send or resend after agreement is accepted. Auth owns code delivery,
 rate limits and MFA; the widget does not handle phone binding or mark an email
+resolved, the widget does not handle phone binding or mark an email
 verified. The handler must use its built-in Identity session cookie.
+
+### Clerk-grade Provider, Guards, and Server SSR Helpers
+
+Wrap your SolidJS / SolidStart application in `<SylphxAuthProvider>` to access
+reactive signals (`useAuth`, `useUser`, `useOrganization`) and drop-in UI
+components (`<SignIn />`, `<SignUp />`, `<SignedIn />`, `<SignedOut />`,
+`<UserButton />`, `<OrgSwitcher />`):
+
+```tsx
+import {
+  OrgSwitcher,
+  SignedIn,
+  SignedOut,
+  SylphxAuthProvider,
+  UserButton,
+  useAuth,
+} from '@sylphx/auth-solid'
+import '@sylphx/auth-solid/sign-in.css'
+
+export function Header() {
+  const { orgId } = useAuth()
+  return (
+    <header>
+      <SignedIn>
+        <OrgSwitcher />
+        <UserButton showName profileUrl="/account" />
+      </SignedIn>
+      <SignedOut>
+        <a href="/sign-in">Sign in</a>
+      </SignedOut>
+    </header>
+  )
+}
+```
+
+On the SolidStart server, guard routes and API handlers with WebCrypto-based
+`requireAuth(event, options)` and `verifySessionToken(token, options)` (zero
+`node:*` dependencies):
+
+```ts
+import { requireAuth } from '@sylphx/auth-solid'
+
+export async function GET(event: { request: Request }) {
+  const session = await requireAuth(event, {
+    issuer: 'https://auth.example.com',
+    audience: 'my-app',
+  })
+  return Response.json({ userId: session.userId, orgId: session.orgId })
+}
+```

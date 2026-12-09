@@ -4,6 +4,7 @@ import { createContinueMock } from '@sylphx/sdk/auth/continue-mock'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { type AuthRuntime, createSignInActions, type SignInState } from '../src/auth-actions.js'
 import { SignInForm } from '../src/auth-client.js'
+import { extractBearerOrCookieToken, verifyNextSessionToken } from '../src/auth-server.js'
 
 const options = {
 	baseUrl: 'https://auth.example.com',
@@ -251,5 +252,64 @@ describe('public Next auth', () => {
 		}
 		expect(h.cookies).toHaveLength(0)
 		await expect(h.actions.social(form({ provider: 'unknown' }))).rejects.toThrow('unavailable')
+	})
+
+	test('verifyNextSessionToken verifies ES256 tokens and extractBearerOrCookieToken prioritizes Bearer then __Host-session', async () => {
+		const kp = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, [
+			'sign',
+			'verify',
+		])
+		const jwk = {
+			...((await crypto.subtle.exportKey('jwk', kp.publicKey)) as Record<string, unknown>),
+			kid: 'next-k1',
+			kty: 'EC',
+			crv: 'P-256',
+		}
+		const b64u = (v: Uint8Array | string) => {
+			const bytes = typeof v === 'string' ? new TextEncoder().encode(v) : v
+			let s = ''
+			for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i] ?? 0)
+			return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '')
+		}
+		const now = 1_800_000_000
+		const hdr = b64u(JSON.stringify({ alg: 'ES256', kid: 'next-k1', typ: 'at+jwt' }))
+		const pld = b64u(
+			JSON.stringify({
+				iss: 'https://auth.example.com',
+				aud: 'app_next',
+				sub: 'usr_next_1',
+				sid: 'ses_next_1',
+				org_id: 'org_next',
+				org_role: 'owner',
+				exp: now + 300,
+			}),
+		)
+		const sig = new Uint8Array(
+			await crypto.subtle.sign(
+				{ name: 'ECDSA', hash: 'SHA-256' },
+				kp.privateKey,
+				new TextEncoder().encode(`${hdr}.${pld}`),
+			),
+		)
+		const token = `${hdr}.${pld}.${b64u(sig)}`
+
+		const headers = new Headers({ authorization: `Bearer ${token}` })
+		expect(extractBearerOrCookieToken(headers, { get: () => ({ value: 'fallback' }) })).toBe(token)
+		expect(
+			extractBearerOrCookieToken(new Headers(), {
+				get: (name) => (name === '__Host-session' ? { value: token } : undefined),
+			}),
+		).toBe(token)
+
+		const verified = await verifyNextSessionToken(token, {
+			issuer: 'https://auth.example.com',
+			audience: 'app_next',
+			publicKeys: { keys: [jwk as never] },
+			nowSeconds: () => now,
+		})
+		expect(verified.userId).toBe('usr_next_1')
+		expect(verified.sessionId).toBe('ses_next_1')
+		expect(verified.orgId).toBe('org_next')
+		expect(verified.orgRole).toBe('owner')
 	})
 })

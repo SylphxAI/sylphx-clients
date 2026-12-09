@@ -22,34 +22,44 @@ export interface ObjectStore {
 	delete(key: string): Promise<void>
 }
 
-/** The part of the `@sylphx/sdk` client the adapters call. */
+export interface SylphxRawKvApi {
+	get(r: { namespaceId: string; key: string }): Promise<{ value?: { value?: string } }>
+	getMany(r: { namespaceId: string; keys: string[] }): Promise<{ values?: { value?: string }[] }>
+	put(r: {
+		namespaceId: string
+		key: string
+		value?: string
+		ttlSeconds?: string
+	}): Promise<unknown>
+	delete(r: { namespaceId: string; key: string }): Promise<unknown>
+}
+
+export interface SylphxRawObjectsApi {
+	get(r: { bucketId: string; key: string }): Promise<{ body?: string }>
+	put(r: { bucketId: string; key: string; body?: string; contentType?: string }): Promise<unknown>
+	delete(r: { bucketId: string; key: string }): Promise<unknown>
+}
+
+/** Accepts either classic `new Sylphx()` (`data.kv` / `data.objects`) or 8-pillar `createSylphx()` (`data.kv.raw` / `data.storage.objects`). */
 export interface SylphxDataClient {
 	data: {
-		kv: {
-			get(r: { namespaceId: string; key: string }): Promise<{ value?: { value?: string } }>
-			getMany(r: {
-				namespaceId: string
-				keys: string[]
-			}): Promise<{ values?: { value?: string }[] }>
-			put(r: {
-				namespaceId: string
-				key: string
-				value?: string
-				ttlSeconds?: string
-			}): Promise<unknown>
-			delete(r: { namespaceId: string; key: string }): Promise<unknown>
-		}
-		objects: {
-			get(r: { bucketId: string; key: string }): Promise<{ body?: string }>
-			put(r: {
-				bucketId: string
-				key: string
-				body?: string
-				contentType?: string
-			}): Promise<unknown>
-			delete(r: { bucketId: string; key: string }): Promise<unknown>
-		}
+		kv: SylphxRawKvApi | { readonly raw: SylphxRawKvApi }
+		objects?: SylphxRawObjectsApi
+		storage?: { readonly objects: SylphxRawObjectsApi }
 	}
+}
+
+function resolveRawKv(client: SylphxDataClient): SylphxRawKvApi {
+	const kv = client.data.kv
+	return 'raw' in kv ? kv.raw : kv
+}
+
+function resolveRawObjects(client: SylphxDataClient): SylphxRawObjectsApi {
+	const objects = client.data.objects ?? client.data.storage?.objects
+	if (!objects) {
+		throw new Error('@sylphx/next: client.data must provide `objects` or `storage.objects`')
+	}
+	return objects
 }
 
 const b64 = (bytes: Uint8Array): string => Buffer.from(bytes).toString('base64')
@@ -71,7 +81,7 @@ async function orMissing<T>(call: () => Promise<T>): Promise<T | undefined> {
 }
 
 export function sdkKv(client: SylphxDataClient, namespaceId: string): KvStore {
-	const kv = client.data.kv
+	const kv = resolveRawKv(client)
 	return {
 		async get(key) {
 			const r = await orMissing(() => kv.get({ namespaceId, key }))
@@ -104,7 +114,7 @@ export function sdkKv(client: SylphxDataClient, namespaceId: string): KvStore {
 }
 
 export function sdkObjects(client: SylphxDataClient, bucketId: string): ObjectStore {
-	const objects = client.data.objects
+	const objects = resolveRawObjects(client)
 	return {
 		async get(key) {
 			const r = await orMissing(() => objects.get({ bucketId, key }))

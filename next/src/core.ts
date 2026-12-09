@@ -8,7 +8,6 @@ import {
 	type RedisLike,
 	redisKv,
 	type SylphxDataClient,
-	sdkKv,
 	sdkObjects,
 } from './stores.js'
 
@@ -90,7 +89,12 @@ export class CacheCore {
 			const env = process.env
 			const bucket = env.NEXT_CACHE_BUCKET
 			let client = o.client
-			const sdk = async () => (client ??= await defaultClient())
+			const sdk = async () => {
+				if (!client) {
+					client = await defaultClient()
+				}
+				return client
+			}
 			let kv = o.kv
 			if (kv === undefined) {
 				let url = env.REDIS_URL ?? env.CACHE_URL
@@ -298,10 +302,11 @@ export interface SdkClient extends SylphxDataClient {
 }
 
 async function defaultClient(): Promise<SdkClient> {
-	const mod = await importPackage<{ Sylphx: new (o: { apiKey?: string }) => SdkClient }>(
-		'@sylphx/sdk',
-		'install @sylphx/sdk (npm install @sylphx/sdk), or pass `objects`',
-	)
+	const mod = await importPackage<{
+		createSylphx?: (o: { apiKey?: string }) => SdkClient
+		Sylphx: new (o: { apiKey?: string }) => SdkClient
+	}>('@sylphx/sdk', 'install @sylphx/sdk (npm install @sylphx/sdk), or pass `objects`')
 	const env = process.env
-	return new mod.Sylphx({ apiKey: env.SYLPHX_API_KEY ?? env.SYLPHX_SECRET_KEY })
+	const apiKey = env.SYLPHX_API_KEY ?? env.SYLPHX_SECRET_KEY
+	return mod.createSylphx ? mod.createSylphx({ apiKey }) : new mod.Sylphx({ apiKey })
 }

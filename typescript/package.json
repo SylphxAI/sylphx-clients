@@ -32,6 +32,14 @@
 			"types": "./dist/agents-run.d.ts",
 			"default": "./dist/agents-run.js"
 		},
+		"./pillars": {
+			"types": "./dist/pillars/index.d.ts",
+			"default": "./dist/pillars/index.js"
+		},
+		"./pillars/*": {
+			"types": "./dist/pillars/*.d.ts",
+			"default": "./dist/pillars/*.js"
+		},
 		"./sign-in": {
 			"types": "./dist/sign-in.d.ts",
 			"default": "./dist/sign-in.js"

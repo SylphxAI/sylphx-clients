@@ -47,7 +47,9 @@ describe('sdk adapters', () => {
 						if (r.key === 'gone') throw notFound
 						return { body: btoa('bytes') }
 					},
-					put: async (r: unknown) => void (put = r),
+					put: async (r: unknown) => {
+						put = r
+					},
 					delete: async () => ({}),
 				},
 			},
@@ -62,5 +64,32 @@ describe('sdk adapters', () => {
 			body: btoa('bytes'),
 			contentType: 'application/octet-stream',
 		})
+	})
+
+	test('accepts 8-pillar DataPillar shape (data.kv.raw and data.storage.objects)', async () => {
+		const client = {
+			data: {
+				kv: {
+					raw: {
+						get: async () => ({ value: { value: btoa('pillar-kv') } }),
+						getMany: async () => ({ values: [{ value: btoa('pillar-kv') }] }),
+						put: async () => ({}),
+						delete: async () => ({}),
+					},
+				},
+				storage: {
+					objects: {
+						get: async () => ({ body: btoa('pillar-obj') }),
+						put: async () => ({}),
+						delete: async () => ({}),
+					},
+				},
+			},
+		} as unknown as SylphxDataClient
+
+		const kv = sdkKv(client, 'ns_pillar')
+		const objects = sdkObjects(client, 'bkt_pillar')
+		expect(new TextDecoder().decode(await kv.get('x'))).toBe('pillar-kv')
+		expect(new TextDecoder().decode(await objects.get('y'))).toBe('pillar-obj')
 	})
 })
