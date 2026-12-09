@@ -41,26 +41,37 @@ fn follow_args(cmd: Command) -> Command {
     )
 }
 
-pub fn commands() -> [Command; 3] {
+fn deploy_command(name: &'static str, about: &'static str) -> Command {
+    follow_args(
+        Command::new(name)
+            .about(about)
+            .after_help("Managed resources in sylphx.toml: [resources.database], [resources.kv] and [resources.search] may omit tier and storage_gb for platform-managed sizing. Explicit sizing stays repository-owned intent. An explicit database tier uses the resource API's resize planner; omitting it never resizes an existing binding. Other resource kinds keep their own contracts.")
+            .arg(env_arg())
+            .arg(
+                Arg::new("commit")
+                    .long("commit")
+                    .value_name("SHA")
+                    .conflicts_with("redeploy")
+                    .help("The full commit SHA to deploy; it must be pushed and built"),
+            )
+            .arg(
+                Arg::new("redeploy")
+                    .long("redeploy")
+                    .action(ArgAction::SetTrue)
+                    .help("Deploy the live Release's artifacts again, nothing rebuilt"),
+            ),
+    )
+}
+
+pub fn commands() -> [Command; 4] {
     [
-        follow_args(
-            Command::new("deploy")
-                .about("Deploy the linked environment: a Release of this checkout's HEAD (or --commit), followed until selected controller-live or failed")
-                .after_help("Managed resources in sylphx.toml: [resources.database], [resources.kv] and [resources.search] may omit tier and storage_gb for platform-managed sizing. Explicit sizing stays repository-owned intent. An explicit database tier uses the resource API's resize planner; omitting it never resizes an existing binding. Other resource kinds keep their own contracts.")
-                .arg(env_arg())
-                .arg(
-                    Arg::new("commit")
-                        .long("commit")
-                        .value_name("SHA")
-                        .conflicts_with("redeploy")
-                        .help("The full commit SHA to deploy; it must be pushed and built"),
-                )
-                .arg(
-                    Arg::new("redeploy")
-                        .long("redeploy")
-                        .action(ArgAction::SetTrue)
-                        .help("Deploy the live Release's artifacts again, nothing rebuilt"),
-                ),
+        deploy_command(
+            "up",
+            "Deploy the linked environment (alias for deploy)",
+        ),
+        deploy_command(
+            "deploy",
+            "Deploy the linked environment: a Release of this checkout's HEAD (or --commit), followed until live or failed",
         ),
         Command::new("status")
             .about("Show the linked environment's live Release and any newer one in flight")
@@ -313,7 +324,7 @@ pub async fn run(
         }
         return Ok(());
     }
-    let op = if verb == "deploy" {
+    let op = if matches!(verb, "deploy" | "up") {
         let commit = match sub.get_one::<String>("commit") {
             Some(c) => c.clone(),
             None if sub.get_flag("redeploy") => String::new(),

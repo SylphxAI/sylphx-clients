@@ -1,4 +1,5 @@
 {
+  "cli_hidden": true,
   "collection": "processor_events",
   "controller": "",
   "deletion_protection": false,

@@ -1,4 +1,5 @@
 {
+  "cli_hidden": true,
   "collection": "tax_threshold_statuses",
   "controller": "",
   "deletion_protection": false,

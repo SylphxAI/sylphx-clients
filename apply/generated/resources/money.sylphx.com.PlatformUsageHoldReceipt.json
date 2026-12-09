@@ -1,4 +1,5 @@
 {
+  "cli_hidden": true,
   "collection": "platform_usage_holds",
   "controller": "",
   "deletion_protection": false,

@@ -1,4 +1,5 @@
 {
+  "cli_hidden": true,
   "collection": "store_consumption_requests",
   "controller": "",
   "deletion_protection": false,

@@ -1,4 +1,5 @@
 {
+  "cli_hidden": true,
   "collection": "bank_transfer_accounts",
   "controller": "",
   "deletion_protection": false,

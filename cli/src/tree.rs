@@ -62,6 +62,7 @@ pub struct CollectionCmd {
     #[serde(default)]
     pub aliases: Vec<String>,
     pub collection: String,
+    #[expect(dead_code, reason = "present in generated commands.json schema")]
     pub resource_type: String,
     /// `true` when the collection noun repeats the service noun (`secrets secrets`,
     /// `build builds`) so its verbs mount directly under `sylphx <service> <verb>`.
@@ -339,7 +340,7 @@ pub fn service_commands(tree: &Tree, hand_written: &[(&str, &str)]) -> Vec<Comma
                          `sylphx secrets create` then `sylphx secrets secret-versions create`."
                                 .to_string()
                         } else {
-                            format!("`{}`: {}", c.collection, c.resource_type)
+                            format!("Manage {}", c.noun.replace('-', " "))
                         },
                     )
                     .subcommand_required(true)

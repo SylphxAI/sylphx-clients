@@ -18,10 +18,13 @@ sylphx auth status                   # first use discovers/provisions the defaul
 sylphx link --env orgs/…/envs/…       # optional advanced target override for this directory
 sylphx data databases create main --spec.compute-units 2
 sylphx data databases list -o json
-sylphx devices run --app app.apk       # a smoke test on a fresh Android device: device-results/
+sylphx up                             # deploy the linked checkout (or pass --wait to follow until live)
 sylphx deploy                         # a Release of this checkout's HEAD, followed until live (exit 0) or failed (exit 1, reason)
+sylphx logs                           # stream runtime logs (or pass --build to follow the latest build attempt)
+sylphx env ls                         # list environment secret keys (and manage values with set/get/rm/pull)
 sylphx status                         # the linked environment's live Release: per-service artifact digest and source SHA
 sylphx rollback                       # the previous served artifacts, without a build (docs/services/hosting/releases.md)
+sylphx devices run --app app.apk       # a smoke test on a fresh Android device: device-results/
 sylphx devices run --app app.apk --scenario capture.json --size tablet  # native-size scenario capture
 sylphx build run -- cargo test        # this work tree's command on a remote build machine
 sylphx build image                     # build and publish to the linked project; no registry setup

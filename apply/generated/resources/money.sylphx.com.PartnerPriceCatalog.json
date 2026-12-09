@@ -1,4 +1,5 @@
 {
+  "cli_hidden": true,
   "collection": "price_catalog",
   "controller": "",
   "deletion_protection": false,

@@ -1,4 +1,5 @@
 {
+  "cli_hidden": true,
   "collection": "chat_profiles",
   "controller": "",
   "deletion_protection": false,

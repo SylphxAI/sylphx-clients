@@ -164927,6 +164927,7 @@
       "type": "entitlement.sylphx.com/Entitlement"
     },
     {
+      "cli_hidden": true,
       "collection": "chat_profiles",
       "controller": "",
       "deletion_protection": false,
@@ -164949,6 +164950,7 @@
       "type": "events.sylphx.com/ChatProfile"
     },
     {
+      "cli_hidden": true,
       "collection": "chat_reports",
       "controller": "",
       "deletion_protection": false,
@@ -164971,6 +164973,7 @@
       "type": "events.sylphx.com/ChatReport"
     },
     {
+      "cli_hidden": true,
       "collection": "chat_sticker_packs",
       "controller": "",
       "deletion_protection": false,
@@ -165330,6 +165333,7 @@
       "type": "hosting.sylphx.com/Service"
     },
     {
+      "cli_hidden": true,
       "collection": "service_observations",
       "controller": "",
       "deletion_protection": false,
@@ -165396,6 +165400,7 @@
       "type": "hosting.sylphx.com/SourceLink"
     },
     {
+      "cli_hidden": true,
       "collection": "uptime_manifests",
       "controller": "",
       "deletion_protection": false,
@@ -165572,6 +165577,7 @@
       "type": "knowledge.sylphx.com/Space"
     },
     {
+      "cli_hidden": true,
       "collection": "bank_receipts",
       "controller": "",
       "deletion_protection": false,
@@ -165594,6 +165600,7 @@
       "type": "money.sylphx.com/BankReceipt"
     },
     {
+      "cli_hidden": true,
       "collection": "bank_transfer_accounts",
       "controller": "",
       "deletion_protection": false,
@@ -165748,6 +165755,7 @@
       "type": "money.sylphx.com/EntitlementGrant"
     },
     {
+      "cli_hidden": true,
       "collection": "exchange_rates",
       "controller": "",
       "deletion_protection": false,
@@ -165770,6 +165778,7 @@
       "type": "money.sylphx.com/ExchangeRate"
     },
     {
+      "cli_hidden": true,
       "collection": "invoice_settlements",
       "controller": "",
       "deletion_protection": false,
@@ -165858,6 +165867,7 @@
       "type": "money.sylphx.com/MerchantAccount"
     },
     {
+      "cli_hidden": true,
       "collection": "partner_entitlements",
       "controller": "",
       "deletion_protection": false,
@@ -165880,6 +165890,7 @@
       "type": "money.sylphx.com/PartnerEntitlement"
     },
     {
+      "cli_hidden": true,
       "collection": "price_catalog",
       "controller": "",
       "deletion_protection": false,
@@ -165903,6 +165914,7 @@
       "type": "money.sylphx.com/PartnerPriceCatalog"
     },
     {
+      "cli_hidden": true,
       "collection": "platform_usage_holds",
       "controller": "",
       "deletion_protection": false,
@@ -165969,6 +165981,7 @@
       "type": "money.sylphx.com/PriceCatalog"
     },
     {
+      "cli_hidden": true,
       "collection": "processor_events",
       "controller": "",
       "deletion_protection": false,
@@ -165991,6 +166004,7 @@
       "type": "money.sylphx.com/ProcessorEvent"
     },
     {
+      "cli_hidden": true,
       "collection": "reseller_channels",
       "controller": "",
       "deletion_protection": false,
@@ -166013,6 +166027,7 @@
       "type": "money.sylphx.com/ResellerChannel"
     },
     {
+      "cli_hidden": true,
       "collection": "revenue_facts",
       "controller": "",
       "deletion_protection": false,
@@ -166035,6 +166050,7 @@
       "type": "money.sylphx.com/RevenueFact"
     },
     {
+      "cli_hidden": true,
       "collection": "revenue_sources",
       "controller": "",
       "deletion_protection": false,
@@ -166102,6 +166118,7 @@
       "type": "money.sylphx.com/StoreConnection"
     },
     {
+      "cli_hidden": true,
       "collection": "store_consumption_requests",
       "controller": "",
       "deletion_protection": false,
@@ -166146,6 +166163,7 @@
       "type": "money.sylphx.com/StorePurchase"
     },
     {
+      "cli_hidden": true,
       "collection": "tax_threshold_statuses",
       "controller": "",
       "deletion_protection": false,
@@ -166461,6 +166479,7 @@
       "type": "network.sylphx.com/Route"
     },
     {
+      "cli_hidden": true,
       "collection": "app_passwords",
       "controller": "",
       "deletion_protection": false,
@@ -166637,6 +166656,7 @@
       "type": "notify.sylphx.com/Mailbox"
     },
     {
+      "cli_hidden": true,
       "collection": "mailbox_connect_links",
       "controller": "",
       "deletion_protection": false,
@@ -166659,6 +166679,7 @@
       "type": "notify.sylphx.com/MailboxConnectLink"
     },
     {
+      "cli_hidden": true,
       "collection": "mailbox_oauth_apps",
       "controller": "",
       "deletion_protection": false,
@@ -166681,6 +166702,7 @@
       "type": "notify.sylphx.com/MailboxOauthApp"
     },
     {
+      "cli_hidden": true,
       "collection": "masked_aliases",
       "controller": "",
       "deletion_protection": false,
@@ -167242,6 +167264,7 @@
       "type": "runners.sylphx.com/Runner"
     },
     {
+      "cli_hidden": true,
       "collection": "scale_sets",
       "controller": "services/runners/controller",
       "deletion_protection": false,

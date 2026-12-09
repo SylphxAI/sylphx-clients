@@ -1,4 +1,5 @@
 {
+  "cli_hidden": true,
   "collection": "mailbox_connect_links",
   "controller": "",
   "deletion_protection": false,
