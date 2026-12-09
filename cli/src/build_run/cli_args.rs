@@ -70,11 +70,7 @@ pub async fn logs(client: Result<Client, Failure>, m: &ArgMatches) -> Result<(),
 }
 
 /// Shared build / build-attempt log streamer for `sylphx build logs` and `sylphx logs <id>`.
-pub async fn logs_for_target(
-    client: &Client,
-    arg: &str,
-    m: &ArgMatches,
-) -> Result<(), Failure> {
+pub async fn logs_for_target(client: &Client, arg: &str, m: &ArgMatches) -> Result<(), Failure> {
     if native_logs::is_attempt(arg) {
         return native_logs::run(client, arg, m).await;
     }

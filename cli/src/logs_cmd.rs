@@ -175,10 +175,7 @@ fn short_severity(raw: &str) -> &str {
 }
 
 fn format_entry(entry: &Value) -> String {
-    let time = entry
-        .get("log_time")
-        .and_then(Value::as_str)
-        .unwrap_or("-");
+    let time = entry.get("log_time").and_then(Value::as_str).unwrap_or("-");
     let level = short_severity(
         entry
             .get("severity")
@@ -302,7 +299,9 @@ pub async fn run(
         if let Some(f) = &filter {
             req["filter"] = Value::String(f.clone());
         }
-        let resp = client.invoke("observability.log_entries.query", req).await?;
+        let resp = client
+            .invoke("observability.log_entries.query", req)
+            .await?;
         let mut entries = resp
             .get("log_entries")
             .and_then(Value::as_array)
@@ -329,7 +328,9 @@ pub async fn run(
         if let Some(f) = &filter {
             req["filter"] = Value::String(f.clone());
         }
-        let resp = client.invoke("observability.log_entries.query", req).await?;
+        let resp = client
+            .invoke("observability.log_entries.query", req)
+            .await?;
         if let Some(entries) = resp.get("log_entries").and_then(Value::as_array) {
             let mut batch = Vec::new();
             for entry in entries {
@@ -398,10 +399,7 @@ mod tests {
             "service_name": "api",
             "body": "slow query\n"
         }));
-        assert_eq!(
-            formatted,
-            "2026-12-08T10:00:00Z  WARN   [api]  slow query"
-        );
+        assert_eq!(formatted, "2026-12-08T10:00:00Z  WARN   [api]  slow query");
 
         let cmd = command();
         assert!(cmd.clone().try_get_matches_from(["logs"]).is_ok());
