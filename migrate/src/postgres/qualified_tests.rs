@@ -168,11 +168,12 @@ fn postgres_qualified_recovery_proof() {
                 .bind(&user).fetch_one(&mut observer).await.unwrap();
             assert!(!can_write);
 
-            // AccessShare is not blocked by the optimistic catalog probe, but
-            // must prevent the cleanup transaction from acquiring its NOWAIT lock.
+            // AccessShare is not blocked by the optimistic catalog probe, and an open
+            // transaction holding AccessShare bounds concurrent DROP INDEX wait by
+            // statement_timeout (SQLSTATE 57014) without taking an ACCESS EXCLUSIVE lock.
             run(&mut blocker, &format!("BEGIN; LOCK TABLE public.{table} IN ACCESS SHARE MODE")).await;
             let error = apply(&tree, &url, &target, &seal).await.unwrap_err();
-            assert!(error.contains("NOWAIT (SQLSTATE 55P03)"), "{error}");
+            assert!(error.contains("concurrent invalid-index cleanup failed (SQLSTATE 57014)"), "{error}");
             assert_eq!(oid(&mut observer, &index).await, invalid);
             assert_eq!(atlas_row(&mut observer).await, archived);
             assert_eq!(state(&mut observer).await, ("sylphx".into(), false));
@@ -195,7 +196,7 @@ fn postgres_qualified_recovery_proof() {
             apply(&tree, &url, &target, &no_op).await.unwrap();
             assert_eq!(oid(&mut observer, &index).await, rebuilt);
             assert_eq!(atlas_row(&mut observer).await, archived);
-            eprintln!("read-only Atlas 0/1 row and invalid {invalid:?} preserved on NOWAIT 55P03; same-ID native intent retried to {rebuilt:?}; idempotent native receipt with exact Atlas tuple unchanged");
+            eprintln!("read-only Atlas 0/1 row and invalid {invalid:?} preserved on concurrent cleanup timeout 57014; same-ID native intent retried to {rebuilt:?}; idempotent native receipt with exact Atlas tuple unchanged");
 
             run(&mut observer, &format!("UPDATE {LEDGER} SET file = file || '.wrong' WHERE id = {VERSION}")).await;
             assert!(plan(&tree, &url, &target).await.unwrap_err().contains("differs from exact source identity"));
