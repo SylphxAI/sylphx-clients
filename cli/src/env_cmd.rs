@@ -219,7 +219,10 @@ async fn list_all_secrets(client: &Client, env: &str) -> Result<Vec<Value>, Fail
 
 async fn access_secret_value(client: &Client, version_name: &str) -> Result<String, Failure> {
     let res = client
-        .invoke("secrets.secret_versions.access", json!({ "name": version_name }))
+        .invoke(
+            "secrets.secret_versions.access",
+            json!({ "name": version_name }),
+        )
         .await?;
     let encoded = res
         .get("payload")
@@ -287,13 +290,11 @@ pub async fn run(
                     .map_err(|e| Failure::Usage(format!("reading value from stdin: {e}")))?;
                 buf.trim_end_matches(&['\r', '\n'][..]).to_string()
             } else {
-                vm.get_one::<String>("value")
-                    .cloned()
-                    .ok_or_else(|| {
-                        Failure::Usage(
-                            "pass VALUE, `-`, or `--stdin` to set an environment variable".into(),
-                        )
-                    })?
+                vm.get_one::<String>("value").cloned().ok_or_else(|| {
+                    Failure::Usage(
+                        "pass VALUE, `-`, or `--stdin` to set an environment variable".into(),
+                    )
+                })?
             };
             let env = resolve_env(client, vm, org).await?;
             let secret_name = if key.starts_with("orgs/") {
@@ -416,10 +417,7 @@ pub async fn run(
                 }
                 Some(path) => {
                     write_env_file(path, body.as_bytes())?;
-                    println!(
-                        "Wrote {} environment variable(s) to {path}.",
-                        entries.len()
-                    );
+                    println!("Wrote {} environment variable(s) to {path}.", entries.len());
                 }
             }
             Ok(())
@@ -466,10 +464,7 @@ mod tests {
             format_dotenv_line("PRIVATE_KEY", "line1\nline2"),
             "PRIVATE_KEY=\"line1\\nline2\""
         );
-        assert_eq!(
-            format_dotenv_line("NOTE", "a#b"),
-            "NOTE=\"a#b\""
-        );
+        assert_eq!(format_dotenv_line("NOTE", "a#b"), "NOTE=\"a#b\"");
     }
 
     #[test]
@@ -487,7 +482,11 @@ mod tests {
             "orgs/o/projects/p/envs/e/secrets/DATABASE_URL/secret_versions/2"
         );
         assert_eq!(
-            resolve_version_name(secret, Some("orgs/o/projects/p/envs/e/secrets/DATABASE_URL/secret_versions/3")).unwrap(),
+            resolve_version_name(
+                secret,
+                Some("orgs/o/projects/p/envs/e/secrets/DATABASE_URL/secret_versions/3")
+            )
+            .unwrap(),
             "orgs/o/projects/p/envs/e/secrets/DATABASE_URL/secret_versions/3"
         );
         assert!(resolve_version_name(secret, None).is_err());

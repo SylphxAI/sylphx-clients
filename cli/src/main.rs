@@ -374,14 +374,7 @@ const HELP_GROUPS: &[(&str, &[&str])] = &[
     ("Data", &["data", "artifacts"]),
     (
         "Security",
-        &[
-            "auth",
-            "access",
-            "secrets",
-            "keys",
-            "broker",
-            "connections",
-        ],
+        &["auth", "access", "secrets", "keys", "broker", "connections"],
     ),
     ("Flow", &["workflows", "events"]),
     ("Comms", &["notify"]),
@@ -435,10 +428,7 @@ fn grouped_root_help(cmd: &Command) -> String {
         for &name in *names {
             if let Some(sub) = visible.get(name) {
                 placed.insert(name);
-                let about = sub
-                    .get_about()
-                    .map(ToString::to_string)
-                    .unwrap_or_default();
+                let about = sub.get_about().map(ToString::to_string).unwrap_or_default();
                 lines.push(format!("  {name:<col_width$}{about}"));
             } else if name == "help" {
                 placed.insert("help");
@@ -463,10 +453,7 @@ fn grouped_root_help(cmd: &Command) -> String {
     if !extra.is_empty() {
         let _ = writeln!(out, "\nOther:");
         for (name, sub) in extra {
-            let about = sub
-                .get_about()
-                .map(ToString::to_string)
-                .unwrap_or_default();
+            let about = sub.get_about().map(ToString::to_string).unwrap_or_default();
             let _ = writeln!(out, "  {name:<col_width$}{about}");
         }
     }
@@ -477,10 +464,7 @@ fn grouped_root_help(cmd: &Command) -> String {
             .get_short()
             .map(|c| format!("-{c}, "))
             .unwrap_or_else(|| "    ".to_string());
-        let long = arg
-            .get_long()
-            .map(|l| format!("--{l}"))
-            .unwrap_or_default();
+        let long = arg.get_long().map(|l| format!("--{l}")).unwrap_or_default();
         let val = if arg.get_action().takes_values() {
             arg.get_value_names()
                 .and_then(|v| v.first())
@@ -768,16 +752,7 @@ async fn run(tree: &Tree, m: &ArgMatches) -> Result<(), Failure> {
             }
         }
         "devices" => devices::run(&client().await?, sub).await,
-        "env" => {
-            env_cmd::run(
-                &client().await?,
-                sub,
-                org,
-                format,
-                m.get_flag("yes"),
-            )
-            .await
-        }
+        "env" => env_cmd::run(&client().await?, sub, org, format, m.get_flag("yes")).await,
         "logs" => logs_cmd::run(&client().await?, sub, org, format).await,
         "up" | "deploy" | "status" | "rollback" => {
             let release_verb = if name == "up" { "deploy" } else { name };
@@ -1626,13 +1601,28 @@ mod hosting_contract_tests {
             "Money:",
             "Account & Tools:",
         ] {
-            assert!(help.contains(heading), "missing pillar heading {heading} in:\n{help}");
+            assert!(
+                help.contains(heading),
+                "missing pillar heading {heading} in:\n{help}"
+            );
         }
-        assert!(!help.contains("Universes:"), "unexpected pillar Universes in:\n{help}");
-        assert!(!help.contains("Flow & Signal:"), "unexpected `&` heading in:\n{help}");
-        assert!(!help.contains("AI & Commerce:"), "unexpected `&` heading in:\n{help}");
+        assert!(
+            !help.contains("Universes:"),
+            "unexpected pillar Universes in:\n{help}"
+        );
+        assert!(
+            !help.contains("Flow & Signal:"),
+            "unexpected `&` heading in:\n{help}"
+        );
+        assert!(
+            !help.contains("AI & Commerce:"),
+            "unexpected `&` heading in:\n{help}"
+        );
         for top in ["up", "logs", "env"] {
-            assert!(help.contains(&format!("  {top} ")), "missing `{top}` in:\n{help}");
+            assert!(
+                help.contains(&format!("  {top} ")),
+                "missing `{top}` in:\n{help}"
+            );
             assert!(cmd
                 .clone()
                 .try_get_matches_from(["sylphx", top, "--help"])
