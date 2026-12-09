@@ -152,7 +152,7 @@ impl SourceTree {
     }
 
     pub async fn inspect(&self, db: &mut sqlx::PgConnection) -> Result<Report<'_>> {
-        postgres::inspect(db, &self.files, self.explicit_runtime_acl).await
+        postgres::inspect(db, &self.files).await
     }
 
     /// Opt in to column-only receipt reads for the sealed runtime roles.

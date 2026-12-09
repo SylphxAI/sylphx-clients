@@ -194,6 +194,17 @@ impl SourceTree {
                     receipt_reader.map(ReceiptReader::columns),
                     recovery,
                 ))
+            } else if let Some(recovery) = report.qualified_recovery {
+                serde_json::to_vec(&(
+                    "sylphx-release-migrate-v7-qualified-recovery",
+                    target,
+                    &self.baseline_sha,
+                    &report.applied,
+                    &report.pending,
+                    roles.as_slice(),
+                    receipt_reader.map(ReceiptReader::columns),
+                    recovery,
+                ))
             } else if explicit_runtime_acl {
                 serde_json::to_vec(&(
                     "sylphx-release-migrate-v4-explicit-acl",
@@ -302,7 +313,7 @@ impl SourceTree {
         }
         target.check_session(conn).await?;
         runtime_roles::verify(conn, roles).await?;
-        let report = postgres::inspect(conn, &self.files, explicit_runtime_acl).await?;
+        let report = postgres::inspect(conn, &self.files).await?;
         let pending = self.release_pending(&report, explicit_runtime_acl.then_some(roles))?;
         Ok(ReleasePlan {
             seal: self.seal_with_runtime_roles(
@@ -452,6 +463,55 @@ mod tests {
         assert_ne!(one, two);
         tree.runtime_roles = crate::RuntimeRoles::new(["api_runtime", "worker_runtime"]).unwrap();
         assert_eq!(two, tree.seal(&target, &report).unwrap());
+    }
+
+    #[test]
+    fn qualified_recovery_seals_v6_for_explicit_acl_and_v7_otherwise() {
+        let target = ReleaseTarget {
+            host: "127.0.0.1".into(),
+            port: 5432,
+            database: "fixture".into(),
+            role: "writer".into(),
+            verified_network: false,
+        };
+        let tree = SourceTree::from_blobs(
+            vec![(
+                "20270119000000_fixture.sql".into(),
+                "CREATE INDEX CONCURRENTLY idx ON public.t(id);".into(),
+            )],
+            None,
+        )
+        .unwrap();
+        let sha256 = tree.files[&20270119000000].sha256.clone();
+        let normal_report = Report {
+            applied: vec![],
+            pending: vec![crate::File {
+                id: "20270119000000".into(),
+                file: "20270119000000_fixture.sql",
+                sha256: &sha256,
+                source: None,
+            }],
+            imports: vec![],
+            qualified_recovery: None,
+        };
+        let recovery_report = Report {
+            applied: vec![],
+            pending: vec![crate::File {
+                id: "20270119000000".into(),
+                file: "20270119000000_fixture.sql",
+                sha256: &sha256,
+                source: None,
+            }],
+            imports: vec![],
+            qualified_recovery: Some((20270119000000, "native", None)),
+        };
+        let normal_v1 = tree.seal(&target, &normal_report).unwrap();
+        let v7 = tree.seal(&target, &recovery_report).unwrap();
+        assert_ne!(normal_v1, v7);
+        let explicit_tree = tree.with_explicit_runtime_acl();
+        let v6 = explicit_tree.seal(&target, &recovery_report).unwrap();
+        assert_ne!(v6, v7);
+        assert_ne!(explicit_tree.seal(&target, &normal_report).unwrap(), v6);
     }
 
     #[test]

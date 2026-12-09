@@ -278,12 +278,8 @@ async fn history_with_qualified<'a>(
     Ok((ledger_exists, report, interrupted))
 }
 
-pub(super) async fn inspect<'a>(
-    db: &mut PgConnection,
-    files: &'a Files,
-    explicit: bool,
-) -> Result<Report<'a>> {
-    let declarations = qualified::declarations(files, explicit)?;
+pub(super) async fn inspect<'a>(db: &mut PgConnection, files: &'a Files) -> Result<Report<'a>> {
+    let declarations = qualified::declarations(files)?;
     let mut tx = db
         .begin_with("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY")
         .await
@@ -450,7 +446,7 @@ async fn apply_locked<'a>(
         .begin_with("BEGIN ISOLATION LEVEL REPEATABLE READ")
         .await
         .map_err(|_| "cannot start migration ledger transaction")?;
-    let declarations = qualified::declarations(files, tree.explicit_runtime_acl)?;
+    let declarations = qualified::declarations(files)?;
     let (ledger_exists, report, interrupted) =
         checked_history(&mut tx, tree, release, &declarations).await?;
     let mut diagnostics = Vec::new();
