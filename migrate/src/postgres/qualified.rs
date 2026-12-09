@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 
 use base64::{engine::general_purpose::STANDARD, Engine};
 use sha2::{Digest, Sha256};
-use sqlx::{postgres::PgRow, Connection, PgConnection, Row};
+use sqlx::{postgres::PgRow, PgConnection, Row};
 
 use super::history::IndexIdentity;
 use crate::{Files, Result};
@@ -259,7 +259,10 @@ pub(super) async fn pending(
         ));
     }
     if !interrupted || !matches(&row) || !flags(&row, &["active", "locked"], false) {
-        return Err(format!("invalid index {} lacks exact interrupted evidence, differs from declaration, has dependencies or is active; preserved", d.index));
+        return Err(format!(
+            "invalid index {} lacks exact interrupted evidence, differs from declaration, has dependencies or is active; preserved",
+            d.index
+        ));
     }
     let table_oid = row
         .try_get("table_oid")
@@ -278,77 +281,46 @@ async fn session_timeouts(db: &mut PgConnection, lock: &str, statement: &str) ->
         .bind(lock).bind(statement).execute(db).await.map(|_| ()).map_err(|_| "cannot set qualified migration timeouts".into())
 }
 
+fn drop_invalid_sql(d: &Declaration) -> String {
+    format!(
+        "DROP INDEX CONCURRENTLY IF EXISTS {}.{}",
+        quote(&d.schema),
+        quote(&d.index)
+    )
+}
+
 pub(super) async fn drop_invalid(
     db: &mut PgConnection,
     d: &Declaration,
     expected: IndexIdentity,
 ) -> Result<()> {
-    // Use a fresh snapshot after locking, not the ledger transaction's snapshot.
-    let mut tx = db
-        .begin_with("BEGIN ISOLATION LEVEL READ COMMITTED")
-        .await
-        .map_err(|_| "cannot start qualified invalid-index cleanup")?;
-    let attempt = async {
-        sqlx::query(&format!(
-            "LOCK TABLE ONLY {}.{} IN ACCESS EXCLUSIVE MODE NOWAIT",
-            quote(&d.schema),
-            quote(&d.table)
-        ))
-        .execute(&mut *tx)
+    // Re-check outside any transaction before running DROP INDEX CONCURRENTLY IF EXISTS,
+    // which PostgreSQL forbids inside an explicit transaction block and which avoids an
+    // ACCESS EXCLUSIVE table lock.
+    if pending(db, d, true).await? != Some(expected) {
+        return Err("qualified table or index identity changed before cleanup; preserved".into());
+    }
+    sqlx::query(&drop_invalid_sql(d))
+        .execute(&mut *db)
         .await
         .map_err(|error| {
             let code = error.as_database_error().and_then(|e| e.code());
             format!(
-                "cannot lock qualified index table NOWAIT (SQLSTATE {}); preserved",
+                "bounded qualified concurrent invalid-index cleanup failed (SQLSTATE {}); preserved",
                 code.as_deref().unwrap_or("unknown")
             )
         })?;
-        let locked: bool = sqlx::query_scalar(
-            "SELECT EXISTS (SELECT 1 FROM pg_catalog.pg_locks
-              WHERE locktype = 'relation' AND relation::bigint = $1 AND granted
-                AND pid = pg_catalog.pg_backend_pid() AND mode = 'AccessExclusiveLock')",
-        )
-        .bind(expected.table_oid)
-        .fetch_one(&mut *tx)
-        .await
-        .map_err(|_| "cannot confirm qualified table lock")?;
-        if !locked || pending(&mut tx, d, true).await? != Some(expected) {
-            return Err(
-                "qualified table or index identity changed before cleanup; preserved".into(),
-            );
-        }
-        sqlx::query(&format!(
-            "DROP INDEX {}.{} RESTRICT",
-            quote(&d.schema),
-            quote(&d.index)
-        ))
-        .execute(&mut *tx)
-        .await
-        .map_err(|_| "bounded qualified invalid-index cleanup failed; preserved")?;
-        // Index-only rename can race even with the parent locked. If DROP
-        // resolved a different object, the expected OID remains: roll back.
-        let remains: bool = sqlx::query_scalar(
-            "SELECT EXISTS (SELECT 1 FROM pg_catalog.pg_class WHERE oid::bigint = $1)",
-        )
-        .bind(expected.index_oid)
-        .fetch_one(&mut *tx)
-        .await
-        .map_err(|_| "cannot confirm dropped qualified index identity")?;
-        if remains {
-            return Err("qualified index identity changed during cleanup; preserved".into());
-        }
-        Ok(())
+    let remains: bool = sqlx::query_scalar(
+        "SELECT EXISTS (SELECT 1 FROM pg_catalog.pg_class WHERE oid::bigint = $1)",
+    )
+    .bind(expected.index_oid)
+    .fetch_one(&mut *db)
+    .await
+    .map_err(|_| "cannot confirm dropped qualified index identity")?;
+    if remains {
+        return Err("qualified index identity changed during cleanup; preserved".into());
     }
-    .await;
-    if let Err(error) = attempt {
-        tx.rollback()
-            .await
-            .map_err(|_| "cannot confirm rollback of qualified cleanup")?;
-        return Err(error);
-    }
-    tx.commit()
-        .await
-        .map_err(|_| "cannot confirm qualified invalid-index cleanup commit".into())
+    Ok(())
 }
 
 pub(super) async fn build(
@@ -358,7 +330,7 @@ pub(super) async fn build(
 ) -> Result<()> {
     let (lock, statement): (String, String) = sqlx::query_as("SELECT pg_catalog.current_setting('lock_timeout'), pg_catalog.current_setting('statement_timeout')")
         .fetch_one(&mut *db).await.map_err(|_| "cannot read qualified migration timeouts")?;
-    // Keep the AccessExclusiveLock interval short even if catalog/DDL stalls.
+    // Keep concurrent cleanup wait and lock acquisition intervals short even if catalog/DDL stalls.
     let attempt = async {
         if let Some(expected) = expected {
             let short = format!("{}ms", d.lock_timeout_ms);
@@ -405,6 +377,10 @@ mod tests {
     fn accepts_exact_guard_contract() {
         let d = Declaration::parse(&file(JSON, SQL)).unwrap().unwrap();
         assert_eq!(d.sql(), SQL);
+        assert_eq!(
+            drop_invalid_sql(&d),
+            "DROP INDEX CONCURRENTLY IF EXISTS \"public\".\"events_owner_idx\""
+        );
         assert_eq!(quote("odd\"name"), "\"odd\"\"name\"");
     }
     #[test]
