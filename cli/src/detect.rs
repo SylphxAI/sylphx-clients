@@ -125,10 +125,7 @@ fn detect_js_project(dir: &Path) -> Option<DetectedProject> {
         .filter(|s| !s.trim().is_empty())
         .map(|_| format!("{run_prefix} build"));
 
-    if has_dep(&pkg, "@solidjs/start")
-        || (has_dep(&pkg, "solid-js")
-            && (has_dep(&pkg, "vinxi") || has_dep(&pkg, "nitro") || has_dep(&pkg, "nitropack")))
-    {
+    if has_dep(&pkg, "@solidjs/start") || (has_dep(&pkg, "solid-js") && (has_dep(&pkg, "vinxi") || has_dep(&pkg, "nitro") || has_dep(&pkg, "nitropack"))) {
         return Some(DetectedProject {
             service_name,
             runtime,
@@ -143,11 +140,7 @@ fn detect_js_project(dir: &Path) -> Option<DetectedProject> {
         });
     }
 
-    if has_dep(&pkg, "solid-js")
-        && dir.join("index.html").exists()
-        && !has_dep(&pkg, "express")
-        && !has_dep(&pkg, "hono")
-    {
+    if has_dep(&pkg, "solid-js") && dir.join("index.html").exists() && !has_dep(&pkg, "express") && !has_dep(&pkg, "hono") {
         return Some(DetectedProject {
             service_name,
             runtime,
@@ -312,15 +305,9 @@ fn detect_python_project(dir: &Path) -> Option<DetectedProject> {
         "pip"
     };
     let (framework, start) = if combined.contains("fastapi") {
-        (
-            "fastapi",
-            Some("uvicorn main:app --host 0.0.0.0 --port 8000"),
-        )
+        ("fastapi", Some("uvicorn main:app --host 0.0.0.0 --port 8000"))
     } else if combined.contains("django") || dir.join("manage.py").exists() {
-        (
-            "django",
-            Some("gunicorn config.wsgi:application --bind 0.0.0.0:8000"),
-        )
+        ("django", Some("gunicorn config.wsgi:application --bind 0.0.0.0:8000"))
     } else if combined.contains("flask") {
         ("flask", Some("gunicorn app:app --bind 0.0.0.0:8000"))
     } else {
