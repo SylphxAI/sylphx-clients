@@ -10,6 +10,8 @@ use serde::Deserialize;
 
 const HEADER: &str = "-- atlas:txmode none\n\n";
 const DECLARATION: &str = "-- migration:concurrent-index-v1 ";
+const CONCURRENT_INDEX_MAX_STATEMENT_MS: u32 = 900_000;
+const CONCURRENT_INDEX_MAINTENANCE_WORK_MEM: &str = "256MB";
 
 /// This intentionally accepts only the SQL subset qualified by the upstream
 /// migration guard, not arbitrary CREATE INDEX statements.
@@ -82,7 +84,7 @@ impl Declaration {
             || declaration.lock_timeout_ms == 0
             || declaration.lock_timeout_ms > 3000
             || declaration.statement_timeout_ms <= declaration.lock_timeout_ms
-            || declaration.statement_timeout_ms > 240_000
+            || declaration.statement_timeout_ms > CONCURRENT_INDEX_MAX_STATEMENT_MS
         {
             return Err("unsupported concurrent-index identifiers or bounds".into());
         }
@@ -278,6 +280,15 @@ async fn session_timeouts(db: &mut PgConnection, lock: &str, statement: &str) ->
         .bind(lock).bind(statement).execute(db).await.map(|_| ()).map_err(|_| "cannot set qualified migration timeouts".into())
 }
 
+async fn set_maintenance_work_mem(db: &mut PgConnection, value: &str) -> Result<()> {
+    sqlx::query("SELECT pg_catalog.set_config('maintenance_work_mem', $1, false)")
+        .bind(value)
+        .execute(db)
+        .await
+        .map(|_| ())
+        .map_err(|_| "cannot set qualified migration maintenance_work_mem".into())
+}
+
 fn drop_invalid_sql(d: &Declaration) -> String {
     format!(
         "DROP INDEX CONCURRENTLY IF EXISTS {}.{}",
@@ -325,8 +336,12 @@ pub(super) async fn build(
     d: &Declaration,
     expected: Option<IndexIdentity>,
 ) -> Result<()> {
-    let (lock, statement): (String, String) = sqlx::query_as("SELECT pg_catalog.current_setting('lock_timeout'), pg_catalog.current_setting('statement_timeout')")
-        .fetch_one(&mut *db).await.map_err(|_| "cannot read qualified migration timeouts")?;
+    let (lock, statement, maintenance_work_mem): (String, String, String) = sqlx::query_as(
+        "SELECT pg_catalog.current_setting('lock_timeout'), pg_catalog.current_setting('statement_timeout'), pg_catalog.current_setting('maintenance_work_mem')",
+    )
+    .fetch_one(&mut *db)
+    .await
+    .map_err(|_| "cannot read qualified migration timeouts")?;
     // Keep concurrent cleanup wait and lock acquisition intervals short even if catalog/DDL stalls.
     let attempt = async {
         if let Some(expected) = expected {
@@ -344,6 +359,7 @@ pub(super) async fn build(
             &format!("{}ms", d.statement_timeout_ms),
         )
         .await?;
+        set_maintenance_work_mem(db, CONCURRENT_INDEX_MAINTENANCE_WORK_MEM).await?;
         sqlx::query(&d.sql())
             .execute(&mut *db)
             .await
@@ -357,14 +373,17 @@ pub(super) async fn build(
         Ok(())
     }
     .await;
-    session_timeouts(db, &lock, &statement).await?;
+    let restore_timeouts = session_timeouts(db, &lock, &statement).await;
+    let restore_mem = set_maintenance_work_mem(db, &maintenance_work_mem).await;
+    restore_timeouts?;
+    restore_mem?;
     attempt
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    const JSON: &str = r#"{"schema":"public","table":"events","index":"events_owner_idx","columns":["owner_id"],"where_null":"deleted_at","lock_timeout_ms":3000,"statement_timeout_ms":240000}"#;
+    const JSON: &str = r#"{"schema":"public","table":"events","index":"events_owner_idx","columns":["owner_id"],"where_null":"deleted_at","lock_timeout_ms":3000,"statement_timeout_ms":900000}"#;
     const SQL: &str = "CREATE INDEX CONCURRENTLY \"events_owner_idx\" ON \"public\".\"events\" USING btree (\"owner_id\") WHERE \"deleted_at\" IS NULL;";
     fn file(json: &str, sql: &str) -> String {
         format!("{HEADER}{DECLARATION}{json}\n{sql}\n")
@@ -389,6 +408,7 @@ mod tests {
                 &SQL.replace("INDEX CONCURRENTLY", "UNIQUE INDEX CONCURRENTLY"),
             ),
             file(&JSON.replace("3000", "3001"), SQL),
+            file(&JSON.replace("900000", "900001"), SQL),
             file(
                 &JSON.replace("\"schema\":", "\"schema\":\"other\",\"schema\":"),
                 SQL,
