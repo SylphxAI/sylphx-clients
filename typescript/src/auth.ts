@@ -2248,13 +2248,13 @@ export class LegalDocumentsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetLegalDocumentRequest): Promise<LegalDocument> {
+	async get(request: GetLegalDocumentRequest, options?: runtime.CallOptions): Promise<LegalDocument> {
 		return this.client.call<LegalDocument>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/legal_documents/*', 'name')}`,
 			responseType: 'sylphx.auth.v1.LegalDocument',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -2264,7 +2264,7 @@ export class LegalDocumentsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `UNKNOWN_FIELD`.
 	 */
-	async create(request: CreateLegalDocumentRequest): Promise<LegalDocument> {
+	async create(request: CreateLegalDocumentRequest, options?: runtime.CallOptions): Promise<LegalDocument> {
 		return this.client.call<LegalDocument>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*', 'parent')}/legal_documents`,
@@ -2273,7 +2273,7 @@ export class LegalDocumentsCollection {
 			bodyType: 'sylphx.auth.v1.LegalDocument',
 			responseType: 'sylphx.auth.v1.LegalDocument',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2283,21 +2283,21 @@ export class LegalDocumentsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListLegalDocumentsRequest): Promise<ListLegalDocumentsResponse> {
+	async list(request: ListLegalDocumentsRequest, options?: runtime.CallOptions): Promise<ListLegalDocumentsResponse> {
 		return this.client.call<ListLegalDocumentsResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*', 'parent')}/legal_documents`,
 			query: { page_size: request.pageSize, page_token: request.pageToken },
 			responseType: 'sylphx.auth.v1.ListLegalDocumentsResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListLegalDocumentsRequest): AsyncGenerator<LegalDocument> {
+	async *listAll(request: ListLegalDocumentsRequest, options?: runtime.CallOptions): AsyncGenerator<LegalDocument> {
 		let next: ListLegalDocumentsRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.legalDocuments ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -2311,7 +2311,7 @@ export class LegalDocumentsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_STATE`, `INVALID_FIELD`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async publish(request: PublishLegalDocumentRequest): Promise<LegalDocument> {
+	async publish(request: PublishLegalDocumentRequest, options?: runtime.CallOptions): Promise<LegalDocument> {
 		return this.client.call<LegalDocument>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/legal_documents/*', 'name')}:publish`,
@@ -2319,7 +2319,7 @@ export class LegalDocumentsCollection {
 			bodyType: 'sylphx.auth.v1.PublishLegalDocumentRequest',
 			responseType: 'sylphx.auth.v1.LegalDocument',
 			mutation: true,
-		})
+		}, options)
 	}
 }
 
@@ -2338,21 +2338,21 @@ export class ConsentRecordsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListConsentRecordsRequest): Promise<ListConsentRecordsResponse> {
+	async list(request: ListConsentRecordsRequest, options?: runtime.CallOptions): Promise<ListConsentRecordsResponse> {
 		return this.client.call<ListConsentRecordsResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/consent_records`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, user_id: request.userId },
 			responseType: 'sylphx.auth.v1.ListConsentRecordsResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListConsentRecordsRequest): AsyncGenerator<ConsentRecord> {
+	async *listAll(request: ListConsentRecordsRequest, options?: runtime.CallOptions): AsyncGenerator<ConsentRecord> {
 		let next: ListConsentRecordsRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.consentRecords ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -2375,7 +2375,7 @@ export class EndUsersCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `INVALID_STATE`, `RESOURCE_ALREADY_EXISTS`.
 	 */
-	async import(request: ImportEndUsersRequest): Promise<ImportEndUsersResponse> {
+	async import(request: ImportEndUsersRequest, options?: runtime.CallOptions): Promise<ImportEndUsersResponse> {
 		return this.client.call<ImportEndUsersResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/end_users:import`,
@@ -2383,7 +2383,7 @@ export class EndUsersCollection {
 			bodyType: 'sylphx.auth.v1.ImportEndUsersRequest',
 			responseType: 'sylphx.auth.v1.ImportEndUsersResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2393,14 +2393,14 @@ export class EndUsersCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `INVALID_STATE`, `RESOURCE_NOT_FOUND`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async listImportRecords(request: ListEndUserImportRecordsRequest): Promise<ListEndUserImportRecordsResponse> {
+	async listImportRecords(request: ListEndUserImportRecordsRequest, options?: runtime.CallOptions): Promise<ListEndUserImportRecordsResponse> {
 		return this.client.call<ListEndUserImportRecordsResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/end_users:listImportRecords`,
 			query: { batch_id: request.batchId, page_size: request.pageSize, page_token: request.pageToken },
 			responseType: 'sylphx.auth.v1.ListEndUserImportRecordsResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -2410,13 +2410,13 @@ export class EndUsersCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetEndUserRequest): Promise<EndUser> {
+	async get(request: GetEndUserRequest, options?: runtime.CallOptions): Promise<EndUser> {
 		return this.client.call<EndUser>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/end_users/*', 'name')}`,
 			responseType: 'sylphx.auth.v1.EndUser',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -2426,21 +2426,21 @@ export class EndUsersCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListEndUsersRequest): Promise<ListEndUsersResponse> {
+	async list(request: ListEndUsersRequest, options?: runtime.CallOptions): Promise<ListEndUsersResponse> {
 		return this.client.call<ListEndUsersResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/end_users`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.auth.v1.ListEndUsersResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListEndUsersRequest): AsyncGenerator<EndUser> {
+	async *listAll(request: ListEndUsersRequest, options?: runtime.CallOptions): AsyncGenerator<EndUser> {
 		let next: ListEndUsersRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.endUsers ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -2454,7 +2454,7 @@ export class EndUsersCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `PLAN_LIMIT_REACHED`.
 	 */
-	async create(request: CreateEndUserRequest): Promise<EndUser> {
+	async create(request: CreateEndUserRequest, options?: runtime.CallOptions): Promise<EndUser> {
 		return this.client.call<EndUser>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/end_users`,
@@ -2463,7 +2463,7 @@ export class EndUsersCollection {
 			bodyType: 'sylphx.auth.v1.EndUser',
 			responseType: 'sylphx.auth.v1.EndUser',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2473,7 +2473,7 @@ export class EndUsersCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async update(request: UpdateEndUserRequest): Promise<EndUser> {
+	async update(request: UpdateEndUserRequest, options?: runtime.CallOptions): Promise<EndUser> {
 		return this.client.call<EndUser>({
 			method: 'PATCH',
 			path: `/v1/${runtime.pathParam(request.endUser?.name, 'orgs/*/projects/*/envs/*/end_users/*', 'end_user.name')}`,
@@ -2482,7 +2482,7 @@ export class EndUsersCollection {
 			bodyType: 'sylphx.auth.v1.EndUser',
 			responseType: 'sylphx.auth.v1.EndUser',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2492,13 +2492,13 @@ export class EndUsersCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async delete(request: DeleteEndUserRequest): Promise<Record<string, never>> {
+	async delete(request: DeleteEndUserRequest, options?: runtime.CallOptions): Promise<Record<string, never>> {
 		return this.client.call<Record<string, never>>({
 			method: 'DELETE',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/end_users/*', 'name')}`,
 			query: { etag: request.etag, allow_missing: request.allowMissing, validate_only: request.validateOnly, force: request.force },
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2508,7 +2508,7 @@ export class EndUsersCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `ETAG_MISMATCH`.
 	 */
-	async suspend(request: SuspendEndUserRequest): Promise<EndUser> {
+	async suspend(request: SuspendEndUserRequest, options?: runtime.CallOptions): Promise<EndUser> {
 		return this.client.call<EndUser>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/end_users/*', 'name')}:suspend`,
@@ -2516,7 +2516,7 @@ export class EndUsersCollection {
 			bodyType: 'sylphx.auth.v1.SuspendEndUserRequest',
 			responseType: 'sylphx.auth.v1.EndUser',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2526,7 +2526,7 @@ export class EndUsersCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `ETAG_MISMATCH`.
 	 */
-	async reactivate(request: ReactivateEndUserRequest): Promise<EndUser> {
+	async reactivate(request: ReactivateEndUserRequest, options?: runtime.CallOptions): Promise<EndUser> {
 		return this.client.call<EndUser>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/end_users/*', 'name')}:reactivate`,
@@ -2534,7 +2534,7 @@ export class EndUsersCollection {
 			bodyType: 'sylphx.auth.v1.ReactivateEndUserRequest',
 			responseType: 'sylphx.auth.v1.EndUser',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2544,7 +2544,7 @@ export class EndUsersCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async unlock(request: UnlockEndUserRequest): Promise<EndUser> {
+	async unlock(request: UnlockEndUserRequest, options?: runtime.CallOptions): Promise<EndUser> {
 		return this.client.call<EndUser>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/end_users/*', 'name')}:unlock`,
@@ -2552,7 +2552,7 @@ export class EndUsersCollection {
 			bodyType: 'sylphx.auth.v1.UnlockEndUserRequest',
 			responseType: 'sylphx.auth.v1.EndUser',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2562,7 +2562,7 @@ export class EndUsersCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async revokeSessions(request: RevokeEndUserSessionsRequest): Promise<RevokeEndUserSessionsResponse> {
+	async revokeSessions(request: RevokeEndUserSessionsRequest, options?: runtime.CallOptions): Promise<RevokeEndUserSessionsResponse> {
 		return this.client.call<RevokeEndUserSessionsResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/end_users/*', 'name')}:revokeSessions`,
@@ -2570,7 +2570,7 @@ export class EndUsersCollection {
 			bodyType: 'sylphx.auth.v1.RevokeEndUserSessionsRequest',
 			responseType: 'sylphx.auth.v1.RevokeEndUserSessionsResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2584,7 +2584,7 @@ export class EndUsersCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async attachExternalId(request: AttachEndUserExternalIdRequest): Promise<EndUser> {
+	async attachExternalId(request: AttachEndUserExternalIdRequest, options?: runtime.CallOptions): Promise<EndUser> {
 		return this.client.call<EndUser>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/end_users/*', 'name')}:attachExternalId`,
@@ -2592,7 +2592,7 @@ export class EndUsersCollection {
 			bodyType: 'sylphx.auth.v1.AttachEndUserExternalIdRequest',
 			responseType: 'sylphx.auth.v1.EndUser',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2604,14 +2604,14 @@ export class EndUsersCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `RESOURCE_NOT_FOUND`.
 	 */
-	async find(request: FindEndUserRequest): Promise<FindEndUserResponse> {
+	async find(request: FindEndUserRequest, options?: runtime.CallOptions): Promise<FindEndUserResponse> {
 		return this.client.call<FindEndUserResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/end_users:find`,
 			query: { namespace: request.namespace, external_id: request.externalId },
 			responseType: 'sylphx.auth.v1.FindEndUserResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 }
 
@@ -2630,13 +2630,13 @@ export class AuthConfigsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetAuthConfigRequest): Promise<AuthConfig> {
+	async get(request: GetAuthConfigRequest, options?: runtime.CallOptions): Promise<AuthConfig> {
 		return this.client.call<AuthConfig>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/auth_configs/*', 'name')}`,
 			responseType: 'sylphx.auth.v1.AuthConfig',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -2646,7 +2646,7 @@ export class AuthConfigsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `ETAG_MISMATCH`, `RESOURCE_ALREADY_EXISTS`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async update(request: UpdateAuthConfigRequest): Promise<AuthConfig> {
+	async update(request: UpdateAuthConfigRequest, options?: runtime.CallOptions): Promise<AuthConfig> {
 		return this.client.call<AuthConfig>({
 			method: 'PATCH',
 			path: `/v1/${runtime.pathParam(request.authConfig?.name, 'orgs/*/projects/*/envs/*/auth_configs/*', 'auth_config.name')}`,
@@ -2655,7 +2655,7 @@ export class AuthConfigsCollection {
 			bodyType: 'sylphx.auth.v1.AuthConfig',
 			responseType: 'sylphx.auth.v1.AuthConfig',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2666,7 +2666,7 @@ export class AuthConfigsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async configureSocialProvider(request: ConfigureSocialProviderRequest): Promise<AuthConfig> {
+	async configureSocialProvider(request: ConfigureSocialProviderRequest, options?: runtime.CallOptions): Promise<AuthConfig> {
 		return this.client.call<AuthConfig>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/auth_configs/*', 'name')}:configureSocialProvider`,
@@ -2674,7 +2674,7 @@ export class AuthConfigsCollection {
 			bodyType: 'sylphx.auth.v1.ConfigureSocialProviderRequest',
 			responseType: 'sylphx.auth.v1.AuthConfig',
 			mutation: true,
-		})
+		}, options)
 	}
 }
 
@@ -2693,13 +2693,13 @@ export class SessionsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetSessionRequest): Promise<Session> {
+	async get(request: GetSessionRequest, options?: runtime.CallOptions): Promise<Session> {
 		return this.client.call<Session>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/end_users/*/sessions/*', 'name')}`,
 			responseType: 'sylphx.auth.v1.Session',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -2709,21 +2709,21 @@ export class SessionsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListSessionsRequest): Promise<ListSessionsResponse> {
+	async list(request: ListSessionsRequest, options?: runtime.CallOptions): Promise<ListSessionsResponse> {
 		return this.client.call<ListSessionsResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*/end_users/*', 'parent')}/sessions`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.auth.v1.ListSessionsResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListSessionsRequest): AsyncGenerator<Session> {
+	async *listAll(request: ListSessionsRequest, options?: runtime.CallOptions): AsyncGenerator<Session> {
 		let next: ListSessionsRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.sessions ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -2737,7 +2737,7 @@ export class SessionsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async revoke(request: RevokeSessionRequest): Promise<Session> {
+	async revoke(request: RevokeSessionRequest, options?: runtime.CallOptions): Promise<Session> {
 		return this.client.call<Session>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/end_users/*/sessions/*', 'name')}:revoke`,
@@ -2745,7 +2745,7 @@ export class SessionsCollection {
 			bodyType: 'sylphx.auth.v1.RevokeSessionRequest',
 			responseType: 'sylphx.auth.v1.Session',
 			mutation: true,
-		})
+		}, options)
 	}
 }
 
@@ -2764,13 +2764,13 @@ export class IdentitiesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetIdentityRequest): Promise<Identity> {
+	async get(request: GetIdentityRequest, options?: runtime.CallOptions): Promise<Identity> {
 		return this.client.call<Identity>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/end_users/*/identities/*', 'name')}`,
 			responseType: 'sylphx.auth.v1.Identity',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -2780,21 +2780,21 @@ export class IdentitiesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListIdentitiesRequest): Promise<ListIdentitiesResponse> {
+	async list(request: ListIdentitiesRequest, options?: runtime.CallOptions): Promise<ListIdentitiesResponse> {
 		return this.client.call<ListIdentitiesResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*/end_users/*', 'parent')}/identities`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.auth.v1.ListIdentitiesResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListIdentitiesRequest): AsyncGenerator<Identity> {
+	async *listAll(request: ListIdentitiesRequest, options?: runtime.CallOptions): AsyncGenerator<Identity> {
 		let next: ListIdentitiesRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.identities ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -2815,7 +2815,7 @@ export class IdentitiesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async move(request: MoveIdentityRequest): Promise<Identity> {
+	async move(request: MoveIdentityRequest, options?: runtime.CallOptions): Promise<Identity> {
 		return this.client.call<Identity>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/end_users/*/identities/*', 'name')}:move`,
@@ -2823,7 +2823,7 @@ export class IdentitiesCollection {
 			bodyType: 'sylphx.auth.v1.MoveIdentityRequest',
 			responseType: 'sylphx.auth.v1.Identity',
 			mutation: true,
-		})
+		}, options)
 	}
 }
 
@@ -2842,13 +2842,13 @@ export class CustomerOrganizationsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetCustomerOrganizationRequest): Promise<CustomerOrganization> {
+	async get(request: GetCustomerOrganizationRequest, options?: runtime.CallOptions): Promise<CustomerOrganization> {
 		return this.client.call<CustomerOrganization>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/customer_organizations/*', 'name')}`,
 			responseType: 'sylphx.auth.v1.CustomerOrganization',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -2858,21 +2858,21 @@ export class CustomerOrganizationsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListCustomerOrganizationsRequest): Promise<ListCustomerOrganizationsResponse> {
+	async list(request: ListCustomerOrganizationsRequest, options?: runtime.CallOptions): Promise<ListCustomerOrganizationsResponse> {
 		return this.client.call<ListCustomerOrganizationsResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/customer_organizations`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.auth.v1.ListCustomerOrganizationsResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListCustomerOrganizationsRequest): AsyncGenerator<CustomerOrganization> {
+	async *listAll(request: ListCustomerOrganizationsRequest, options?: runtime.CallOptions): AsyncGenerator<CustomerOrganization> {
 		let next: ListCustomerOrganizationsRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.customerOrganizations ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -2886,7 +2886,7 @@ export class CustomerOrganizationsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `PLAN_LIMIT_REACHED`.
 	 */
-	async create(request: CreateCustomerOrganizationRequest): Promise<CustomerOrganization> {
+	async create(request: CreateCustomerOrganizationRequest, options?: runtime.CallOptions): Promise<CustomerOrganization> {
 		return this.client.call<CustomerOrganization>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/customer_organizations`,
@@ -2895,7 +2895,7 @@ export class CustomerOrganizationsCollection {
 			bodyType: 'sylphx.auth.v1.CustomerOrganization',
 			responseType: 'sylphx.auth.v1.CustomerOrganization',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2905,7 +2905,7 @@ export class CustomerOrganizationsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async update(request: UpdateCustomerOrganizationRequest): Promise<CustomerOrganization> {
+	async update(request: UpdateCustomerOrganizationRequest, options?: runtime.CallOptions): Promise<CustomerOrganization> {
 		return this.client.call<CustomerOrganization>({
 			method: 'PATCH',
 			path: `/v1/${runtime.pathParam(request.customerOrganization?.name, 'orgs/*/projects/*/envs/*/customer_organizations/*', 'customer_organization.name')}`,
@@ -2914,7 +2914,7 @@ export class CustomerOrganizationsCollection {
 			bodyType: 'sylphx.auth.v1.CustomerOrganization',
 			responseType: 'sylphx.auth.v1.CustomerOrganization',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2924,13 +2924,13 @@ export class CustomerOrganizationsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async delete(request: DeleteCustomerOrganizationRequest): Promise<Record<string, never>> {
+	async delete(request: DeleteCustomerOrganizationRequest, options?: runtime.CallOptions): Promise<Record<string, never>> {
 		return this.client.call<Record<string, never>>({
 			method: 'DELETE',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/customer_organizations/*', 'name')}`,
 			query: { etag: request.etag, allow_missing: request.allowMissing, validate_only: request.validateOnly, force: request.force },
 			mutation: true,
-		})
+		}, options)
 	}
 }
 
@@ -2949,13 +2949,13 @@ export class MembershipsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetMembershipRequest): Promise<Membership> {
+	async get(request: GetMembershipRequest, options?: runtime.CallOptions): Promise<Membership> {
 		return this.client.call<Membership>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/customer_organizations/*/memberships/*', 'name')}`,
 			responseType: 'sylphx.auth.v1.Membership',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -2965,21 +2965,21 @@ export class MembershipsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListMembershipsRequest): Promise<ListMembershipsResponse> {
+	async list(request: ListMembershipsRequest, options?: runtime.CallOptions): Promise<ListMembershipsResponse> {
 		return this.client.call<ListMembershipsResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*/customer_organizations/*', 'parent')}/memberships`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.auth.v1.ListMembershipsResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListMembershipsRequest): AsyncGenerator<Membership> {
+	async *listAll(request: ListMembershipsRequest, options?: runtime.CallOptions): AsyncGenerator<Membership> {
 		let next: ListMembershipsRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.memberships ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -2993,7 +2993,7 @@ export class MembershipsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `PLAN_LIMIT_REACHED`.
 	 */
-	async create(request: CreateMembershipRequest): Promise<Membership> {
+	async create(request: CreateMembershipRequest, options?: runtime.CallOptions): Promise<Membership> {
 		return this.client.call<Membership>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*/customer_organizations/*', 'parent')}/memberships`,
@@ -3002,7 +3002,7 @@ export class MembershipsCollection {
 			bodyType: 'sylphx.auth.v1.Membership',
 			responseType: 'sylphx.auth.v1.Membership',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -3012,7 +3012,7 @@ export class MembershipsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async update(request: UpdateMembershipRequest): Promise<Membership> {
+	async update(request: UpdateMembershipRequest, options?: runtime.CallOptions): Promise<Membership> {
 		return this.client.call<Membership>({
 			method: 'PATCH',
 			path: `/v1/${runtime.pathParam(request.membership?.name, 'orgs/*/projects/*/envs/*/customer_organizations/*/memberships/*', 'membership.name')}`,
@@ -3021,7 +3021,7 @@ export class MembershipsCollection {
 			bodyType: 'sylphx.auth.v1.Membership',
 			responseType: 'sylphx.auth.v1.Membership',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -3031,13 +3031,13 @@ export class MembershipsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async delete(request: DeleteMembershipRequest): Promise<Record<string, never>> {
+	async delete(request: DeleteMembershipRequest, options?: runtime.CallOptions): Promise<Record<string, never>> {
 		return this.client.call<Record<string, never>>({
 			method: 'DELETE',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/customer_organizations/*/memberships/*', 'name')}`,
 			query: { etag: request.etag, allow_missing: request.allowMissing, validate_only: request.validateOnly },
 			mutation: true,
-		})
+		}, options)
 	}
 }
 
@@ -3056,13 +3056,13 @@ export class OrganizationRolesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetOrganizationRoleRequest): Promise<OrganizationRole> {
+	async get(request: GetOrganizationRoleRequest, options?: runtime.CallOptions): Promise<OrganizationRole> {
 		return this.client.call<OrganizationRole>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/organization_roles/*|orgs/*/projects/*/envs/*/customer_organizations/*/organization_roles/*', 'name')}`,
 			responseType: 'sylphx.auth.v1.OrganizationRole',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -3072,21 +3072,21 @@ export class OrganizationRolesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListOrganizationRolesRequest): Promise<ListOrganizationRolesResponse> {
+	async list(request: ListOrganizationRolesRequest, options?: runtime.CallOptions): Promise<ListOrganizationRolesResponse> {
 		return this.client.call<ListOrganizationRolesResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*|orgs/*/projects/*/envs/*/customer_organizations/*', 'parent')}/organization_roles`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.auth.v1.ListOrganizationRolesResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListOrganizationRolesRequest): AsyncGenerator<OrganizationRole> {
+	async *listAll(request: ListOrganizationRolesRequest, options?: runtime.CallOptions): AsyncGenerator<OrganizationRole> {
 		let next: ListOrganizationRolesRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.organizationRoles ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -3100,7 +3100,7 @@ export class OrganizationRolesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `PLAN_LIMIT_REACHED`.
 	 */
-	async create(request: CreateOrganizationRoleRequest): Promise<OrganizationRole> {
+	async create(request: CreateOrganizationRoleRequest, options?: runtime.CallOptions): Promise<OrganizationRole> {
 		return this.client.call<OrganizationRole>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*|orgs/*/projects/*/envs/*/customer_organizations/*', 'parent')}/organization_roles`,
@@ -3109,7 +3109,7 @@ export class OrganizationRolesCollection {
 			bodyType: 'sylphx.auth.v1.OrganizationRole',
 			responseType: 'sylphx.auth.v1.OrganizationRole',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -3119,7 +3119,7 @@ export class OrganizationRolesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async update(request: UpdateOrganizationRoleRequest): Promise<OrganizationRole> {
+	async update(request: UpdateOrganizationRoleRequest, options?: runtime.CallOptions): Promise<OrganizationRole> {
 		return this.client.call<OrganizationRole>({
 			method: 'PATCH',
 			path: `/v1/${runtime.pathParam(request.organizationRole?.name, 'orgs/*/projects/*/envs/*/organization_roles/*|orgs/*/projects/*/envs/*/customer_organizations/*/organization_roles/*', 'organization_role.name')}`,
@@ -3128,7 +3128,7 @@ export class OrganizationRolesCollection {
 			bodyType: 'sylphx.auth.v1.OrganizationRole',
 			responseType: 'sylphx.auth.v1.OrganizationRole',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -3138,13 +3138,13 @@ export class OrganizationRolesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async delete(request: DeleteOrganizationRoleRequest): Promise<Record<string, never>> {
+	async delete(request: DeleteOrganizationRoleRequest, options?: runtime.CallOptions): Promise<Record<string, never>> {
 		return this.client.call<Record<string, never>>({
 			method: 'DELETE',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/organization_roles/*|orgs/*/projects/*/envs/*/customer_organizations/*/organization_roles/*', 'name')}`,
 			query: { etag: request.etag, allow_missing: request.allowMissing, validate_only: request.validateOnly },
 			mutation: true,
-		})
+		}, options)
 	}
 }
 
@@ -3163,13 +3163,13 @@ export class TrustedIssuersCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetTrustedIssuerRequest): Promise<TrustedIssuer> {
+	async get(request: GetTrustedIssuerRequest, options?: runtime.CallOptions): Promise<TrustedIssuer> {
 		return this.client.call<TrustedIssuer>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/trusted_issuers/*', 'name')}`,
 			responseType: 'sylphx.auth.v1.TrustedIssuer',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -3179,21 +3179,21 @@ export class TrustedIssuersCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListTrustedIssuersRequest): Promise<ListTrustedIssuersResponse> {
+	async list(request: ListTrustedIssuersRequest, options?: runtime.CallOptions): Promise<ListTrustedIssuersResponse> {
 		return this.client.call<ListTrustedIssuersResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/trusted_issuers`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.auth.v1.ListTrustedIssuersResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListTrustedIssuersRequest): AsyncGenerator<TrustedIssuer> {
+	async *listAll(request: ListTrustedIssuersRequest, options?: runtime.CallOptions): AsyncGenerator<TrustedIssuer> {
 		let next: ListTrustedIssuersRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.trustedIssuers ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -3207,7 +3207,7 @@ export class TrustedIssuersCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `PLAN_LIMIT_REACHED`.
 	 */
-	async create(request: CreateTrustedIssuerRequest): Promise<TrustedIssuer> {
+	async create(request: CreateTrustedIssuerRequest, options?: runtime.CallOptions): Promise<TrustedIssuer> {
 		return this.client.call<TrustedIssuer>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/trusted_issuers`,
@@ -3216,7 +3216,7 @@ export class TrustedIssuersCollection {
 			bodyType: 'sylphx.auth.v1.TrustedIssuer',
 			responseType: 'sylphx.auth.v1.TrustedIssuer',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -3226,7 +3226,7 @@ export class TrustedIssuersCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async update(request: UpdateTrustedIssuerRequest): Promise<TrustedIssuer> {
+	async update(request: UpdateTrustedIssuerRequest, options?: runtime.CallOptions): Promise<TrustedIssuer> {
 		return this.client.call<TrustedIssuer>({
 			method: 'PATCH',
 			path: `/v1/${runtime.pathParam(request.trustedIssuer?.name, 'orgs/*/projects/*/envs/*/trusted_issuers/*', 'trusted_issuer.name')}`,
@@ -3235,7 +3235,7 @@ export class TrustedIssuersCollection {
 			bodyType: 'sylphx.auth.v1.TrustedIssuer',
 			responseType: 'sylphx.auth.v1.TrustedIssuer',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -3245,13 +3245,13 @@ export class TrustedIssuersCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async delete(request: DeleteTrustedIssuerRequest): Promise<Record<string, never>> {
+	async delete(request: DeleteTrustedIssuerRequest, options?: runtime.CallOptions): Promise<Record<string, never>> {
 		return this.client.call<Record<string, never>>({
 			method: 'DELETE',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/trusted_issuers/*', 'name')}`,
 			query: { etag: request.etag, allow_missing: request.allowMissing, validate_only: request.validateOnly },
 			mutation: true,
-		})
+		}, options)
 	}
 }
 
@@ -3270,13 +3270,13 @@ export class InvitationsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetInvitationRequest): Promise<Invitation> {
+	async get(request: GetInvitationRequest, options?: runtime.CallOptions): Promise<Invitation> {
 		return this.client.call<Invitation>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/customer_organizations/*/invitations/*', 'name')}`,
 			responseType: 'sylphx.auth.v1.Invitation',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -3286,21 +3286,21 @@ export class InvitationsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListInvitationsRequest): Promise<ListInvitationsResponse> {
+	async list(request: ListInvitationsRequest, options?: runtime.CallOptions): Promise<ListInvitationsResponse> {
 		return this.client.call<ListInvitationsResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*/customer_organizations/*', 'parent')}/invitations`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.auth.v1.ListInvitationsResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListInvitationsRequest): AsyncGenerator<Invitation> {
+	async *listAll(request: ListInvitationsRequest, options?: runtime.CallOptions): AsyncGenerator<Invitation> {
 		let next: ListInvitationsRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.invitations ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -3314,7 +3314,7 @@ export class InvitationsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `RESOURCE_ALREADY_EXISTS`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `PLAN_LIMIT_REACHED`.
 	 */
-	async create(request: CreateInvitationRequest): Promise<Invitation> {
+	async create(request: CreateInvitationRequest, options?: runtime.CallOptions): Promise<Invitation> {
 		return this.client.call<Invitation>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*/customer_organizations/*', 'parent')}/invitations`,
@@ -3323,7 +3323,7 @@ export class InvitationsCollection {
 			bodyType: 'sylphx.auth.v1.Invitation',
 			responseType: 'sylphx.auth.v1.Invitation',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -3333,7 +3333,7 @@ export class InvitationsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async revoke(request: RevokeInvitationRequest): Promise<Invitation> {
+	async revoke(request: RevokeInvitationRequest, options?: runtime.CallOptions): Promise<Invitation> {
 		return this.client.call<Invitation>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/customer_organizations/*/invitations/*', 'name')}:revoke`,
@@ -3341,7 +3341,7 @@ export class InvitationsCollection {
 			bodyType: 'sylphx.auth.v1.RevokeInvitationRequest',
 			responseType: 'sylphx.auth.v1.Invitation',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -3352,7 +3352,7 @@ export class InvitationsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async accept(request: AcceptInvitationRequest): Promise<Invitation> {
+	async accept(request: AcceptInvitationRequest, options?: runtime.CallOptions): Promise<Invitation> {
 		return this.client.call<Invitation>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/customer_organizations/*/invitations/*', 'name')}:accept`,
@@ -3360,7 +3360,7 @@ export class InvitationsCollection {
 			bodyType: 'sylphx.auth.v1.AcceptInvitationRequest',
 			responseType: 'sylphx.auth.v1.Invitation',
 			mutation: true,
-		})
+		}, options)
 	}
 }
 
@@ -3379,13 +3379,13 @@ export class EmailDomainsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetEmailDomainRequest): Promise<EmailDomain> {
+	async get(request: GetEmailDomainRequest, options?: runtime.CallOptions): Promise<EmailDomain> {
 		return this.client.call<EmailDomain>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/customer_organizations/*/email_domains/*', 'name')}`,
 			responseType: 'sylphx.auth.v1.EmailDomain',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -3395,21 +3395,21 @@ export class EmailDomainsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListEmailDomainsRequest): Promise<ListEmailDomainsResponse> {
+	async list(request: ListEmailDomainsRequest, options?: runtime.CallOptions): Promise<ListEmailDomainsResponse> {
 		return this.client.call<ListEmailDomainsResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*/customer_organizations/*', 'parent')}/email_domains`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.auth.v1.ListEmailDomainsResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListEmailDomainsRequest): AsyncGenerator<EmailDomain> {
+	async *listAll(request: ListEmailDomainsRequest, options?: runtime.CallOptions): AsyncGenerator<EmailDomain> {
 		let next: ListEmailDomainsRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.emailDomains ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -3423,7 +3423,7 @@ export class EmailDomainsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `RESOURCE_ALREADY_EXISTS`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `PLAN_LIMIT_REACHED`.
 	 */
-	async create(request: CreateEmailDomainRequest): Promise<EmailDomain> {
+	async create(request: CreateEmailDomainRequest, options?: runtime.CallOptions): Promise<EmailDomain> {
 		return this.client.call<EmailDomain>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*/customer_organizations/*', 'parent')}/email_domains`,
@@ -3432,7 +3432,7 @@ export class EmailDomainsCollection {
 			bodyType: 'sylphx.auth.v1.EmailDomain',
 			responseType: 'sylphx.auth.v1.EmailDomain',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -3442,13 +3442,13 @@ export class EmailDomainsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async delete(request: DeleteEmailDomainRequest): Promise<Record<string, never>> {
+	async delete(request: DeleteEmailDomainRequest, options?: runtime.CallOptions): Promise<Record<string, never>> {
 		return this.client.call<Record<string, never>>({
 			method: 'DELETE',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/customer_organizations/*/email_domains/*', 'name')}`,
 			query: { etag: request.etag, allow_missing: request.allowMissing, validate_only: request.validateOnly },
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -3458,7 +3458,7 @@ export class EmailDomainsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async verify(request: VerifyEmailDomainRequest): Promise<EmailDomain> {
+	async verify(request: VerifyEmailDomainRequest, options?: runtime.CallOptions): Promise<EmailDomain> {
 		return this.client.call<EmailDomain>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/customer_organizations/*/email_domains/*', 'name')}:verify`,
@@ -3466,7 +3466,7 @@ export class EmailDomainsCollection {
 			bodyType: 'sylphx.auth.v1.VerifyEmailDomainRequest',
 			responseType: 'sylphx.auth.v1.EmailDomain',
 			mutation: true,
-		})
+		}, options)
 	}
 }
 
@@ -3485,13 +3485,13 @@ export class OauthClientsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetOauthClientRequest): Promise<OauthClient> {
+	async get(request: GetOauthClientRequest, options?: runtime.CallOptions): Promise<OauthClient> {
 		return this.client.call<OauthClient>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/oauth_clients/*', 'name')}`,
 			responseType: 'sylphx.auth.v1.OauthClient',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -3501,21 +3501,21 @@ export class OauthClientsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListOauthClientsRequest): Promise<ListOauthClientsResponse> {
+	async list(request: ListOauthClientsRequest, options?: runtime.CallOptions): Promise<ListOauthClientsResponse> {
 		return this.client.call<ListOauthClientsResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/oauth_clients`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.auth.v1.ListOauthClientsResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListOauthClientsRequest): AsyncGenerator<OauthClient> {
+	async *listAll(request: ListOauthClientsRequest, options?: runtime.CallOptions): AsyncGenerator<OauthClient> {
 		let next: ListOauthClientsRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.oauthClients ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -3529,7 +3529,7 @@ export class OauthClientsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `PLAN_LIMIT_REACHED`.
 	 */
-	async create(request: CreateOauthClientRequest): Promise<OauthClient> {
+	async create(request: CreateOauthClientRequest, options?: runtime.CallOptions): Promise<OauthClient> {
 		return this.client.call<OauthClient>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/oauth_clients`,
@@ -3538,7 +3538,7 @@ export class OauthClientsCollection {
 			bodyType: 'sylphx.auth.v1.OauthClient',
 			responseType: 'sylphx.auth.v1.OauthClient',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -3548,7 +3548,7 @@ export class OauthClientsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async update(request: UpdateOauthClientRequest): Promise<OauthClient> {
+	async update(request: UpdateOauthClientRequest, options?: runtime.CallOptions): Promise<OauthClient> {
 		return this.client.call<OauthClient>({
 			method: 'PATCH',
 			path: `/v1/${runtime.pathParam(request.oauthClient?.name, 'orgs/*/projects/*/envs/*/oauth_clients/*', 'oauth_client.name')}`,
@@ -3557,7 +3557,7 @@ export class OauthClientsCollection {
 			bodyType: 'sylphx.auth.v1.OauthClient',
 			responseType: 'sylphx.auth.v1.OauthClient',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -3567,13 +3567,13 @@ export class OauthClientsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async delete(request: DeleteOauthClientRequest): Promise<Record<string, never>> {
+	async delete(request: DeleteOauthClientRequest, options?: runtime.CallOptions): Promise<Record<string, never>> {
 		return this.client.call<Record<string, never>>({
 			method: 'DELETE',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/oauth_clients/*', 'name')}`,
 			query: { etag: request.etag, allow_missing: request.allowMissing, validate_only: request.validateOnly },
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -3585,7 +3585,7 @@ export class OauthClientsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `ETAG_MISMATCH`.
 	 */
-	async rollSecret(request: RollOauthClientSecretRequest): Promise<OauthClient> {
+	async rollSecret(request: RollOauthClientSecretRequest, options?: runtime.CallOptions): Promise<OauthClient> {
 		return this.client.call<OauthClient>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/oauth_clients/*', 'name')}:rollSecret`,
@@ -3593,6 +3593,6 @@ export class OauthClientsCollection {
 			bodyType: 'sylphx.auth.v1.RollOauthClientSecretRequest',
 			responseType: 'sylphx.auth.v1.OauthClient',
 			mutation: true,
-		})
+		}, options)
 	}
 }

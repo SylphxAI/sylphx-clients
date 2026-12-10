@@ -1500,13 +1500,13 @@ export class UptimeSourcesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetUptimeSourceRequest): Promise<UptimeSource> {
+	async get(request: GetUptimeSourceRequest, options?: runtime.CallOptions): Promise<UptimeSource> {
 		return this.client.call<UptimeSource>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/uptime_sources/*', 'name')}`,
 			responseType: 'sylphx.observability.v1.UptimeSource',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -1516,7 +1516,7 @@ export class UptimeSourcesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`.
 	 */
-	async update(request: UpdateUptimeSourceRequest): Promise<UptimeSource> {
+	async update(request: UpdateUptimeSourceRequest, options?: runtime.CallOptions): Promise<UptimeSource> {
 		return this.client.call<UptimeSource>({
 			method: 'PATCH',
 			path: `/v1/${runtime.pathParam(request.uptimeSource?.name, 'orgs/*/projects/*/envs/*/uptime_sources/*', 'uptime_source.name')}`,
@@ -1525,7 +1525,7 @@ export class UptimeSourcesCollection {
 			bodyType: 'sylphx.observability.v1.UptimeSource',
 			responseType: 'sylphx.observability.v1.UptimeSource',
 			mutation: true,
-		})
+		}, options)
 	}
 }
 
@@ -1544,7 +1544,7 @@ export class UptimeChecksCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `RESOURCE_NOT_FOUND`.
 	 */
-	async create(request: CreateUptimeCheckRequest): Promise<UptimeCheck> {
+	async create(request: CreateUptimeCheckRequest, options?: runtime.CallOptions): Promise<UptimeCheck> {
 		return this.client.call<UptimeCheck>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/uptime_checks`,
@@ -1553,7 +1553,7 @@ export class UptimeChecksCollection {
 			bodyType: 'sylphx.observability.v1.UptimeCheck',
 			responseType: 'sylphx.observability.v1.UptimeCheck',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -1563,14 +1563,14 @@ export class UptimeChecksCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetUptimeCheckRequest): Promise<UptimeCheck> {
+	async get(request: GetUptimeCheckRequest, options?: runtime.CallOptions): Promise<UptimeCheck> {
 		return this.client.call<UptimeCheck>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/uptime_checks/*', 'name')}`,
 			query: { target_page_token: request.targetPageToken },
 			responseType: 'sylphx.observability.v1.UptimeCheck',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -1580,21 +1580,21 @@ export class UptimeChecksCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `RESOURCE_NOT_FOUND`.
 	 */
-	async list(request: ListUptimeChecksRequest): Promise<ListUptimeChecksResponse> {
+	async list(request: ListUptimeChecksRequest, options?: runtime.CallOptions): Promise<ListUptimeChecksResponse> {
 		return this.client.call<ListUptimeChecksResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/uptime_checks`,
 			query: { page_size: request.pageSize, page_token: request.pageToken },
 			responseType: 'sylphx.observability.v1.ListUptimeChecksResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListUptimeChecksRequest): AsyncGenerator<UptimeCheck> {
+	async *listAll(request: ListUptimeChecksRequest, options?: runtime.CallOptions): AsyncGenerator<UptimeCheck> {
 		let next: ListUptimeChecksRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.uptimeChecks ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -1608,7 +1608,7 @@ export class UptimeChecksCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `RESOURCE_NOT_FOUND`.
 	 */
-	async update(request: UpdateUptimeCheckRequest): Promise<UptimeCheck> {
+	async update(request: UpdateUptimeCheckRequest, options?: runtime.CallOptions): Promise<UptimeCheck> {
 		return this.client.call<UptimeCheck>({
 			method: 'PATCH',
 			path: `/v1/${runtime.pathParam(request.uptimeCheck?.name, 'orgs/*/projects/*/envs/*/uptime_checks/*', 'uptime_check.name')}`,
@@ -1617,7 +1617,7 @@ export class UptimeChecksCollection {
 			bodyType: 'sylphx.observability.v1.UptimeCheck',
 			responseType: 'sylphx.observability.v1.UptimeCheck',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -1627,13 +1627,13 @@ export class UptimeChecksCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `RESOURCE_NOT_FOUND`.
 	 */
-	async delete(request: DeleteUptimeCheckRequest): Promise<Record<string, never>> {
+	async delete(request: DeleteUptimeCheckRequest, options?: runtime.CallOptions): Promise<Record<string, never>> {
 		return this.client.call<Record<string, never>>({
 			method: 'DELETE',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/uptime_checks/*', 'name')}`,
 			query: { etag: request.etag },
 			mutation: true,
-		})
+		}, options)
 	}
 }
 
@@ -1653,7 +1653,7 @@ export class WideEventsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `UNAVAILABLE`.
 	 */
-	async write(request: WriteWideEventsRequest): Promise<WriteWideEventsResponse> {
+	async write(request: WriteWideEventsRequest, options?: runtime.CallOptions): Promise<WriteWideEventsResponse> {
 		return this.client.call<WriteWideEventsResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/wide_events:write`,
@@ -1661,7 +1661,7 @@ export class WideEventsCollection {
 			bodyType: 'sylphx.observability.v1.WriteWideEventsRequest',
 			responseType: 'sylphx.observability.v1.WriteWideEventsResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -1671,7 +1671,7 @@ export class WideEventsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`, `UNAVAILABLE`.
 	 */
-	async query(request: QueryWideEventsRequest): Promise<QueryWideEventsResponse> {
+	async query(request: QueryWideEventsRequest, options?: runtime.CallOptions): Promise<QueryWideEventsResponse> {
 		return this.client.call<QueryWideEventsResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/wide_events:query`,
@@ -1679,7 +1679,7 @@ export class WideEventsCollection {
 			bodyType: 'sylphx.observability.v1.QueryWideEventsRequest',
 			responseType: 'sylphx.observability.v1.QueryWideEventsResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 }
 
@@ -1698,13 +1698,13 @@ export class LogEntriesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetLogEntryRequest): Promise<LogEntry> {
+	async get(request: GetLogEntryRequest, options?: runtime.CallOptions): Promise<LogEntry> {
 		return this.client.call<LogEntry>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/log_entries/*', 'name')}`,
 			responseType: 'sylphx.observability.v1.LogEntry',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -1715,7 +1715,7 @@ export class LogEntriesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `RATE_LIMITED`, `SPEND_LIMIT_REACHED`.
 	 */
-	async write(request: WriteLogEntriesRequest): Promise<WriteLogEntriesResponse> {
+	async write(request: WriteLogEntriesRequest, options?: runtime.CallOptions): Promise<WriteLogEntriesResponse> {
 		return this.client.call<WriteLogEntriesResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/log_entries:write`,
@@ -1723,7 +1723,7 @@ export class LogEntriesCollection {
 			bodyType: 'sylphx.observability.v1.WriteLogEntriesRequest',
 			responseType: 'sylphx.observability.v1.WriteLogEntriesResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -1734,7 +1734,7 @@ export class LogEntriesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`, `NO_LOG_STREAMS_MAPPED`, `UNAVAILABLE`.
 	 */
-	async query(request: QueryLogEntriesRequest): Promise<QueryLogEntriesResponse> {
+	async query(request: QueryLogEntriesRequest, options?: runtime.CallOptions): Promise<QueryLogEntriesResponse> {
 		return this.client.call<QueryLogEntriesResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/log_entries:query`,
@@ -1742,7 +1742,7 @@ export class LogEntriesCollection {
 			bodyType: 'sylphx.observability.v1.QueryLogEntriesRequest',
 			responseType: 'sylphx.observability.v1.QueryLogEntriesResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 }
 
@@ -1761,13 +1761,13 @@ export class TracesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetTraceRequest): Promise<Trace> {
+	async get(request: GetTraceRequest, options?: runtime.CallOptions): Promise<Trace> {
 		return this.client.call<Trace>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/traces/*', 'name')}`,
 			responseType: 'sylphx.observability.v1.Trace',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -1778,7 +1778,7 @@ export class TracesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `RATE_LIMITED`, `SPEND_LIMIT_REACHED`.
 	 */
-	async writeSpans(request: WriteSpansRequest): Promise<WriteSpansResponse> {
+	async writeSpans(request: WriteSpansRequest, options?: runtime.CallOptions): Promise<WriteSpansResponse> {
 		return this.client.call<WriteSpansResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/traces:writeSpans`,
@@ -1786,7 +1786,7 @@ export class TracesCollection {
 			bodyType: 'sylphx.observability.v1.WriteSpansRequest',
 			responseType: 'sylphx.observability.v1.WriteSpansResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -1797,7 +1797,7 @@ export class TracesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async query(request: QueryTracesRequest): Promise<QueryTracesResponse> {
+	async query(request: QueryTracesRequest, options?: runtime.CallOptions): Promise<QueryTracesResponse> {
 		return this.client.call<QueryTracesResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/traces:query`,
@@ -1805,7 +1805,7 @@ export class TracesCollection {
 			bodyType: 'sylphx.observability.v1.QueryTracesRequest',
 			responseType: 'sylphx.observability.v1.QueryTracesResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 }
 
@@ -1824,13 +1824,13 @@ export class GenerationsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetGenerationRequest): Promise<Generation> {
+	async get(request: GetGenerationRequest, options?: runtime.CallOptions): Promise<Generation> {
 		return this.client.call<Generation>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/generations/*', 'name')}`,
 			responseType: 'sylphx.observability.v1.Generation',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -1842,21 +1842,21 @@ export class GenerationsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListGenerationsRequest): Promise<ListGenerationsResponse> {
+	async list(request: ListGenerationsRequest, options?: runtime.CallOptions): Promise<ListGenerationsResponse> {
 		return this.client.call<ListGenerationsResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/generations`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.observability.v1.ListGenerationsResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListGenerationsRequest): AsyncGenerator<Generation> {
+	async *listAll(request: ListGenerationsRequest, options?: runtime.CallOptions): AsyncGenerator<Generation> {
 		let next: ListGenerationsRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.generations ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -1879,13 +1879,13 @@ export class ErrorGroupsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetErrorGroupRequest): Promise<ErrorGroup> {
+	async get(request: GetErrorGroupRequest, options?: runtime.CallOptions): Promise<ErrorGroup> {
 		return this.client.call<ErrorGroup>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/error_groups/*', 'name')}`,
 			responseType: 'sylphx.observability.v1.ErrorGroup',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -1896,21 +1896,21 @@ export class ErrorGroupsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListErrorGroupsRequest): Promise<ListErrorGroupsResponse> {
+	async list(request: ListErrorGroupsRequest, options?: runtime.CallOptions): Promise<ListErrorGroupsResponse> {
 		return this.client.call<ListErrorGroupsResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/error_groups`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.observability.v1.ListErrorGroupsResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListErrorGroupsRequest): AsyncGenerator<ErrorGroup> {
+	async *listAll(request: ListErrorGroupsRequest, options?: runtime.CallOptions): AsyncGenerator<ErrorGroup> {
 		let next: ListErrorGroupsRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.errorGroups ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -1931,7 +1931,7 @@ export class ErrorGroupsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `RATE_LIMITED`, `SPEND_LIMIT_REACHED`.
 	 */
-	async capture(request: CaptureErrorRequest): Promise<CaptureErrorResponse> {
+	async capture(request: CaptureErrorRequest, options?: runtime.CallOptions): Promise<CaptureErrorResponse> {
 		return this.client.call<CaptureErrorResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/error_groups:capture`,
@@ -1939,7 +1939,7 @@ export class ErrorGroupsCollection {
 			bodyType: 'sylphx.observability.v1.CaptureErrorRequest',
 			responseType: 'sylphx.observability.v1.CaptureErrorResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -1949,7 +1949,7 @@ export class ErrorGroupsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `ETAG_MISMATCH`.
 	 */
-	async acknowledge(request: AcknowledgeErrorGroupRequest): Promise<ErrorGroup> {
+	async acknowledge(request: AcknowledgeErrorGroupRequest, options?: runtime.CallOptions): Promise<ErrorGroup> {
 		return this.client.call<ErrorGroup>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/error_groups/*', 'name')}:acknowledge`,
@@ -1957,7 +1957,7 @@ export class ErrorGroupsCollection {
 			bodyType: 'sylphx.observability.v1.AcknowledgeErrorGroupRequest',
 			responseType: 'sylphx.observability.v1.ErrorGroup',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -1967,7 +1967,7 @@ export class ErrorGroupsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `ETAG_MISMATCH`.
 	 */
-	async resolve(request: ResolveErrorGroupRequest): Promise<ErrorGroup> {
+	async resolve(request: ResolveErrorGroupRequest, options?: runtime.CallOptions): Promise<ErrorGroup> {
 		return this.client.call<ErrorGroup>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/error_groups/*', 'name')}:resolve`,
@@ -1975,7 +1975,7 @@ export class ErrorGroupsCollection {
 			bodyType: 'sylphx.observability.v1.ResolveErrorGroupRequest',
 			responseType: 'sylphx.observability.v1.ErrorGroup',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -1985,7 +1985,7 @@ export class ErrorGroupsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `ETAG_MISMATCH`.
 	 */
-	async reopen(request: ReopenErrorGroupRequest): Promise<ErrorGroup> {
+	async reopen(request: ReopenErrorGroupRequest, options?: runtime.CallOptions): Promise<ErrorGroup> {
 		return this.client.call<ErrorGroup>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/error_groups/*', 'name')}:reopen`,
@@ -1993,7 +1993,7 @@ export class ErrorGroupsCollection {
 			bodyType: 'sylphx.observability.v1.ReopenErrorGroupRequest',
 			responseType: 'sylphx.observability.v1.ErrorGroup',
 			mutation: true,
-		})
+		}, options)
 	}
 }
 
@@ -2012,13 +2012,13 @@ export class ErrorEventsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetErrorEventRequest): Promise<ErrorEvent> {
+	async get(request: GetErrorEventRequest, options?: runtime.CallOptions): Promise<ErrorEvent> {
 		return this.client.call<ErrorEvent>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/error_groups/*/error_events/*', 'name')}`,
 			responseType: 'sylphx.observability.v1.ErrorEvent',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -2028,21 +2028,21 @@ export class ErrorEventsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListErrorEventsRequest): Promise<ListErrorEventsResponse> {
+	async list(request: ListErrorEventsRequest, options?: runtime.CallOptions): Promise<ListErrorEventsResponse> {
 		return this.client.call<ListErrorEventsResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*/error_groups/*', 'parent')}/error_events`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.observability.v1.ListErrorEventsResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListErrorEventsRequest): AsyncGenerator<ErrorEvent> {
+	async *listAll(request: ListErrorEventsRequest, options?: runtime.CallOptions): AsyncGenerator<ErrorEvent> {
 		let next: ListErrorEventsRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.errorEvents ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -2066,7 +2066,7 @@ export class SourceMapsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async create(request: CreateSourceMapRequest): Promise<SourceMap> {
+	async create(request: CreateSourceMapRequest, options?: runtime.CallOptions): Promise<SourceMap> {
 		return this.client.call<SourceMap>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/source_maps`,
@@ -2074,7 +2074,7 @@ export class SourceMapsCollection {
 			bodyType: 'sylphx.observability.v1.SourceMap',
 			responseType: 'sylphx.observability.v1.SourceMap',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2084,13 +2084,13 @@ export class SourceMapsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetSourceMapRequest): Promise<SourceMap> {
+	async get(request: GetSourceMapRequest, options?: runtime.CallOptions): Promise<SourceMap> {
 		return this.client.call<SourceMap>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/source_maps/*', 'name')}`,
 			responseType: 'sylphx.observability.v1.SourceMap',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -2100,21 +2100,21 @@ export class SourceMapsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListSourceMapsRequest): Promise<ListSourceMapsResponse> {
+	async list(request: ListSourceMapsRequest, options?: runtime.CallOptions): Promise<ListSourceMapsResponse> {
 		return this.client.call<ListSourceMapsResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/source_maps`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter },
 			responseType: 'sylphx.observability.v1.ListSourceMapsResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListSourceMapsRequest): AsyncGenerator<SourceMap> {
+	async *listAll(request: ListSourceMapsRequest, options?: runtime.CallOptions): AsyncGenerator<SourceMap> {
 		let next: ListSourceMapsRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.sourceMaps ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -2137,13 +2137,13 @@ export class ScrubbingPoliciesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetScrubbingPolicyRequest): Promise<ScrubbingPolicy> {
+	async get(request: GetScrubbingPolicyRequest, options?: runtime.CallOptions): Promise<ScrubbingPolicy> {
 		return this.client.call<ScrubbingPolicy>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/scrubbing_policies/*', 'name')}`,
 			responseType: 'sylphx.observability.v1.ScrubbingPolicy',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -2153,7 +2153,7 @@ export class ScrubbingPoliciesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async update(request: UpdateScrubbingPolicyRequest): Promise<ScrubbingPolicy> {
+	async update(request: UpdateScrubbingPolicyRequest, options?: runtime.CallOptions): Promise<ScrubbingPolicy> {
 		return this.client.call<ScrubbingPolicy>({
 			method: 'PATCH',
 			path: `/v1/${runtime.pathParam(request.scrubbingPolicy?.name, 'orgs/*/projects/*/envs/*/scrubbing_policies/*', 'scrubbing_policy.name')}`,
@@ -2162,6 +2162,6 @@ export class ScrubbingPoliciesCollection {
 			bodyType: 'sylphx.observability.v1.ScrubbingPolicy',
 			responseType: 'sylphx.observability.v1.ScrubbingPolicy',
 			mutation: true,
-		})
+		}, options)
 	}
 }

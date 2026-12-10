@@ -449,13 +449,13 @@ export class KeysCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetKeyRequest): Promise<Key> {
+	async get(request: GetKeyRequest, options?: runtime.CallOptions): Promise<Key> {
 		return this.client.call<Key>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/keys/*', 'name')}`,
 			responseType: 'sylphx.keys.v1.Key',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -465,21 +465,21 @@ export class KeysCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListKeysRequest): Promise<ListKeysResponse> {
+	async list(request: ListKeysRequest, options?: runtime.CallOptions): Promise<ListKeysResponse> {
 		return this.client.call<ListKeysResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/keys`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.keys.v1.ListKeysResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListKeysRequest): AsyncGenerator<Key> {
+	async *listAll(request: ListKeysRequest, options?: runtime.CallOptions): AsyncGenerator<Key> {
 		let next: ListKeysRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.keys ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -493,7 +493,7 @@ export class KeysCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `PLAN_LIMIT_REACHED`.
 	 */
-	async create(request: CreateKeyRequest): Promise<runtime.Operation<Key>> {
+	async create(request: CreateKeyRequest, options?: runtime.CallOptions): Promise<runtime.Operation<Key>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/keys`,
@@ -502,7 +502,7 @@ export class KeysCollection {
 			bodyType: 'sylphx.keys.v1.Key',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<Key>(this.client, operation, 'sylphx.keys.v1.Key')
 	}
 
@@ -513,7 +513,7 @@ export class KeysCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async update(request: UpdateKeyRequest): Promise<runtime.Operation<Key>> {
+	async update(request: UpdateKeyRequest, options?: runtime.CallOptions): Promise<runtime.Operation<Key>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'PATCH',
 			path: `/v1/${runtime.pathParam(request.key?.name, 'orgs/*/projects/*/envs/*/keys/*', 'key.name')}`,
@@ -522,7 +522,7 @@ export class KeysCollection {
 			bodyType: 'sylphx.keys.v1.Key',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<Key>(this.client, operation, 'sylphx.keys.v1.Key')
 	}
 
@@ -533,14 +533,14 @@ export class KeysCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `DELETION_PROTECTED`.
 	 */
-	async delete(request: DeleteKeyRequest): Promise<runtime.Operation<Record<string, never>>> {
+	async delete(request: DeleteKeyRequest, options?: runtime.CallOptions): Promise<runtime.Operation<Record<string, never>>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'DELETE',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/keys/*', 'name')}`,
 			query: { etag: request.etag, validate_only: request.validateOnly, force: request.force },
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<Record<string, never>>(this.client, operation, undefined)
 	}
 
@@ -552,7 +552,7 @@ export class KeysCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async rotate(request: RotateKeyRequest): Promise<runtime.Operation<Key>> {
+	async rotate(request: RotateKeyRequest, options?: runtime.CallOptions): Promise<runtime.Operation<Key>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/keys/*', 'name')}:rotate`,
@@ -560,7 +560,7 @@ export class KeysCollection {
 			bodyType: 'sylphx.keys.v1.RotateKeyRequest',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<Key>(this.client, operation, 'sylphx.keys.v1.Key')
 	}
 
@@ -571,7 +571,7 @@ export class KeysCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `RATE_LIMITED`.
 	 */
-	async sign(request: SignRequest): Promise<SignResponse> {
+	async sign(request: SignRequest, options?: runtime.CallOptions): Promise<SignResponse> {
 		return this.client.call<SignResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/keys/*', 'name')}:sign`,
@@ -579,7 +579,7 @@ export class KeysCollection {
 			bodyType: 'sylphx.keys.v1.SignRequest',
 			responseType: 'sylphx.keys.v1.SignResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -589,7 +589,7 @@ export class KeysCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `RATE_LIMITED`.
 	 */
-	async verify(request: VerifyRequest): Promise<VerifyResponse> {
+	async verify(request: VerifyRequest, options?: runtime.CallOptions): Promise<VerifyResponse> {
 		return this.client.call<VerifyResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/keys/*', 'name')}:verify`,
@@ -597,7 +597,7 @@ export class KeysCollection {
 			bodyType: 'sylphx.keys.v1.VerifyRequest',
 			responseType: 'sylphx.keys.v1.VerifyResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -607,7 +607,7 @@ export class KeysCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `RATE_LIMITED`.
 	 */
-	async encrypt(request: EncryptRequest): Promise<EncryptResponse> {
+	async encrypt(request: EncryptRequest, options?: runtime.CallOptions): Promise<EncryptResponse> {
 		return this.client.call<EncryptResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/keys/*', 'name')}:encrypt`,
@@ -615,7 +615,7 @@ export class KeysCollection {
 			bodyType: 'sylphx.keys.v1.EncryptRequest',
 			responseType: 'sylphx.keys.v1.EncryptResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -625,7 +625,7 @@ export class KeysCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `RATE_LIMITED`.
 	 */
-	async decrypt(request: DecryptRequest): Promise<DecryptResponse> {
+	async decrypt(request: DecryptRequest, options?: runtime.CallOptions): Promise<DecryptResponse> {
 		return this.client.call<DecryptResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/keys/*', 'name')}:decrypt`,
@@ -633,7 +633,7 @@ export class KeysCollection {
 			bodyType: 'sylphx.keys.v1.DecryptRequest',
 			responseType: 'sylphx.keys.v1.DecryptResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -643,7 +643,7 @@ export class KeysCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `RATE_LIMITED`.
 	 */
-	async macSign(request: MacSignRequest): Promise<MacSignResponse> {
+	async macSign(request: MacSignRequest, options?: runtime.CallOptions): Promise<MacSignResponse> {
 		return this.client.call<MacSignResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/keys/*', 'name')}:macSign`,
@@ -651,7 +651,7 @@ export class KeysCollection {
 			bodyType: 'sylphx.keys.v1.MacSignRequest',
 			responseType: 'sylphx.keys.v1.MacSignResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -661,7 +661,7 @@ export class KeysCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `RATE_LIMITED`.
 	 */
-	async macVerify(request: MacVerifyRequest): Promise<MacVerifyResponse> {
+	async macVerify(request: MacVerifyRequest, options?: runtime.CallOptions): Promise<MacVerifyResponse> {
 		return this.client.call<MacVerifyResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/keys/*', 'name')}:macVerify`,
@@ -669,7 +669,7 @@ export class KeysCollection {
 			bodyType: 'sylphx.keys.v1.MacVerifyRequest',
 			responseType: 'sylphx.keys.v1.MacVerifyResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 }
 
@@ -688,13 +688,13 @@ export class KeyVersionsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetKeyVersionRequest): Promise<KeyVersion> {
+	async get(request: GetKeyVersionRequest, options?: runtime.CallOptions): Promise<KeyVersion> {
 		return this.client.call<KeyVersion>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/keys/*/key_versions/*', 'name')}`,
 			responseType: 'sylphx.keys.v1.KeyVersion',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -704,21 +704,21 @@ export class KeyVersionsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListKeyVersionsRequest): Promise<ListKeyVersionsResponse> {
+	async list(request: ListKeyVersionsRequest, options?: runtime.CallOptions): Promise<ListKeyVersionsResponse> {
 		return this.client.call<ListKeyVersionsResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*/keys/*', 'parent')}/key_versions`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.keys.v1.ListKeyVersionsResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListKeyVersionsRequest): AsyncGenerator<KeyVersion> {
+	async *listAll(request: ListKeyVersionsRequest, options?: runtime.CallOptions): AsyncGenerator<KeyVersion> {
 		let next: ListKeyVersionsRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.keyVersions ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -733,7 +733,7 @@ export class KeyVersionsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async destroy(request: DestroyKeyVersionRequest): Promise<KeyVersion> {
+	async destroy(request: DestroyKeyVersionRequest, options?: runtime.CallOptions): Promise<KeyVersion> {
 		return this.client.call<KeyVersion>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/keys/*/key_versions/*', 'name')}:destroy`,
@@ -741,6 +741,6 @@ export class KeyVersionsCollection {
 			bodyType: 'sylphx.keys.v1.DestroyKeyVersionRequest',
 			responseType: 'sylphx.keys.v1.KeyVersion',
 			mutation: true,
-		})
+		}, options)
 	}
 }

@@ -18,7 +18,7 @@ test('session handback and attachment helpers keep writes off GET and carry only
 					return Response.json({})
 				case `/v1/${name}:downloadWorkspaceDiff`:
 					expect(init.method).toBe('GET')
-					expect(init.body).toBeNull()
+					expect(init.body).toBeUndefined()
 					return Response.json({ patch })
 				default:
 					throw new Error(`Unexpected path ${url.pathname}`)

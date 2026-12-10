@@ -629,13 +629,13 @@ export class ConfigFlagsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetConfigFlagRequest): Promise<ConfigFlag> {
+	async get(request: GetConfigFlagRequest, options?: runtime.CallOptions): Promise<ConfigFlag> {
 		return this.client.call<ConfigFlag>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/config_flags/*', 'name')}`,
 			responseType: 'sylphx.config.v1.ConfigFlag',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -645,21 +645,21 @@ export class ConfigFlagsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListConfigFlagsRequest): Promise<ListConfigFlagsResponse> {
+	async list(request: ListConfigFlagsRequest, options?: runtime.CallOptions): Promise<ListConfigFlagsResponse> {
 		return this.client.call<ListConfigFlagsResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/config_flags`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.config.v1.ListConfigFlagsResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListConfigFlagsRequest): AsyncGenerator<ConfigFlag> {
+	async *listAll(request: ListConfigFlagsRequest, options?: runtime.CallOptions): AsyncGenerator<ConfigFlag> {
 		let next: ListConfigFlagsRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.configFlags ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -673,7 +673,7 @@ export class ConfigFlagsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `PLAN_LIMIT_REACHED`.
 	 */
-	async create(request: CreateConfigFlagRequest): Promise<runtime.Operation<ConfigFlag>> {
+	async create(request: CreateConfigFlagRequest, options?: runtime.CallOptions): Promise<runtime.Operation<ConfigFlag>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/config_flags`,
@@ -682,7 +682,7 @@ export class ConfigFlagsCollection {
 			bodyType: 'sylphx.config.v1.ConfigFlag',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<ConfigFlag>(this.client, operation, 'sylphx.config.v1.ConfigFlag')
 	}
 
@@ -694,7 +694,7 @@ export class ConfigFlagsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async update(request: UpdateConfigFlagRequest): Promise<runtime.Operation<ConfigFlag>> {
+	async update(request: UpdateConfigFlagRequest, options?: runtime.CallOptions): Promise<runtime.Operation<ConfigFlag>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'PATCH',
 			path: `/v1/${runtime.pathParam(request.configFlag?.name, 'orgs/*/projects/*/envs/*/config_flags/*', 'config_flag.name')}`,
@@ -703,7 +703,7 @@ export class ConfigFlagsCollection {
 			bodyType: 'sylphx.config.v1.ConfigFlag',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<ConfigFlag>(this.client, operation, 'sylphx.config.v1.ConfigFlag')
 	}
 
@@ -714,14 +714,14 @@ export class ConfigFlagsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async delete(request: DeleteConfigFlagRequest): Promise<runtime.Operation<Record<string, never>>> {
+	async delete(request: DeleteConfigFlagRequest, options?: runtime.CallOptions): Promise<runtime.Operation<Record<string, never>>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'DELETE',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/config_flags/*', 'name')}`,
 			query: { etag: request.etag, validate_only: request.validateOnly },
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<Record<string, never>>(this.client, operation, undefined)
 	}
 
@@ -735,7 +735,7 @@ export class ConfigFlagsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`.
 	 */
-	async evaluate(request: EvaluateConfigFlagsRequest): Promise<EvaluateConfigFlagsResponse> {
+	async evaluate(request: EvaluateConfigFlagsRequest, options?: runtime.CallOptions): Promise<EvaluateConfigFlagsResponse> {
 		return this.client.call<EvaluateConfigFlagsResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/config_flags:evaluate`,
@@ -743,7 +743,7 @@ export class ConfigFlagsCollection {
 			bodyType: 'sylphx.config.v1.EvaluateConfigFlagsRequest',
 			responseType: 'sylphx.config.v1.EvaluateConfigFlagsResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -773,14 +773,14 @@ export class ConfigFlagsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`.
 	 */
-	async snapshot(request: SnapshotConfigFlagsRequest): Promise<SnapshotConfigFlagsResponse> {
+	async snapshot(request: SnapshotConfigFlagsRequest, options?: runtime.CallOptions): Promise<SnapshotConfigFlagsResponse> {
 		return this.client.call<SnapshotConfigFlagsResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/config_flags:snapshot`,
 			query: { if_none_match: request.ifNoneMatch },
 			responseType: 'sylphx.config.v1.SnapshotConfigFlagsResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 }
 
@@ -799,13 +799,13 @@ export class ConfigSegmentsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetConfigSegmentRequest): Promise<ConfigSegment> {
+	async get(request: GetConfigSegmentRequest, options?: runtime.CallOptions): Promise<ConfigSegment> {
 		return this.client.call<ConfigSegment>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/config_segments/*', 'name')}`,
 			responseType: 'sylphx.config.v1.ConfigSegment',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -815,21 +815,21 @@ export class ConfigSegmentsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListConfigSegmentsRequest): Promise<ListConfigSegmentsResponse> {
+	async list(request: ListConfigSegmentsRequest, options?: runtime.CallOptions): Promise<ListConfigSegmentsResponse> {
 		return this.client.call<ListConfigSegmentsResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/config_segments`,
 			query: { page_size: request.pageSize, page_token: request.pageToken },
 			responseType: 'sylphx.config.v1.ListConfigSegmentsResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListConfigSegmentsRequest): AsyncGenerator<ConfigSegment> {
+	async *listAll(request: ListConfigSegmentsRequest, options?: runtime.CallOptions): AsyncGenerator<ConfigSegment> {
 		let next: ListConfigSegmentsRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.configSegments ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -843,7 +843,7 @@ export class ConfigSegmentsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async create(request: CreateConfigSegmentRequest): Promise<runtime.Operation<ConfigSegment>> {
+	async create(request: CreateConfigSegmentRequest, options?: runtime.CallOptions): Promise<runtime.Operation<ConfigSegment>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/config_segments`,
@@ -852,7 +852,7 @@ export class ConfigSegmentsCollection {
 			bodyType: 'sylphx.config.v1.ConfigSegment',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<ConfigSegment>(this.client, operation, 'sylphx.config.v1.ConfigSegment')
 	}
 
@@ -863,7 +863,7 @@ export class ConfigSegmentsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async update(request: UpdateConfigSegmentRequest): Promise<runtime.Operation<ConfigSegment>> {
+	async update(request: UpdateConfigSegmentRequest, options?: runtime.CallOptions): Promise<runtime.Operation<ConfigSegment>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'PATCH',
 			path: `/v1/${runtime.pathParam(request.configSegment?.name, 'orgs/*/projects/*/envs/*/config_segments/*', 'config_segment.name')}`,
@@ -872,7 +872,7 @@ export class ConfigSegmentsCollection {
 			bodyType: 'sylphx.config.v1.ConfigSegment',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<ConfigSegment>(this.client, operation, 'sylphx.config.v1.ConfigSegment')
 	}
 
@@ -883,14 +883,14 @@ export class ConfigSegmentsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async delete(request: DeleteConfigSegmentRequest): Promise<runtime.Operation<Record<string, never>>> {
+	async delete(request: DeleteConfigSegmentRequest, options?: runtime.CallOptions): Promise<runtime.Operation<Record<string, never>>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'DELETE',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/config_segments/*', 'name')}`,
 			query: { etag: request.etag, validate_only: request.validateOnly },
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<Record<string, never>>(this.client, operation, undefined)
 	}
 }
@@ -910,13 +910,13 @@ export class ConfigChangesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetConfigChangeRequest): Promise<ConfigChange> {
+	async get(request: GetConfigChangeRequest, options?: runtime.CallOptions): Promise<ConfigChange> {
 		return this.client.call<ConfigChange>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/config_changes/*', 'name')}`,
 			responseType: 'sylphx.config.v1.ConfigChange',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -926,21 +926,21 @@ export class ConfigChangesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListConfigChangesRequest): Promise<ListConfigChangesResponse> {
+	async list(request: ListConfigChangesRequest, options?: runtime.CallOptions): Promise<ListConfigChangesResponse> {
 		return this.client.call<ListConfigChangesResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/config_changes`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter },
 			responseType: 'sylphx.config.v1.ListConfigChangesResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListConfigChangesRequest): AsyncGenerator<ConfigChange> {
+	async *listAll(request: ListConfigChangesRequest, options?: runtime.CallOptions): AsyncGenerator<ConfigChange> {
 		let next: ListConfigChangesRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.configChanges ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }

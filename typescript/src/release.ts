@@ -524,13 +524,13 @@ export class ReleasesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetReleaseRequest): Promise<Release> {
+	async get(request: GetReleaseRequest, options?: runtime.CallOptions): Promise<Release> {
 		return this.client.call<Release>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/releases/*', 'name')}`,
 			responseType: 'sylphx.release.v1.Release',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -540,21 +540,21 @@ export class ReleasesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListReleasesRequest): Promise<ListReleasesResponse> {
+	async list(request: ListReleasesRequest, options?: runtime.CallOptions): Promise<ListReleasesResponse> {
 		return this.client.call<ListReleasesResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/releases`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.release.v1.ListReleasesResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListReleasesRequest): AsyncGenerator<Release> {
+	async *listAll(request: ListReleasesRequest, options?: runtime.CallOptions): AsyncGenerator<Release> {
 		let next: ListReleasesRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.releases ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -576,7 +576,7 @@ export class ReleasesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async deploy(request: DeployReleaseRequest): Promise<runtime.Operation<Release>> {
+	async deploy(request: DeployReleaseRequest, options?: runtime.CallOptions): Promise<runtime.Operation<Release>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/releases:deploy`,
@@ -584,7 +584,7 @@ export class ReleasesCollection {
 			bodyType: 'sylphx.release.v1.DeployReleaseRequest',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<Release>(this.client, operation, 'sylphx.release.v1.Release')
 	}
 
@@ -599,7 +599,7 @@ export class ReleasesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async rollback(request: RollbackReleaseRequest): Promise<runtime.Operation<Release>> {
+	async rollback(request: RollbackReleaseRequest, options?: runtime.CallOptions): Promise<runtime.Operation<Release>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/releases:rollback`,
@@ -607,7 +607,7 @@ export class ReleasesCollection {
 			bodyType: 'sylphx.release.v1.RollbackReleaseRequest',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<Release>(this.client, operation, 'sylphx.release.v1.Release')
 	}
 
@@ -619,7 +619,7 @@ export class ReleasesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `FAILED_PRECONDITION`, `UNAVAILABLE`.
 	 */
-	async cancel(request: CancelReleaseRequest): Promise<runtime.Operation<Release>> {
+	async cancel(request: CancelReleaseRequest, options?: runtime.CallOptions): Promise<runtime.Operation<Release>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/releases/*', 'name')}:cancel`,
@@ -627,7 +627,7 @@ export class ReleasesCollection {
 			bodyType: 'sylphx.release.v1.CancelReleaseRequest',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<Release>(this.client, operation, 'sylphx.release.v1.Release')
 	}
 }
@@ -650,21 +650,21 @@ export class BuildAttemptsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `PAGE_TOKEN_MISMATCH`, `UNAVAILABLE`.
 	 */
-	async list(request: ListBuildAttemptsRequest): Promise<ListBuildAttemptsResponse> {
+	async list(request: ListBuildAttemptsRequest, options?: runtime.CallOptions): Promise<ListBuildAttemptsResponse> {
 		return this.client.call<ListBuildAttemptsResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/build_attempts`,
 			query: { commit: request.commit, page_size: request.pageSize, page_token: request.pageToken },
 			responseType: 'sylphx.release.v1.ListBuildAttemptsResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListBuildAttemptsRequest): AsyncGenerator<BuildAttempt> {
+	async *listAll(request: ListBuildAttemptsRequest, options?: runtime.CallOptions): AsyncGenerator<BuildAttempt> {
 		let next: ListBuildAttemptsRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.buildAttempts ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -679,14 +679,14 @@ export class BuildAttemptsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`, `UNAVAILABLE`.
 	 */
-	async readLogs(request: ReadBuildAttemptLogsRequest): Promise<ReadBuildAttemptLogsResponse> {
+	async readLogs(request: ReadBuildAttemptLogsRequest, options?: runtime.CallOptions): Promise<ReadBuildAttemptLogsResponse> {
 		return this.client.call<ReadBuildAttemptLogsResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/build_attempts/*', 'name')}:readLogs`,
 			query: { page_token: request.pageToken },
 			responseType: 'sylphx.release.v1.ReadBuildAttemptLogsResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 }
 
@@ -705,13 +705,13 @@ export class RolloutsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetRolloutRequest): Promise<Rollout> {
+	async get(request: GetRolloutRequest, options?: runtime.CallOptions): Promise<Rollout> {
 		return this.client.call<Rollout>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/rollouts/*', 'name')}`,
 			responseType: 'sylphx.release.v1.Rollout',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -721,21 +721,21 @@ export class RolloutsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListRolloutsRequest): Promise<ListRolloutsResponse> {
+	async list(request: ListRolloutsRequest, options?: runtime.CallOptions): Promise<ListRolloutsResponse> {
 		return this.client.call<ListRolloutsResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/rollouts`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.release.v1.ListRolloutsResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListRolloutsRequest): AsyncGenerator<Rollout> {
+	async *listAll(request: ListRolloutsRequest, options?: runtime.CallOptions): AsyncGenerator<Rollout> {
 		let next: ListRolloutsRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.rollouts ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }

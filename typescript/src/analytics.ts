@@ -956,7 +956,7 @@ export class AnalyticsEventsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `RATE_LIMITED`.
 	 */
-	async batch(request: BatchEventsRequest): Promise<BatchEventsResponse> {
+	async batch(request: BatchEventsRequest, options?: runtime.CallOptions): Promise<BatchEventsResponse> {
 		return this.client.call<BatchEventsResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/analytics_events:batch`,
@@ -964,7 +964,7 @@ export class AnalyticsEventsCollection {
 			bodyType: 'sylphx.analytics.v1.BatchEventsRequest',
 			responseType: 'sylphx.analytics.v1.BatchEventsResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -977,21 +977,21 @@ export class AnalyticsEventsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListAnalyticsEventsRequest): Promise<ListAnalyticsEventsResponse> {
+	async list(request: ListAnalyticsEventsRequest, options?: runtime.CallOptions): Promise<ListAnalyticsEventsResponse> {
 		return this.client.call<ListAnalyticsEventsResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/analytics_events`,
 			query: { start_time: request.startTime, end_time: request.endTime, event_name: request.eventName, subject_id: request.subjectId, page_size: request.pageSize, page_token: request.pageToken },
 			responseType: 'sylphx.analytics.v1.ListAnalyticsEventsResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListAnalyticsEventsRequest): AsyncGenerator<AnalyticsEvent> {
+	async *listAll(request: ListAnalyticsEventsRequest, options?: runtime.CallOptions): AsyncGenerator<AnalyticsEvent> {
 		let next: ListAnalyticsEventsRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.analyticsEvents ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -1008,7 +1008,7 @@ export class AnalyticsEventsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `UNAVAILABLE`.
 	 */
-	async query(request: QueryAnalyticsEventsRequest): Promise<QueryAnalyticsEventsResponse> {
+	async query(request: QueryAnalyticsEventsRequest, options?: runtime.CallOptions): Promise<QueryAnalyticsEventsResponse> {
 		return this.client.call<QueryAnalyticsEventsResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/analytics_events:query`,
@@ -1016,6 +1016,6 @@ export class AnalyticsEventsCollection {
 			bodyType: 'sylphx.analytics.v1.QueryAnalyticsEventsRequest',
 			responseType: 'sylphx.analytics.v1.QueryAnalyticsEventsResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 }

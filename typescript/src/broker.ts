@@ -807,13 +807,13 @@ export class TrustPoliciesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetTrustPolicyRequest): Promise<TrustPolicy> {
+	async get(request: GetTrustPolicyRequest, options?: runtime.CallOptions): Promise<TrustPolicy> {
 		return this.client.call<TrustPolicy>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/trust_policies/*', 'name')}`,
 			responseType: 'sylphx.broker.v1.TrustPolicy',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -823,21 +823,21 @@ export class TrustPoliciesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListTrustPoliciesRequest): Promise<ListTrustPoliciesResponse> {
+	async list(request: ListTrustPoliciesRequest, options?: runtime.CallOptions): Promise<ListTrustPoliciesResponse> {
 		return this.client.call<ListTrustPoliciesResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*', 'parent')}/trust_policies`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.broker.v1.ListTrustPoliciesResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListTrustPoliciesRequest): AsyncGenerator<TrustPolicy> {
+	async *listAll(request: ListTrustPoliciesRequest, options?: runtime.CallOptions): AsyncGenerator<TrustPolicy> {
 		let next: ListTrustPoliciesRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.trustPolicies ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -851,7 +851,7 @@ export class TrustPoliciesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `PLAN_LIMIT_REACHED`.
 	 */
-	async create(request: CreateTrustPolicyRequest): Promise<TrustPolicy> {
+	async create(request: CreateTrustPolicyRequest, options?: runtime.CallOptions): Promise<TrustPolicy> {
 		return this.client.call<TrustPolicy>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*', 'parent')}/trust_policies`,
@@ -860,7 +860,7 @@ export class TrustPoliciesCollection {
 			bodyType: 'sylphx.broker.v1.TrustPolicy',
 			responseType: 'sylphx.broker.v1.TrustPolicy',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -870,7 +870,7 @@ export class TrustPoliciesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async update(request: UpdateTrustPolicyRequest): Promise<TrustPolicy> {
+	async update(request: UpdateTrustPolicyRequest, options?: runtime.CallOptions): Promise<TrustPolicy> {
 		return this.client.call<TrustPolicy>({
 			method: 'PATCH',
 			path: `/v1/${runtime.pathParam(request.trustPolicy?.name, 'orgs/*/trust_policies/*', 'trust_policy.name')}`,
@@ -879,7 +879,7 @@ export class TrustPoliciesCollection {
 			bodyType: 'sylphx.broker.v1.TrustPolicy',
 			responseType: 'sylphx.broker.v1.TrustPolicy',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -889,13 +889,13 @@ export class TrustPoliciesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async delete(request: DeleteTrustPolicyRequest): Promise<Record<string, never>> {
+	async delete(request: DeleteTrustPolicyRequest, options?: runtime.CallOptions): Promise<Record<string, never>> {
 		return this.client.call<Record<string, never>>({
 			method: 'DELETE',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/trust_policies/*', 'name')}`,
 			query: { etag: request.etag, validate_only: request.validateOnly },
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -910,7 +910,7 @@ export class TrustPoliciesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `FAILED_PRECONDITION`, `RATE_LIMITED`, `UNAVAILABLE`.
 	 */
-	async exchangeToken(request: ExchangeTokenRequest): Promise<ExchangeTokenResponse> {
+	async exchangeToken(request: ExchangeTokenRequest, options?: runtime.CallOptions): Promise<ExchangeTokenResponse> {
 		return this.client.call<ExchangeTokenResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/trust_policies/*', 'name')}:exchangeToken`,
@@ -918,7 +918,7 @@ export class TrustPoliciesCollection {
 			bodyType: 'sylphx.broker.v1.ExchangeTokenRequest',
 			responseType: 'sylphx.broker.v1.ExchangeTokenResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -934,7 +934,7 @@ export class TrustPoliciesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `RATE_LIMITED`, `UNAVAILABLE`.
 	 */
-	async exchangeReadToken(request: ExchangeReadTokenRequest): Promise<ExchangeReadTokenResponse> {
+	async exchangeReadToken(request: ExchangeReadTokenRequest, options?: runtime.CallOptions): Promise<ExchangeReadTokenResponse> {
 		return this.client.call<ExchangeReadTokenResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/trust_policies/*', 'name')}:exchangeReadToken`,
@@ -942,7 +942,7 @@ export class TrustPoliciesCollection {
 			bodyType: 'sylphx.broker.v1.ExchangeReadTokenRequest',
 			responseType: 'sylphx.broker.v1.ExchangeReadTokenResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -954,7 +954,7 @@ export class TrustPoliciesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `RATE_LIMITED`, `UNAVAILABLE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async openGitHubPullRequest(request: OpenGitHubPullRequestRequest): Promise<OpenGitHubPullRequestResponse> {
+	async openGitHubPullRequest(request: OpenGitHubPullRequestRequest, options?: runtime.CallOptions): Promise<OpenGitHubPullRequestResponse> {
 		return this.client.call<OpenGitHubPullRequestResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/trust_policies/*', 'name')}:openGitHubPullRequest`,
@@ -962,7 +962,7 @@ export class TrustPoliciesCollection {
 			bodyType: 'sylphx.broker.v1.OpenGitHubPullRequestRequest',
 			responseType: 'sylphx.broker.v1.OpenGitHubPullRequestResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 }
 
@@ -983,7 +983,7 @@ export class ConnectionsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `UNKNOWN_FIELD`, `ETAG_MISMATCH`, `UNAVAILABLE`, `RATE_LIMITED`.
 	 */
-	async signVapidAssertion(request: SignVapidAssertionRequest): Promise<SignVapidAssertionResponse> {
+	async signVapidAssertion(request: SignVapidAssertionRequest, options?: runtime.CallOptions): Promise<SignVapidAssertionResponse> {
 		return this.client.call<SignVapidAssertionResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/connections/*', 'name')}:signVapidAssertion`,
@@ -991,7 +991,7 @@ export class ConnectionsCollection {
 			bodyType: 'sylphx.broker.v1.SignVapidAssertionRequest',
 			responseType: 'sylphx.broker.v1.SignVapidAssertionResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -1001,7 +1001,7 @@ export class ConnectionsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `FAILED_PRECONDITION`, `UNAVAILABLE`, `RATE_LIMITED`.
 	 */
-	async signS3Request(request: SignS3RequestRequest): Promise<SignS3RequestResponse> {
+	async signS3Request(request: SignS3RequestRequest, options?: runtime.CallOptions): Promise<SignS3RequestResponse> {
 		return this.client.call<SignS3RequestResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/connections/*', 'name')}:signS3Request`,
@@ -1009,7 +1009,7 @@ export class ConnectionsCollection {
 			bodyType: 'sylphx.broker.v1.SignS3RequestRequest',
 			responseType: 'sylphx.broker.v1.SignS3RequestResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 }
 
@@ -1033,7 +1033,7 @@ export class SecretVersionsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `RATE_LIMITED`, `UNAVAILABLE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async sendCarrierSms(request: SendCarrierSmsRequest): Promise<SendCarrierSmsResponse> {
+	async sendCarrierSms(request: SendCarrierSmsRequest, options?: runtime.CallOptions): Promise<SendCarrierSmsResponse> {
 		return this.client.call<SendCarrierSmsResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/secrets/*/secret_versions/*', 'name')}:sendCarrierSms`,
@@ -1041,7 +1041,7 @@ export class SecretVersionsCollection {
 			bodyType: 'sylphx.broker.v1.SendCarrierSmsRequest',
 			responseType: 'sylphx.broker.v1.SendCarrierSmsResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -1054,14 +1054,14 @@ export class SecretVersionsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `INVALID_STATE`, `RESOURCE_NOT_FOUND`, `UNAVAILABLE`.
 	 */
-	async checkCarrierSmsDelivery(request: CheckCarrierSmsDeliveryRequest): Promise<CheckCarrierSmsDeliveryResponse> {
+	async checkCarrierSmsDelivery(request: CheckCarrierSmsDeliveryRequest, options?: runtime.CallOptions): Promise<CheckCarrierSmsDeliveryResponse> {
 		return this.client.call<CheckCarrierSmsDeliveryResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/secrets/*/secret_versions/*', 'name')}:checkCarrierSmsDelivery`,
 			query: { send_key: request.sendKey },
 			responseType: 'sylphx.broker.v1.CheckCarrierSmsDeliveryResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -1073,14 +1073,14 @@ export class SecretVersionsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `FAILED_PRECONDITION`, `UNAVAILABLE`.
 	 */
-	async recoverMediaExecution(request: RecoverMediaExecutionRequest): Promise<RecoverMediaExecutionResponse> {
+	async recoverMediaExecution(request: RecoverMediaExecutionRequest, options?: runtime.CallOptions): Promise<RecoverMediaExecutionResponse> {
 		return this.client.call<RecoverMediaExecutionResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/secrets/*/secret_versions/*', 'name')}:recoverMediaExecution`,
 			query: { execution_key: request.executionKey },
 			responseType: 'sylphx.broker.v1.RecoverMediaExecutionResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -1093,14 +1093,14 @@ export class SecretVersionsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `FAILED_PRECONDITION`, `UNAVAILABLE`.
 	 */
-	async getMediaExecution(request: GetMediaExecutionRequest): Promise<GetMediaExecutionResponse> {
+	async getMediaExecution(request: GetMediaExecutionRequest, options?: runtime.CallOptions): Promise<GetMediaExecutionResponse> {
 		return this.client.call<GetMediaExecutionResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/secrets/*/secret_versions/*', 'name')}:getMediaExecution`,
 			query: { execution_key: request.executionKey },
 			responseType: 'sylphx.broker.v1.GetMediaExecutionResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -1112,7 +1112,7 @@ export class SecretVersionsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `UNAVAILABLE`.
 	 */
-	async quoteMediaExecution(request: QuoteMediaExecutionRequest): Promise<QuoteMediaExecutionResponse> {
+	async quoteMediaExecution(request: QuoteMediaExecutionRequest, options?: runtime.CallOptions): Promise<QuoteMediaExecutionResponse> {
 		return this.client.call<QuoteMediaExecutionResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/secrets/*/secret_versions/*', 'name')}:quoteMediaExecution`,
@@ -1120,7 +1120,7 @@ export class SecretVersionsCollection {
 			bodyType: 'sylphx.broker.v1.QuoteMediaExecutionRequest',
 			responseType: 'sylphx.broker.v1.QuoteMediaExecutionResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -1133,7 +1133,7 @@ export class SecretVersionsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `FAILED_PRECONDITION`, `UNAVAILABLE`.
 	 */
-	async submitMediaExecution(request: SubmitMediaExecutionRequest): Promise<SubmitMediaExecutionResponse> {
+	async submitMediaExecution(request: SubmitMediaExecutionRequest, options?: runtime.CallOptions): Promise<SubmitMediaExecutionResponse> {
 		return this.client.call<SubmitMediaExecutionResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/secrets/*/secret_versions/*', 'name')}:submitMediaExecution`,
@@ -1141,7 +1141,7 @@ export class SecretVersionsCollection {
 			bodyType: 'sylphx.broker.v1.SubmitMediaExecutionRequest',
 			responseType: 'sylphx.broker.v1.SubmitMediaExecutionResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 }
 
@@ -1160,13 +1160,13 @@ export class TokenExchangesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetTokenExchangeRequest): Promise<TokenExchange> {
+	async get(request: GetTokenExchangeRequest, options?: runtime.CallOptions): Promise<TokenExchange> {
 		return this.client.call<TokenExchange>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/trust_policies/*/token_exchanges/*', 'name')}`,
 			responseType: 'sylphx.broker.v1.TokenExchange',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -1176,21 +1176,21 @@ export class TokenExchangesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListTokenExchangesRequest): Promise<ListTokenExchangesResponse> {
+	async list(request: ListTokenExchangesRequest, options?: runtime.CallOptions): Promise<ListTokenExchangesResponse> {
 		return this.client.call<ListTokenExchangesResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/trust_policies/*', 'parent')}/token_exchanges`,
 			query: { page_size: request.pageSize, page_token: request.pageToken },
 			responseType: 'sylphx.broker.v1.ListTokenExchangesResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListTokenExchangesRequest): AsyncGenerator<TokenExchange> {
+	async *listAll(request: ListTokenExchangesRequest, options?: runtime.CallOptions): AsyncGenerator<TokenExchange> {
 		let next: ListTokenExchangesRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.tokenExchanges ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -1208,7 +1208,7 @@ export class TokenExchangesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `UNAVAILABLE`.
 	 */
-	async revoke(request: RevokeTokenExchangeRequest): Promise<TokenExchange> {
+	async revoke(request: RevokeTokenExchangeRequest, options?: runtime.CallOptions): Promise<TokenExchange> {
 		return this.client.call<TokenExchange>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/trust_policies/*/token_exchanges/*', 'name')}:revoke`,
@@ -1216,6 +1216,6 @@ export class TokenExchangesCollection {
 			bodyType: 'sylphx.broker.v1.RevokeTokenExchangeRequest',
 			responseType: 'sylphx.broker.v1.TokenExchange',
 			mutation: true,
-		})
+		}, options)
 	}
 }

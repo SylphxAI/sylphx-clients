@@ -242,13 +242,13 @@ export class EntitlementsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetEntitlementRequest): Promise<Entitlement> {
+	async get(request: GetEntitlementRequest, options?: runtime.CallOptions): Promise<Entitlement> {
 		return this.client.call<Entitlement>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/entitlements/*', 'name')}`,
 			responseType: 'sylphx.entitlement.v1.Entitlement',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -258,21 +258,21 @@ export class EntitlementsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListEntitlementsRequest): Promise<ListEntitlementsResponse> {
+	async list(request: ListEntitlementsRequest, options?: runtime.CallOptions): Promise<ListEntitlementsResponse> {
 		return this.client.call<ListEntitlementsResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*', 'parent')}/entitlements`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.entitlement.v1.ListEntitlementsResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListEntitlementsRequest): AsyncGenerator<Entitlement> {
+	async *listAll(request: ListEntitlementsRequest, options?: runtime.CallOptions): AsyncGenerator<Entitlement> {
 		let next: ListEntitlementsRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.entitlements ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }

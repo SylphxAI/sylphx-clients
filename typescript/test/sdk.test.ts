@@ -554,4 +554,55 @@ describe('@sylphx/sdk', () => {
 		for (const [id, spec] of Object.entries(METHODS)) expect(spec.id).toBe(id)
 		expect(METHODS['access.whoami']?.template).toBe('/v1/whoami')
 	})
+
+	test('per-call CallOptions and ClientOptions defaults forward headers, idempotencyKey, redirect, cache, onResponse, signal, and omit GET body', async () => {
+		const seen: Array<{ url: URL; init: RequestInit }> = []
+		const sx = new Sylphx({
+			apiKey: 'k',
+			headers: { 'x-client-default': 'v1' },
+			redirect: 'error',
+			cache: 'no-store',
+			fetch: async (url, init) => {
+				seen.push({ url, init })
+				return Response.json(
+					{ key: { key_id: 'kid_1', label: 'prod', scopes: ['ai:inference'] } },
+					{ status: 201, headers: { 'sylphx-idempotent-replay': 'true' } },
+				)
+			},
+		})
+
+		let replayed = false
+		const created = await sx.access.workloadTenants.createKey(
+			{ externalTenantId: 'ws_1', label: 'prod', scopes: ['ai:inference'] },
+			{
+				idempotencyKey: 'cmd-123',
+				headers: { traceparent: '00-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbb-01' },
+				onResponse: (res) => {
+					replayed = res.headers.get('sylphx-idempotent-replay') === 'true'
+				},
+			},
+		)
+		expect(created.key?.keyId).toBe('kid_1')
+		expect(replayed).toBe(true)
+		const first = seen[0]!
+		expect(first.init.redirect).toBe('error')
+		expect(first.init.cache).toBe('no-store')
+		const firstHeaders = first.init.headers as Record<string, string>
+		expect(firstHeaders['x-client-default']).toBe('v1')
+		expect(firstHeaders['idempotency-key']).toBe('cmd-123')
+		expect(firstHeaders.traceparent).toBe('00-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbb-01')
+
+		// GET omits body completely (never body: null)
+		await sx.access.workloadTenants.listKeys({ externalTenantId: 'ws_1' })
+		expect(seen[1]!.init.method).toBe('GET')
+		expect(seen[1]!.init.body).toBeUndefined()
+
+		// Caller AbortSignal aborts immediately without invoking fetch
+		const ac = new AbortController()
+		ac.abort(new Error('cancelled-by-caller'))
+		await expect(
+			sx.access.workloadTenants.listKeys({ externalTenantId: 'ws_1' }, { signal: ac.signal }),
+		).rejects.toThrow('cancelled-by-caller')
+		expect(seen.length).toBe(2)
+	})
 })

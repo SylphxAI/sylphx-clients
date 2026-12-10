@@ -1154,7 +1154,7 @@ export class KnowledgeApi {
 	 *
 	 * Short name of `sx.knowledge.episodes.create`.
 	 */
-	async remember(request: CreateEpisodeRequest): Promise<Episode> {
+	async remember(request: CreateEpisodeRequest, options?: runtime.CallOptions): Promise<Episode> {
 		return this.client.call<Episode>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*/spaces/*', 'parent')}/episodes`,
@@ -1163,7 +1163,7 @@ export class KnowledgeApi {
 			bodyType: 'sylphx.knowledge.v1.Episode',
 			responseType: 'sylphx.knowledge.v1.Episode',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -1178,7 +1178,7 @@ export class KnowledgeApi {
 	 *
 	 * Short name of `sx.knowledge.entities.profile`.
 	 */
-	async entity(request: ProfileEntityRequest): Promise<ProfileEntityResponse> {
+	async entity(request: ProfileEntityRequest, options?: runtime.CallOptions): Promise<ProfileEntityResponse> {
 		return this.client.call<ProfileEntityResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/entities/*', 'name')}:profile`,
@@ -1186,7 +1186,7 @@ export class KnowledgeApi {
 			bodyType: 'sylphx.knowledge.v1.ProfileEntityRequest',
 			responseType: 'sylphx.knowledge.v1.ProfileEntityResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -1201,7 +1201,7 @@ export class KnowledgeApi {
 	 *
 	 * Short name of `sx.knowledge.entities.recall`.
 	 */
-	async recall(request: RecallEntitiesRequest): Promise<RecallEntitiesResponse> {
+	async recall(request: RecallEntitiesRequest, options?: runtime.CallOptions): Promise<RecallEntitiesResponse> {
 		return this.client.call<RecallEntitiesResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/entities:recall`,
@@ -1209,7 +1209,7 @@ export class KnowledgeApi {
 			bodyType: 'sylphx.knowledge.v1.RecallEntitiesRequest',
 			responseType: 'sylphx.knowledge.v1.RecallEntitiesResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -1222,7 +1222,7 @@ export class KnowledgeApi {
 	 *
 	 * Short name of `sx.knowledge.entities.ask`.
 	 */
-	async ask(request: AskEntitiesRequest): Promise<AskEntitiesResponse> {
+	async ask(request: AskEntitiesRequest, options?: runtime.CallOptions): Promise<AskEntitiesResponse> {
 		return this.client.call<AskEntitiesResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/entities:ask`,
@@ -1230,7 +1230,7 @@ export class KnowledgeApi {
 			bodyType: 'sylphx.knowledge.v1.AskEntitiesRequest',
 			responseType: 'sylphx.knowledge.v1.AskEntitiesResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -1244,7 +1244,7 @@ export class KnowledgeApi {
 	 *
 	 * Short name of `sx.knowledge.relations.create`.
 	 */
-	async relate(request: CreateRelationRequest): Promise<Relation> {
+	async relate(request: CreateRelationRequest, options?: runtime.CallOptions): Promise<Relation> {
 		return this.client.call<Relation>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*/spaces/*', 'parent')}/relations`,
@@ -1253,7 +1253,7 @@ export class KnowledgeApi {
 			bodyType: 'sylphx.knowledge.v1.Relation',
 			responseType: 'sylphx.knowledge.v1.Relation',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -1267,7 +1267,7 @@ export class KnowledgeApi {
 	 *
 	 * Short name of `sx.knowledge.relations.close`.
 	 */
-	async closeFact(request: CloseRelationRequest): Promise<Relation> {
+	async closeFact(request: CloseRelationRequest, options?: runtime.CallOptions): Promise<Relation> {
 		return this.client.call<Relation>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/spaces/*/relations/*', 'name')}:close`,
@@ -1275,7 +1275,7 @@ export class KnowledgeApi {
 			bodyType: 'sylphx.knowledge.v1.CloseRelationRequest',
 			responseType: 'sylphx.knowledge.v1.Relation',
 			mutation: true,
-		})
+		}, options)
 	}
 }
 
@@ -1294,13 +1294,13 @@ export class SpacesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetSpaceRequest): Promise<Space> {
+	async get(request: GetSpaceRequest, options?: runtime.CallOptions): Promise<Space> {
 		return this.client.call<Space>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/spaces/*', 'name')}`,
 			responseType: 'sylphx.knowledge.v1.Space',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -1310,21 +1310,21 @@ export class SpacesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListSpacesRequest): Promise<ListSpacesResponse> {
+	async list(request: ListSpacesRequest, options?: runtime.CallOptions): Promise<ListSpacesResponse> {
 		return this.client.call<ListSpacesResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/spaces`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.knowledge.v1.ListSpacesResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListSpacesRequest): AsyncGenerator<Space> {
+	async *listAll(request: ListSpacesRequest, options?: runtime.CallOptions): AsyncGenerator<Space> {
 		let next: ListSpacesRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.spaces ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -1338,7 +1338,7 @@ export class SpacesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `PLAN_LIMIT_REACHED`.
 	 */
-	async create(request: CreateSpaceRequest): Promise<Space> {
+	async create(request: CreateSpaceRequest, options?: runtime.CallOptions): Promise<Space> {
 		return this.client.call<Space>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/spaces`,
@@ -1347,7 +1347,7 @@ export class SpacesCollection {
 			bodyType: 'sylphx.knowledge.v1.Space',
 			responseType: 'sylphx.knowledge.v1.Space',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -1357,7 +1357,7 @@ export class SpacesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async update(request: UpdateSpaceRequest): Promise<Space> {
+	async update(request: UpdateSpaceRequest, options?: runtime.CallOptions): Promise<Space> {
 		return this.client.call<Space>({
 			method: 'PATCH',
 			path: `/v1/${runtime.pathParam(request.space?.name, 'orgs/*/projects/*/envs/*/spaces/*', 'space.name')}`,
@@ -1366,7 +1366,7 @@ export class SpacesCollection {
 			bodyType: 'sylphx.knowledge.v1.Space',
 			responseType: 'sylphx.knowledge.v1.Space',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -1378,13 +1378,13 @@ export class SpacesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_STATE`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async delete(request: DeleteSpaceRequest): Promise<Record<string, never>> {
+	async delete(request: DeleteSpaceRequest, options?: runtime.CallOptions): Promise<Record<string, never>> {
 		return this.client.call<Record<string, never>>({
 			method: 'DELETE',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/spaces/*', 'name')}`,
 			query: { etag: request.etag, allow_missing: request.allowMissing, validate_only: request.validateOnly, force: request.force },
 			mutation: true,
-		})
+		}, options)
 	}
 }
 
@@ -1403,13 +1403,13 @@ export class KnowledgeSchemasCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetKnowledgeSchemaRequest): Promise<KnowledgeSchema> {
+	async get(request: GetKnowledgeSchemaRequest, options?: runtime.CallOptions): Promise<KnowledgeSchema> {
 		return this.client.call<KnowledgeSchema>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/knowledge_schemas/*', 'name')}`,
 			responseType: 'sylphx.knowledge.v1.KnowledgeSchema',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -1419,21 +1419,21 @@ export class KnowledgeSchemasCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListKnowledgeSchemasRequest): Promise<ListKnowledgeSchemasResponse> {
+	async list(request: ListKnowledgeSchemasRequest, options?: runtime.CallOptions): Promise<ListKnowledgeSchemasResponse> {
 		return this.client.call<ListKnowledgeSchemasResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/knowledge_schemas`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.knowledge.v1.ListKnowledgeSchemasResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListKnowledgeSchemasRequest): AsyncGenerator<KnowledgeSchema> {
+	async *listAll(request: ListKnowledgeSchemasRequest, options?: runtime.CallOptions): AsyncGenerator<KnowledgeSchema> {
 		let next: ListKnowledgeSchemasRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.knowledgeSchemas ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -1447,7 +1447,7 @@ export class KnowledgeSchemasCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `PLAN_LIMIT_REACHED`.
 	 */
-	async create(request: CreateKnowledgeSchemaRequest): Promise<KnowledgeSchema> {
+	async create(request: CreateKnowledgeSchemaRequest, options?: runtime.CallOptions): Promise<KnowledgeSchema> {
 		return this.client.call<KnowledgeSchema>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/knowledge_schemas`,
@@ -1456,7 +1456,7 @@ export class KnowledgeSchemasCollection {
 			bodyType: 'sylphx.knowledge.v1.KnowledgeSchema',
 			responseType: 'sylphx.knowledge.v1.KnowledgeSchema',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -1468,7 +1468,7 @@ export class KnowledgeSchemasCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async update(request: UpdateKnowledgeSchemaRequest): Promise<KnowledgeSchema> {
+	async update(request: UpdateKnowledgeSchemaRequest, options?: runtime.CallOptions): Promise<KnowledgeSchema> {
 		return this.client.call<KnowledgeSchema>({
 			method: 'PATCH',
 			path: `/v1/${runtime.pathParam(request.knowledgeSchema?.name, 'orgs/*/projects/*/envs/*/knowledge_schemas/*', 'knowledge_schema.name')}`,
@@ -1477,7 +1477,7 @@ export class KnowledgeSchemasCollection {
 			bodyType: 'sylphx.knowledge.v1.KnowledgeSchema',
 			responseType: 'sylphx.knowledge.v1.KnowledgeSchema',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -1488,13 +1488,13 @@ export class KnowledgeSchemasCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `RESOURCE_IN_USE`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async delete(request: DeleteKnowledgeSchemaRequest): Promise<Record<string, never>> {
+	async delete(request: DeleteKnowledgeSchemaRequest, options?: runtime.CallOptions): Promise<Record<string, never>> {
 		return this.client.call<Record<string, never>>({
 			method: 'DELETE',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/knowledge_schemas/*', 'name')}`,
 			query: { etag: request.etag, allow_missing: request.allowMissing, validate_only: request.validateOnly },
 			mutation: true,
-		})
+		}, options)
 	}
 }
 
@@ -1513,13 +1513,13 @@ export class EpisodesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetEpisodeRequest): Promise<Episode> {
+	async get(request: GetEpisodeRequest, options?: runtime.CallOptions): Promise<Episode> {
 		return this.client.call<Episode>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/spaces/*/episodes/*', 'name')}`,
 			responseType: 'sylphx.knowledge.v1.Episode',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -1530,21 +1530,21 @@ export class EpisodesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListEpisodesRequest): Promise<ListEpisodesResponse> {
+	async list(request: ListEpisodesRequest, options?: runtime.CallOptions): Promise<ListEpisodesResponse> {
 		return this.client.call<ListEpisodesResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*/spaces/*', 'parent')}/episodes`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter },
 			responseType: 'sylphx.knowledge.v1.ListEpisodesResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListEpisodesRequest): AsyncGenerator<Episode> {
+	async *listAll(request: ListEpisodesRequest, options?: runtime.CallOptions): AsyncGenerator<Episode> {
 		let next: ListEpisodesRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.episodes ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -1561,7 +1561,7 @@ export class EpisodesCollection {
 	 *
 	 * Also `sx.knowledge.remember`.
 	 */
-	async create(request: CreateEpisodeRequest): Promise<Episode> {
+	async create(request: CreateEpisodeRequest, options?: runtime.CallOptions): Promise<Episode> {
 		return this.client.call<Episode>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*/spaces/*', 'parent')}/episodes`,
@@ -1570,7 +1570,7 @@ export class EpisodesCollection {
 			bodyType: 'sylphx.knowledge.v1.Episode',
 			responseType: 'sylphx.knowledge.v1.Episode',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -1581,13 +1581,13 @@ export class EpisodesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async delete(request: DeleteEpisodeRequest): Promise<Record<string, never>> {
+	async delete(request: DeleteEpisodeRequest, options?: runtime.CallOptions): Promise<Record<string, never>> {
 		return this.client.call<Record<string, never>>({
 			method: 'DELETE',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/spaces/*/episodes/*', 'name')}`,
 			query: { etag: request.etag, allow_missing: request.allowMissing, validate_only: request.validateOnly },
 			mutation: true,
-		})
+		}, options)
 	}
 }
 
@@ -1606,13 +1606,13 @@ export class EntitiesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetEntityRequest): Promise<Entity> {
+	async get(request: GetEntityRequest, options?: runtime.CallOptions): Promise<Entity> {
 		return this.client.call<Entity>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/entities/*', 'name')}`,
 			responseType: 'sylphx.knowledge.v1.Entity',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -1623,21 +1623,21 @@ export class EntitiesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListEntitiesRequest): Promise<ListEntitiesResponse> {
+	async list(request: ListEntitiesRequest, options?: runtime.CallOptions): Promise<ListEntitiesResponse> {
 		return this.client.call<ListEntitiesResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/entities`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter },
 			responseType: 'sylphx.knowledge.v1.ListEntitiesResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListEntitiesRequest): AsyncGenerator<Entity> {
+	async *listAll(request: ListEntitiesRequest, options?: runtime.CallOptions): AsyncGenerator<Entity> {
 		let next: ListEntitiesRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.entities ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -1653,7 +1653,7 @@ export class EntitiesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `INVALID_STATE`, `UNAVAILABLE`.
 	 */
-	async create(request: CreateEntityRequest): Promise<Entity> {
+	async create(request: CreateEntityRequest, options?: runtime.CallOptions): Promise<Entity> {
 		return this.client.call<Entity>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/entities`,
@@ -1662,7 +1662,7 @@ export class EntitiesCollection {
 			bodyType: 'sylphx.knowledge.v1.Entity',
 			responseType: 'sylphx.knowledge.v1.Entity',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -1674,7 +1674,7 @@ export class EntitiesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async update(request: UpdateEntityRequest): Promise<Entity> {
+	async update(request: UpdateEntityRequest, options?: runtime.CallOptions): Promise<Entity> {
 		return this.client.call<Entity>({
 			method: 'PATCH',
 			path: `/v1/${runtime.pathParam(request.entity?.name, 'orgs/*/projects/*/envs/*/entities/*', 'entity.name')}`,
@@ -1683,7 +1683,7 @@ export class EntitiesCollection {
 			bodyType: 'sylphx.knowledge.v1.Entity',
 			responseType: 'sylphx.knowledge.v1.Entity',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -1695,13 +1695,13 @@ export class EntitiesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async delete(request: DeleteEntityRequest): Promise<Record<string, never>> {
+	async delete(request: DeleteEntityRequest, options?: runtime.CallOptions): Promise<Record<string, never>> {
 		return this.client.call<Record<string, never>>({
 			method: 'DELETE',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/entities/*', 'name')}`,
 			query: { etag: request.etag, allow_missing: request.allowMissing, validate_only: request.validateOnly, force: request.force },
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -1713,7 +1713,7 @@ export class EntitiesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async merge(request: MergeEntityRequest): Promise<Entity> {
+	async merge(request: MergeEntityRequest, options?: runtime.CallOptions): Promise<Entity> {
 		return this.client.call<Entity>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/entities/*', 'name')}:merge`,
@@ -1721,7 +1721,7 @@ export class EntitiesCollection {
 			bodyType: 'sylphx.knowledge.v1.MergeEntityRequest',
 			responseType: 'sylphx.knowledge.v1.Entity',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -1732,7 +1732,7 @@ export class EntitiesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async split(request: SplitEntityRequest): Promise<SplitEntityResponse> {
+	async split(request: SplitEntityRequest, options?: runtime.CallOptions): Promise<SplitEntityResponse> {
 		return this.client.call<SplitEntityResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/entities/*', 'name')}:split`,
@@ -1740,7 +1740,7 @@ export class EntitiesCollection {
 			bodyType: 'sylphx.knowledge.v1.SplitEntityRequest',
 			responseType: 'sylphx.knowledge.v1.SplitEntityResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -1755,7 +1755,7 @@ export class EntitiesCollection {
 	 *
 	 * Also `sx.knowledge.entity`.
 	 */
-	async profile(request: ProfileEntityRequest): Promise<ProfileEntityResponse> {
+	async profile(request: ProfileEntityRequest, options?: runtime.CallOptions): Promise<ProfileEntityResponse> {
 		return this.client.call<ProfileEntityResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/entities/*', 'name')}:profile`,
@@ -1763,7 +1763,7 @@ export class EntitiesCollection {
 			bodyType: 'sylphx.knowledge.v1.ProfileEntityRequest',
 			responseType: 'sylphx.knowledge.v1.ProfileEntityResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -1778,7 +1778,7 @@ export class EntitiesCollection {
 	 *
 	 * Also `sx.knowledge.recall`.
 	 */
-	async recall(request: RecallEntitiesRequest): Promise<RecallEntitiesResponse> {
+	async recall(request: RecallEntitiesRequest, options?: runtime.CallOptions): Promise<RecallEntitiesResponse> {
 		return this.client.call<RecallEntitiesResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/entities:recall`,
@@ -1786,7 +1786,7 @@ export class EntitiesCollection {
 			bodyType: 'sylphx.knowledge.v1.RecallEntitiesRequest',
 			responseType: 'sylphx.knowledge.v1.RecallEntitiesResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -1799,7 +1799,7 @@ export class EntitiesCollection {
 	 *
 	 * Also `sx.knowledge.ask`.
 	 */
-	async ask(request: AskEntitiesRequest): Promise<AskEntitiesResponse> {
+	async ask(request: AskEntitiesRequest, options?: runtime.CallOptions): Promise<AskEntitiesResponse> {
 		return this.client.call<AskEntitiesResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/entities:ask`,
@@ -1807,7 +1807,7 @@ export class EntitiesCollection {
 			bodyType: 'sylphx.knowledge.v1.AskEntitiesRequest',
 			responseType: 'sylphx.knowledge.v1.AskEntitiesResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 }
 
@@ -1826,13 +1826,13 @@ export class RelationsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetRelationRequest): Promise<Relation> {
+	async get(request: GetRelationRequest, options?: runtime.CallOptions): Promise<Relation> {
 		return this.client.call<Relation>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/spaces/*/relations/*', 'name')}`,
 			responseType: 'sylphx.knowledge.v1.Relation',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -1844,21 +1844,21 @@ export class RelationsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListRelationsRequest): Promise<ListRelationsResponse> {
+	async list(request: ListRelationsRequest, options?: runtime.CallOptions): Promise<ListRelationsResponse> {
 		return this.client.call<ListRelationsResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*/spaces/*', 'parent')}/relations`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, valid_time: request.validTime, show_superseded: request.showSuperseded },
 			responseType: 'sylphx.knowledge.v1.ListRelationsResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListRelationsRequest): AsyncGenerator<Relation> {
+	async *listAll(request: ListRelationsRequest, options?: runtime.CallOptions): AsyncGenerator<Relation> {
 		let next: ListRelationsRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.relations ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -1876,7 +1876,7 @@ export class RelationsCollection {
 	 *
 	 * Also `sx.knowledge.relate`.
 	 */
-	async create(request: CreateRelationRequest): Promise<Relation> {
+	async create(request: CreateRelationRequest, options?: runtime.CallOptions): Promise<Relation> {
 		return this.client.call<Relation>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*/spaces/*', 'parent')}/relations`,
@@ -1885,7 +1885,7 @@ export class RelationsCollection {
 			bodyType: 'sylphx.knowledge.v1.Relation',
 			responseType: 'sylphx.knowledge.v1.Relation',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -1896,13 +1896,13 @@ export class RelationsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async delete(request: DeleteRelationRequest): Promise<Record<string, never>> {
+	async delete(request: DeleteRelationRequest, options?: runtime.CallOptions): Promise<Record<string, never>> {
 		return this.client.call<Record<string, never>>({
 			method: 'DELETE',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/spaces/*/relations/*', 'name')}`,
 			query: { etag: request.etag, allow_missing: request.allowMissing, validate_only: request.validateOnly },
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -1916,7 +1916,7 @@ export class RelationsCollection {
 	 *
 	 * Also `sx.knowledge.closeFact`.
 	 */
-	async close(request: CloseRelationRequest): Promise<Relation> {
+	async close(request: CloseRelationRequest, options?: runtime.CallOptions): Promise<Relation> {
 		return this.client.call<Relation>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/spaces/*/relations/*', 'name')}:close`,
@@ -1924,6 +1924,6 @@ export class RelationsCollection {
 			bodyType: 'sylphx.knowledge.v1.CloseRelationRequest',
 			responseType: 'sylphx.knowledge.v1.Relation',
 			mutation: true,
-		})
+		}, options)
 	}
 }

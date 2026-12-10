@@ -93,6 +93,30 @@ export interface ClientOptions {
 	 * baseUrl instead, even when they share the default Auth host.
 	 */
 	origins?: Record<string, string>
+	/** Default extra headers sent on every call (e.g. `traceparent`, `x-sylphx-user`). */
+	headers?: Record<string, string>
+	/** Default fetch redirect policy (e.g. `'error'` to refuse upstream redirects). */
+	redirect?: RequestRedirect
+	/** Default fetch cache policy (e.g. `'no-store'`). */
+	cache?: RequestCache
+}
+
+/** Per-call transport overrides for `Client.call` and generated collection methods. */
+export interface CallOptions {
+	/** Caller-controlled abort signal, merged with the call's timeout deadline. */
+	signal?: AbortSignal
+	/** Extra headers for this call (e.g. `traceparent`, `x-request-id`). */
+	headers?: Record<string, string>
+	/** Caller-supplied `Idempotency-Key` (reused across retries instead of auto-generating UUIDv7). */
+	idempotencyKey?: string
+	/** Fetch redirect policy for this call (e.g. `'error'`). */
+	redirect?: RequestRedirect
+	/** Fetch cache policy for this call (e.g. `'no-store'`). */
+	cache?: RequestCache
+	/** Override the client's `timeoutMs` for this call. */
+	timeoutMs?: number
+	/** Inspect the raw HTTP response (e.g. `sylphx-idempotent-replay` header). */
+	onResponse?: (response: Response) => void
 }
 
 /** The part of `fetch` the client uses. */
@@ -250,6 +274,9 @@ export class Client {
 	private readonly maxRetries: number
 	private readonly fetchImpl: FetchLike
 	private readonly origins: Record<string, string>
+	private readonly defaultHeaders: Record<string, string> | undefined
+	private readonly redirect: RequestRedirect | undefined
+	private readonly cache: RequestCache | undefined
 
 	constructor(options: ClientOptions = {}) {
 		const env = typeof process === 'undefined' ? {} : process.env
@@ -277,6 +304,9 @@ export class Client {
 		this.maxRetries = options.maxRetries ?? 3
 		this.fetchImpl = options.fetch ?? ((input, init) => fetch(input, init))
 		this.origins = options.origins ?? {}
+		this.defaultHeaders = options.headers
+		this.redirect = options.redirect
+		this.cache = options.cache
 	}
 
 	/** Options for creating a derived client bound to an authenticated end user. */
@@ -296,6 +326,9 @@ export class Client {
 			maxRetries: this.maxRetries,
 			fetch: this.fetchImpl,
 			origins: this.origins,
+			...(this.defaultHeaders !== undefined ? { headers: this.defaultHeaders } : {}),
+			...(this.redirect !== undefined ? { redirect: this.redirect } : {}),
+			...(this.cache !== undefined ? { cache: this.cache } : {}),
 		}
 	}
 
@@ -322,6 +355,7 @@ export class Client {
 			if (value !== undefined && value !== null && value !== '') url.searchParams.set(key, String(value))
 		}
 		const headers: Record<string, string> = { accept: 'text/event-stream' }
+		for (const [k, v] of Object.entries(this.defaultHeaders ?? {})) headers[k.toLowerCase()] = v
 		if (this.apiKey !== undefined) headers.authorization = `Bearer ${this.apiKey}`
 		if (this.apiVersion !== undefined) headers['sylphx-version'] = this.apiVersion
 		if (lastEventId !== undefined) headers['last-event-id'] = lastEventId
@@ -334,7 +368,10 @@ export class Client {
 		let reader: ReadableStreamDefaultReader<Uint8Array> | undefined
 		try {
 			if (signal?.aborted) return
-			const response = await this.fetchImpl(url, { method: call.method, headers, signal: controller.signal })
+			const init: RequestInit = { method: call.method, headers, signal: controller.signal }
+			if (this.redirect !== undefined) init.redirect = this.redirect
+			if (this.cache !== undefined) init.cache = this.cache
+			const response = await this.fetchImpl(url, init)
 			if (!response.ok) {
 				const problem = fromWire('sylphx.common.v1.ProblemDetails', await response.json().catch(() => ({}))) as ProblemDetails
 				throw new SylphxError(problem, response.status, response.headers.get('sylphx-request-id') ?? undefined)
@@ -380,7 +417,7 @@ export class Client {
 		}
 	}
 
-	async call<T>(call: Call): Promise<T> {
+	async call<T>(call: Call, options?: CallOptions): Promise<T> {
 		const protocol = call.origin !== undefined
 		const moneyClientDoor = protocol && call.path.startsWith('/v1/money/')
 		// A white-label Auth origin never handles the platform's Data/Realtime/Money calls.
@@ -407,42 +444,65 @@ export class Client {
 		// and Money's browser doors read `Idempotency-Key` (and Money's CORS
 		// allow-list excludes `Sylphx-Effect-Id`); Data and every effect-id
 		// surface read `Sylphx-Effect-Id`.
-		if (call.mutation || call.effectIds === true) {
+		const callerIdempotencyKey =
+			options?.idempotencyKey !== undefined && options.idempotencyKey !== ''
+				? options.idempotencyKey
+				: undefined
+		if (callerIdempotencyKey !== undefined) {
+			headers['idempotency-key'] = callerIdempotencyKey
+			if (call.effectIds === true && !moneyClientDoor) headers['sylphx-effect-id'] = callerIdempotencyKey
+		} else if (call.mutation || call.effectIds === true) {
 			const key = uuidv7()
 			if (!protocol || moneyClientDoor) headers['idempotency-key'] = key
 			if (!moneyClientDoor) headers['sylphx-effect-id'] = key
 		}
 		// A protocol mutation without effect ids is not resent after an
 		// ambiguous result unless it carries an `Idempotency-Key` (Money's
-		// `/v1/money/` doors). An explicit pre-effect Access rejection is safe.
-		const once = protocol && call.mutation && call.effectIds !== true && !moneyClientDoor
+		// `/v1/money/` doors or caller-supplied). An explicit pre-effect Access rejection is safe.
+		const once =
+			protocol && call.mutation && call.effectIds !== true && !moneyClientDoor && callerIdempotencyKey === undefined
 		let body: string | undefined
-		if (call.body !== undefined) {
+		if (call.body !== undefined && call.method !== 'GET') {
 			headers['content-type'] = 'application/json'
 			body = JSON.stringify(toWire(call.bodyType, call.body))
 		}
-		const deadline = this.timeoutMs === undefined ? undefined : Date.now() + this.timeoutMs
+		for (const [k, v] of Object.entries(this.defaultHeaders ?? {})) headers[k.toLowerCase()] = v
+		for (const [k, v] of Object.entries(options?.headers ?? {})) headers[k.toLowerCase()] = v
+		const effectiveTimeoutMs = options?.timeoutMs ?? this.timeoutMs
+		const deadline = effectiveTimeoutMs === undefined ? undefined : Date.now() + effectiveTimeoutMs
+		const redirect = options?.redirect ?? this.redirect
+		const cache = options?.cache ?? this.cache
+		const callerSignal = options?.signal
 		let attempt = 0
 		for (;;) {
+			if (callerSignal?.aborted) throw callerSignal.reason ?? new Error('request aborted')
 			let response: Response
 			let text: string
 			try {
-				const init: RequestInit = { method: call.method, headers: { ...headers }, body: body ?? null }
+				const init: RequestInit = { method: call.method, headers: { ...headers } }
+				if (body !== undefined) init.body = body
+				if (redirect !== undefined) init.redirect = redirect
+				if (cache !== undefined) init.cache = cache
 				const left = deadline === undefined ? undefined : deadline - Date.now()
 				if (left !== undefined && left <= 0) throw new Error('deadline exceeded before the request was sent')
 				if (left !== undefined && !protocol)
 					(init.headers as Record<string, string>)['sylphx-request-timeout'] = String(left)
 				// AbortController also works in WebViews without AbortSignal.timeout.
 				const controller = new AbortController()
+				const onCallerAbort = () => controller.abort(callerSignal?.reason)
+				callerSignal?.addEventListener('abort', onCallerAbort, { once: true })
 				init.signal = controller.signal
 				const timer = setTimeout(() => controller.abort(), Math.min(left ?? 120_000, 120_000))
 				try {
 					response = await this.fetchImpl(url, init)
+					options?.onResponse?.(response)
 					text = await response.text()
 				} finally {
 					clearTimeout(timer)
+					callerSignal?.removeEventListener('abort', onCallerAbort)
 				}
 			} catch (error) {
+				if (callerSignal?.aborted) throw error
 				// A GET, or a mutation carrying its idempotency key, is safe to resend.
 				if (once || attempt >= this.maxRetries || !(await this.backoff(attempt, undefined, deadline))) throw error
 				attempt++

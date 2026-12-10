@@ -419,7 +419,7 @@ export class NamespacesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PLAN_LIMIT_REACHED`.
 	 */
-	async put(request: PutNamespaceRequest): Promise<Namespace> {
+	async put(request: PutNamespaceRequest, options?: runtime.CallOptions): Promise<Namespace> {
 		return this.client.call<Namespace>({
 			method: 'PUT',
 			path: `/v1/namespaces/${runtime.protocolParam(request.name, false, 'name')}`,
@@ -429,7 +429,7 @@ export class NamespacesCollection {
 			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -439,7 +439,7 @@ export class NamespacesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetNamespaceRequest): Promise<Namespace> {
+	async get(request: GetNamespaceRequest, options?: runtime.CallOptions): Promise<Namespace> {
 		return this.client.call<Namespace>({
 			method: 'GET',
 			path: `/v1/namespaces/${runtime.protocolParam(request.name, false, 'name')}`,
@@ -447,7 +447,7 @@ export class NamespacesCollection {
 			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -457,7 +457,7 @@ export class NamespacesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`.
 	 */
-	async list(request: ListNamespacesRequest): Promise<ListNamespacesResponse> {
+	async list(request: ListNamespacesRequest, options?: runtime.CallOptions): Promise<ListNamespacesResponse> {
 		return this.client.call<ListNamespacesResponse>({
 			method: 'GET',
 			path: `/v1/namespaces`,
@@ -466,7 +466,7 @@ export class NamespacesCollection {
 			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -477,7 +477,7 @@ export class NamespacesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async delete(request: DeleteNamespaceRequest): Promise<DeleteNamespaceResponse> {
+	async delete(request: DeleteNamespaceRequest, options?: runtime.CallOptions): Promise<DeleteNamespaceResponse> {
 		return this.client.call<DeleteNamespaceResponse>({
 			method: 'DELETE',
 			path: `/v1/namespaces/${runtime.protocolParam(request.name, false, 'name')}`,
@@ -485,7 +485,7 @@ export class NamespacesCollection {
 			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
-		})
+		}, options)
 	}
 }
 
@@ -506,7 +506,7 @@ export class ChannelsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `RESOURCE_NOT_FOUND`.
 	 */
-	async publish(request: PublishRequest): Promise<PublishResponse> {
+	async publish(request: PublishRequest, options?: runtime.CallOptions): Promise<PublishResponse> {
 		return this.client.call<PublishResponse>({
 			method: 'POST',
 			path: `/v1/channels:publish`,
@@ -516,7 +516,7 @@ export class ChannelsCollection {
 			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -529,7 +529,7 @@ export class ChannelsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `RESOURCE_NOT_FOUND`.
 	 */
-	async history(request: ListMessagesRequest): Promise<ListMessagesResponse> {
+	async history(request: ListMessagesRequest, options?: runtime.CallOptions): Promise<ListMessagesResponse> {
 		return this.client.call<ListMessagesResponse>({
 			method: 'GET',
 			path: `/v1/channels/${runtime.protocolParam(request.channel, false, 'channel')}/messages`,
@@ -538,7 +538,7 @@ export class ChannelsCollection {
 			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -548,7 +548,7 @@ export class ChannelsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `RESOURCE_NOT_FOUND`.
 	 */
-	async presence(request: ListPresenceRequest): Promise<ListPresenceResponse> {
+	async presence(request: ListPresenceRequest, options?: runtime.CallOptions): Promise<ListPresenceResponse> {
 		return this.client.call<ListPresenceResponse>({
 			method: 'GET',
 			path: `/v1/channels/${runtime.protocolParam(request.channel, false, 'channel')}/presence`,
@@ -557,7 +557,7 @@ export class ChannelsCollection {
 			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: false,
-		})
+		}, options)
 	}
 }
 
@@ -578,7 +578,7 @@ export class TokensCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`.
 	 */
-	async issue(request: IssueTokenRequest): Promise<IssueTokenResponse> {
+	async issue(request: IssueTokenRequest, options?: runtime.CallOptions): Promise<IssueTokenResponse> {
 		return this.client.call<IssueTokenResponse>({
 			method: 'POST',
 			path: `/v1/tokens:issue`,
@@ -588,7 +588,7 @@ export class TokensCollection {
 			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
-		})
+		}, options)
 	}
 }
 
@@ -612,7 +612,7 @@ export class BindingsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `RESOURCE_NOT_FOUND`.
 	 */
-	async create(request: BindSubscriptionRequest): Promise<BindSubscriptionResponse> {
+	async create(request: BindSubscriptionRequest, options?: runtime.CallOptions): Promise<BindSubscriptionResponse> {
 		return this.client.call<BindSubscriptionResponse>({
 			method: 'POST',
 			path: `/v1/subscription-bindings`,
@@ -622,6 +622,6 @@ export class BindingsCollection {
 			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
-		})
+		}, options)
 	}
 }

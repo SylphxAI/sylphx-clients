@@ -683,7 +683,7 @@ export class BuildApi {
 	 *
 	 * Short name of `sx.build.builds.run`.
 	 */
-	async run(request: RunBuildRequest): Promise<runtime.Operation<Build>> {
+	async run(request: RunBuildRequest, options?: runtime.CallOptions): Promise<runtime.Operation<Build>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*', 'parent')}/builds:run`,
@@ -691,7 +691,7 @@ export class BuildApi {
 			bodyType: 'sylphx.build.v1.RunBuildRequest',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<Build>(this.client, operation, 'sylphx.build.v1.Build')
 	}
 
@@ -705,7 +705,7 @@ export class BuildApi {
 	 *
 	 * Short name of `sx.build.builds.buildImage`.
 	 */
-	async image(request: BuildImageRequest): Promise<runtime.Operation<Build>> {
+	async image(request: BuildImageRequest, options?: runtime.CallOptions): Promise<runtime.Operation<Build>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*', 'parent')}/builds:buildImage`,
@@ -713,7 +713,7 @@ export class BuildApi {
 			bodyType: 'sylphx.build.v1.BuildImageRequest',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<Build>(this.client, operation, 'sylphx.build.v1.Build')
 	}
 }
@@ -737,7 +737,7 @@ export class BuildCacheHandle {
 	 *
 	 * Short name of `sx.build.buildCaches.mintEnv`.
 	 */
-	async env(request: MintBuildCacheEnvRequest): Promise<MintBuildCacheEnvResponse> {
+	async env(request: MintBuildCacheEnvRequest, options?: runtime.CallOptions): Promise<MintBuildCacheEnvResponse> {
 		return this.client.call<MintBuildCacheEnvResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/build_caches/*', 'name')}:mintEnv`,
@@ -745,7 +745,7 @@ export class BuildCacheHandle {
 			bodyType: 'sylphx.build.v1.MintBuildCacheEnvRequest',
 			responseType: 'sylphx.build.v1.MintBuildCacheEnvResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 }
 
@@ -767,7 +767,7 @@ export class BuildCachesHandle {
 	 *
 	 * Short name of `sx.build.buildCaches.purge`.
 	 */
-	async purge(request: PurgeBuildCacheRequest): Promise<runtime.Operation<BuildCache>> {
+	async purge(request: PurgeBuildCacheRequest, options?: runtime.CallOptions): Promise<runtime.Operation<BuildCache>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/build_caches/*', 'name')}:purge`,
@@ -775,7 +775,7 @@ export class BuildCachesHandle {
 			bodyType: 'sylphx.build.v1.PurgeBuildCacheRequest',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<BuildCache>(this.client, operation, 'sylphx.build.v1.BuildCache')
 	}
 }
@@ -799,14 +799,14 @@ export class BuildLogsHandle {
 	 *
 	 * Short name of `sx.build.builds.readLogs`.
 	 */
-	async read(request: ReadBuildLogsRequest): Promise<ReadBuildLogsResponse> {
+	async read(request: ReadBuildLogsRequest, options?: runtime.CallOptions): Promise<ReadBuildLogsResponse> {
 		return this.client.call<ReadBuildLogsResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/builds/*', 'name')}:readLogs`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, wait: request.wait },
 			responseType: 'sylphx.build.v1.ReadBuildLogsResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 }
 
@@ -825,13 +825,13 @@ export class BuildsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetBuildRequest): Promise<Build> {
+	async get(request: GetBuildRequest, options?: runtime.CallOptions): Promise<Build> {
 		return this.client.call<Build>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/builds/*', 'name')}`,
 			responseType: 'sylphx.build.v1.Build',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -841,21 +841,21 @@ export class BuildsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListBuildsRequest): Promise<ListBuildsResponse> {
+	async list(request: ListBuildsRequest, options?: runtime.CallOptions): Promise<ListBuildsResponse> {
 		return this.client.call<ListBuildsResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*', 'parent')}/builds`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.build.v1.ListBuildsResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListBuildsRequest): AsyncGenerator<Build> {
+	async *listAll(request: ListBuildsRequest, options?: runtime.CallOptions): AsyncGenerator<Build> {
 		let next: ListBuildsRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.builds ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -871,7 +871,7 @@ export class BuildsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `PLAN_LIMIT_REACHED`, `SPEND_LIMIT_REACHED`.
 	 */
-	async create(request: CreateBuildRequest): Promise<runtime.Operation<Build>> {
+	async create(request: CreateBuildRequest, options?: runtime.CallOptions): Promise<runtime.Operation<Build>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*', 'parent')}/builds`,
@@ -880,7 +880,7 @@ export class BuildsCollection {
 			bodyType: 'sylphx.build.v1.Build',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<Build>(this.client, operation, 'sylphx.build.v1.Build')
 	}
 
@@ -892,7 +892,7 @@ export class BuildsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async cancel(request: CancelBuildRequest): Promise<runtime.Operation<Build>> {
+	async cancel(request: CancelBuildRequest, options?: runtime.CallOptions): Promise<runtime.Operation<Build>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/builds/*', 'name')}:cancel`,
@@ -900,7 +900,7 @@ export class BuildsCollection {
 			bodyType: 'sylphx.build.v1.CancelBuildRequest',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<Build>(this.client, operation, 'sylphx.build.v1.Build')
 	}
 
@@ -915,7 +915,7 @@ export class BuildsCollection {
 	 *
 	 * Also `sx.build.run`.
 	 */
-	async run(request: RunBuildRequest): Promise<runtime.Operation<Build>> {
+	async run(request: RunBuildRequest, options?: runtime.CallOptions): Promise<runtime.Operation<Build>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*', 'parent')}/builds:run`,
@@ -923,7 +923,7 @@ export class BuildsCollection {
 			bodyType: 'sylphx.build.v1.RunBuildRequest',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<Build>(this.client, operation, 'sylphx.build.v1.Build')
 	}
 
@@ -935,7 +935,7 @@ export class BuildsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `IDEMPOTENCY_KEY_REUSED`, `RATE_LIMITED`, `UNAVAILABLE`.
 	 */
-	async buildStaticPreview(request: BuildStaticPreviewRequest): Promise<runtime.Operation<Build>> {
+	async buildStaticPreview(request: BuildStaticPreviewRequest, options?: runtime.CallOptions): Promise<runtime.Operation<Build>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*', 'parent')}/builds:buildStaticPreview`,
@@ -943,7 +943,7 @@ export class BuildsCollection {
 			bodyType: 'sylphx.build.v1.BuildStaticPreviewRequest',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<Build>(this.client, operation, 'sylphx.build.v1.Build')
 	}
 
@@ -957,7 +957,7 @@ export class BuildsCollection {
 	 *
 	 * Also `sx.build.image`.
 	 */
-	async buildImage(request: BuildImageRequest): Promise<runtime.Operation<Build>> {
+	async buildImage(request: BuildImageRequest, options?: runtime.CallOptions): Promise<runtime.Operation<Build>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*', 'parent')}/builds:buildImage`,
@@ -965,7 +965,7 @@ export class BuildsCollection {
 			bodyType: 'sylphx.build.v1.BuildImageRequest',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<Build>(this.client, operation, 'sylphx.build.v1.Build')
 	}
 
@@ -980,14 +980,14 @@ export class BuildsCollection {
 	 *
 	 * Also `sx.build.logs.read`.
 	 */
-	async readLogs(request: ReadBuildLogsRequest): Promise<ReadBuildLogsResponse> {
+	async readLogs(request: ReadBuildLogsRequest, options?: runtime.CallOptions): Promise<ReadBuildLogsResponse> {
 		return this.client.call<ReadBuildLogsResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/builds/*', 'name')}:readLogs`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, wait: request.wait },
 			responseType: 'sylphx.build.v1.ReadBuildLogsResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 }
 
@@ -1006,13 +1006,13 @@ export class BuildCachesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetBuildCacheRequest): Promise<BuildCache> {
+	async get(request: GetBuildCacheRequest, options?: runtime.CallOptions): Promise<BuildCache> {
 		return this.client.call<BuildCache>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/build_caches/*', 'name')}`,
 			responseType: 'sylphx.build.v1.BuildCache',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -1022,21 +1022,21 @@ export class BuildCachesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListBuildCachesRequest): Promise<ListBuildCachesResponse> {
+	async list(request: ListBuildCachesRequest, options?: runtime.CallOptions): Promise<ListBuildCachesResponse> {
 		return this.client.call<ListBuildCachesResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*', 'parent')}/build_caches`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.build.v1.ListBuildCachesResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListBuildCachesRequest): AsyncGenerator<BuildCache> {
+	async *listAll(request: ListBuildCachesRequest, options?: runtime.CallOptions): AsyncGenerator<BuildCache> {
 		let next: ListBuildCachesRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.buildCaches ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -1050,7 +1050,7 @@ export class BuildCachesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async update(request: UpdateBuildCacheRequest): Promise<BuildCache> {
+	async update(request: UpdateBuildCacheRequest, options?: runtime.CallOptions): Promise<BuildCache> {
 		return this.client.call<BuildCache>({
 			method: 'PATCH',
 			path: `/v1/${runtime.pathParam(request.buildCache?.name, 'orgs/*/projects/*/build_caches/*', 'build_cache.name')}`,
@@ -1059,7 +1059,7 @@ export class BuildCachesCollection {
 			bodyType: 'sylphx.build.v1.BuildCache',
 			responseType: 'sylphx.build.v1.BuildCache',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -1069,13 +1069,13 @@ export class BuildCachesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async delete(request: DeleteBuildCacheRequest): Promise<Record<string, never>> {
+	async delete(request: DeleteBuildCacheRequest, options?: runtime.CallOptions): Promise<Record<string, never>> {
 		return this.client.call<Record<string, never>>({
 			method: 'DELETE',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/build_caches/*', 'name')}`,
 			query: { etag: request.etag, allow_missing: request.allowMissing, validate_only: request.validateOnly },
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -1089,7 +1089,7 @@ export class BuildCachesCollection {
 	 *
 	 * Also `sx.build.cache.env`.
 	 */
-	async mintEnv(request: MintBuildCacheEnvRequest): Promise<MintBuildCacheEnvResponse> {
+	async mintEnv(request: MintBuildCacheEnvRequest, options?: runtime.CallOptions): Promise<MintBuildCacheEnvResponse> {
 		return this.client.call<MintBuildCacheEnvResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/build_caches/*', 'name')}:mintEnv`,
@@ -1097,7 +1097,7 @@ export class BuildCachesCollection {
 			bodyType: 'sylphx.build.v1.MintBuildCacheEnvRequest',
 			responseType: 'sylphx.build.v1.MintBuildCacheEnvResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -1110,7 +1110,7 @@ export class BuildCachesCollection {
 	 *
 	 * Also `sx.build.caches.purge`.
 	 */
-	async purge(request: PurgeBuildCacheRequest): Promise<runtime.Operation<BuildCache>> {
+	async purge(request: PurgeBuildCacheRequest, options?: runtime.CallOptions): Promise<runtime.Operation<BuildCache>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/build_caches/*', 'name')}:purge`,
@@ -1118,7 +1118,7 @@ export class BuildCachesCollection {
 			bodyType: 'sylphx.build.v1.PurgeBuildCacheRequest',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<BuildCache>(this.client, operation, 'sylphx.build.v1.BuildCache')
 	}
 }

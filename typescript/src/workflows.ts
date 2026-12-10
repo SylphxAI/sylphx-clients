@@ -1726,7 +1726,7 @@ export class WorkflowsApi {
 	 *
 	 * Short name of `sx.workflows.schedules.update`.
 	 */
-	async schedule(request: UpdateScheduleRequest): Promise<runtime.Operation<Schedule>> {
+	async schedule(request: UpdateScheduleRequest, options?: runtime.CallOptions): Promise<runtime.Operation<Schedule>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'PATCH',
 			path: `/v1/${runtime.pathParam(request.schedule?.name, 'orgs/*/projects/*/envs/*/schedules/*', 'schedule.name')}`,
@@ -1735,7 +1735,7 @@ export class WorkflowsApi {
 			bodyType: 'sylphx.workflows.v1.Schedule',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<Schedule>(this.client, operation, 'sylphx.workflows.v1.Schedule')
 	}
 
@@ -1752,7 +1752,7 @@ export class WorkflowsApi {
 	 *
 	 * Short name of `sx.workflows.runs.create`.
 	 */
-	async start(request: CreateRunRequest): Promise<Run> {
+	async start(request: CreateRunRequest, options?: runtime.CallOptions): Promise<Run> {
 		return this.client.call<Run>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*/workflows/*', 'parent')}/runs`,
@@ -1761,7 +1761,7 @@ export class WorkflowsApi {
 			bodyType: 'sylphx.workflows.v1.Run',
 			responseType: 'sylphx.workflows.v1.Run',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -1776,7 +1776,7 @@ export class WorkflowsApi {
 	 *
 	 * Short name of `sx.workflows.runs.signal`.
 	 */
-	async signal(request: SignalRunRequest): Promise<Run> {
+	async signal(request: SignalRunRequest, options?: runtime.CallOptions): Promise<Run> {
 		return this.client.call<Run>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/workflows/*/runs/*', 'name')}:signal`,
@@ -1784,7 +1784,7 @@ export class WorkflowsApi {
 			bodyType: 'sylphx.workflows.v1.SignalRunRequest',
 			responseType: 'sylphx.workflows.v1.Run',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -1800,7 +1800,7 @@ export class WorkflowsApi {
 	 *
 	 * Short name of `sx.workflows.runs.cancel`.
 	 */
-	async cancel(request: CancelRunRequest): Promise<Run> {
+	async cancel(request: CancelRunRequest, options?: runtime.CallOptions): Promise<Run> {
 		return this.client.call<Run>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/workflows/*/runs/*', 'name')}:cancel`,
@@ -1808,7 +1808,7 @@ export class WorkflowsApi {
 			bodyType: 'sylphx.workflows.v1.CancelRunRequest',
 			responseType: 'sylphx.workflows.v1.Run',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -1824,7 +1824,7 @@ export class WorkflowsApi {
 	 *
 	 * Short name of `sx.workflows.runs.wait`.
 	 */
-	async result(request: WaitRunRequest): Promise<Run> {
+	async result(request: WaitRunRequest, options?: runtime.CallOptions): Promise<Run> {
 		return this.client.call<Run>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/workflows/*/runs/*', 'name')}:wait`,
@@ -1832,7 +1832,7 @@ export class WorkflowsApi {
 			bodyType: 'sylphx.workflows.v1.WaitRunRequest',
 			responseType: 'sylphx.workflows.v1.Run',
 			mutation: true,
-		})
+		}, options)
 	}
 }
 
@@ -1851,13 +1851,13 @@ export class WorkflowsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetWorkflowRequest): Promise<Workflow> {
+	async get(request: GetWorkflowRequest, options?: runtime.CallOptions): Promise<Workflow> {
 		return this.client.call<Workflow>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/workflows/*', 'name')}`,
 			responseType: 'sylphx.workflows.v1.Workflow',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -1867,21 +1867,21 @@ export class WorkflowsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListWorkflowsRequest): Promise<ListWorkflowsResponse> {
+	async list(request: ListWorkflowsRequest, options?: runtime.CallOptions): Promise<ListWorkflowsResponse> {
 		return this.client.call<ListWorkflowsResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/workflows`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.workflows.v1.ListWorkflowsResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListWorkflowsRequest): AsyncGenerator<Workflow> {
+	async *listAll(request: ListWorkflowsRequest, options?: runtime.CallOptions): AsyncGenerator<Workflow> {
 		let next: ListWorkflowsRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.workflows ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -1895,7 +1895,7 @@ export class WorkflowsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `PLAN_LIMIT_REACHED`.
 	 */
-	async create(request: CreateWorkflowRequest): Promise<Workflow> {
+	async create(request: CreateWorkflowRequest, options?: runtime.CallOptions): Promise<Workflow> {
 		return this.client.call<Workflow>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/workflows`,
@@ -1904,7 +1904,7 @@ export class WorkflowsCollection {
 			bodyType: 'sylphx.workflows.v1.Workflow',
 			responseType: 'sylphx.workflows.v1.Workflow',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -1914,7 +1914,7 @@ export class WorkflowsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async update(request: UpdateWorkflowRequest): Promise<Workflow> {
+	async update(request: UpdateWorkflowRequest, options?: runtime.CallOptions): Promise<Workflow> {
 		return this.client.call<Workflow>({
 			method: 'PATCH',
 			path: `/v1/${runtime.pathParam(request.workflow?.name, 'orgs/*/projects/*/envs/*/workflows/*', 'workflow.name')}`,
@@ -1923,7 +1923,7 @@ export class WorkflowsCollection {
 			bodyType: 'sylphx.workflows.v1.Workflow',
 			responseType: 'sylphx.workflows.v1.Workflow',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -1933,13 +1933,13 @@ export class WorkflowsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async delete(request: DeleteWorkflowRequest): Promise<Record<string, never>> {
+	async delete(request: DeleteWorkflowRequest, options?: runtime.CallOptions): Promise<Record<string, never>> {
 		return this.client.call<Record<string, never>>({
 			method: 'DELETE',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/workflows/*', 'name')}`,
 			query: { etag: request.etag, allow_missing: request.allowMissing, validate_only: request.validateOnly, force: request.force },
 			mutation: true,
-		})
+		}, options)
 	}
 }
 
@@ -1958,13 +1958,13 @@ export class SchedulesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetScheduleRequest): Promise<Schedule> {
+	async get(request: GetScheduleRequest, options?: runtime.CallOptions): Promise<Schedule> {
 		return this.client.call<Schedule>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/schedules/*', 'name')}`,
 			responseType: 'sylphx.workflows.v1.Schedule',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -1974,21 +1974,21 @@ export class SchedulesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListSchedulesRequest): Promise<ListSchedulesResponse> {
+	async list(request: ListSchedulesRequest, options?: runtime.CallOptions): Promise<ListSchedulesResponse> {
 		return this.client.call<ListSchedulesResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/schedules`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.workflows.v1.ListSchedulesResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListSchedulesRequest): AsyncGenerator<Schedule> {
+	async *listAll(request: ListSchedulesRequest, options?: runtime.CallOptions): AsyncGenerator<Schedule> {
 		let next: ListSchedulesRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.schedules ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -2002,7 +2002,7 @@ export class SchedulesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `PLAN_LIMIT_REACHED`.
 	 */
-	async create(request: CreateScheduleRequest): Promise<runtime.Operation<Schedule>> {
+	async create(request: CreateScheduleRequest, options?: runtime.CallOptions): Promise<runtime.Operation<Schedule>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/schedules`,
@@ -2011,7 +2011,7 @@ export class SchedulesCollection {
 			bodyType: 'sylphx.workflows.v1.Schedule',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<Schedule>(this.client, operation, 'sylphx.workflows.v1.Schedule')
 	}
 
@@ -2025,7 +2025,7 @@ export class SchedulesCollection {
 	 *
 	 * Also `sx.workflows.schedule`.
 	 */
-	async update(request: UpdateScheduleRequest): Promise<runtime.Operation<Schedule>> {
+	async update(request: UpdateScheduleRequest, options?: runtime.CallOptions): Promise<runtime.Operation<Schedule>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'PATCH',
 			path: `/v1/${runtime.pathParam(request.schedule?.name, 'orgs/*/projects/*/envs/*/schedules/*', 'schedule.name')}`,
@@ -2034,7 +2034,7 @@ export class SchedulesCollection {
 			bodyType: 'sylphx.workflows.v1.Schedule',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<Schedule>(this.client, operation, 'sylphx.workflows.v1.Schedule')
 	}
 
@@ -2045,14 +2045,14 @@ export class SchedulesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async delete(request: DeleteScheduleRequest): Promise<runtime.Operation<Record<string, never>>> {
+	async delete(request: DeleteScheduleRequest, options?: runtime.CallOptions): Promise<runtime.Operation<Record<string, never>>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'DELETE',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/schedules/*', 'name')}`,
 			query: { etag: request.etag, allow_missing: request.allowMissing, validate_only: request.validateOnly },
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<Record<string, never>>(this.client, operation, undefined)
 	}
 
@@ -2063,7 +2063,7 @@ export class SchedulesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `ETAG_MISMATCH`.
 	 */
-	async pause(request: PauseScheduleRequest): Promise<runtime.Operation<Schedule>> {
+	async pause(request: PauseScheduleRequest, options?: runtime.CallOptions): Promise<runtime.Operation<Schedule>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/schedules/*', 'name')}:pause`,
@@ -2071,7 +2071,7 @@ export class SchedulesCollection {
 			bodyType: 'sylphx.workflows.v1.PauseScheduleRequest',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<Schedule>(this.client, operation, 'sylphx.workflows.v1.Schedule')
 	}
 
@@ -2082,7 +2082,7 @@ export class SchedulesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `ETAG_MISMATCH`.
 	 */
-	async resume(request: ResumeScheduleRequest): Promise<runtime.Operation<Schedule>> {
+	async resume(request: ResumeScheduleRequest, options?: runtime.CallOptions): Promise<runtime.Operation<Schedule>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/schedules/*', 'name')}:resume`,
@@ -2090,7 +2090,7 @@ export class SchedulesCollection {
 			bodyType: 'sylphx.workflows.v1.ResumeScheduleRequest',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<Schedule>(this.client, operation, 'sylphx.workflows.v1.Schedule')
 	}
 }
@@ -2110,13 +2110,13 @@ export class RunsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetRunRequest): Promise<Run> {
+	async get(request: GetRunRequest, options?: runtime.CallOptions): Promise<Run> {
 		return this.client.call<Run>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/workflows/*/runs/*', 'name')}`,
 			responseType: 'sylphx.workflows.v1.Run',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -2126,21 +2126,21 @@ export class RunsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListRunsRequest): Promise<ListRunsResponse> {
+	async list(request: ListRunsRequest, options?: runtime.CallOptions): Promise<ListRunsResponse> {
 		return this.client.call<ListRunsResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*/workflows/*', 'parent')}/runs`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.workflows.v1.ListRunsResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListRunsRequest): AsyncGenerator<Run> {
+	async *listAll(request: ListRunsRequest, options?: runtime.CallOptions): AsyncGenerator<Run> {
 		let next: ListRunsRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.runs ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -2160,7 +2160,7 @@ export class RunsCollection {
 	 *
 	 * Also `sx.workflows.start`.
 	 */
-	async create(request: CreateRunRequest): Promise<Run> {
+	async create(request: CreateRunRequest, options?: runtime.CallOptions): Promise<Run> {
 		return this.client.call<Run>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*/workflows/*', 'parent')}/runs`,
@@ -2169,7 +2169,7 @@ export class RunsCollection {
 			bodyType: 'sylphx.workflows.v1.Run',
 			responseType: 'sylphx.workflows.v1.Run',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2180,7 +2180,7 @@ export class RunsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `RATE_LIMITED`, `PLAN_LIMIT_REACHED`.
 	 */
-	async startBatch(request: StartRunBatchRequest): Promise<StartRunBatchResponse> {
+	async startBatch(request: StartRunBatchRequest, options?: runtime.CallOptions): Promise<StartRunBatchResponse> {
 		return this.client.call<StartRunBatchResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*/workflows/*', 'parent')}/runs:startBatch`,
@@ -2188,7 +2188,7 @@ export class RunsCollection {
 			bodyType: 'sylphx.workflows.v1.StartRunBatchRequest',
 			responseType: 'sylphx.workflows.v1.StartRunBatchResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2203,7 +2203,7 @@ export class RunsCollection {
 	 *
 	 * Also `sx.workflows.signal`.
 	 */
-	async signal(request: SignalRunRequest): Promise<Run> {
+	async signal(request: SignalRunRequest, options?: runtime.CallOptions): Promise<Run> {
 		return this.client.call<Run>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/workflows/*/runs/*', 'name')}:signal`,
@@ -2211,7 +2211,7 @@ export class RunsCollection {
 			bodyType: 'sylphx.workflows.v1.SignalRunRequest',
 			responseType: 'sylphx.workflows.v1.Run',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2227,7 +2227,7 @@ export class RunsCollection {
 	 *
 	 * Also `sx.workflows.cancel`.
 	 */
-	async cancel(request: CancelRunRequest): Promise<Run> {
+	async cancel(request: CancelRunRequest, options?: runtime.CallOptions): Promise<Run> {
 		return this.client.call<Run>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/workflows/*/runs/*', 'name')}:cancel`,
@@ -2235,7 +2235,7 @@ export class RunsCollection {
 			bodyType: 'sylphx.workflows.v1.CancelRunRequest',
 			responseType: 'sylphx.workflows.v1.Run',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2251,7 +2251,7 @@ export class RunsCollection {
 	 *
 	 * Also `sx.workflows.result`.
 	 */
-	async wait(request: WaitRunRequest): Promise<Run> {
+	async wait(request: WaitRunRequest, options?: runtime.CallOptions): Promise<Run> {
 		return this.client.call<Run>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/workflows/*/runs/*', 'name')}:wait`,
@@ -2259,7 +2259,7 @@ export class RunsCollection {
 			bodyType: 'sylphx.workflows.v1.WaitRunRequest',
 			responseType: 'sylphx.workflows.v1.Run',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2269,14 +2269,14 @@ export class RunsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`, `RESOURCE_NOT_FOUND`.
 	 */
-	async readHistory(request: ReadRunHistoryRequest): Promise<ReadRunHistoryResponse> {
+	async readHistory(request: ReadRunHistoryRequest, options?: runtime.CallOptions): Promise<ReadRunHistoryResponse> {
 		return this.client.call<ReadRunHistoryResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/workflows/*/runs/*', 'name')}:readHistory`,
 			query: { page_size: request.pageSize, page_token: request.pageToken },
 			responseType: 'sylphx.workflows.v1.ReadRunHistoryResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 }
 
@@ -2295,13 +2295,13 @@ export class JobsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetJobRequest): Promise<Job> {
+	async get(request: GetJobRequest, options?: runtime.CallOptions): Promise<Job> {
 		return this.client.call<Job>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/jobs/*', 'name')}`,
 			responseType: 'sylphx.workflows.v1.Job',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -2311,21 +2311,21 @@ export class JobsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListJobsRequest): Promise<ListJobsResponse> {
+	async list(request: ListJobsRequest, options?: runtime.CallOptions): Promise<ListJobsResponse> {
 		return this.client.call<ListJobsResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/jobs`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.workflows.v1.ListJobsResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListJobsRequest): AsyncGenerator<Job> {
+	async *listAll(request: ListJobsRequest, options?: runtime.CallOptions): AsyncGenerator<Job> {
 		let next: ListJobsRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.jobs ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -2339,7 +2339,7 @@ export class JobsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `PLAN_LIMIT_REACHED`.
 	 */
-	async create(request: CreateJobRequest): Promise<runtime.Operation<Job>> {
+	async create(request: CreateJobRequest, options?: runtime.CallOptions): Promise<runtime.Operation<Job>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/jobs`,
@@ -2348,7 +2348,7 @@ export class JobsCollection {
 			bodyType: 'sylphx.workflows.v1.Job',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<Job>(this.client, operation, 'sylphx.workflows.v1.Job')
 	}
 
@@ -2359,7 +2359,7 @@ export class JobsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async update(request: UpdateJobRequest): Promise<runtime.Operation<Job>> {
+	async update(request: UpdateJobRequest, options?: runtime.CallOptions): Promise<runtime.Operation<Job>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'PATCH',
 			path: `/v1/${runtime.pathParam(request.job?.name, 'orgs/*/projects/*/envs/*/jobs/*', 'job.name')}`,
@@ -2368,7 +2368,7 @@ export class JobsCollection {
 			bodyType: 'sylphx.workflows.v1.Job',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<Job>(this.client, operation, 'sylphx.workflows.v1.Job')
 	}
 
@@ -2379,14 +2379,14 @@ export class JobsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async delete(request: DeleteJobRequest): Promise<runtime.Operation<Record<string, never>>> {
+	async delete(request: DeleteJobRequest, options?: runtime.CallOptions): Promise<runtime.Operation<Record<string, never>>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'DELETE',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/jobs/*', 'name')}`,
 			query: { etag: request.etag, allow_missing: request.allowMissing, validate_only: request.validateOnly, force: request.force },
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<Record<string, never>>(this.client, operation, undefined)
 	}
 }
@@ -2409,7 +2409,7 @@ export class JobRunsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `INVALID_STATE`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `PLAN_LIMIT_REACHED`.
 	 */
-	async create(request: CreateJobRunRequest): Promise<JobRun> {
+	async create(request: CreateJobRunRequest, options?: runtime.CallOptions): Promise<JobRun> {
 		return this.client.call<JobRun>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*/jobs/*', 'parent')}/job_runs`,
@@ -2418,7 +2418,7 @@ export class JobRunsCollection {
 			bodyType: 'sylphx.workflows.v1.JobRun',
 			responseType: 'sylphx.workflows.v1.JobRun',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2430,7 +2430,7 @@ export class JobRunsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `INVALID_STATE`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `PLAN_LIMIT_REACHED`.
 	 */
-	async createPinned(request: CreatePinnedJobRunRequest): Promise<JobRun> {
+	async createPinned(request: CreatePinnedJobRunRequest, options?: runtime.CallOptions): Promise<JobRun> {
 		return this.client.call<JobRun>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*/jobs/*', 'parent')}/job_runs:createPinned`,
@@ -2439,7 +2439,7 @@ export class JobRunsCollection {
 			bodyType: 'sylphx.workflows.v1.JobRun',
 			responseType: 'sylphx.workflows.v1.JobRun',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2449,13 +2449,13 @@ export class JobRunsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetJobRunRequest): Promise<JobRun> {
+	async get(request: GetJobRunRequest, options?: runtime.CallOptions): Promise<JobRun> {
 		return this.client.call<JobRun>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/jobs/*/job_runs/*', 'name')}`,
 			responseType: 'sylphx.workflows.v1.JobRun',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -2465,21 +2465,21 @@ export class JobRunsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListJobRunsRequest): Promise<ListJobRunsResponse> {
+	async list(request: ListJobRunsRequest, options?: runtime.CallOptions): Promise<ListJobRunsResponse> {
 		return this.client.call<ListJobRunsResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*/jobs/*', 'parent')}/job_runs`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.workflows.v1.ListJobRunsResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListJobRunsRequest): AsyncGenerator<JobRun> {
+	async *listAll(request: ListJobRunsRequest, options?: runtime.CallOptions): AsyncGenerator<JobRun> {
 		let next: ListJobRunsRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.jobRuns ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -2494,7 +2494,7 @@ export class JobRunsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async cancel(request: CancelJobRunRequest): Promise<JobRun> {
+	async cancel(request: CancelJobRunRequest, options?: runtime.CallOptions): Promise<JobRun> {
 		return this.client.call<JobRun>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/jobs/*/job_runs/*', 'name')}:cancel`,
@@ -2502,7 +2502,7 @@ export class JobRunsCollection {
 			bodyType: 'sylphx.workflows.v1.CancelJobRunRequest',
 			responseType: 'sylphx.workflows.v1.JobRun',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2514,14 +2514,14 @@ export class JobRunsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async readLogs(request: ReadJobRunLogsRequest): Promise<ReadJobRunLogsResponse> {
+	async readLogs(request: ReadJobRunLogsRequest, options?: runtime.CallOptions): Promise<ReadJobRunLogsResponse> {
 		return this.client.call<ReadJobRunLogsResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/jobs/*/job_runs/*', 'name')}:readLogs`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, wait: request.wait },
 			responseType: 'sylphx.workflows.v1.ReadJobRunLogsResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 }
 
@@ -2540,13 +2540,13 @@ export class DistributedJobsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetDistributedJobRequest): Promise<DistributedJob> {
+	async get(request: GetDistributedJobRequest, options?: runtime.CallOptions): Promise<DistributedJob> {
 		return this.client.call<DistributedJob>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/distributed_jobs/*', 'name')}`,
 			responseType: 'sylphx.workflows.v1.DistributedJob',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -2556,21 +2556,21 @@ export class DistributedJobsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListDistributedJobsRequest): Promise<ListDistributedJobsResponse> {
+	async list(request: ListDistributedJobsRequest, options?: runtime.CallOptions): Promise<ListDistributedJobsResponse> {
 		return this.client.call<ListDistributedJobsResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/distributed_jobs`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.workflows.v1.ListDistributedJobsResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListDistributedJobsRequest): AsyncGenerator<DistributedJob> {
+	async *listAll(request: ListDistributedJobsRequest, options?: runtime.CallOptions): AsyncGenerator<DistributedJob> {
 		let next: ListDistributedJobsRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.distributedJobs ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -2584,7 +2584,7 @@ export class DistributedJobsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `PLAN_LIMIT_REACHED`.
 	 */
-	async create(request: CreateDistributedJobRequest): Promise<runtime.Operation<DistributedJob>> {
+	async create(request: CreateDistributedJobRequest, options?: runtime.CallOptions): Promise<runtime.Operation<DistributedJob>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/distributed_jobs`,
@@ -2593,7 +2593,7 @@ export class DistributedJobsCollection {
 			bodyType: 'sylphx.workflows.v1.DistributedJob',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<DistributedJob>(this.client, operation, 'sylphx.workflows.v1.DistributedJob')
 	}
 
@@ -2605,7 +2605,7 @@ export class DistributedJobsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async update(request: UpdateDistributedJobRequest): Promise<runtime.Operation<DistributedJob>> {
+	async update(request: UpdateDistributedJobRequest, options?: runtime.CallOptions): Promise<runtime.Operation<DistributedJob>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'PATCH',
 			path: `/v1/${runtime.pathParam(request.distributedJob?.name, 'orgs/*/projects/*/envs/*/distributed_jobs/*', 'distributed_job.name')}`,
@@ -2614,7 +2614,7 @@ export class DistributedJobsCollection {
 			bodyType: 'sylphx.workflows.v1.DistributedJob',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<DistributedJob>(this.client, operation, 'sylphx.workflows.v1.DistributedJob')
 	}
 
@@ -2625,14 +2625,14 @@ export class DistributedJobsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async delete(request: DeleteDistributedJobRequest): Promise<runtime.Operation<Record<string, never>>> {
+	async delete(request: DeleteDistributedJobRequest, options?: runtime.CallOptions): Promise<runtime.Operation<Record<string, never>>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'DELETE',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/distributed_jobs/*', 'name')}`,
 			query: { etag: request.etag, allow_missing: request.allowMissing, validate_only: request.validateOnly, force: request.force },
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<Record<string, never>>(this.client, operation, undefined)
 	}
 }
@@ -2653,7 +2653,7 @@ export class DistributedRunsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `INVALID_STATE`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `PLAN_LIMIT_REACHED`.
 	 */
-	async create(request: CreateDistributedRunRequest): Promise<DistributedRun> {
+	async create(request: CreateDistributedRunRequest, options?: runtime.CallOptions): Promise<DistributedRun> {
 		return this.client.call<DistributedRun>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*/distributed_jobs/*', 'parent')}/distributed_runs`,
@@ -2662,7 +2662,7 @@ export class DistributedRunsCollection {
 			bodyType: 'sylphx.workflows.v1.DistributedRun',
 			responseType: 'sylphx.workflows.v1.DistributedRun',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2672,13 +2672,13 @@ export class DistributedRunsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetDistributedRunRequest): Promise<DistributedRun> {
+	async get(request: GetDistributedRunRequest, options?: runtime.CallOptions): Promise<DistributedRun> {
 		return this.client.call<DistributedRun>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/distributed_jobs/*/distributed_runs/*', 'name')}`,
 			responseType: 'sylphx.workflows.v1.DistributedRun',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -2688,21 +2688,21 @@ export class DistributedRunsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListDistributedRunsRequest): Promise<ListDistributedRunsResponse> {
+	async list(request: ListDistributedRunsRequest, options?: runtime.CallOptions): Promise<ListDistributedRunsResponse> {
 		return this.client.call<ListDistributedRunsResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*/distributed_jobs/*', 'parent')}/distributed_runs`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.workflows.v1.ListDistributedRunsResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListDistributedRunsRequest): AsyncGenerator<DistributedRun> {
+	async *listAll(request: ListDistributedRunsRequest, options?: runtime.CallOptions): AsyncGenerator<DistributedRun> {
 		let next: ListDistributedRunsRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.distributedRuns ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -2717,7 +2717,7 @@ export class DistributedRunsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async cancel(request: CancelDistributedRunRequest): Promise<DistributedRun> {
+	async cancel(request: CancelDistributedRunRequest, options?: runtime.CallOptions): Promise<DistributedRun> {
 		return this.client.call<DistributedRun>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/distributed_jobs/*/distributed_runs/*', 'name')}:cancel`,
@@ -2725,7 +2725,7 @@ export class DistributedRunsCollection {
 			bodyType: 'sylphx.workflows.v1.CancelDistributedRunRequest',
 			responseType: 'sylphx.workflows.v1.DistributedRun',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2736,7 +2736,7 @@ export class DistributedRunsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async addShards(request: AddDistributedRunShardsRequest): Promise<DistributedRun> {
+	async addShards(request: AddDistributedRunShardsRequest, options?: runtime.CallOptions): Promise<DistributedRun> {
 		return this.client.call<DistributedRun>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/distributed_jobs/*/distributed_runs/*', 'name')}:addShards`,
@@ -2744,7 +2744,7 @@ export class DistributedRunsCollection {
 			bodyType: 'sylphx.workflows.v1.AddDistributedRunShardsRequest',
 			responseType: 'sylphx.workflows.v1.DistributedRun',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2754,14 +2754,14 @@ export class DistributedRunsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`, `RESOURCE_NOT_FOUND`.
 	 */
-	async readShards(request: ReadDistributedRunShardsRequest): Promise<ReadDistributedRunShardsResponse> {
+	async readShards(request: ReadDistributedRunShardsRequest, options?: runtime.CallOptions): Promise<ReadDistributedRunShardsResponse> {
 		return this.client.call<ReadDistributedRunShardsResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/distributed_jobs/*/distributed_runs/*', 'name')}:readShards`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, state_filter: request.stateFilter },
 			responseType: 'sylphx.workflows.v1.ReadDistributedRunShardsResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -2771,13 +2771,13 @@ export class DistributedRunsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`, `RESOURCE_NOT_FOUND`.
 	 */
-	async readWorkers(request: ReadDistributedRunWorkersRequest): Promise<ReadDistributedRunWorkersResponse> {
+	async readWorkers(request: ReadDistributedRunWorkersRequest, options?: runtime.CallOptions): Promise<ReadDistributedRunWorkersResponse> {
 		return this.client.call<ReadDistributedRunWorkersResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/distributed_jobs/*/distributed_runs/*', 'name')}:readWorkers`,
 			query: { page_size: request.pageSize, page_token: request.pageToken },
 			responseType: 'sylphx.workflows.v1.ReadDistributedRunWorkersResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 }

@@ -2294,13 +2294,13 @@ export class SandboxShapesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetShapeRequest): Promise<Shape> {
+	async get(request: GetShapeRequest, options?: runtime.CallOptions): Promise<Shape> {
 		return this.client.call<Shape>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'sandbox_shapes/*', 'name')}`,
 			responseType: 'sylphx.sandboxes.v1.Shape',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -2310,21 +2310,21 @@ export class SandboxShapesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListSandboxShapesRequest): Promise<ListSandboxShapesResponse> {
+	async list(request: ListSandboxShapesRequest, options?: runtime.CallOptions): Promise<ListSandboxShapesResponse> {
 		return this.client.call<ListSandboxShapesResponse>({
 			method: 'GET',
 			path: `/v1/sandbox_shapes`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.sandboxes.v1.ListSandboxShapesResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListSandboxShapesRequest): AsyncGenerator<Shape> {
+	async *listAll(request: ListSandboxShapesRequest, options?: runtime.CallOptions): AsyncGenerator<Shape> {
 		let next: ListSandboxShapesRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.sandboxShapes ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -2347,13 +2347,13 @@ export class PoolsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetPoolRequest): Promise<Pool> {
+	async get(request: GetPoolRequest, options?: runtime.CallOptions): Promise<Pool> {
 		return this.client.call<Pool>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/pools/*', 'name')}`,
 			responseType: 'sylphx.sandboxes.v1.Pool',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -2363,21 +2363,21 @@ export class PoolsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListPoolsRequest): Promise<ListPoolsResponse> {
+	async list(request: ListPoolsRequest, options?: runtime.CallOptions): Promise<ListPoolsResponse> {
 		return this.client.call<ListPoolsResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/pools`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.sandboxes.v1.ListPoolsResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListPoolsRequest): AsyncGenerator<Pool> {
+	async *listAll(request: ListPoolsRequest, options?: runtime.CallOptions): AsyncGenerator<Pool> {
 		let next: ListPoolsRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.pools ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -2391,7 +2391,7 @@ export class PoolsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `PLAN_LIMIT_REACHED`, `SPEND_LIMIT_REACHED`.
 	 */
-	async create(request: CreatePoolRequest): Promise<runtime.Operation<Pool>> {
+	async create(request: CreatePoolRequest, options?: runtime.CallOptions): Promise<runtime.Operation<Pool>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/pools`,
@@ -2400,7 +2400,7 @@ export class PoolsCollection {
 			bodyType: 'sylphx.sandboxes.v1.Pool',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<Pool>(this.client, operation, 'sylphx.sandboxes.v1.Pool')
 	}
 
@@ -2411,7 +2411,7 @@ export class PoolsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async update(request: UpdatePoolRequest): Promise<runtime.Operation<Pool>> {
+	async update(request: UpdatePoolRequest, options?: runtime.CallOptions): Promise<runtime.Operation<Pool>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'PATCH',
 			path: `/v1/${runtime.pathParam(request.pool?.name, 'orgs/*/projects/*/envs/*/pools/*', 'pool.name')}`,
@@ -2420,7 +2420,7 @@ export class PoolsCollection {
 			bodyType: 'sylphx.sandboxes.v1.Pool',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<Pool>(this.client, operation, 'sylphx.sandboxes.v1.Pool')
 	}
 
@@ -2431,14 +2431,14 @@ export class PoolsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async delete(request: DeletePoolRequest): Promise<runtime.Operation<Record<string, never>>> {
+	async delete(request: DeletePoolRequest, options?: runtime.CallOptions): Promise<runtime.Operation<Record<string, never>>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'DELETE',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/pools/*', 'name')}`,
 			query: { etag: request.etag, allow_missing: request.allowMissing, validate_only: request.validateOnly },
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<Record<string, never>>(this.client, operation, undefined)
 	}
 }
@@ -2458,13 +2458,13 @@ export class LeasesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetLeaseRequest): Promise<Lease> {
+	async get(request: GetLeaseRequest, options?: runtime.CallOptions): Promise<Lease> {
 		return this.client.call<Lease>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/leases/*', 'name')}`,
 			responseType: 'sylphx.sandboxes.v1.Lease',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -2475,21 +2475,21 @@ export class LeasesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListLeasesRequest): Promise<ListLeasesResponse> {
+	async list(request: ListLeasesRequest, options?: runtime.CallOptions): Promise<ListLeasesResponse> {
 		return this.client.call<ListLeasesResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/leases`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.sandboxes.v1.ListLeasesResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListLeasesRequest): AsyncGenerator<Lease> {
+	async *listAll(request: ListLeasesRequest, options?: runtime.CallOptions): AsyncGenerator<Lease> {
 		let next: ListLeasesRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.leases ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -2504,7 +2504,7 @@ export class LeasesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `RESOURCE_ALREADY_EXISTS`, `RESOURCE_NOT_FOUND`, `RESOURCE_IN_USE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `NO_CAPACITY`, `UNAVAILABLE`, `SHAPE_NOT_OFFERED`, `PLAN_LIMIT_REACHED`, `SPEND_LIMIT_REACHED`.
 	 */
-	async create(request: CreateLeaseRequest): Promise<Lease> {
+	async create(request: CreateLeaseRequest, options?: runtime.CallOptions): Promise<Lease> {
 		return this.client.call<Lease>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/leases`,
@@ -2513,7 +2513,7 @@ export class LeasesCollection {
 			bodyType: 'sylphx.sandboxes.v1.Lease',
 			responseType: 'sylphx.sandboxes.v1.Lease',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2524,7 +2524,7 @@ export class LeasesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async renew(request: RenewLeaseRequest): Promise<Lease> {
+	async renew(request: RenewLeaseRequest, options?: runtime.CallOptions): Promise<Lease> {
 		return this.client.call<Lease>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/leases/*', 'name')}:renew`,
@@ -2532,7 +2532,7 @@ export class LeasesCollection {
 			bodyType: 'sylphx.sandboxes.v1.RenewLeaseRequest',
 			responseType: 'sylphx.sandboxes.v1.Lease',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2543,7 +2543,7 @@ export class LeasesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async release(request: ReleaseLeaseRequest): Promise<Lease> {
+	async release(request: ReleaseLeaseRequest, options?: runtime.CallOptions): Promise<Lease> {
 		return this.client.call<Lease>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/leases/*', 'name')}:release`,
@@ -2551,7 +2551,7 @@ export class LeasesCollection {
 			bodyType: 'sylphx.sandboxes.v1.ReleaseLeaseRequest',
 			responseType: 'sylphx.sandboxes.v1.Lease',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2562,7 +2562,7 @@ export class LeasesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `UNIMPLEMENTED`.
 	 */
-	async pause(request: PauseLeaseRequest): Promise<Lease> {
+	async pause(request: PauseLeaseRequest, options?: runtime.CallOptions): Promise<Lease> {
 		return this.client.call<Lease>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/leases/*', 'name')}:pause`,
@@ -2570,7 +2570,7 @@ export class LeasesCollection {
 			bodyType: 'sylphx.sandboxes.v1.PauseLeaseRequest',
 			responseType: 'sylphx.sandboxes.v1.Lease',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2581,7 +2581,7 @@ export class LeasesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `NO_CAPACITY`, `UNIMPLEMENTED`.
 	 */
-	async resume(request: ResumeLeaseRequest): Promise<Lease> {
+	async resume(request: ResumeLeaseRequest, options?: runtime.CallOptions): Promise<Lease> {
 		return this.client.call<Lease>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/leases/*', 'name')}:resume`,
@@ -2589,7 +2589,7 @@ export class LeasesCollection {
 			bodyType: 'sylphx.sandboxes.v1.ResumeLeaseRequest',
 			responseType: 'sylphx.sandboxes.v1.Lease',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2600,7 +2600,7 @@ export class LeasesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async setNetwork(request: SetLeaseNetworkRequest): Promise<Lease> {
+	async setNetwork(request: SetLeaseNetworkRequest, options?: runtime.CallOptions): Promise<Lease> {
 		return this.client.call<Lease>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/leases/*', 'name')}:setNetwork`,
@@ -2608,7 +2608,7 @@ export class LeasesCollection {
 			bodyType: 'sylphx.sandboxes.v1.SetLeaseNetworkRequest',
 			responseType: 'sylphx.sandboxes.v1.Lease',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2620,7 +2620,7 @@ export class LeasesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `ETAG_MISMATCH`, `UNAVAILABLE`.
 	 */
-	async updateEgressCredentials(request: UpdateLeaseEgressCredentialsRequest): Promise<UpdateLeaseEgressCredentialsResponse> {
+	async updateEgressCredentials(request: UpdateLeaseEgressCredentialsRequest, options?: runtime.CallOptions): Promise<UpdateLeaseEgressCredentialsResponse> {
 		return this.client.call<UpdateLeaseEgressCredentialsResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/leases/*', 'name')}:updateEgressCredentials`,
@@ -2628,7 +2628,7 @@ export class LeasesCollection {
 			bodyType: 'sylphx.sandboxes.v1.UpdateLeaseEgressCredentialsRequest',
 			responseType: 'sylphx.sandboxes.v1.UpdateLeaseEgressCredentialsResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2639,7 +2639,7 @@ export class LeasesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async mintToken(request: MintLeaseTokenRequest): Promise<MintLeaseTokenResponse> {
+	async mintToken(request: MintLeaseTokenRequest, options?: runtime.CallOptions): Promise<MintLeaseTokenResponse> {
 		return this.client.call<MintLeaseTokenResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/leases/*', 'name')}:mintToken`,
@@ -2647,7 +2647,7 @@ export class LeasesCollection {
 			bodyType: 'sylphx.sandboxes.v1.MintLeaseTokenRequest',
 			responseType: 'sylphx.sandboxes.v1.MintLeaseTokenResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2664,7 +2664,7 @@ export class LeasesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_STATE`, `DEVICE_LOST`, `STALE_GENERATION`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `EXEC_OUTCOME_UNKNOWN`.
 	 */
-	async exec(request: ExecLeaseRequest): Promise<ExecLeaseResponse> {
+	async exec(request: ExecLeaseRequest, options?: runtime.CallOptions): Promise<ExecLeaseResponse> {
 		return this.client.call<ExecLeaseResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/leases/*', 'name')}:exec`,
@@ -2672,7 +2672,7 @@ export class LeasesCollection {
 			bodyType: 'sylphx.sandboxes.v1.ExecLeaseRequest',
 			responseType: 'sylphx.sandboxes.v1.ExecLeaseResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2685,14 +2685,14 @@ export class LeasesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `STALE_GENERATION`.
 	 */
-	async cancelExec(request: CancelExecLeaseRequest): Promise<Record<string, never>> {
+	async cancelExec(request: CancelExecLeaseRequest, options?: runtime.CallOptions): Promise<Record<string, never>> {
 		return this.client.call<Record<string, never>>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/leases/*', 'name')}:cancelExec`,
 			body: runtime.omit(request, ['name']),
 			bodyType: 'sylphx.sandboxes.v1.CancelExecLeaseRequest',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2703,7 +2703,7 @@ export class LeasesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `NOT_FOUND`, `INVALID_STATE`.
 	 */
-	async readFile(request: ReadLeaseFileRequest): Promise<ReadLeaseFileResponse> {
+	async readFile(request: ReadLeaseFileRequest, options?: runtime.CallOptions): Promise<ReadLeaseFileResponse> {
 		return this.client.call<ReadLeaseFileResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/leases/*', 'name')}:readFile`,
@@ -2711,7 +2711,7 @@ export class LeasesCollection {
 			bodyType: 'sylphx.sandboxes.v1.ReadLeaseFileRequest',
 			responseType: 'sylphx.sandboxes.v1.ReadLeaseFileResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2721,7 +2721,7 @@ export class LeasesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async writeFile(request: WriteLeaseFileRequest): Promise<WriteLeaseFileResponse> {
+	async writeFile(request: WriteLeaseFileRequest, options?: runtime.CallOptions): Promise<WriteLeaseFileResponse> {
 		return this.client.call<WriteLeaseFileResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/leases/*', 'name')}:writeFile`,
@@ -2729,7 +2729,7 @@ export class LeasesCollection {
 			bodyType: 'sylphx.sandboxes.v1.WriteLeaseFileRequest',
 			responseType: 'sylphx.sandboxes.v1.WriteLeaseFileResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2739,7 +2739,7 @@ export class LeasesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `NOT_FOUND`, `INVALID_STATE`.
 	 */
-	async listFiles(request: ListLeaseFilesRequest): Promise<ListLeaseFilesResponse> {
+	async listFiles(request: ListLeaseFilesRequest, options?: runtime.CallOptions): Promise<ListLeaseFilesResponse> {
 		return this.client.call<ListLeaseFilesResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/leases/*', 'name')}:listFiles`,
@@ -2747,7 +2747,7 @@ export class LeasesCollection {
 			bodyType: 'sylphx.sandboxes.v1.ListLeaseFilesRequest',
 			responseType: 'sylphx.sandboxes.v1.ListLeaseFilesResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2757,7 +2757,7 @@ export class LeasesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async removeFile(request: RemoveLeaseFileRequest): Promise<RemoveLeaseFileResponse> {
+	async removeFile(request: RemoveLeaseFileRequest, options?: runtime.CallOptions): Promise<RemoveLeaseFileResponse> {
 		return this.client.call<RemoveLeaseFileResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/leases/*', 'name')}:removeFile`,
@@ -2765,7 +2765,7 @@ export class LeasesCollection {
 			bodyType: 'sylphx.sandboxes.v1.RemoveLeaseFileRequest',
 			responseType: 'sylphx.sandboxes.v1.RemoveLeaseFileResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2775,7 +2775,7 @@ export class LeasesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `UNIMPLEMENTED`.
 	 */
-	async openPort(request: OpenLeasePortRequest): Promise<Lease> {
+	async openPort(request: OpenLeasePortRequest, options?: runtime.CallOptions): Promise<Lease> {
 		return this.client.call<Lease>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/leases/*', 'name')}:openPort`,
@@ -2783,7 +2783,7 @@ export class LeasesCollection {
 			bodyType: 'sylphx.sandboxes.v1.OpenLeasePortRequest',
 			responseType: 'sylphx.sandboxes.v1.Lease',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2793,7 +2793,7 @@ export class LeasesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `UNIMPLEMENTED`.
 	 */
-	async closePort(request: CloseLeasePortRequest): Promise<Lease> {
+	async closePort(request: CloseLeasePortRequest, options?: runtime.CallOptions): Promise<Lease> {
 		return this.client.call<Lease>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/leases/*', 'name')}:closePort`,
@@ -2801,7 +2801,7 @@ export class LeasesCollection {
 			bodyType: 'sylphx.sandboxes.v1.CloseLeasePortRequest',
 			responseType: 'sylphx.sandboxes.v1.Lease',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2816,7 +2816,7 @@ export class LeasesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `DEVICE_LOST`, `STALE_GENERATION`, `CONTROL_HELD`, `CONTROL_HELD_BY_HUMAN`.
 	 */
-	async act(request: ActLeaseRequest): Promise<ActLeaseResponse> {
+	async act(request: ActLeaseRequest, options?: runtime.CallOptions): Promise<ActLeaseResponse> {
 		return this.client.call<ActLeaseResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/leases/*', 'name')}:act`,
@@ -2824,7 +2824,7 @@ export class LeasesCollection {
 			bodyType: 'sylphx.sandboxes.v1.ActLeaseRequest',
 			responseType: 'sylphx.sandboxes.v1.ActLeaseResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2837,7 +2837,7 @@ export class LeasesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_STATE`, `DEVICE_LOST`.
 	 */
-	async openStream(request: OpenLeaseStreamRequest): Promise<StreamSession> {
+	async openStream(request: OpenLeaseStreamRequest, options?: runtime.CallOptions): Promise<StreamSession> {
 		return this.client.call<StreamSession>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/leases/*', 'name')}:openStream`,
@@ -2845,7 +2845,7 @@ export class LeasesCollection {
 			bodyType: 'sylphx.sandboxes.v1.OpenLeaseStreamRequest',
 			responseType: 'sylphx.sandboxes.v1.StreamSession',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2858,7 +2858,7 @@ export class LeasesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `DEVICE_LOST`, `CONTROL_HELD`, `CONTROL_HELD_BY_HUMAN`.
 	 */
-	async acquireControl(request: AcquireLeaseControlRequest): Promise<AcquireLeaseControlResponse> {
+	async acquireControl(request: AcquireLeaseControlRequest, options?: runtime.CallOptions): Promise<AcquireLeaseControlResponse> {
 		return this.client.call<AcquireLeaseControlResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/leases/*', 'name')}:acquireControl`,
@@ -2866,7 +2866,7 @@ export class LeasesCollection {
 			bodyType: 'sylphx.sandboxes.v1.AcquireLeaseControlRequest',
 			responseType: 'sylphx.sandboxes.v1.AcquireLeaseControlResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2876,7 +2876,7 @@ export class LeasesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `STALE_GENERATION`.
 	 */
-	async releaseControl(request: ReleaseLeaseControlRequest): Promise<ControlState> {
+	async releaseControl(request: ReleaseLeaseControlRequest, options?: runtime.CallOptions): Promise<ControlState> {
 		return this.client.call<ControlState>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/leases/*', 'name')}:releaseControl`,
@@ -2884,7 +2884,7 @@ export class LeasesCollection {
 			bodyType: 'sylphx.sandboxes.v1.ReleaseLeaseControlRequest',
 			responseType: 'sylphx.sandboxes.v1.ControlState',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2894,13 +2894,13 @@ export class LeasesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async getControl(request: GetLeaseControlRequest): Promise<ControlState> {
+	async getControl(request: GetLeaseControlRequest, options?: runtime.CallOptions): Promise<ControlState> {
 		return this.client.call<ControlState>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/leases/*', 'name')}:getControl`,
 			responseType: 'sylphx.sandboxes.v1.ControlState',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -2910,7 +2910,7 @@ export class LeasesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_STATE`, `DEVICE_LOST`, `NOT_FOUND`, `UNIMPLEMENTED`.
 	 */
-	async installApp(request: InstallLeaseAppRequest): Promise<InstallLeaseAppResponse> {
+	async installApp(request: InstallLeaseAppRequest, options?: runtime.CallOptions): Promise<InstallLeaseAppResponse> {
 		return this.client.call<InstallLeaseAppResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/leases/*', 'name')}:installApp`,
@@ -2918,7 +2918,7 @@ export class LeasesCollection {
 			bodyType: 'sylphx.sandboxes.v1.InstallLeaseAppRequest',
 			responseType: 'sylphx.sandboxes.v1.InstallLeaseAppResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 }
 
@@ -2937,13 +2937,13 @@ export class LeaseEventsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetLeaseEventRequest): Promise<LeaseEvent> {
+	async get(request: GetLeaseEventRequest, options?: runtime.CallOptions): Promise<LeaseEvent> {
 		return this.client.call<LeaseEvent>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/leases/*/lease_events/*', 'name')}`,
 			responseType: 'sylphx.sandboxes.v1.LeaseEvent',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -2954,21 +2954,21 @@ export class LeaseEventsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListLeaseEventsRequest): Promise<ListLeaseEventsResponse> {
+	async list(request: ListLeaseEventsRequest, options?: runtime.CallOptions): Promise<ListLeaseEventsResponse> {
 		return this.client.call<ListLeaseEventsResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*/leases/*', 'parent')}/lease_events`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, wait: request.wait },
 			responseType: 'sylphx.sandboxes.v1.ListLeaseEventsResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListLeaseEventsRequest): AsyncGenerator<LeaseEvent> {
+	async *listAll(request: ListLeaseEventsRequest, options?: runtime.CallOptions): AsyncGenerator<LeaseEvent> {
 		let next: ListLeaseEventsRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.leaseEvents ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -2991,13 +2991,13 @@ export class VolumesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetVolumeRequest): Promise<Volume> {
+	async get(request: GetVolumeRequest, options?: runtime.CallOptions): Promise<Volume> {
 		return this.client.call<Volume>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/volumes/*', 'name')}`,
 			responseType: 'sylphx.sandboxes.v1.Volume',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -3007,21 +3007,21 @@ export class VolumesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListVolumesRequest): Promise<ListVolumesResponse> {
+	async list(request: ListVolumesRequest, options?: runtime.CallOptions): Promise<ListVolumesResponse> {
 		return this.client.call<ListVolumesResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/volumes`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.sandboxes.v1.ListVolumesResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListVolumesRequest): AsyncGenerator<Volume> {
+	async *listAll(request: ListVolumesRequest, options?: runtime.CallOptions): AsyncGenerator<Volume> {
 		let next: ListVolumesRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.volumes ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -3035,7 +3035,7 @@ export class VolumesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `PLAN_LIMIT_REACHED`.
 	 */
-	async create(request: CreateVolumeRequest): Promise<Volume> {
+	async create(request: CreateVolumeRequest, options?: runtime.CallOptions): Promise<Volume> {
 		return this.client.call<Volume>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/volumes`,
@@ -3044,7 +3044,7 @@ export class VolumesCollection {
 			bodyType: 'sylphx.sandboxes.v1.Volume',
 			responseType: 'sylphx.sandboxes.v1.Volume',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -3054,7 +3054,7 @@ export class VolumesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async update(request: UpdateVolumeRequest): Promise<Volume> {
+	async update(request: UpdateVolumeRequest, options?: runtime.CallOptions): Promise<Volume> {
 		return this.client.call<Volume>({
 			method: 'PATCH',
 			path: `/v1/${runtime.pathParam(request.volume?.name, 'orgs/*/projects/*/envs/*/volumes/*', 'volume.name')}`,
@@ -3063,7 +3063,7 @@ export class VolumesCollection {
 			bodyType: 'sylphx.sandboxes.v1.Volume',
 			responseType: 'sylphx.sandboxes.v1.Volume',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -3075,7 +3075,7 @@ export class VolumesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `INVALID_STATE`, `ETAG_MISMATCH`.
 	 */
-	async archive(request: ArchiveVolumeRequest): Promise<ArchiveVolumeResponse> {
+	async archive(request: ArchiveVolumeRequest, options?: runtime.CallOptions): Promise<ArchiveVolumeResponse> {
 		return this.client.call<ArchiveVolumeResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/volumes/*', 'name')}:archive`,
@@ -3083,7 +3083,7 @@ export class VolumesCollection {
 			bodyType: 'sylphx.sandboxes.v1.ArchiveVolumeRequest',
 			responseType: 'sylphx.sandboxes.v1.ArchiveVolumeResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -3094,14 +3094,14 @@ export class VolumesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`, `RESOURCE_IN_USE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async delete(request: DeleteVolumeRequest): Promise<Volume> {
+	async delete(request: DeleteVolumeRequest, options?: runtime.CallOptions): Promise<Volume> {
 		return this.client.call<Volume>({
 			method: 'DELETE',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/volumes/*', 'name')}`,
 			query: { etag: request.etag, allow_missing: request.allowMissing, validate_only: request.validateOnly },
 			responseType: 'sylphx.sandboxes.v1.Volume',
 			mutation: true,
-		})
+		}, options)
 	}
 }
 
@@ -3120,13 +3120,13 @@ export class SnapshotsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetSnapshotRequest): Promise<Snapshot> {
+	async get(request: GetSnapshotRequest, options?: runtime.CallOptions): Promise<Snapshot> {
 		return this.client.call<Snapshot>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/snapshots/*', 'name')}`,
 			responseType: 'sylphx.sandboxes.v1.Snapshot',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -3136,21 +3136,21 @@ export class SnapshotsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListSnapshotsRequest): Promise<ListSnapshotsResponse> {
+	async list(request: ListSnapshotsRequest, options?: runtime.CallOptions): Promise<ListSnapshotsResponse> {
 		return this.client.call<ListSnapshotsResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/snapshots`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.sandboxes.v1.ListSnapshotsResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListSnapshotsRequest): AsyncGenerator<Snapshot> {
+	async *listAll(request: ListSnapshotsRequest, options?: runtime.CallOptions): AsyncGenerator<Snapshot> {
 		let next: ListSnapshotsRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.snapshots ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -3164,7 +3164,7 @@ export class SnapshotsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `INVALID_STATE`, `RESOURCE_ALREADY_EXISTS`, `RESOURCE_NOT_FOUND`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `PLAN_LIMIT_REACHED`, `UNIMPLEMENTED`.
 	 */
-	async create(request: CreateSnapshotRequest): Promise<Snapshot> {
+	async create(request: CreateSnapshotRequest, options?: runtime.CallOptions): Promise<Snapshot> {
 		return this.client.call<Snapshot>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/snapshots`,
@@ -3173,7 +3173,7 @@ export class SnapshotsCollection {
 			bodyType: 'sylphx.sandboxes.v1.Snapshot',
 			responseType: 'sylphx.sandboxes.v1.Snapshot',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -3183,13 +3183,13 @@ export class SnapshotsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async delete(request: DeleteSnapshotRequest): Promise<Snapshot> {
+	async delete(request: DeleteSnapshotRequest, options?: runtime.CallOptions): Promise<Snapshot> {
 		return this.client.call<Snapshot>({
 			method: 'DELETE',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/snapshots/*', 'name')}`,
 			query: { etag: request.etag, allow_missing: request.allowMissing, validate_only: request.validateOnly },
 			responseType: 'sylphx.sandboxes.v1.Snapshot',
 			mutation: true,
-		})
+		}, options)
 	}
 }

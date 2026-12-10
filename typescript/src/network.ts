@@ -781,13 +781,13 @@ export class DomainsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetDomainRequest): Promise<Domain> {
+	async get(request: GetDomainRequest, options?: runtime.CallOptions): Promise<Domain> {
 		return this.client.call<Domain>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/domains/*', 'name')}`,
 			responseType: 'sylphx.network.v1.Domain',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -797,21 +797,21 @@ export class DomainsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListDomainsRequest): Promise<ListDomainsResponse> {
+	async list(request: ListDomainsRequest, options?: runtime.CallOptions): Promise<ListDomainsResponse> {
 		return this.client.call<ListDomainsResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*', 'parent')}/domains`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.network.v1.ListDomainsResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListDomainsRequest): AsyncGenerator<Domain> {
+	async *listAll(request: ListDomainsRequest, options?: runtime.CallOptions): AsyncGenerator<Domain> {
 		let next: ListDomainsRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.domains ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -825,7 +825,7 @@ export class DomainsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `PLAN_LIMIT_REACHED`, `SPEND_LIMIT_REACHED`.
 	 */
-	async create(request: CreateDomainRequest): Promise<runtime.Operation<Domain>> {
+	async create(request: CreateDomainRequest, options?: runtime.CallOptions): Promise<runtime.Operation<Domain>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*', 'parent')}/domains`,
@@ -834,7 +834,7 @@ export class DomainsCollection {
 			bodyType: 'sylphx.network.v1.Domain',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<Domain>(this.client, operation, 'sylphx.network.v1.Domain')
 	}
 
@@ -845,7 +845,7 @@ export class DomainsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async update(request: UpdateDomainRequest): Promise<runtime.Operation<Domain>> {
+	async update(request: UpdateDomainRequest, options?: runtime.CallOptions): Promise<runtime.Operation<Domain>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'PATCH',
 			path: `/v1/${runtime.pathParam(request.domain?.name, 'orgs/*/projects/*/domains/*', 'domain.name')}`,
@@ -854,7 +854,7 @@ export class DomainsCollection {
 			bodyType: 'sylphx.network.v1.Domain',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<Domain>(this.client, operation, 'sylphx.network.v1.Domain')
 	}
 
@@ -865,14 +865,14 @@ export class DomainsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async delete(request: DeleteDomainRequest): Promise<runtime.Operation<Record<string, never>>> {
+	async delete(request: DeleteDomainRequest, options?: runtime.CallOptions): Promise<runtime.Operation<Record<string, never>>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'DELETE',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/domains/*', 'name')}`,
 			query: { etag: request.etag, allow_missing: request.allowMissing, validate_only: request.validateOnly },
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<Record<string, never>>(this.client, operation, undefined)
 	}
 
@@ -883,7 +883,7 @@ export class DomainsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async verify(request: VerifyDomainRequest): Promise<runtime.Operation<Domain>> {
+	async verify(request: VerifyDomainRequest, options?: runtime.CallOptions): Promise<runtime.Operation<Domain>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/domains/*', 'name')}:verify`,
@@ -891,7 +891,7 @@ export class DomainsCollection {
 			bodyType: 'sylphx.network.v1.VerifyDomainRequest',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<Domain>(this.client, operation, 'sylphx.network.v1.Domain')
 	}
 }
@@ -911,13 +911,13 @@ export class CertificatesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetCertificateRequest): Promise<Certificate> {
+	async get(request: GetCertificateRequest, options?: runtime.CallOptions): Promise<Certificate> {
 		return this.client.call<Certificate>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/certificates/*', 'name')}`,
 			responseType: 'sylphx.network.v1.Certificate',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -927,21 +927,21 @@ export class CertificatesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListCertificatesRequest): Promise<ListCertificatesResponse> {
+	async list(request: ListCertificatesRequest, options?: runtime.CallOptions): Promise<ListCertificatesResponse> {
 		return this.client.call<ListCertificatesResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*', 'parent')}/certificates`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.network.v1.ListCertificatesResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListCertificatesRequest): AsyncGenerator<Certificate> {
+	async *listAll(request: ListCertificatesRequest, options?: runtime.CallOptions): AsyncGenerator<Certificate> {
 		let next: ListCertificatesRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.certificates ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -964,13 +964,13 @@ export class RoutesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetRouteRequest): Promise<Route> {
+	async get(request: GetRouteRequest, options?: runtime.CallOptions): Promise<Route> {
 		return this.client.call<Route>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/routes/*', 'name')}`,
 			responseType: 'sylphx.network.v1.Route',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -980,21 +980,21 @@ export class RoutesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListRoutesRequest): Promise<ListRoutesResponse> {
+	async list(request: ListRoutesRequest, options?: runtime.CallOptions): Promise<ListRoutesResponse> {
 		return this.client.call<ListRoutesResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/routes`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.network.v1.ListRoutesResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListRoutesRequest): AsyncGenerator<Route> {
+	async *listAll(request: ListRoutesRequest, options?: runtime.CallOptions): AsyncGenerator<Route> {
 		let next: ListRoutesRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.routes ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -1008,7 +1008,7 @@ export class RoutesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `PLAN_LIMIT_REACHED`, `SPEND_LIMIT_REACHED`.
 	 */
-	async create(request: CreateRouteRequest): Promise<runtime.Operation<Route>> {
+	async create(request: CreateRouteRequest, options?: runtime.CallOptions): Promise<runtime.Operation<Route>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/routes`,
@@ -1017,7 +1017,7 @@ export class RoutesCollection {
 			bodyType: 'sylphx.network.v1.Route',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<Route>(this.client, operation, 'sylphx.network.v1.Route')
 	}
 
@@ -1028,7 +1028,7 @@ export class RoutesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async update(request: UpdateRouteRequest): Promise<runtime.Operation<Route>> {
+	async update(request: UpdateRouteRequest, options?: runtime.CallOptions): Promise<runtime.Operation<Route>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'PATCH',
 			path: `/v1/${runtime.pathParam(request.route?.name, 'orgs/*/projects/*/envs/*/routes/*', 'route.name')}`,
@@ -1037,7 +1037,7 @@ export class RoutesCollection {
 			bodyType: 'sylphx.network.v1.Route',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<Route>(this.client, operation, 'sylphx.network.v1.Route')
 	}
 
@@ -1048,14 +1048,14 @@ export class RoutesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async delete(request: DeleteRouteRequest): Promise<runtime.Operation<Record<string, never>>> {
+	async delete(request: DeleteRouteRequest, options?: runtime.CallOptions): Promise<runtime.Operation<Record<string, never>>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'DELETE',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/routes/*', 'name')}`,
 			query: { etag: request.etag, allow_missing: request.allowMissing, validate_only: request.validateOnly },
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<Record<string, never>>(this.client, operation, undefined)
 	}
 }
@@ -1075,13 +1075,13 @@ export class EgressIdentitiesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetEgressIdentityRequest): Promise<EgressIdentity> {
+	async get(request: GetEgressIdentityRequest, options?: runtime.CallOptions): Promise<EgressIdentity> {
 		return this.client.call<EgressIdentity>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/egress_identities/*', 'name')}`,
 			responseType: 'sylphx.network.v1.EgressIdentity',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -1091,21 +1091,21 @@ export class EgressIdentitiesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListEgressIdentitiesRequest): Promise<ListEgressIdentitiesResponse> {
+	async list(request: ListEgressIdentitiesRequest, options?: runtime.CallOptions): Promise<ListEgressIdentitiesResponse> {
 		return this.client.call<ListEgressIdentitiesResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*', 'parent')}/egress_identities`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.network.v1.ListEgressIdentitiesResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListEgressIdentitiesRequest): AsyncGenerator<EgressIdentity> {
+	async *listAll(request: ListEgressIdentitiesRequest, options?: runtime.CallOptions): AsyncGenerator<EgressIdentity> {
 		let next: ListEgressIdentitiesRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.egressIdentities ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -1120,7 +1120,7 @@ export class EgressIdentitiesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `PLAN_LIMIT_REACHED`, `SPEND_LIMIT_REACHED`.
 	 */
-	async create(request: CreateEgressIdentityRequest): Promise<runtime.Operation<EgressIdentity>> {
+	async create(request: CreateEgressIdentityRequest, options?: runtime.CallOptions): Promise<runtime.Operation<EgressIdentity>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*', 'parent')}/egress_identities`,
@@ -1129,7 +1129,7 @@ export class EgressIdentitiesCollection {
 			bodyType: 'sylphx.network.v1.EgressIdentity',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<EgressIdentity>(this.client, operation, 'sylphx.network.v1.EgressIdentity')
 	}
 
@@ -1140,7 +1140,7 @@ export class EgressIdentitiesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async update(request: UpdateEgressIdentityRequest): Promise<runtime.Operation<EgressIdentity>> {
+	async update(request: UpdateEgressIdentityRequest, options?: runtime.CallOptions): Promise<runtime.Operation<EgressIdentity>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'PATCH',
 			path: `/v1/${runtime.pathParam(request.egressIdentity?.name, 'orgs/*/projects/*/egress_identities/*', 'egress_identity.name')}`,
@@ -1149,7 +1149,7 @@ export class EgressIdentitiesCollection {
 			bodyType: 'sylphx.network.v1.EgressIdentity',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<EgressIdentity>(this.client, operation, 'sylphx.network.v1.EgressIdentity')
 	}
 
@@ -1160,14 +1160,14 @@ export class EgressIdentitiesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async delete(request: DeleteEgressIdentityRequest): Promise<runtime.Operation<Record<string, never>>> {
+	async delete(request: DeleteEgressIdentityRequest, options?: runtime.CallOptions): Promise<runtime.Operation<Record<string, never>>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'DELETE',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/egress_identities/*', 'name')}`,
 			query: { etag: request.etag, allow_missing: request.allowMissing, validate_only: request.validateOnly },
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<Record<string, never>>(this.client, operation, undefined)
 	}
 }
@@ -1187,13 +1187,13 @@ export class PrivateLinksCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetPrivateLinkRequest): Promise<PrivateLink> {
+	async get(request: GetPrivateLinkRequest, options?: runtime.CallOptions): Promise<PrivateLink> {
 		return this.client.call<PrivateLink>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/private_links/*', 'name')}`,
 			responseType: 'sylphx.network.v1.PrivateLink',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -1203,21 +1203,21 @@ export class PrivateLinksCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListPrivateLinksRequest): Promise<ListPrivateLinksResponse> {
+	async list(request: ListPrivateLinksRequest, options?: runtime.CallOptions): Promise<ListPrivateLinksResponse> {
 		return this.client.call<ListPrivateLinksResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/private_links`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.network.v1.ListPrivateLinksResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListPrivateLinksRequest): AsyncGenerator<PrivateLink> {
+	async *listAll(request: ListPrivateLinksRequest, options?: runtime.CallOptions): AsyncGenerator<PrivateLink> {
 		let next: ListPrivateLinksRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.privateLinks ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -1232,7 +1232,7 @@ export class PrivateLinksCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `PLAN_LIMIT_REACHED`, `SPEND_LIMIT_REACHED`.
 	 */
-	async create(request: CreatePrivateLinkRequest): Promise<runtime.Operation<PrivateLink>> {
+	async create(request: CreatePrivateLinkRequest, options?: runtime.CallOptions): Promise<runtime.Operation<PrivateLink>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/private_links`,
@@ -1241,7 +1241,7 @@ export class PrivateLinksCollection {
 			bodyType: 'sylphx.network.v1.PrivateLink',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<PrivateLink>(this.client, operation, 'sylphx.network.v1.PrivateLink')
 	}
 
@@ -1252,7 +1252,7 @@ export class PrivateLinksCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async update(request: UpdatePrivateLinkRequest): Promise<runtime.Operation<PrivateLink>> {
+	async update(request: UpdatePrivateLinkRequest, options?: runtime.CallOptions): Promise<runtime.Operation<PrivateLink>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'PATCH',
 			path: `/v1/${runtime.pathParam(request.privateLink?.name, 'orgs/*/projects/*/envs/*/private_links/*', 'private_link.name')}`,
@@ -1261,7 +1261,7 @@ export class PrivateLinksCollection {
 			bodyType: 'sylphx.network.v1.PrivateLink',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<PrivateLink>(this.client, operation, 'sylphx.network.v1.PrivateLink')
 	}
 
@@ -1272,14 +1272,14 @@ export class PrivateLinksCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async delete(request: DeletePrivateLinkRequest): Promise<runtime.Operation<Record<string, never>>> {
+	async delete(request: DeletePrivateLinkRequest, options?: runtime.CallOptions): Promise<runtime.Operation<Record<string, never>>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'DELETE',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/private_links/*', 'name')}`,
 			query: { etag: request.etag, allow_missing: request.allowMissing, validate_only: request.validateOnly },
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<Record<string, never>>(this.client, operation, undefined)
 	}
 }

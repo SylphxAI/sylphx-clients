@@ -290,13 +290,13 @@ export class ScaleSetsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetScaleSetRequest): Promise<ScaleSet> {
+	async get(request: GetScaleSetRequest, options?: runtime.CallOptions): Promise<ScaleSet> {
 		return this.client.call<ScaleSet>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/scale_sets/*', 'name')}`,
 			responseType: 'sylphx.runners.v1.ScaleSet',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -306,21 +306,21 @@ export class ScaleSetsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListScaleSetsRequest): Promise<ListScaleSetsResponse> {
+	async list(request: ListScaleSetsRequest, options?: runtime.CallOptions): Promise<ListScaleSetsResponse> {
 		return this.client.call<ListScaleSetsResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*', 'parent')}/scale_sets`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.runners.v1.ListScaleSetsResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListScaleSetsRequest): AsyncGenerator<ScaleSet> {
+	async *listAll(request: ListScaleSetsRequest, options?: runtime.CallOptions): AsyncGenerator<ScaleSet> {
 		let next: ListScaleSetsRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.scaleSets ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -334,7 +334,7 @@ export class ScaleSetsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `PLAN_LIMIT_REACHED`, `SPEND_LIMIT_REACHED`.
 	 */
-	async create(request: CreateScaleSetRequest): Promise<runtime.Operation<ScaleSet>> {
+	async create(request: CreateScaleSetRequest, options?: runtime.CallOptions): Promise<runtime.Operation<ScaleSet>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*', 'parent')}/scale_sets`,
@@ -343,7 +343,7 @@ export class ScaleSetsCollection {
 			bodyType: 'sylphx.runners.v1.ScaleSet',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<ScaleSet>(this.client, operation, 'sylphx.runners.v1.ScaleSet')
 	}
 
@@ -354,7 +354,7 @@ export class ScaleSetsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async update(request: UpdateScaleSetRequest): Promise<runtime.Operation<ScaleSet>> {
+	async update(request: UpdateScaleSetRequest, options?: runtime.CallOptions): Promise<runtime.Operation<ScaleSet>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'PATCH',
 			path: `/v1/${runtime.pathParam(request.scaleSet?.name, 'orgs/*/scale_sets/*', 'scale_set.name')}`,
@@ -363,7 +363,7 @@ export class ScaleSetsCollection {
 			bodyType: 'sylphx.runners.v1.ScaleSet',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<ScaleSet>(this.client, operation, 'sylphx.runners.v1.ScaleSet')
 	}
 
@@ -374,14 +374,14 @@ export class ScaleSetsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async delete(request: DeleteScaleSetRequest): Promise<runtime.Operation<Record<string, never>>> {
+	async delete(request: DeleteScaleSetRequest, options?: runtime.CallOptions): Promise<runtime.Operation<Record<string, never>>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'DELETE',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/scale_sets/*', 'name')}`,
 			query: { etag: request.etag, allow_missing: request.allowMissing, validate_only: request.validateOnly, force: request.force },
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<Record<string, never>>(this.client, operation, undefined)
 	}
 }
@@ -401,13 +401,13 @@ export class RunnersCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetRunnerRequest): Promise<Runner> {
+	async get(request: GetRunnerRequest, options?: runtime.CallOptions): Promise<Runner> {
 		return this.client.call<Runner>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/scale_sets/*/runners/*', 'name')}`,
 			responseType: 'sylphx.runners.v1.Runner',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -417,21 +417,21 @@ export class RunnersCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListRunnersRequest): Promise<ListRunnersResponse> {
+	async list(request: ListRunnersRequest, options?: runtime.CallOptions): Promise<ListRunnersResponse> {
 		return this.client.call<ListRunnersResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/scale_sets/*', 'parent')}/runners`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.runners.v1.ListRunnersResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListRunnersRequest): AsyncGenerator<Runner> {
+	async *listAll(request: ListRunnersRequest, options?: runtime.CallOptions): AsyncGenerator<Runner> {
 		let next: ListRunnersRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.runners ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }

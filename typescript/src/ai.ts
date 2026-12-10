@@ -221,13 +221,13 @@ export class AiModelsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetAiModelRequest): Promise<AiModel> {
+	async get(request: GetAiModelRequest, options?: runtime.CallOptions): Promise<AiModel> {
 		return this.client.call<AiModel>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'ai_models/*', 'name')}`,
 			responseType: 'sylphx.ai.v1.AiModel',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -237,21 +237,21 @@ export class AiModelsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListAiModelsRequest): Promise<ListAiModelsResponse> {
+	async list(request: ListAiModelsRequest, options?: runtime.CallOptions): Promise<ListAiModelsResponse> {
 		return this.client.call<ListAiModelsResponse>({
 			method: 'GET',
 			path: `/v1/ai_models`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.ai.v1.ListAiModelsResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListAiModelsRequest): AsyncGenerator<AiModel> {
+	async *listAll(request: ListAiModelsRequest, options?: runtime.CallOptions): AsyncGenerator<AiModel> {
 		let next: ListAiModelsRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.aiModels ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }

@@ -1088,13 +1088,13 @@ export class MetersCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetMeterRequest): Promise<Meter> {
+	async get(request: GetMeterRequest, options?: runtime.CallOptions): Promise<Meter> {
 		return this.client.call<Meter>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'meters/*', 'name')}`,
 			responseType: 'sylphx.billing.v1.Meter',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -1104,21 +1104,21 @@ export class MetersCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListMetersRequest): Promise<ListMetersResponse> {
+	async list(request: ListMetersRequest, options?: runtime.CallOptions): Promise<ListMetersResponse> {
 		return this.client.call<ListMetersResponse>({
 			method: 'GET',
 			path: `/v1/meters`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.billing.v1.ListMetersResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListMetersRequest): AsyncGenerator<Meter> {
+	async *listAll(request: ListMetersRequest, options?: runtime.CallOptions): AsyncGenerator<Meter> {
 		let next: ListMetersRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.meters ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -1141,13 +1141,13 @@ export class PlansCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetPlanRequest): Promise<Plan> {
+	async get(request: GetPlanRequest, options?: runtime.CallOptions): Promise<Plan> {
 		return this.client.call<Plan>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'plans/*', 'name')}`,
 			responseType: 'sylphx.billing.v1.Plan',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -1157,21 +1157,21 @@ export class PlansCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListPlansRequest): Promise<ListPlansResponse> {
+	async list(request: ListPlansRequest, options?: runtime.CallOptions): Promise<ListPlansResponse> {
 		return this.client.call<ListPlansResponse>({
 			method: 'GET',
 			path: `/v1/plans`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.billing.v1.ListPlansResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListPlansRequest): AsyncGenerator<Plan> {
+	async *listAll(request: ListPlansRequest, options?: runtime.CallOptions): AsyncGenerator<Plan> {
 		let next: ListPlansRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.plans ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -1194,13 +1194,13 @@ export class BillingAccountsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetBillingAccountRequest): Promise<BillingAccount> {
+	async get(request: GetBillingAccountRequest, options?: runtime.CallOptions): Promise<BillingAccount> {
 		return this.client.call<BillingAccount>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/billing_accounts/*', 'name')}`,
 			responseType: 'sylphx.billing.v1.BillingAccount',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -1210,21 +1210,21 @@ export class BillingAccountsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListBillingAccountsRequest): Promise<ListBillingAccountsResponse> {
+	async list(request: ListBillingAccountsRequest, options?: runtime.CallOptions): Promise<ListBillingAccountsResponse> {
 		return this.client.call<ListBillingAccountsResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*', 'parent')}/billing_accounts`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.billing.v1.ListBillingAccountsResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListBillingAccountsRequest): AsyncGenerator<BillingAccount> {
+	async *listAll(request: ListBillingAccountsRequest, options?: runtime.CallOptions): AsyncGenerator<BillingAccount> {
 		let next: ListBillingAccountsRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.billingAccounts ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -1238,7 +1238,7 @@ export class BillingAccountsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async update(request: UpdateBillingAccountRequest): Promise<BillingAccount> {
+	async update(request: UpdateBillingAccountRequest, options?: runtime.CallOptions): Promise<BillingAccount> {
 		return this.client.call<BillingAccount>({
 			method: 'PATCH',
 			path: `/v1/${runtime.pathParam(request.billingAccount?.name, 'orgs/*/billing_accounts/*', 'billing_account.name')}`,
@@ -1247,7 +1247,7 @@ export class BillingAccountsCollection {
 			bodyType: 'sylphx.billing.v1.BillingAccount',
 			responseType: 'sylphx.billing.v1.BillingAccount',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -1260,7 +1260,7 @@ export class BillingAccountsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `UNAVAILABLE`.
 	 */
-	async setupPaymentMethod(request: SetupPaymentMethodRequest): Promise<SetupPaymentMethodResponse> {
+	async setupPaymentMethod(request: SetupPaymentMethodRequest, options?: runtime.CallOptions): Promise<SetupPaymentMethodResponse> {
 		return this.client.call<SetupPaymentMethodResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/billing_accounts/*', 'name')}:setupPaymentMethod`,
@@ -1268,7 +1268,7 @@ export class BillingAccountsCollection {
 			bodyType: 'sylphx.billing.v1.SetupPaymentMethodRequest',
 			responseType: 'sylphx.billing.v1.SetupPaymentMethodResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 }
 
@@ -1287,13 +1287,13 @@ export class InvoicesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetInvoiceRequest): Promise<Invoice> {
+	async get(request: GetInvoiceRequest, options?: runtime.CallOptions): Promise<Invoice> {
 		return this.client.call<Invoice>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/invoices/*', 'name')}`,
 			responseType: 'sylphx.billing.v1.Invoice',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -1306,7 +1306,7 @@ export class InvoicesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `IDEMPOTENCY_KEY_REUSED`, `UNAVAILABLE`.
 	 */
-	async recordPayment(request: RecordInvoicePaymentRequest): Promise<Invoice> {
+	async recordPayment(request: RecordInvoicePaymentRequest, options?: runtime.CallOptions): Promise<Invoice> {
 		return this.client.call<Invoice>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/invoices/*', 'name')}:recordPayment`,
@@ -1314,7 +1314,7 @@ export class InvoicesCollection {
 			bodyType: 'sylphx.billing.v1.RecordInvoicePaymentRequest',
 			responseType: 'sylphx.billing.v1.Invoice',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -1324,21 +1324,21 @@ export class InvoicesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListInvoicesRequest): Promise<ListInvoicesResponse> {
+	async list(request: ListInvoicesRequest, options?: runtime.CallOptions): Promise<ListInvoicesResponse> {
 		return this.client.call<ListInvoicesResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*', 'parent')}/invoices`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.billing.v1.ListInvoicesResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListInvoicesRequest): AsyncGenerator<Invoice> {
+	async *listAll(request: ListInvoicesRequest, options?: runtime.CallOptions): AsyncGenerator<Invoice> {
 		let next: ListInvoicesRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.invoices ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -1361,13 +1361,13 @@ export class UsageReportsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetUsageReportRequest): Promise<UsageReport> {
+	async get(request: GetUsageReportRequest, options?: runtime.CallOptions): Promise<UsageReport> {
 		return this.client.call<UsageReport>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/usage_reports/*', 'name')}`,
 			responseType: 'sylphx.billing.v1.UsageReport',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -1377,21 +1377,21 @@ export class UsageReportsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListUsageReportsRequest): Promise<ListUsageReportsResponse> {
+	async list(request: ListUsageReportsRequest, options?: runtime.CallOptions): Promise<ListUsageReportsResponse> {
 		return this.client.call<ListUsageReportsResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*', 'parent')}/usage_reports`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.billing.v1.ListUsageReportsResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListUsageReportsRequest): AsyncGenerator<UsageReport> {
+	async *listAll(request: ListUsageReportsRequest, options?: runtime.CallOptions): AsyncGenerator<UsageReport> {
 		let next: ListUsageReportsRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.usageReports ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -1409,7 +1409,7 @@ export class UsageReportsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`.
 	 */
-	async query(request: QueryUsageReportsRequest): Promise<QueryUsageReportsResponse> {
+	async query(request: QueryUsageReportsRequest, options?: runtime.CallOptions): Promise<QueryUsageReportsResponse> {
 		return this.client.call<QueryUsageReportsResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*', 'parent')}/usage_reports:query`,
@@ -1417,7 +1417,7 @@ export class UsageReportsCollection {
 			bodyType: 'sylphx.billing.v1.QueryUsageReportsRequest',
 			responseType: 'sylphx.billing.v1.QueryUsageReportsResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 }
 
@@ -1436,13 +1436,13 @@ export class BudgetLeasesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetBudgetLeaseRequest): Promise<BudgetLease> {
+	async get(request: GetBudgetLeaseRequest, options?: runtime.CallOptions): Promise<BudgetLease> {
 		return this.client.call<BudgetLease>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/budget_leases/*', 'name')}`,
 			responseType: 'sylphx.billing.v1.BudgetLease',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -1452,21 +1452,21 @@ export class BudgetLeasesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListBudgetLeasesRequest): Promise<ListBudgetLeasesResponse> {
+	async list(request: ListBudgetLeasesRequest, options?: runtime.CallOptions): Promise<ListBudgetLeasesResponse> {
 		return this.client.call<ListBudgetLeasesResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*', 'parent')}/budget_leases`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.billing.v1.ListBudgetLeasesResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListBudgetLeasesRequest): AsyncGenerator<BudgetLease> {
+	async *listAll(request: ListBudgetLeasesRequest, options?: runtime.CallOptions): AsyncGenerator<BudgetLease> {
 		let next: ListBudgetLeasesRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.budgetLeases ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }

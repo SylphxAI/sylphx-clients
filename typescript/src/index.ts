@@ -34,6 +34,7 @@ import { Client, type ClientOptions, requestFor } from './runtime.js'
 
 export { access, agents, ai, analytics, artifacts, auth, billing, broker, build, common, config, connections, data, entitlement, events, hosting, keys, knowledge, money, network, notify, observability, realtime, release, runners, sandboxes, secrets, workflows }
 export {
+	type CallOptions,
 	Client,
 	type ClientOptions,
 	type FetchLike,

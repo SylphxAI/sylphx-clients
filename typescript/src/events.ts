@@ -2536,13 +2536,13 @@ export class TopicsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetTopicRequest): Promise<Topic> {
+	async get(request: GetTopicRequest, options?: runtime.CallOptions): Promise<Topic> {
 		return this.client.call<Topic>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/topics/*', 'name')}`,
 			responseType: 'sylphx.events.v1.Topic',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -2552,21 +2552,21 @@ export class TopicsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListTopicsRequest): Promise<ListTopicsResponse> {
+	async list(request: ListTopicsRequest, options?: runtime.CallOptions): Promise<ListTopicsResponse> {
 		return this.client.call<ListTopicsResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/topics`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.events.v1.ListTopicsResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListTopicsRequest): AsyncGenerator<Topic> {
+	async *listAll(request: ListTopicsRequest, options?: runtime.CallOptions): AsyncGenerator<Topic> {
 		let next: ListTopicsRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.topics ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -2580,7 +2580,7 @@ export class TopicsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `PLAN_LIMIT_REACHED`.
 	 */
-	async create(request: CreateTopicRequest): Promise<Topic> {
+	async create(request: CreateTopicRequest, options?: runtime.CallOptions): Promise<Topic> {
 		return this.client.call<Topic>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/topics`,
@@ -2589,7 +2589,7 @@ export class TopicsCollection {
 			bodyType: 'sylphx.events.v1.Topic',
 			responseType: 'sylphx.events.v1.Topic',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2599,7 +2599,7 @@ export class TopicsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async update(request: UpdateTopicRequest): Promise<Topic> {
+	async update(request: UpdateTopicRequest, options?: runtime.CallOptions): Promise<Topic> {
 		return this.client.call<Topic>({
 			method: 'PATCH',
 			path: `/v1/${runtime.pathParam(request.topic?.name, 'orgs/*/projects/*/envs/*/topics/*', 'topic.name')}`,
@@ -2608,7 +2608,7 @@ export class TopicsCollection {
 			bodyType: 'sylphx.events.v1.Topic',
 			responseType: 'sylphx.events.v1.Topic',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2618,13 +2618,13 @@ export class TopicsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async delete(request: DeleteTopicRequest): Promise<Record<string, never>> {
+	async delete(request: DeleteTopicRequest, options?: runtime.CallOptions): Promise<Record<string, never>> {
 		return this.client.call<Record<string, never>>({
 			method: 'DELETE',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/topics/*', 'name')}`,
 			query: { etag: request.etag, allow_missing: request.allowMissing, validate_only: request.validateOnly, force: request.force },
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2636,7 +2636,7 @@ export class TopicsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `RESOURCE_ALREADY_EXISTS`, `RATE_LIMITED`, `SPEND_LIMIT_REACHED`.
 	 */
-	async publish(request: PublishEventsRequest): Promise<PublishEventsResponse> {
+	async publish(request: PublishEventsRequest, options?: runtime.CallOptions): Promise<PublishEventsResponse> {
 		return this.client.call<PublishEventsResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/topics/*', 'name')}:publish`,
@@ -2644,7 +2644,7 @@ export class TopicsCollection {
 			bodyType: 'sylphx.events.v1.PublishEventsRequest',
 			responseType: 'sylphx.events.v1.PublishEventsResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 }
 
@@ -2666,7 +2666,7 @@ export class EventsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `RESOURCE_NOT_FOUND`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`.
 	 */
-	async publishServiceEvent(request: PublishServiceEventRequest): Promise<PublishServiceEventResponse> {
+	async publishServiceEvent(request: PublishServiceEventRequest, options?: runtime.CallOptions): Promise<PublishServiceEventResponse> {
 		return this.client.call<PublishServiceEventResponse>({
 			method: 'POST',
 			path: `/v1/events:publishServiceEvent`,
@@ -2674,7 +2674,7 @@ export class EventsCollection {
 			bodyType: 'sylphx.events.v1.PublishServiceEventRequest',
 			responseType: 'sylphx.events.v1.PublishServiceEventResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2684,13 +2684,13 @@ export class EventsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetEventRequest): Promise<Event> {
+	async get(request: GetEventRequest, options?: runtime.CallOptions): Promise<Event> {
 		return this.client.call<Event>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/events/*', 'name')}`,
 			responseType: 'sylphx.events.v1.Event',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -2700,21 +2700,21 @@ export class EventsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListEventsRequest): Promise<ListEventsResponse> {
+	async list(request: ListEventsRequest, options?: runtime.CallOptions): Promise<ListEventsResponse> {
 		return this.client.call<ListEventsResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/events`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.events.v1.ListEventsResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListEventsRequest): AsyncGenerator<Event> {
+	async *listAll(request: ListEventsRequest, options?: runtime.CallOptions): AsyncGenerator<Event> {
 		let next: ListEventsRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.events ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -2737,13 +2737,13 @@ export class ConnectorsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetConnectorRequest): Promise<Connector> {
+	async get(request: GetConnectorRequest, options?: runtime.CallOptions): Promise<Connector> {
 		return this.client.call<Connector>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/connectors/*', 'name')}`,
 			responseType: 'sylphx.events.v1.Connector',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -2753,21 +2753,21 @@ export class ConnectorsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListConnectorsRequest): Promise<ListConnectorsResponse> {
+	async list(request: ListConnectorsRequest, options?: runtime.CallOptions): Promise<ListConnectorsResponse> {
 		return this.client.call<ListConnectorsResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/connectors`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.events.v1.ListConnectorsResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListConnectorsRequest): AsyncGenerator<Connector> {
+	async *listAll(request: ListConnectorsRequest, options?: runtime.CallOptions): AsyncGenerator<Connector> {
 		let next: ListConnectorsRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.connectors ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -2790,13 +2790,13 @@ export class SubscriptionsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetSubscriptionRequest): Promise<Subscription> {
+	async get(request: GetSubscriptionRequest, options?: runtime.CallOptions): Promise<Subscription> {
 		return this.client.call<Subscription>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/subscriptions/*', 'name')}`,
 			responseType: 'sylphx.events.v1.Subscription',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -2806,21 +2806,21 @@ export class SubscriptionsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListSubscriptionsRequest): Promise<ListSubscriptionsResponse> {
+	async list(request: ListSubscriptionsRequest, options?: runtime.CallOptions): Promise<ListSubscriptionsResponse> {
 		return this.client.call<ListSubscriptionsResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/subscriptions`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.events.v1.ListSubscriptionsResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListSubscriptionsRequest): AsyncGenerator<Subscription> {
+	async *listAll(request: ListSubscriptionsRequest, options?: runtime.CallOptions): AsyncGenerator<Subscription> {
 		let next: ListSubscriptionsRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.subscriptions ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -2834,7 +2834,7 @@ export class SubscriptionsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `PLAN_LIMIT_REACHED`.
 	 */
-	async create(request: CreateSubscriptionRequest): Promise<Subscription> {
+	async create(request: CreateSubscriptionRequest, options?: runtime.CallOptions): Promise<Subscription> {
 		return this.client.call<Subscription>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/subscriptions`,
@@ -2843,7 +2843,7 @@ export class SubscriptionsCollection {
 			bodyType: 'sylphx.events.v1.Subscription',
 			responseType: 'sylphx.events.v1.Subscription',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2853,7 +2853,7 @@ export class SubscriptionsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async update(request: UpdateSubscriptionRequest): Promise<Subscription> {
+	async update(request: UpdateSubscriptionRequest, options?: runtime.CallOptions): Promise<Subscription> {
 		return this.client.call<Subscription>({
 			method: 'PATCH',
 			path: `/v1/${runtime.pathParam(request.subscription?.name, 'orgs/*/projects/*/envs/*/subscriptions/*', 'subscription.name')}`,
@@ -2862,7 +2862,7 @@ export class SubscriptionsCollection {
 			bodyType: 'sylphx.events.v1.Subscription',
 			responseType: 'sylphx.events.v1.Subscription',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2872,13 +2872,13 @@ export class SubscriptionsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async delete(request: DeleteSubscriptionRequest): Promise<Record<string, never>> {
+	async delete(request: DeleteSubscriptionRequest, options?: runtime.CallOptions): Promise<Record<string, never>> {
 		return this.client.call<Record<string, never>>({
 			method: 'DELETE',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/subscriptions/*', 'name')}`,
 			query: { etag: request.etag, allow_missing: request.allowMissing, validate_only: request.validateOnly },
 			mutation: true,
-		})
+		}, options)
 	}
 }
 
@@ -2897,13 +2897,13 @@ export class QueuesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetQueueRequest): Promise<Queue> {
+	async get(request: GetQueueRequest, options?: runtime.CallOptions): Promise<Queue> {
 		return this.client.call<Queue>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/queues/*', 'name')}`,
 			responseType: 'sylphx.events.v1.Queue',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -2913,21 +2913,21 @@ export class QueuesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListQueuesRequest): Promise<ListQueuesResponse> {
+	async list(request: ListQueuesRequest, options?: runtime.CallOptions): Promise<ListQueuesResponse> {
 		return this.client.call<ListQueuesResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/queues`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.events.v1.ListQueuesResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListQueuesRequest): AsyncGenerator<Queue> {
+	async *listAll(request: ListQueuesRequest, options?: runtime.CallOptions): AsyncGenerator<Queue> {
 		let next: ListQueuesRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.queues ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -2941,7 +2941,7 @@ export class QueuesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `PLAN_LIMIT_REACHED`.
 	 */
-	async create(request: CreateQueueRequest): Promise<Queue> {
+	async create(request: CreateQueueRequest, options?: runtime.CallOptions): Promise<Queue> {
 		return this.client.call<Queue>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/queues`,
@@ -2950,7 +2950,7 @@ export class QueuesCollection {
 			bodyType: 'sylphx.events.v1.Queue',
 			responseType: 'sylphx.events.v1.Queue',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2960,7 +2960,7 @@ export class QueuesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async update(request: UpdateQueueRequest): Promise<Queue> {
+	async update(request: UpdateQueueRequest, options?: runtime.CallOptions): Promise<Queue> {
 		return this.client.call<Queue>({
 			method: 'PATCH',
 			path: `/v1/${runtime.pathParam(request.queue?.name, 'orgs/*/projects/*/envs/*/queues/*', 'queue.name')}`,
@@ -2969,7 +2969,7 @@ export class QueuesCollection {
 			bodyType: 'sylphx.events.v1.Queue',
 			responseType: 'sylphx.events.v1.Queue',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2979,13 +2979,13 @@ export class QueuesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async delete(request: DeleteQueueRequest): Promise<Record<string, never>> {
+	async delete(request: DeleteQueueRequest, options?: runtime.CallOptions): Promise<Record<string, never>> {
 		return this.client.call<Record<string, never>>({
 			method: 'DELETE',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/queues/*', 'name')}`,
 			query: { etag: request.etag, allow_missing: request.allowMissing, validate_only: request.validateOnly },
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2995,7 +2995,7 @@ export class QueuesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `RATE_LIMITED`, `SPEND_LIMIT_REACHED`.
 	 */
-	async send(request: SendQueueMessagesRequest): Promise<SendQueueMessagesResponse> {
+	async send(request: SendQueueMessagesRequest, options?: runtime.CallOptions): Promise<SendQueueMessagesResponse> {
 		return this.client.call<SendQueueMessagesResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/queues/*', 'name')}:send`,
@@ -3003,7 +3003,7 @@ export class QueuesCollection {
 			bodyType: 'sylphx.events.v1.SendQueueMessagesRequest',
 			responseType: 'sylphx.events.v1.SendQueueMessagesResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -3013,7 +3013,7 @@ export class QueuesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `RATE_LIMITED`.
 	 */
-	async lease(request: LeaseQueueMessagesRequest): Promise<LeaseQueueMessagesResponse> {
+	async lease(request: LeaseQueueMessagesRequest, options?: runtime.CallOptions): Promise<LeaseQueueMessagesResponse> {
 		return this.client.call<LeaseQueueMessagesResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/queues/*', 'name')}:lease`,
@@ -3021,7 +3021,7 @@ export class QueuesCollection {
 			bodyType: 'sylphx.events.v1.LeaseQueueMessagesRequest',
 			responseType: 'sylphx.events.v1.LeaseQueueMessagesResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -3032,7 +3032,7 @@ export class QueuesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`.
 	 */
-	async ack(request: AckQueueMessagesRequest): Promise<AckQueueMessagesResponse> {
+	async ack(request: AckQueueMessagesRequest, options?: runtime.CallOptions): Promise<AckQueueMessagesResponse> {
 		return this.client.call<AckQueueMessagesResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/queues/*', 'name')}:ack`,
@@ -3040,7 +3040,7 @@ export class QueuesCollection {
 			bodyType: 'sylphx.events.v1.AckQueueMessagesRequest',
 			responseType: 'sylphx.events.v1.AckQueueMessagesResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -3051,7 +3051,7 @@ export class QueuesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`.
 	 */
-	async nack(request: NackQueueMessagesRequest): Promise<NackQueueMessagesResponse> {
+	async nack(request: NackQueueMessagesRequest, options?: runtime.CallOptions): Promise<NackQueueMessagesResponse> {
 		return this.client.call<NackQueueMessagesResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/queues/*', 'name')}:nack`,
@@ -3059,7 +3059,7 @@ export class QueuesCollection {
 			bodyType: 'sylphx.events.v1.NackQueueMessagesRequest',
 			responseType: 'sylphx.events.v1.NackQueueMessagesResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -3070,7 +3070,7 @@ export class QueuesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async replay(request: ReplayQueueRequest): Promise<ReplayQueueResponse> {
+	async replay(request: ReplayQueueRequest, options?: runtime.CallOptions): Promise<ReplayQueueResponse> {
 		return this.client.call<ReplayQueueResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/queues/*', 'name')}:replay`,
@@ -3078,7 +3078,7 @@ export class QueuesCollection {
 			bodyType: 'sylphx.events.v1.ReplayQueueRequest',
 			responseType: 'sylphx.events.v1.ReplayQueueResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 }
 
@@ -3097,13 +3097,13 @@ export class WebhookEndpointsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetWebhookEndpointRequest): Promise<WebhookEndpoint> {
+	async get(request: GetWebhookEndpointRequest, options?: runtime.CallOptions): Promise<WebhookEndpoint> {
 		return this.client.call<WebhookEndpoint>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/webhook_endpoints/*', 'name')}`,
 			responseType: 'sylphx.events.v1.WebhookEndpoint',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -3113,21 +3113,21 @@ export class WebhookEndpointsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListWebhookEndpointsRequest): Promise<ListWebhookEndpointsResponse> {
+	async list(request: ListWebhookEndpointsRequest, options?: runtime.CallOptions): Promise<ListWebhookEndpointsResponse> {
 		return this.client.call<ListWebhookEndpointsResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/webhook_endpoints`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.events.v1.ListWebhookEndpointsResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListWebhookEndpointsRequest): AsyncGenerator<WebhookEndpoint> {
+	async *listAll(request: ListWebhookEndpointsRequest, options?: runtime.CallOptions): AsyncGenerator<WebhookEndpoint> {
 		let next: ListWebhookEndpointsRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.webhookEndpoints ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -3141,7 +3141,7 @@ export class WebhookEndpointsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `PLAN_LIMIT_REACHED`.
 	 */
-	async create(request: CreateWebhookEndpointRequest): Promise<WebhookEndpoint> {
+	async create(request: CreateWebhookEndpointRequest, options?: runtime.CallOptions): Promise<WebhookEndpoint> {
 		return this.client.call<WebhookEndpoint>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/webhook_endpoints`,
@@ -3150,7 +3150,7 @@ export class WebhookEndpointsCollection {
 			bodyType: 'sylphx.events.v1.WebhookEndpoint',
 			responseType: 'sylphx.events.v1.WebhookEndpoint',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -3160,7 +3160,7 @@ export class WebhookEndpointsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async update(request: UpdateWebhookEndpointRequest): Promise<WebhookEndpoint> {
+	async update(request: UpdateWebhookEndpointRequest, options?: runtime.CallOptions): Promise<WebhookEndpoint> {
 		return this.client.call<WebhookEndpoint>({
 			method: 'PATCH',
 			path: `/v1/${runtime.pathParam(request.webhookEndpoint?.name, 'orgs/*/projects/*/envs/*/webhook_endpoints/*', 'webhook_endpoint.name')}`,
@@ -3169,7 +3169,7 @@ export class WebhookEndpointsCollection {
 			bodyType: 'sylphx.events.v1.WebhookEndpoint',
 			responseType: 'sylphx.events.v1.WebhookEndpoint',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -3179,13 +3179,13 @@ export class WebhookEndpointsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async delete(request: DeleteWebhookEndpointRequest): Promise<Record<string, never>> {
+	async delete(request: DeleteWebhookEndpointRequest, options?: runtime.CallOptions): Promise<Record<string, never>> {
 		return this.client.call<Record<string, never>>({
 			method: 'DELETE',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/webhook_endpoints/*', 'name')}`,
 			query: { etag: request.etag, allow_missing: request.allowMissing, validate_only: request.validateOnly, force: request.force },
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -3196,7 +3196,7 @@ export class WebhookEndpointsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async replay(request: ReplayWebhookEndpointRequest): Promise<ReplayWebhookEndpointResponse> {
+	async replay(request: ReplayWebhookEndpointRequest, options?: runtime.CallOptions): Promise<ReplayWebhookEndpointResponse> {
 		return this.client.call<ReplayWebhookEndpointResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/webhook_endpoints/*', 'name')}:replay`,
@@ -3204,7 +3204,7 @@ export class WebhookEndpointsCollection {
 			bodyType: 'sylphx.events.v1.ReplayWebhookEndpointRequest',
 			responseType: 'sylphx.events.v1.ReplayWebhookEndpointResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -3216,7 +3216,7 @@ export class WebhookEndpointsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async rotateSecret(request: RotateWebhookEndpointSecretRequest): Promise<WebhookEndpoint> {
+	async rotateSecret(request: RotateWebhookEndpointSecretRequest, options?: runtime.CallOptions): Promise<WebhookEndpoint> {
 		return this.client.call<WebhookEndpoint>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/webhook_endpoints/*', 'name')}:rotateSecret`,
@@ -3224,7 +3224,7 @@ export class WebhookEndpointsCollection {
 			bodyType: 'sylphx.events.v1.RotateWebhookEndpointSecretRequest',
 			responseType: 'sylphx.events.v1.WebhookEndpoint',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -3235,7 +3235,7 @@ export class WebhookEndpointsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async test(request: TestWebhookEndpointRequest): Promise<TestWebhookEndpointResponse> {
+	async test(request: TestWebhookEndpointRequest, options?: runtime.CallOptions): Promise<TestWebhookEndpointResponse> {
 		return this.client.call<TestWebhookEndpointResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/webhook_endpoints/*', 'name')}:test`,
@@ -3243,7 +3243,7 @@ export class WebhookEndpointsCollection {
 			bodyType: 'sylphx.events.v1.TestWebhookEndpointRequest',
 			responseType: 'sylphx.events.v1.TestWebhookEndpointResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 }
 
@@ -3262,13 +3262,13 @@ export class WebhookDeliveriesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetWebhookDeliveryRequest): Promise<WebhookDelivery> {
+	async get(request: GetWebhookDeliveryRequest, options?: runtime.CallOptions): Promise<WebhookDelivery> {
 		return this.client.call<WebhookDelivery>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/webhook_endpoints/*/webhook_deliveries/*', 'name')}`,
 			responseType: 'sylphx.events.v1.WebhookDelivery',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -3278,21 +3278,21 @@ export class WebhookDeliveriesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListWebhookDeliveriesRequest): Promise<ListWebhookDeliveriesResponse> {
+	async list(request: ListWebhookDeliveriesRequest, options?: runtime.CallOptions): Promise<ListWebhookDeliveriesResponse> {
 		return this.client.call<ListWebhookDeliveriesResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*/webhook_endpoints/*', 'parent')}/webhook_deliveries`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.events.v1.ListWebhookDeliveriesResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListWebhookDeliveriesRequest): AsyncGenerator<WebhookDelivery> {
+	async *listAll(request: ListWebhookDeliveriesRequest, options?: runtime.CallOptions): AsyncGenerator<WebhookDelivery> {
 		let next: ListWebhookDeliveriesRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.webhookDeliveries ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -3306,7 +3306,7 @@ export class WebhookDeliveriesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async replay(request: ReplayWebhookDeliveryRequest): Promise<WebhookDelivery> {
+	async replay(request: ReplayWebhookDeliveryRequest, options?: runtime.CallOptions): Promise<WebhookDelivery> {
 		return this.client.call<WebhookDelivery>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/webhook_endpoints/*/webhook_deliveries/*', 'name')}:replay`,
@@ -3314,7 +3314,7 @@ export class WebhookDeliveriesCollection {
 			bodyType: 'sylphx.events.v1.ReplayWebhookDeliveryRequest',
 			responseType: 'sylphx.events.v1.WebhookDelivery',
 			mutation: true,
-		})
+		}, options)
 	}
 }
 
@@ -3333,13 +3333,13 @@ export class InboundEndpointsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetInboundEndpointRequest): Promise<InboundEndpoint> {
+	async get(request: GetInboundEndpointRequest, options?: runtime.CallOptions): Promise<InboundEndpoint> {
 		return this.client.call<InboundEndpoint>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/inbound_endpoints/*', 'name')}`,
 			responseType: 'sylphx.events.v1.InboundEndpoint',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -3349,21 +3349,21 @@ export class InboundEndpointsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListInboundEndpointsRequest): Promise<ListInboundEndpointsResponse> {
+	async list(request: ListInboundEndpointsRequest, options?: runtime.CallOptions): Promise<ListInboundEndpointsResponse> {
 		return this.client.call<ListInboundEndpointsResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/inbound_endpoints`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.events.v1.ListInboundEndpointsResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListInboundEndpointsRequest): AsyncGenerator<InboundEndpoint> {
+	async *listAll(request: ListInboundEndpointsRequest, options?: runtime.CallOptions): AsyncGenerator<InboundEndpoint> {
 		let next: ListInboundEndpointsRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.inboundEndpoints ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -3377,7 +3377,7 @@ export class InboundEndpointsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `PLAN_LIMIT_REACHED`.
 	 */
-	async create(request: CreateInboundEndpointRequest): Promise<InboundEndpoint> {
+	async create(request: CreateInboundEndpointRequest, options?: runtime.CallOptions): Promise<InboundEndpoint> {
 		return this.client.call<InboundEndpoint>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/inbound_endpoints`,
@@ -3386,7 +3386,7 @@ export class InboundEndpointsCollection {
 			bodyType: 'sylphx.events.v1.InboundEndpoint',
 			responseType: 'sylphx.events.v1.InboundEndpoint',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -3396,7 +3396,7 @@ export class InboundEndpointsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async update(request: UpdateInboundEndpointRequest): Promise<InboundEndpoint> {
+	async update(request: UpdateInboundEndpointRequest, options?: runtime.CallOptions): Promise<InboundEndpoint> {
 		return this.client.call<InboundEndpoint>({
 			method: 'PATCH',
 			path: `/v1/${runtime.pathParam(request.inboundEndpoint?.name, 'orgs/*/projects/*/envs/*/inbound_endpoints/*', 'inbound_endpoint.name')}`,
@@ -3405,7 +3405,7 @@ export class InboundEndpointsCollection {
 			bodyType: 'sylphx.events.v1.InboundEndpoint',
 			responseType: 'sylphx.events.v1.InboundEndpoint',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -3415,13 +3415,13 @@ export class InboundEndpointsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async delete(request: DeleteInboundEndpointRequest): Promise<Record<string, never>> {
+	async delete(request: DeleteInboundEndpointRequest, options?: runtime.CallOptions): Promise<Record<string, never>> {
 		return this.client.call<Record<string, never>>({
 			method: 'DELETE',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/inbound_endpoints/*', 'name')}`,
 			query: { etag: request.etag, allow_missing: request.allowMissing, validate_only: request.validateOnly },
 			mutation: true,
-		})
+		}, options)
 	}
 }
 
@@ -3440,13 +3440,13 @@ export class RealtimeChannelsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetRealtimeChannelRequest): Promise<RealtimeChannel> {
+	async get(request: GetRealtimeChannelRequest, options?: runtime.CallOptions): Promise<RealtimeChannel> {
 		return this.client.call<RealtimeChannel>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/realtime_channels/*', 'name')}`,
 			responseType: 'sylphx.events.v1.RealtimeChannel',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -3456,21 +3456,21 @@ export class RealtimeChannelsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListRealtimeChannelsRequest): Promise<ListRealtimeChannelsResponse> {
+	async list(request: ListRealtimeChannelsRequest, options?: runtime.CallOptions): Promise<ListRealtimeChannelsResponse> {
 		return this.client.call<ListRealtimeChannelsResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/realtime_channels`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.events.v1.ListRealtimeChannelsResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListRealtimeChannelsRequest): AsyncGenerator<RealtimeChannel> {
+	async *listAll(request: ListRealtimeChannelsRequest, options?: runtime.CallOptions): AsyncGenerator<RealtimeChannel> {
 		let next: ListRealtimeChannelsRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.realtimeChannels ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -3484,7 +3484,7 @@ export class RealtimeChannelsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `PLAN_LIMIT_REACHED`.
 	 */
-	async create(request: CreateRealtimeChannelRequest): Promise<RealtimeChannel> {
+	async create(request: CreateRealtimeChannelRequest, options?: runtime.CallOptions): Promise<RealtimeChannel> {
 		return this.client.call<RealtimeChannel>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/realtime_channels`,
@@ -3493,7 +3493,7 @@ export class RealtimeChannelsCollection {
 			bodyType: 'sylphx.events.v1.RealtimeChannel',
 			responseType: 'sylphx.events.v1.RealtimeChannel',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -3503,7 +3503,7 @@ export class RealtimeChannelsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async update(request: UpdateRealtimeChannelRequest): Promise<RealtimeChannel> {
+	async update(request: UpdateRealtimeChannelRequest, options?: runtime.CallOptions): Promise<RealtimeChannel> {
 		return this.client.call<RealtimeChannel>({
 			method: 'PATCH',
 			path: `/v1/${runtime.pathParam(request.realtimeChannel?.name, 'orgs/*/projects/*/envs/*/realtime_channels/*', 'realtime_channel.name')}`,
@@ -3512,7 +3512,7 @@ export class RealtimeChannelsCollection {
 			bodyType: 'sylphx.events.v1.RealtimeChannel',
 			responseType: 'sylphx.events.v1.RealtimeChannel',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -3524,7 +3524,7 @@ export class RealtimeChannelsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async publish(request: PublishRealtimeMessagesRequest): Promise<PublishRealtimeMessagesResponse> {
+	async publish(request: PublishRealtimeMessagesRequest, options?: runtime.CallOptions): Promise<PublishRealtimeMessagesResponse> {
 		return this.client.call<PublishRealtimeMessagesResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/realtime_channels/*', 'name')}:publish`,
@@ -3532,7 +3532,7 @@ export class RealtimeChannelsCollection {
 			bodyType: 'sylphx.events.v1.PublishRealtimeMessagesRequest',
 			responseType: 'sylphx.events.v1.PublishRealtimeMessagesResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -3544,7 +3544,7 @@ export class RealtimeChannelsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `UNAVAILABLE`.
 	 */
-	async issueToken(request: IssueRealtimeChannelTokenRequest): Promise<IssueRealtimeChannelTokenResponse> {
+	async issueToken(request: IssueRealtimeChannelTokenRequest, options?: runtime.CallOptions): Promise<IssueRealtimeChannelTokenResponse> {
 		return this.client.call<IssueRealtimeChannelTokenResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/realtime_channels/*', 'name')}:issueToken`,
@@ -3552,7 +3552,7 @@ export class RealtimeChannelsCollection {
 			bodyType: 'sylphx.events.v1.IssueRealtimeChannelTokenRequest',
 			responseType: 'sylphx.events.v1.IssueRealtimeChannelTokenResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -3562,13 +3562,13 @@ export class RealtimeChannelsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async delete(request: DeleteRealtimeChannelRequest): Promise<Record<string, never>> {
+	async delete(request: DeleteRealtimeChannelRequest, options?: runtime.CallOptions): Promise<Record<string, never>> {
 		return this.client.call<Record<string, never>>({
 			method: 'DELETE',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/realtime_channels/*', 'name')}`,
 			query: { etag: request.etag, allow_missing: request.allowMissing, validate_only: request.validateOnly, force: request.force },
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -3578,7 +3578,7 @@ export class RealtimeChannelsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`.
 	 */
-	async join(request: JoinRealtimeChannelRequest): Promise<RealtimeMember> {
+	async join(request: JoinRealtimeChannelRequest, options?: runtime.CallOptions): Promise<RealtimeMember> {
 		return this.client.call<RealtimeMember>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/realtime_channels/*', 'name')}:join`,
@@ -3586,7 +3586,7 @@ export class RealtimeChannelsCollection {
 			bodyType: 'sylphx.events.v1.JoinRealtimeChannelRequest',
 			responseType: 'sylphx.events.v1.RealtimeMember',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -3596,14 +3596,14 @@ export class RealtimeChannelsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`.
 	 */
-	async leave(request: LeaveRealtimeChannelRequest): Promise<Record<string, never>> {
+	async leave(request: LeaveRealtimeChannelRequest, options?: runtime.CallOptions): Promise<Record<string, never>> {
 		return this.client.call<Record<string, never>>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/realtime_channels/*', 'name')}:leave`,
 			body: runtime.omit(request, ['name']),
 			bodyType: 'sylphx.events.v1.LeaveRealtimeChannelRequest',
 			mutation: true,
-		})
+		}, options)
 	}
 }
 
@@ -3622,14 +3622,14 @@ export class RealtimeMessagesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetRealtimeMessageRequest): Promise<RealtimeMessage> {
+	async get(request: GetRealtimeMessageRequest, options?: runtime.CallOptions): Promise<RealtimeMessage> {
 		return this.client.call<RealtimeMessage>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/realtime_channels/*/realtime_messages/*', 'name')}`,
 			query: { client_id: request.clientId },
 			responseType: 'sylphx.events.v1.RealtimeMessage',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -3639,21 +3639,21 @@ export class RealtimeMessagesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListRealtimeMessagesRequest): Promise<ListRealtimeMessagesResponse> {
+	async list(request: ListRealtimeMessagesRequest, options?: runtime.CallOptions): Promise<ListRealtimeMessagesResponse> {
 		return this.client.call<ListRealtimeMessagesResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*/realtime_channels/*', 'parent')}/realtime_messages`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, client_id: request.clientId, after_cursor: request.afterCursor, before_cursor: request.beforeCursor },
 			responseType: 'sylphx.events.v1.ListRealtimeMessagesResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListRealtimeMessagesRequest): AsyncGenerator<RealtimeMessage> {
+	async *listAll(request: ListRealtimeMessagesRequest, options?: runtime.CallOptions): AsyncGenerator<RealtimeMessage> {
 		let next: ListRealtimeMessagesRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.realtimeMessages ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -3667,7 +3667,7 @@ export class RealtimeMessagesCollection {
 	 *
 	 * Errors: `PERMISSION_DENIED`, `INVALID_FIELD`, `INVALID_STATE`, `RESOURCE_NOT_FOUND`.
 	 */
-	async react(request: ReactRealtimeMessageRequest): Promise<RealtimeMessage> {
+	async react(request: ReactRealtimeMessageRequest, options?: runtime.CallOptions): Promise<RealtimeMessage> {
 		return this.client.call<RealtimeMessage>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/realtime_channels/*/realtime_messages/*', 'name')}:react`,
@@ -3675,7 +3675,7 @@ export class RealtimeMessagesCollection {
 			bodyType: 'sylphx.events.v1.ReactRealtimeMessageRequest',
 			responseType: 'sylphx.events.v1.RealtimeMessage',
 			mutation: true,
-		})
+		}, options)
 	}
 }
 
@@ -3694,13 +3694,13 @@ export class RealtimeMembersCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetRealtimeMemberRequest): Promise<RealtimeMember> {
+	async get(request: GetRealtimeMemberRequest, options?: runtime.CallOptions): Promise<RealtimeMember> {
 		return this.client.call<RealtimeMember>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/realtime_channels/*/realtime_members/*', 'name')}`,
 			responseType: 'sylphx.events.v1.RealtimeMember',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -3710,21 +3710,21 @@ export class RealtimeMembersCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListRealtimeMembersRequest): Promise<ListRealtimeMembersResponse> {
+	async list(request: ListRealtimeMembersRequest, options?: runtime.CallOptions): Promise<ListRealtimeMembersResponse> {
 		return this.client.call<ListRealtimeMembersResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*/realtime_channels/*', 'parent')}/realtime_members`,
 			query: { page_size: request.pageSize, page_token: request.pageToken },
 			responseType: 'sylphx.events.v1.ListRealtimeMembersResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListRealtimeMembersRequest): AsyncGenerator<RealtimeMember> {
+	async *listAll(request: ListRealtimeMembersRequest, options?: runtime.CallOptions): AsyncGenerator<RealtimeMember> {
 		let next: ListRealtimeMembersRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.realtimeMembers ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -3738,7 +3738,7 @@ export class RealtimeMembersCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`.
 	 */
-	async read(request: ReadRealtimeMemberRequest): Promise<RealtimeMember> {
+	async read(request: ReadRealtimeMemberRequest, options?: runtime.CallOptions): Promise<RealtimeMember> {
 		return this.client.call<RealtimeMember>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/realtime_channels/*/realtime_members/*', 'name')}:read`,
@@ -3746,7 +3746,7 @@ export class RealtimeMembersCollection {
 			bodyType: 'sylphx.events.v1.ReadRealtimeMemberRequest',
 			responseType: 'sylphx.events.v1.RealtimeMember',
 			mutation: true,
-		})
+		}, options)
 	}
 }
 
@@ -3765,13 +3765,13 @@ export class ChatProfilesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`.
 	 */
-	async get(request: GetChatProfileRequest): Promise<ChatProfile> {
+	async get(request: GetChatProfileRequest, options?: runtime.CallOptions): Promise<ChatProfile> {
 		return this.client.call<ChatProfile>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/chat_profiles/*', 'name')}`,
 			responseType: 'sylphx.events.v1.ChatProfile',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -3781,7 +3781,7 @@ export class ChatProfilesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`.
 	 */
-	async configure(request: ConfigureChatProfileRequest): Promise<ChatProfile> {
+	async configure(request: ConfigureChatProfileRequest, options?: runtime.CallOptions): Promise<ChatProfile> {
 		return this.client.call<ChatProfile>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/chat_profiles/*', 'name')}:configure`,
@@ -3789,7 +3789,7 @@ export class ChatProfilesCollection {
 			bodyType: 'sylphx.events.v1.ConfigureChatProfileRequest',
 			responseType: 'sylphx.events.v1.ChatProfile',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -3799,7 +3799,7 @@ export class ChatProfilesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`.
 	 */
-	async setRelationship(request: SetChatRelationshipRequest): Promise<ChatRelationship> {
+	async setRelationship(request: SetChatRelationshipRequest, options?: runtime.CallOptions): Promise<ChatRelationship> {
 		return this.client.call<ChatRelationship>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/chat_profiles/*', 'name')}:setRelationship`,
@@ -3807,7 +3807,7 @@ export class ChatProfilesCollection {
 			bodyType: 'sylphx.events.v1.SetChatRelationshipRequest',
 			responseType: 'sylphx.events.v1.ChatRelationship',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -3817,14 +3817,14 @@ export class ChatProfilesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`.
 	 */
-	async listRelationships(request: ListChatRelationshipsRequest): Promise<ListChatRelationshipsResponse> {
+	async listRelationships(request: ListChatRelationshipsRequest, options?: runtime.CallOptions): Promise<ListChatRelationshipsResponse> {
 		return this.client.call<ListChatRelationshipsResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*/chat_profiles/*', 'parent')}:listRelationships`,
 			query: { page_size: request.pageSize, page_token: request.pageToken },
 			responseType: 'sylphx.events.v1.ListChatRelationshipsResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -3834,7 +3834,7 @@ export class ChatProfilesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`.
 	 */
-	async report(request: ReportChatContentRequest): Promise<ChatReport> {
+	async report(request: ReportChatContentRequest, options?: runtime.CallOptions): Promise<ChatReport> {
 		return this.client.call<ChatReport>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/chat_profiles/*', 'name')}:report`,
@@ -3842,7 +3842,7 @@ export class ChatProfilesCollection {
 			bodyType: 'sylphx.events.v1.ReportChatContentRequest',
 			responseType: 'sylphx.events.v1.ChatReport',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -3852,7 +3852,7 @@ export class ChatProfilesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`.
 	 */
-	async reviewMedia(request: ReviewChatMediaRequest): Promise<ChatMediaReview> {
+	async reviewMedia(request: ReviewChatMediaRequest, options?: runtime.CallOptions): Promise<ChatMediaReview> {
 		return this.client.call<ChatMediaReview>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/chat_profiles/*', 'name')}:reviewMedia`,
@@ -3860,7 +3860,7 @@ export class ChatProfilesCollection {
 			bodyType: 'sylphx.events.v1.ReviewChatMediaRequest',
 			responseType: 'sylphx.events.v1.ChatMediaReview',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -3870,7 +3870,7 @@ export class ChatProfilesCollection {
 	 *
 	 * Errors: `PERMISSION_DENIED`, `INVALID_FIELD`.
 	 */
-	async setOfficialStatus(request: SetChatOfficialStatusRequest): Promise<ChatProfile> {
+	async setOfficialStatus(request: SetChatOfficialStatusRequest, options?: runtime.CallOptions): Promise<ChatProfile> {
 		return this.client.call<ChatProfile>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/chat_profiles/*', 'name')}:setOfficialStatus`,
@@ -3878,7 +3878,7 @@ export class ChatProfilesCollection {
 			bodyType: 'sylphx.events.v1.SetChatOfficialStatusRequest',
 			responseType: 'sylphx.events.v1.ChatProfile',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -3888,7 +3888,7 @@ export class ChatProfilesCollection {
 	 *
 	 * Errors: `PERMISSION_DENIED`, `INVALID_FIELD`, `INVALID_STATE`.
 	 */
-	async bindIdentity(request: BindChatIdentityRequest): Promise<ChatProfile> {
+	async bindIdentity(request: BindChatIdentityRequest, options?: runtime.CallOptions): Promise<ChatProfile> {
 		return this.client.call<ChatProfile>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/chat_profiles/*', 'name')}:bindIdentity`,
@@ -3896,7 +3896,7 @@ export class ChatProfilesCollection {
 			bodyType: 'sylphx.events.v1.BindChatIdentityRequest',
 			responseType: 'sylphx.events.v1.ChatProfile',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -3906,7 +3906,7 @@ export class ChatProfilesCollection {
 	 *
 	 * Errors: `PERMISSION_DENIED`, `INVALID_FIELD`, `INVALID_STATE`.
 	 */
-	async mergeIdentity(request: MergeChatIdentityRequest): Promise<ChatProfile> {
+	async mergeIdentity(request: MergeChatIdentityRequest, options?: runtime.CallOptions): Promise<ChatProfile> {
 		return this.client.call<ChatProfile>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/chat_profiles/*', 'name')}:mergeIdentity`,
@@ -3914,7 +3914,7 @@ export class ChatProfilesCollection {
 			bodyType: 'sylphx.events.v1.MergeChatIdentityRequest',
 			responseType: 'sylphx.events.v1.ChatProfile',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -3924,7 +3924,7 @@ export class ChatProfilesCollection {
 	 *
 	 * Errors: `PERMISSION_DENIED`, `INVALID_FIELD`, `INVALID_STATE`, `UNAVAILABLE`.
 	 */
-	async registerPushDevice(request: RegisterChatPushDeviceRequest): Promise<ChatPushDeviceRegistration> {
+	async registerPushDevice(request: RegisterChatPushDeviceRequest, options?: runtime.CallOptions): Promise<ChatPushDeviceRegistration> {
 		return this.client.call<ChatPushDeviceRegistration>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/chat_profiles/*', 'name')}:registerPushDevice`,
@@ -3932,7 +3932,7 @@ export class ChatProfilesCollection {
 			bodyType: 'sylphx.events.v1.RegisterChatPushDeviceRequest',
 			responseType: 'sylphx.events.v1.ChatPushDeviceRegistration',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -3942,14 +3942,14 @@ export class ChatProfilesCollection {
 	 *
 	 * Errors: `PERMISSION_DENIED`, `INVALID_FIELD`, `UNAVAILABLE`.
 	 */
-	async unregisterPushDevice(request: UnregisterChatPushDeviceRequest): Promise<Record<string, never>> {
+	async unregisterPushDevice(request: UnregisterChatPushDeviceRequest, options?: runtime.CallOptions): Promise<Record<string, never>> {
 		return this.client.call<Record<string, never>>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/chat_profiles/*', 'name')}:unregisterPushDevice`,
 			body: runtime.omit(request, ['name']),
 			bodyType: 'sylphx.events.v1.UnregisterChatPushDeviceRequest',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -3959,7 +3959,7 @@ export class ChatProfilesCollection {
 	 *
 	 * Errors: `PERMISSION_DENIED`, `INVALID_FIELD`, `RESOURCE_NOT_FOUND`, `UNAVAILABLE`.
 	 */
-	async issueToken(request: IssueChatTokenRequest): Promise<IssueChatTokenResponse> {
+	async issueToken(request: IssueChatTokenRequest, options?: runtime.CallOptions): Promise<IssueChatTokenResponse> {
 		return this.client.call<IssueChatTokenResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/chat_profiles/*', 'name')}:issueToken`,
@@ -3967,7 +3967,7 @@ export class ChatProfilesCollection {
 			bodyType: 'sylphx.events.v1.IssueChatTokenRequest',
 			responseType: 'sylphx.events.v1.IssueChatTokenResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 }
 
@@ -3986,21 +3986,21 @@ export class ChatReportsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`.
 	 */
-	async list(request: ListChatReportsRequest): Promise<ListChatReportsResponse> {
+	async list(request: ListChatReportsRequest, options?: runtime.CallOptions): Promise<ListChatReportsResponse> {
 		return this.client.call<ListChatReportsResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/chat_reports`,
 			query: { page_size: request.pageSize, page_token: request.pageToken },
 			responseType: 'sylphx.events.v1.ListChatReportsResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListChatReportsRequest): AsyncGenerator<ChatReport> {
+	async *listAll(request: ListChatReportsRequest, options?: runtime.CallOptions): AsyncGenerator<ChatReport> {
 		let next: ListChatReportsRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.chatReports ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -4014,7 +4014,7 @@ export class ChatReportsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`.
 	 */
-	async resolve(request: ResolveChatReportRequest): Promise<ChatReport> {
+	async resolve(request: ResolveChatReportRequest, options?: runtime.CallOptions): Promise<ChatReport> {
 		return this.client.call<ChatReport>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/chat_reports/*', 'name')}:resolve`,
@@ -4022,7 +4022,7 @@ export class ChatReportsCollection {
 			bodyType: 'sylphx.events.v1.ResolveChatReportRequest',
 			responseType: 'sylphx.events.v1.ChatReport',
 			mutation: true,
-		})
+		}, options)
 	}
 }
 
@@ -4041,13 +4041,13 @@ export class ChatStickerPacksCollection {
 	 *
 	 * Errors: `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`.
 	 */
-	async get(request: GetChatStickerPackRequest): Promise<ChatStickerPack> {
+	async get(request: GetChatStickerPackRequest, options?: runtime.CallOptions): Promise<ChatStickerPack> {
 		return this.client.call<ChatStickerPack>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/chat_sticker_packs/*', 'name')}`,
 			responseType: 'sylphx.events.v1.ChatStickerPack',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -4057,21 +4057,21 @@ export class ChatStickerPacksCollection {
 	 *
 	 * Errors: `PERMISSION_DENIED`, `INVALID_FIELD`.
 	 */
-	async list(request: ListChatStickerPacksRequest): Promise<ListChatStickerPacksResponse> {
+	async list(request: ListChatStickerPacksRequest, options?: runtime.CallOptions): Promise<ListChatStickerPacksResponse> {
 		return this.client.call<ListChatStickerPacksResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/chat_sticker_packs`,
 			query: { page_size: request.pageSize, page_token: request.pageToken },
 			responseType: 'sylphx.events.v1.ListChatStickerPacksResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListChatStickerPacksRequest): AsyncGenerator<ChatStickerPack> {
+	async *listAll(request: ListChatStickerPacksRequest, options?: runtime.CallOptions): AsyncGenerator<ChatStickerPack> {
 		let next: ListChatStickerPacksRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.chatStickerPacks ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -4085,7 +4085,7 @@ export class ChatStickerPacksCollection {
 	 *
 	 * Errors: `PERMISSION_DENIED`, `INVALID_FIELD`.
 	 */
-	async upsert(request: UpsertChatStickerPackRequest): Promise<ChatStickerPack> {
+	async upsert(request: UpsertChatStickerPackRequest, options?: runtime.CallOptions): Promise<ChatStickerPack> {
 		return this.client.call<ChatStickerPack>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/chat_sticker_packs/*', 'name')}:upsert`,
@@ -4093,6 +4093,6 @@ export class ChatStickerPacksCollection {
 			bodyType: 'sylphx.events.v1.UpsertChatStickerPackRequest',
 			responseType: 'sylphx.events.v1.ChatStickerPack',
 			mutation: true,
-		})
+		}, options)
 	}
 }

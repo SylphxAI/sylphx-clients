@@ -916,7 +916,7 @@ export class ConnectionProvidersCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `INVALID_STATE`, `RESOURCE_ALREADY_EXISTS`.
 	 */
-	async beginRegistration(request: BeginConnectionProviderRegistrationRequest): Promise<BeginConnectionProviderRegistrationResponse> {
+	async beginRegistration(request: BeginConnectionProviderRegistrationRequest, options?: runtime.CallOptions): Promise<BeginConnectionProviderRegistrationResponse> {
 		return this.client.call<BeginConnectionProviderRegistrationResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*', 'parent')}/connection_providers:beginRegistration`,
@@ -924,7 +924,7 @@ export class ConnectionProvidersCollection {
 			bodyType: 'sylphx.connections.v1.BeginConnectionProviderRegistrationRequest',
 			responseType: 'sylphx.connections.v1.BeginConnectionProviderRegistrationResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -934,7 +934,7 @@ export class ConnectionProvidersCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async create(request: CreateConnectionProviderRequest): Promise<ConnectionProvider> {
+	async create(request: CreateConnectionProviderRequest, options?: runtime.CallOptions): Promise<ConnectionProvider> {
 		return this.client.call<ConnectionProvider>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*', 'parent')}/connection_providers`,
@@ -943,7 +943,7 @@ export class ConnectionProvidersCollection {
 			bodyType: 'sylphx.connections.v1.ConnectionProvider',
 			responseType: 'sylphx.connections.v1.ConnectionProvider',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -955,7 +955,7 @@ export class ConnectionProvidersCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `INVALID_STATE`, `RESOURCE_NOT_FOUND`, `RESOURCE_ALREADY_EXISTS`.
 	 */
-	async beginOauth2Authorization(request: BeginOauth2AuthorizationRequest): Promise<BeginOauth2AuthorizationResponse> {
+	async beginOauth2Authorization(request: BeginOauth2AuthorizationRequest, options?: runtime.CallOptions): Promise<BeginOauth2AuthorizationResponse> {
 		return this.client.call<BeginOauth2AuthorizationResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/connection_providers/*', 'name')}:beginOauth2Authorization`,
@@ -963,7 +963,7 @@ export class ConnectionProvidersCollection {
 			bodyType: 'sylphx.connections.v1.BeginOauth2AuthorizationRequest',
 			responseType: 'sylphx.connections.v1.BeginOauth2AuthorizationResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -975,7 +975,7 @@ export class ConnectionProvidersCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `INVALID_STATE`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async adopt(request: AdoptConnectionProviderRequest): Promise<AdoptConnectionProviderResponse> {
+	async adopt(request: AdoptConnectionProviderRequest, options?: runtime.CallOptions): Promise<AdoptConnectionProviderResponse> {
 		return this.client.call<AdoptConnectionProviderResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*', 'parent')}/connection_providers:adopt`,
@@ -983,7 +983,7 @@ export class ConnectionProvidersCollection {
 			bodyType: 'sylphx.connections.v1.AdoptConnectionProviderRequest',
 			responseType: 'sylphx.connections.v1.AdoptConnectionProviderResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -993,13 +993,13 @@ export class ConnectionProvidersCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetConnectionProviderRequest): Promise<ConnectionProvider> {
+	async get(request: GetConnectionProviderRequest, options?: runtime.CallOptions): Promise<ConnectionProvider> {
 		return this.client.call<ConnectionProvider>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/connection_providers/*', 'name')}`,
 			responseType: 'sylphx.connections.v1.ConnectionProvider',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -1009,21 +1009,21 @@ export class ConnectionProvidersCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListConnectionProvidersRequest): Promise<ListConnectionProvidersResponse> {
+	async list(request: ListConnectionProvidersRequest, options?: runtime.CallOptions): Promise<ListConnectionProvidersResponse> {
 		return this.client.call<ListConnectionProvidersResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*', 'parent')}/connection_providers`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.connections.v1.ListConnectionProvidersResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListConnectionProvidersRequest): AsyncGenerator<ConnectionProvider> {
+	async *listAll(request: ListConnectionProvidersRequest, options?: runtime.CallOptions): AsyncGenerator<ConnectionProvider> {
 		let next: ListConnectionProvidersRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.connectionProviders ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -1037,7 +1037,7 @@ export class ConnectionProvidersCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async update(request: UpdateConnectionProviderRequest): Promise<ConnectionProvider> {
+	async update(request: UpdateConnectionProviderRequest, options?: runtime.CallOptions): Promise<ConnectionProvider> {
 		return this.client.call<ConnectionProvider>({
 			method: 'PATCH',
 			path: `/v1/${runtime.pathParam(request.connectionProvider?.name, 'orgs/*/connection_providers/*', 'connection_provider.name')}`,
@@ -1046,7 +1046,7 @@ export class ConnectionProvidersCollection {
 			bodyType: 'sylphx.connections.v1.ConnectionProvider',
 			responseType: 'sylphx.connections.v1.ConnectionProvider',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -1056,13 +1056,13 @@ export class ConnectionProvidersCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async delete(request: DeleteConnectionProviderRequest): Promise<Record<string, never>> {
+	async delete(request: DeleteConnectionProviderRequest, options?: runtime.CallOptions): Promise<Record<string, never>> {
 		return this.client.call<Record<string, never>>({
 			method: 'DELETE',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/connection_providers/*', 'name')}`,
 			query: { etag: request.etag, validate_only: request.validateOnly, force: request.force },
 			mutation: true,
-		})
+		}, options)
 	}
 }
 
@@ -1081,13 +1081,13 @@ export class ConnectionsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetConnectionRequest): Promise<Connection> {
+	async get(request: GetConnectionRequest, options?: runtime.CallOptions): Promise<Connection> {
 		return this.client.call<Connection>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/connections/*', 'name')}`,
 			responseType: 'sylphx.connections.v1.Connection',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -1097,21 +1097,21 @@ export class ConnectionsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListConnectionsRequest): Promise<ListConnectionsResponse> {
+	async list(request: ListConnectionsRequest, options?: runtime.CallOptions): Promise<ListConnectionsResponse> {
 		return this.client.call<ListConnectionsResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*', 'parent')}/connections`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.connections.v1.ListConnectionsResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListConnectionsRequest): AsyncGenerator<Connection> {
+	async *listAll(request: ListConnectionsRequest, options?: runtime.CallOptions): AsyncGenerator<Connection> {
 		let next: ListConnectionsRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.connections ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -1128,7 +1128,7 @@ export class ConnectionsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `INVALID_STATE`, `RESOURCE_ALREADY_EXISTS`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `UNAVAILABLE`.
 	 */
-	async beginAuthorization(request: BeginConnectionAuthorizationRequest): Promise<runtime.Operation<Connection>> {
+	async beginAuthorization(request: BeginConnectionAuthorizationRequest, options?: runtime.CallOptions): Promise<runtime.Operation<Connection>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/connections/*', 'name')}:beginAuthorization`,
@@ -1136,7 +1136,7 @@ export class ConnectionsCollection {
 			bodyType: 'sylphx.connections.v1.BeginConnectionAuthorizationRequest',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<Connection>(this.client, operation, 'sylphx.connections.v1.Connection')
 	}
 
@@ -1150,7 +1150,7 @@ export class ConnectionsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `INVALID_STATE`, `RESOURCE_NOT_FOUND`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `UNAVAILABLE`.
 	 */
-	async completeAuthorization(request: CompleteConnectionAuthorizationRequest): Promise<runtime.Operation<Connection>> {
+	async completeAuthorization(request: CompleteConnectionAuthorizationRequest, options?: runtime.CallOptions): Promise<runtime.Operation<Connection>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/connections/*', 'name')}:completeAuthorization`,
@@ -1158,7 +1158,7 @@ export class ConnectionsCollection {
 			bodyType: 'sylphx.connections.v1.CompleteConnectionAuthorizationRequest',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<Connection>(this.client, operation, 'sylphx.connections.v1.Connection')
 	}
 
@@ -1170,7 +1170,7 @@ export class ConnectionsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `INVALID_STATE`, `RESOURCE_NOT_FOUND`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `UNAVAILABLE`.
 	 */
-	async importOauth2Credentials(request: ImportOauth2CredentialsRequest): Promise<runtime.Operation<Connection>> {
+	async importOauth2Credentials(request: ImportOauth2CredentialsRequest, options?: runtime.CallOptions): Promise<runtime.Operation<Connection>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/connections/*', 'name')}:importOauth2Credentials`,
@@ -1178,7 +1178,7 @@ export class ConnectionsCollection {
 			bodyType: 'sylphx.connections.v1.ImportOauth2CredentialsRequest',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<Connection>(this.client, operation, 'sylphx.connections.v1.Connection')
 	}
 
@@ -1189,7 +1189,7 @@ export class ConnectionsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `PLAN_LIMIT_REACHED`.
 	 */
-	async create(request: CreateConnectionRequest): Promise<runtime.Operation<Connection>> {
+	async create(request: CreateConnectionRequest, options?: runtime.CallOptions): Promise<runtime.Operation<Connection>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*', 'parent')}/connections`,
@@ -1198,7 +1198,7 @@ export class ConnectionsCollection {
 			bodyType: 'sylphx.connections.v1.Connection',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<Connection>(this.client, operation, 'sylphx.connections.v1.Connection')
 	}
 
@@ -1209,7 +1209,7 @@ export class ConnectionsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async update(request: UpdateConnectionRequest): Promise<runtime.Operation<Connection>> {
+	async update(request: UpdateConnectionRequest, options?: runtime.CallOptions): Promise<runtime.Operation<Connection>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'PATCH',
 			path: `/v1/${runtime.pathParam(request.connection?.name, 'orgs/*/connections/*', 'connection.name')}`,
@@ -1218,7 +1218,7 @@ export class ConnectionsCollection {
 			bodyType: 'sylphx.connections.v1.Connection',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<Connection>(this.client, operation, 'sylphx.connections.v1.Connection')
 	}
 
@@ -1229,14 +1229,14 @@ export class ConnectionsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async delete(request: DeleteConnectionRequest): Promise<runtime.Operation<Record<string, never>>> {
+	async delete(request: DeleteConnectionRequest, options?: runtime.CallOptions): Promise<runtime.Operation<Record<string, never>>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'DELETE',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/connections/*', 'name')}`,
 			query: { etag: request.etag, validate_only: request.validateOnly },
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<Record<string, never>>(this.client, operation, undefined)
 	}
 }

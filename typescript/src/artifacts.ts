@@ -319,13 +319,13 @@ export class ArtifactsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetArtifactRequest): Promise<Artifact> {
+	async get(request: GetArtifactRequest, options?: runtime.CallOptions): Promise<Artifact> {
 		return this.client.call<Artifact>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/artifacts/*', 'name')}`,
 			responseType: 'sylphx.artifacts.v1.Artifact',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -335,21 +335,21 @@ export class ArtifactsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListArtifactsRequest): Promise<ListArtifactsResponse> {
+	async list(request: ListArtifactsRequest, options?: runtime.CallOptions): Promise<ListArtifactsResponse> {
 		return this.client.call<ListArtifactsResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*', 'parent')}/artifacts`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.artifacts.v1.ListArtifactsResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListArtifactsRequest): AsyncGenerator<Artifact> {
+	async *listAll(request: ListArtifactsRequest, options?: runtime.CallOptions): AsyncGenerator<Artifact> {
 		let next: ListArtifactsRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.artifacts ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -363,7 +363,7 @@ export class ArtifactsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `PLAN_LIMIT_REACHED`.
 	 */
-	async create(request: CreateArtifactRequest): Promise<Artifact> {
+	async create(request: CreateArtifactRequest, options?: runtime.CallOptions): Promise<Artifact> {
 		return this.client.call<Artifact>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*', 'parent')}/artifacts`,
@@ -372,7 +372,7 @@ export class ArtifactsCollection {
 			bodyType: 'sylphx.artifacts.v1.Artifact',
 			responseType: 'sylphx.artifacts.v1.Artifact',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -386,7 +386,7 @@ export class ArtifactsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `UNAVAILABLE`.
 	 */
-	async prepareUpload(request: PrepareUploadRequest): Promise<PrepareUploadResponse> {
+	async prepareUpload(request: PrepareUploadRequest, options?: runtime.CallOptions): Promise<PrepareUploadResponse> {
 		return this.client.call<PrepareUploadResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*', 'parent')}/artifacts:prepareUpload`,
@@ -394,7 +394,7 @@ export class ArtifactsCollection {
 			bodyType: 'sylphx.artifacts.v1.PrepareUploadRequest',
 			responseType: 'sylphx.artifacts.v1.PrepareUploadResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -404,13 +404,13 @@ export class ArtifactsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async delete(request: DeleteArtifactRequest): Promise<Record<string, never>> {
+	async delete(request: DeleteArtifactRequest, options?: runtime.CallOptions): Promise<Record<string, never>> {
 		return this.client.call<Record<string, never>>({
 			method: 'DELETE',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/artifacts/*', 'name')}`,
 			query: { etag: request.etag, validate_only: request.validateOnly },
 			mutation: true,
-		})
+		}, options)
 	}
 }
 
@@ -433,7 +433,7 @@ export class ArtifactReferencesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `RESOURCE_NOT_FOUND`, `UNAVAILABLE`.
 	 */
-	async update(request: UpdateArtifactReferenceRequest): Promise<ArtifactReference> {
+	async update(request: UpdateArtifactReferenceRequest, options?: runtime.CallOptions): Promise<ArtifactReference> {
 		return this.client.call<ArtifactReference>({
 			method: 'PATCH',
 			path: `/v1/${runtime.pathParam(request.artifactReference?.name, 'orgs/*/projects/*/envs/*/artifact_references/*', 'artifact_reference.name')}`,
@@ -442,7 +442,7 @@ export class ArtifactReferencesCollection {
 			bodyType: 'sylphx.artifacts.v1.ArtifactReference',
 			responseType: 'sylphx.artifacts.v1.ArtifactReference',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -452,21 +452,21 @@ export class ArtifactReferencesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`, `UNAVAILABLE`.
 	 */
-	async list(request: ListArtifactReferencesRequest): Promise<ListArtifactReferencesResponse> {
+	async list(request: ListArtifactReferencesRequest, options?: runtime.CallOptions): Promise<ListArtifactReferencesResponse> {
 		return this.client.call<ListArtifactReferencesResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/artifact_references`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter },
 			responseType: 'sylphx.artifacts.v1.ListArtifactReferencesResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListArtifactReferencesRequest): AsyncGenerator<ArtifactReference> {
+	async *listAll(request: ListArtifactReferencesRequest, options?: runtime.CallOptions): AsyncGenerator<ArtifactReference> {
 		let next: ListArtifactReferencesRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.artifactReferences ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -480,13 +480,13 @@ export class ArtifactReferencesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `UNAVAILABLE`.
 	 */
-	async get(request: GetArtifactReferenceRequest): Promise<ArtifactReference> {
+	async get(request: GetArtifactReferenceRequest, options?: runtime.CallOptions): Promise<ArtifactReference> {
 		return this.client.call<ArtifactReference>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/artifact_references/*', 'name')}`,
 			responseType: 'sylphx.artifacts.v1.ArtifactReference',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -498,11 +498,11 @@ export class ArtifactReferencesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `UNAVAILABLE`.
 	 */
-	async delete(request: DeleteArtifactReferenceRequest): Promise<Record<string, never>> {
+	async delete(request: DeleteArtifactReferenceRequest, options?: runtime.CallOptions): Promise<Record<string, never>> {
 		return this.client.call<Record<string, never>>({
 			method: 'DELETE',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/artifact_references/*', 'name')}`,
 			mutation: true,
-		})
+		}, options)
 	}
 }

@@ -853,13 +853,13 @@ export class SecretsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetSecretRequest): Promise<Secret> {
+	async get(request: GetSecretRequest, options?: runtime.CallOptions): Promise<Secret> {
 		return this.client.call<Secret>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/secrets/*', 'name')}`,
 			responseType: 'sylphx.secrets.v1.Secret',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -869,21 +869,21 @@ export class SecretsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListSecretsRequest): Promise<ListSecretsResponse> {
+	async list(request: ListSecretsRequest, options?: runtime.CallOptions): Promise<ListSecretsResponse> {
 		return this.client.call<ListSecretsResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/secrets`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.secrets.v1.ListSecretsResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListSecretsRequest): AsyncGenerator<Secret> {
+	async *listAll(request: ListSecretsRequest, options?: runtime.CallOptions): AsyncGenerator<Secret> {
 		let next: ListSecretsRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.secrets ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -897,7 +897,7 @@ export class SecretsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `PLAN_LIMIT_REACHED`.
 	 */
-	async create(request: CreateSecretRequest): Promise<Secret> {
+	async create(request: CreateSecretRequest, options?: runtime.CallOptions): Promise<Secret> {
 		return this.client.call<Secret>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/secrets`,
@@ -906,7 +906,7 @@ export class SecretsCollection {
 			bodyType: 'sylphx.secrets.v1.Secret',
 			responseType: 'sylphx.secrets.v1.Secret',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -916,7 +916,7 @@ export class SecretsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async update(request: UpdateSecretRequest): Promise<Secret> {
+	async update(request: UpdateSecretRequest, options?: runtime.CallOptions): Promise<Secret> {
 		return this.client.call<Secret>({
 			method: 'PATCH',
 			path: `/v1/${runtime.pathParam(request.secret?.name, 'orgs/*/projects/*/envs/*/secrets/*', 'secret.name')}`,
@@ -925,7 +925,7 @@ export class SecretsCollection {
 			bodyType: 'sylphx.secrets.v1.Secret',
 			responseType: 'sylphx.secrets.v1.Secret',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -936,13 +936,13 @@ export class SecretsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`, `FAILED_PRECONDITION`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `DELETION_PROTECTED`.
 	 */
-	async delete(request: DeleteSecretRequest): Promise<Record<string, never>> {
+	async delete(request: DeleteSecretRequest, options?: runtime.CallOptions): Promise<Record<string, never>> {
 		return this.client.call<Record<string, never>>({
 			method: 'DELETE',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/secrets/*', 'name')}`,
 			query: { etag: request.etag, validate_only: request.validateOnly, force: request.force },
 			mutation: true,
-		})
+		}, options)
 	}
 }
 
@@ -961,13 +961,13 @@ export class SecretVersionsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetSecretVersionRequest): Promise<SecretVersion> {
+	async get(request: GetSecretVersionRequest, options?: runtime.CallOptions): Promise<SecretVersion> {
 		return this.client.call<SecretVersion>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/secrets/*/secret_versions/*', 'name')}`,
 			responseType: 'sylphx.secrets.v1.SecretVersion',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -977,21 +977,21 @@ export class SecretVersionsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListSecretVersionsRequest): Promise<ListSecretVersionsResponse> {
+	async list(request: ListSecretVersionsRequest, options?: runtime.CallOptions): Promise<ListSecretVersionsResponse> {
 		return this.client.call<ListSecretVersionsResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*/secrets/*', 'parent')}/secret_versions`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.secrets.v1.ListSecretVersionsResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListSecretVersionsRequest): AsyncGenerator<SecretVersion> {
+	async *listAll(request: ListSecretVersionsRequest, options?: runtime.CallOptions): AsyncGenerator<SecretVersion> {
 		let next: ListSecretVersionsRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.secretVersions ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -1005,7 +1005,7 @@ export class SecretVersionsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `PLAN_LIMIT_REACHED`.
 	 */
-	async create(request: CreateSecretVersionRequest): Promise<SecretVersion> {
+	async create(request: CreateSecretVersionRequest, options?: runtime.CallOptions): Promise<SecretVersion> {
 		return this.client.call<SecretVersion>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*/secrets/*', 'parent')}/secret_versions`,
@@ -1014,7 +1014,7 @@ export class SecretVersionsCollection {
 			bodyType: 'sylphx.secrets.v1.SecretVersion',
 			responseType: 'sylphx.secrets.v1.SecretVersion',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -1024,7 +1024,7 @@ export class SecretVersionsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async disable(request: DisableSecretVersionRequest): Promise<SecretVersion> {
+	async disable(request: DisableSecretVersionRequest, options?: runtime.CallOptions): Promise<SecretVersion> {
 		return this.client.call<SecretVersion>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/secrets/*/secret_versions/*', 'name')}:disable`,
@@ -1032,7 +1032,7 @@ export class SecretVersionsCollection {
 			bodyType: 'sylphx.secrets.v1.DisableSecretVersionRequest',
 			responseType: 'sylphx.secrets.v1.SecretVersion',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -1042,7 +1042,7 @@ export class SecretVersionsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async enable(request: EnableSecretVersionRequest): Promise<SecretVersion> {
+	async enable(request: EnableSecretVersionRequest, options?: runtime.CallOptions): Promise<SecretVersion> {
 		return this.client.call<SecretVersion>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/secrets/*/secret_versions/*', 'name')}:enable`,
@@ -1050,7 +1050,7 @@ export class SecretVersionsCollection {
 			bodyType: 'sylphx.secrets.v1.EnableSecretVersionRequest',
 			responseType: 'sylphx.secrets.v1.SecretVersion',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -1060,7 +1060,7 @@ export class SecretVersionsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async destroy(request: DestroySecretVersionRequest): Promise<SecretVersion> {
+	async destroy(request: DestroySecretVersionRequest, options?: runtime.CallOptions): Promise<SecretVersion> {
 		return this.client.call<SecretVersion>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/secrets/*/secret_versions/*', 'name')}:destroy`,
@@ -1068,7 +1068,7 @@ export class SecretVersionsCollection {
 			bodyType: 'sylphx.secrets.v1.DestroySecretVersionRequest',
 			responseType: 'sylphx.secrets.v1.SecretVersion',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -1079,7 +1079,7 @@ export class SecretVersionsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_STATE`.
 	 */
-	async access(request: AccessSecretVersionRequest): Promise<AccessSecretVersionResponse> {
+	async access(request: AccessSecretVersionRequest, options?: runtime.CallOptions): Promise<AccessSecretVersionResponse> {
 		return this.client.call<AccessSecretVersionResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/secrets/*/secret_versions/*', 'name')}:access`,
@@ -1087,7 +1087,7 @@ export class SecretVersionsCollection {
 			bodyType: 'sylphx.secrets.v1.AccessSecretVersionRequest',
 			responseType: 'sylphx.secrets.v1.AccessSecretVersionResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 }
 
@@ -1106,13 +1106,13 @@ export class SecretBindingsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetSecretBindingRequest): Promise<SecretBinding> {
+	async get(request: GetSecretBindingRequest, options?: runtime.CallOptions): Promise<SecretBinding> {
 		return this.client.call<SecretBinding>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/secret_bindings/*', 'name')}`,
 			responseType: 'sylphx.secrets.v1.SecretBinding',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -1122,21 +1122,21 @@ export class SecretBindingsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListSecretBindingsRequest): Promise<ListSecretBindingsResponse> {
+	async list(request: ListSecretBindingsRequest, options?: runtime.CallOptions): Promise<ListSecretBindingsResponse> {
 		return this.client.call<ListSecretBindingsResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/secret_bindings`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.secrets.v1.ListSecretBindingsResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListSecretBindingsRequest): AsyncGenerator<SecretBinding> {
+	async *listAll(request: ListSecretBindingsRequest, options?: runtime.CallOptions): AsyncGenerator<SecretBinding> {
 		let next: ListSecretBindingsRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.secretBindings ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -1150,7 +1150,7 @@ export class SecretBindingsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `PLAN_LIMIT_REACHED`.
 	 */
-	async create(request: CreateSecretBindingRequest): Promise<SecretBinding> {
+	async create(request: CreateSecretBindingRequest, options?: runtime.CallOptions): Promise<SecretBinding> {
 		return this.client.call<SecretBinding>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/secret_bindings`,
@@ -1159,7 +1159,7 @@ export class SecretBindingsCollection {
 			bodyType: 'sylphx.secrets.v1.SecretBinding',
 			responseType: 'sylphx.secrets.v1.SecretBinding',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -1169,7 +1169,7 @@ export class SecretBindingsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async update(request: UpdateSecretBindingRequest): Promise<SecretBinding> {
+	async update(request: UpdateSecretBindingRequest, options?: runtime.CallOptions): Promise<SecretBinding> {
 		return this.client.call<SecretBinding>({
 			method: 'PATCH',
 			path: `/v1/${runtime.pathParam(request.secretBinding?.name, 'orgs/*/projects/*/envs/*/secret_bindings/*', 'secret_binding.name')}`,
@@ -1178,7 +1178,7 @@ export class SecretBindingsCollection {
 			bodyType: 'sylphx.secrets.v1.SecretBinding',
 			responseType: 'sylphx.secrets.v1.SecretBinding',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -1188,13 +1188,13 @@ export class SecretBindingsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async delete(request: DeleteSecretBindingRequest): Promise<Record<string, never>> {
+	async delete(request: DeleteSecretBindingRequest, options?: runtime.CallOptions): Promise<Record<string, never>> {
 		return this.client.call<Record<string, never>>({
 			method: 'DELETE',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/secret_bindings/*', 'name')}`,
 			query: { etag: request.etag, validate_only: request.validateOnly },
 			mutation: true,
-		})
+		}, options)
 	}
 }
 
@@ -1213,13 +1213,13 @@ export class ProfilesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetProfileRequest): Promise<Profile> {
+	async get(request: GetProfileRequest, options?: runtime.CallOptions): Promise<Profile> {
 		return this.client.call<Profile>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/profiles/*', 'name')}`,
 			responseType: 'sylphx.secrets.v1.Profile',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -1229,21 +1229,21 @@ export class ProfilesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListProfilesRequest): Promise<ListProfilesResponse> {
+	async list(request: ListProfilesRequest, options?: runtime.CallOptions): Promise<ListProfilesResponse> {
 		return this.client.call<ListProfilesResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/profiles`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.secrets.v1.ListProfilesResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListProfilesRequest): AsyncGenerator<Profile> {
+	async *listAll(request: ListProfilesRequest, options?: runtime.CallOptions): AsyncGenerator<Profile> {
 		let next: ListProfilesRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.profiles ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -1258,7 +1258,7 @@ export class ProfilesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async create(request: CreateProfileRequest): Promise<Profile> {
+	async create(request: CreateProfileRequest, options?: runtime.CallOptions): Promise<Profile> {
 		return this.client.call<Profile>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/profiles`,
@@ -1267,7 +1267,7 @@ export class ProfilesCollection {
 			bodyType: 'sylphx.secrets.v1.Profile',
 			responseType: 'sylphx.secrets.v1.Profile',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -1278,7 +1278,7 @@ export class ProfilesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async update(request: UpdateProfileRequest): Promise<Profile> {
+	async update(request: UpdateProfileRequest, options?: runtime.CallOptions): Promise<Profile> {
 		return this.client.call<Profile>({
 			method: 'PATCH',
 			path: `/v1/${runtime.pathParam(request.profile?.name, 'orgs/*/projects/*/envs/*/profiles/*', 'profile.name')}`,
@@ -1287,7 +1287,7 @@ export class ProfilesCollection {
 			bodyType: 'sylphx.secrets.v1.Profile',
 			responseType: 'sylphx.secrets.v1.Profile',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -1298,13 +1298,13 @@ export class ProfilesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`, `INVALID_STATE`.
 	 */
-	async delete(request: DeleteProfileRequest): Promise<Record<string, never>> {
+	async delete(request: DeleteProfileRequest, options?: runtime.CallOptions): Promise<Record<string, never>> {
 		return this.client.call<Record<string, never>>({
 			method: 'DELETE',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/profiles/*', 'name')}`,
 			query: { etag: request.etag, validate_only: request.validateOnly, force: request.force },
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -1317,7 +1317,7 @@ export class ProfilesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`.
 	 */
-	async open(request: OpenProfileRequest): Promise<OpenProfileResponse> {
+	async open(request: OpenProfileRequest, options?: runtime.CallOptions): Promise<OpenProfileResponse> {
 		return this.client.call<OpenProfileResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/profiles/*', 'name')}:open`,
@@ -1325,7 +1325,7 @@ export class ProfilesCollection {
 			bodyType: 'sylphx.secrets.v1.OpenProfileRequest',
 			responseType: 'sylphx.secrets.v1.OpenProfileResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -1339,7 +1339,7 @@ export class ProfilesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async commit(request: CommitProfileRequest): Promise<CommitProfileResponse> {
+	async commit(request: CommitProfileRequest, options?: runtime.CallOptions): Promise<CommitProfileResponse> {
 		return this.client.call<CommitProfileResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/profiles/*', 'name')}:commit`,
@@ -1347,7 +1347,7 @@ export class ProfilesCollection {
 			bodyType: 'sylphx.secrets.v1.CommitProfileRequest',
 			responseType: 'sylphx.secrets.v1.CommitProfileResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 }
 
@@ -1366,13 +1366,13 @@ export class ProfileVersionsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetProfileVersionRequest): Promise<ProfileVersion> {
+	async get(request: GetProfileVersionRequest, options?: runtime.CallOptions): Promise<ProfileVersion> {
 		return this.client.call<ProfileVersion>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/profiles/*/profile_versions/*', 'name')}`,
 			responseType: 'sylphx.secrets.v1.ProfileVersion',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -1382,21 +1382,21 @@ export class ProfileVersionsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListProfileVersionsRequest): Promise<ListProfileVersionsResponse> {
+	async list(request: ListProfileVersionsRequest, options?: runtime.CallOptions): Promise<ListProfileVersionsResponse> {
 		return this.client.call<ListProfileVersionsResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*/profiles/*', 'parent')}/profile_versions`,
 			query: { page_size: request.pageSize, page_token: request.pageToken },
 			responseType: 'sylphx.secrets.v1.ListProfileVersionsResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListProfileVersionsRequest): AsyncGenerator<ProfileVersion> {
+	async *listAll(request: ListProfileVersionsRequest, options?: runtime.CallOptions): AsyncGenerator<ProfileVersion> {
 		let next: ListProfileVersionsRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.profileVersions ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }

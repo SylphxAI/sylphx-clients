@@ -2148,7 +2148,7 @@ export class ObjectsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`.
 	 */
-	async put(request: PutObjectRequest): Promise<PutObjectResponse> {
+	async put(request: PutObjectRequest, options?: runtime.CallOptions): Promise<PutObjectResponse> {
 		return this.client.call<PutObjectResponse>({
 			method: 'PUT',
 			path: `/v1/objects/${runtime.protocolParam(request.bucketId, false, 'bucket_id')}/${runtime.protocolParam(request.key, true, 'key')}`,
@@ -2158,7 +2158,7 @@ export class ObjectsCollection {
 			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2168,7 +2168,7 @@ export class ObjectsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetObjectRequest): Promise<GetObjectResponse> {
+	async get(request: GetObjectRequest, options?: runtime.CallOptions): Promise<GetObjectResponse> {
 		return this.client.call<GetObjectResponse>({
 			method: 'GET',
 			path: `/v1/objects/${runtime.protocolParam(request.bucketId, false, 'bucket_id')}/${runtime.protocolParam(request.key, true, 'key')}`,
@@ -2177,7 +2177,7 @@ export class ObjectsCollection {
 			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -2187,7 +2187,7 @@ export class ObjectsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`.
 	 */
-	async list(request: ListObjectsRequest): Promise<ListObjectsResponse> {
+	async list(request: ListObjectsRequest, options?: runtime.CallOptions): Promise<ListObjectsResponse> {
 		return this.client.call<ListObjectsResponse>({
 			method: 'GET',
 			path: `/v1/objects/${runtime.protocolParam(request.bucketId, false, 'bucket_id')}`,
@@ -2196,7 +2196,7 @@ export class ObjectsCollection {
 			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -2206,7 +2206,7 @@ export class ObjectsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`.
 	 */
-	async delete(request: DeleteObjectRequest): Promise<DeleteObjectResponse> {
+	async delete(request: DeleteObjectRequest, options?: runtime.CallOptions): Promise<DeleteObjectResponse> {
 		return this.client.call<DeleteObjectResponse>({
 			method: 'DELETE',
 			path: `/v1/objects/${runtime.protocolParam(request.bucketId, false, 'bucket_id')}/${runtime.protocolParam(request.key, true, 'key')}`,
@@ -2215,7 +2215,7 @@ export class ObjectsCollection {
 			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
-		})
+		}, options)
 	}
 }
 
@@ -2235,7 +2235,7 @@ export class KvCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`.
 	 */
-	async put(request: PutValueRequest): Promise<PutValueResponse> {
+	async put(request: PutValueRequest, options?: runtime.CallOptions): Promise<PutValueResponse> {
 		return this.client.call<PutValueResponse>({
 			method: 'PUT',
 			path: `/v1/kv/${runtime.protocolParam(request.namespaceId, false, 'namespace_id')}/${runtime.protocolParam(request.key, true, 'key')}`,
@@ -2245,7 +2245,7 @@ export class KvCollection {
 			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2255,7 +2255,7 @@ export class KvCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetValueRequest): Promise<GetValueResponse> {
+	async get(request: GetValueRequest, options?: runtime.CallOptions): Promise<GetValueResponse> {
 		return this.client.call<GetValueResponse>({
 			method: 'GET',
 			path: `/v1/kv/${runtime.protocolParam(request.namespaceId, false, 'namespace_id')}/${runtime.protocolParam(request.key, true, 'key')}`,
@@ -2263,7 +2263,7 @@ export class KvCollection {
 			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -2273,7 +2273,7 @@ export class KvCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`.
 	 */
-	async list(request: ListValuesRequest): Promise<ListValuesResponse> {
+	async list(request: ListValuesRequest, options?: runtime.CallOptions): Promise<ListValuesResponse> {
 		return this.client.call<ListValuesResponse>({
 			method: 'GET',
 			path: `/v1/kv/${runtime.protocolParam(request.namespaceId, false, 'namespace_id')}`,
@@ -2282,7 +2282,7 @@ export class KvCollection {
 			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -2292,7 +2292,7 @@ export class KvCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`.
 	 */
-	async delete(request: DeleteValueRequest): Promise<DeleteValueResponse> {
+	async delete(request: DeleteValueRequest, options?: runtime.CallOptions): Promise<DeleteValueResponse> {
 		return this.client.call<DeleteValueResponse>({
 			method: 'DELETE',
 			path: `/v1/kv/${runtime.protocolParam(request.namespaceId, false, 'namespace_id')}/${runtime.protocolParam(request.key, true, 'key')}`,
@@ -2301,7 +2301,7 @@ export class KvCollection {
 			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2311,7 +2311,7 @@ export class KvCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `RESOURCE_NOT_FOUND`.
 	 */
-	async increment(request: IncrementValueRequest): Promise<IncrementValueResponse> {
+	async increment(request: IncrementValueRequest, options?: runtime.CallOptions): Promise<IncrementValueResponse> {
 		return this.client.call<IncrementValueResponse>({
 			method: 'POST',
 			path: `/v1/kv-increments`,
@@ -2321,7 +2321,7 @@ export class KvCollection {
 			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2332,7 +2332,7 @@ export class KvCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `RESOURCE_NOT_FOUND`.
 	 */
-	async getMany(request: GetValuesRequest): Promise<GetValuesResponse> {
+	async getMany(request: GetValuesRequest, options?: runtime.CallOptions): Promise<GetValuesResponse> {
 		return this.client.call<GetValuesResponse>({
 			method: 'POST',
 			path: `/v1/kv-mget`,
@@ -2342,7 +2342,7 @@ export class KvCollection {
 			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2352,7 +2352,7 @@ export class KvCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `RESOURCE_NOT_FOUND`.
 	 */
-	async hashSet(request: HashSetValueRequest): Promise<HashSetValueResponse> {
+	async hashSet(request: HashSetValueRequest, options?: runtime.CallOptions): Promise<HashSetValueResponse> {
 		return this.client.call<HashSetValueResponse>({
 			method: 'POST',
 			path: `/v1/kv-hashes`,
@@ -2362,7 +2362,7 @@ export class KvCollection {
 			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2372,7 +2372,7 @@ export class KvCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `RESOURCE_NOT_FOUND`.
 	 */
-	async hashGet(request: HashGetValueRequest): Promise<HashGetValueResponse> {
+	async hashGet(request: HashGetValueRequest, options?: runtime.CallOptions): Promise<HashGetValueResponse> {
 		return this.client.call<HashGetValueResponse>({
 			method: 'POST',
 			path: `/v1/kv-hash-gets`,
@@ -2382,7 +2382,7 @@ export class KvCollection {
 			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2392,7 +2392,7 @@ export class KvCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `RESOURCE_NOT_FOUND`.
 	 */
-	async hashGetAll(request: HashGetAllRequest): Promise<HashGetAllResponse> {
+	async hashGetAll(request: HashGetAllRequest, options?: runtime.CallOptions): Promise<HashGetAllResponse> {
 		return this.client.call<HashGetAllResponse>({
 			method: 'POST',
 			path: `/v1/kv-hash-getall`,
@@ -2402,7 +2402,7 @@ export class KvCollection {
 			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2413,7 +2413,7 @@ export class KvCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `RESOURCE_NOT_FOUND`.
 	 */
-	async hashGetMany(request: HashGetFieldsRequest): Promise<HashGetFieldsResponse> {
+	async hashGetMany(request: HashGetFieldsRequest, options?: runtime.CallOptions): Promise<HashGetFieldsResponse> {
 		return this.client.call<HashGetFieldsResponse>({
 			method: 'POST',
 			path: `/v1/kv-hash-mget`,
@@ -2423,7 +2423,7 @@ export class KvCollection {
 			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2433,7 +2433,7 @@ export class KvCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `RESOURCE_NOT_FOUND`.
 	 */
-	async listPush(request: ListPushValueRequest): Promise<ListPushValueResponse> {
+	async listPush(request: ListPushValueRequest, options?: runtime.CallOptions): Promise<ListPushValueResponse> {
 		return this.client.call<ListPushValueResponse>({
 			method: 'POST',
 			path: `/v1/kv-list-pushes`,
@@ -2443,7 +2443,7 @@ export class KvCollection {
 			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2453,7 +2453,7 @@ export class KvCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `RESOURCE_NOT_FOUND`.
 	 */
-	async listRange(request: ListRangeValueRequest): Promise<ListRangeValueResponse> {
+	async listRange(request: ListRangeValueRequest, options?: runtime.CallOptions): Promise<ListRangeValueResponse> {
 		return this.client.call<ListRangeValueResponse>({
 			method: 'POST',
 			path: `/v1/kv-list-ranges`,
@@ -2463,7 +2463,7 @@ export class KvCollection {
 			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2473,7 +2473,7 @@ export class KvCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `RESOURCE_NOT_FOUND`.
 	 */
-	async listPop(request: ListPopValueRequest): Promise<ListPopValueResponse> {
+	async listPop(request: ListPopValueRequest, options?: runtime.CallOptions): Promise<ListPopValueResponse> {
 		return this.client.call<ListPopValueResponse>({
 			method: 'POST',
 			path: `/v1/kv-list-pops`,
@@ -2483,7 +2483,7 @@ export class KvCollection {
 			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2493,7 +2493,7 @@ export class KvCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `RESOURCE_NOT_FOUND`.
 	 */
-	async listLength(request: ListLenValueRequest): Promise<ListLenValueResponse> {
+	async listLength(request: ListLenValueRequest, options?: runtime.CallOptions): Promise<ListLenValueResponse> {
 		return this.client.call<ListLenValueResponse>({
 			method: 'POST',
 			path: `/v1/kv-list-lens`,
@@ -2503,7 +2503,7 @@ export class KvCollection {
 			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2513,7 +2513,7 @@ export class KvCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `RESOURCE_NOT_FOUND`.
 	 */
-	async zsetAdd(request: ZSetAddValueRequest): Promise<ZSetAddValueResponse> {
+	async zsetAdd(request: ZSetAddValueRequest, options?: runtime.CallOptions): Promise<ZSetAddValueResponse> {
 		return this.client.call<ZSetAddValueResponse>({
 			method: 'POST',
 			path: `/v1/kv-zsets`,
@@ -2523,7 +2523,7 @@ export class KvCollection {
 			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2534,7 +2534,7 @@ export class KvCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `RESOURCE_NOT_FOUND`.
 	 */
-	async zsetRange(request: ZSetRangeValueRequest): Promise<ZSetRangeValueResponse> {
+	async zsetRange(request: ZSetRangeValueRequest, options?: runtime.CallOptions): Promise<ZSetRangeValueResponse> {
 		return this.client.call<ZSetRangeValueResponse>({
 			method: 'POST',
 			path: `/v1/kv-zset-ranges`,
@@ -2544,7 +2544,7 @@ export class KvCollection {
 			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2554,7 +2554,7 @@ export class KvCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `RESOURCE_NOT_FOUND`.
 	 */
-	async zsetScore(request: ZSetScoreValueRequest): Promise<ZSetScoreValueResponse> {
+	async zsetScore(request: ZSetScoreValueRequest, options?: runtime.CallOptions): Promise<ZSetScoreValueResponse> {
 		return this.client.call<ZSetScoreValueResponse>({
 			method: 'POST',
 			path: `/v1/kv-zset-scores`,
@@ -2564,7 +2564,7 @@ export class KvCollection {
 			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2574,7 +2574,7 @@ export class KvCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `RESOURCE_NOT_FOUND`.
 	 */
-	async zsetLength(request: ZSetLenValueRequest): Promise<ZSetLenValueResponse> {
+	async zsetLength(request: ZSetLenValueRequest, options?: runtime.CallOptions): Promise<ZSetLenValueResponse> {
 		return this.client.call<ZSetLenValueResponse>({
 			method: 'POST',
 			path: `/v1/kv-zset-lens`,
@@ -2584,7 +2584,7 @@ export class KvCollection {
 			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2595,7 +2595,7 @@ export class KvCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `RESOURCE_NOT_FOUND`.
 	 */
-	async scan(request: ScanValuesRequest): Promise<ScanValuesResponse> {
+	async scan(request: ScanValuesRequest, options?: runtime.CallOptions): Promise<ScanValuesResponse> {
 		return this.client.call<ScanValuesResponse>({
 			method: 'POST',
 			path: `/v1/kv-scans`,
@@ -2605,7 +2605,7 @@ export class KvCollection {
 			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2616,7 +2616,7 @@ export class KvCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `RESOURCE_NOT_FOUND`.
 	 */
-	async expire(request: ExpireValueRequest): Promise<ExpireValueResponse> {
+	async expire(request: ExpireValueRequest, options?: runtime.CallOptions): Promise<ExpireValueResponse> {
 		return this.client.call<ExpireValueResponse>({
 			method: 'POST',
 			path: `/v1/kv-expiries`,
@@ -2626,7 +2626,7 @@ export class KvCollection {
 			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
-		})
+		}, options)
 	}
 }
 
@@ -2645,7 +2645,7 @@ export class DocumentsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`.
 	 */
-	async put(request: PutDocumentRequest): Promise<PutDocumentResponse> {
+	async put(request: PutDocumentRequest, options?: runtime.CallOptions): Promise<PutDocumentResponse> {
 		return this.client.call<PutDocumentResponse>({
 			method: 'PUT',
 			path: `/v1/documents/${runtime.protocolParam(request.indexId, false, 'index_id')}/${runtime.protocolParam(request.documentId, false, 'document_id')}`,
@@ -2655,7 +2655,7 @@ export class DocumentsCollection {
 			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2666,7 +2666,7 @@ export class DocumentsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`.
 	 */
-	async patch(request: PatchDocumentRequest): Promise<PatchDocumentResponse> {
+	async patch(request: PatchDocumentRequest, options?: runtime.CallOptions): Promise<PatchDocumentResponse> {
 		return this.client.call<PatchDocumentResponse>({
 			method: 'PATCH',
 			path: `/v1/documents/${runtime.protocolParam(request.indexId, false, 'index_id')}/${runtime.protocolParam(request.documentId, false, 'document_id')}`,
@@ -2676,7 +2676,7 @@ export class DocumentsCollection {
 			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2686,7 +2686,7 @@ export class DocumentsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetDocumentRequest): Promise<GetDocumentResponse> {
+	async get(request: GetDocumentRequest, options?: runtime.CallOptions): Promise<GetDocumentResponse> {
 		return this.client.call<GetDocumentResponse>({
 			method: 'GET',
 			path: `/v1/documents/${runtime.protocolParam(request.indexId, false, 'index_id')}/${runtime.protocolParam(request.documentId, false, 'document_id')}`,
@@ -2694,7 +2694,7 @@ export class DocumentsCollection {
 			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -2704,7 +2704,7 @@ export class DocumentsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`.
 	 */
-	async delete(request: DeleteDocumentRequest): Promise<DeleteDocumentResponse> {
+	async delete(request: DeleteDocumentRequest, options?: runtime.CallOptions): Promise<DeleteDocumentResponse> {
 		return this.client.call<DeleteDocumentResponse>({
 			method: 'DELETE',
 			path: `/v1/documents/${runtime.protocolParam(request.indexId, false, 'index_id')}/${runtime.protocolParam(request.documentId, false, 'document_id')}`,
@@ -2713,7 +2713,7 @@ export class DocumentsCollection {
 			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
-		})
+		}, options)
 	}
 }
 
@@ -2733,7 +2733,7 @@ export class SearchCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `RESOURCE_NOT_FOUND`.
 	 */
-	async query(request: SearchRequest): Promise<SearchResponse> {
+	async query(request: SearchRequest, options?: runtime.CallOptions): Promise<SearchResponse> {
 		return this.client.call<SearchResponse>({
 			method: 'POST',
 			path: `/v1/search/${runtime.protocolParam(request.indexId, false, 'index_id')}`,
@@ -2743,7 +2743,7 @@ export class SearchCollection {
 			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2754,7 +2754,7 @@ export class SearchCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `RESOURCE_NOT_FOUND`.
 	 */
-	async multi(request: MultiSearchRequest): Promise<MultiSearchResponse> {
+	async multi(request: MultiSearchRequest, options?: runtime.CallOptions): Promise<MultiSearchResponse> {
 		return this.client.call<MultiSearchResponse>({
 			method: 'POST',
 			path: `/v1/multi-search/${runtime.protocolParam(request.indexId, false, 'index_id')}`,
@@ -2764,7 +2764,7 @@ export class SearchCollection {
 			origin: 'https://api.sylphx.com',
 			effectIds: true,
 			mutation: true,
-		})
+		}, options)
 	}
 }
 
@@ -2783,13 +2783,13 @@ export class DatabasesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetDatabaseRequest): Promise<Database> {
+	async get(request: GetDatabaseRequest, options?: runtime.CallOptions): Promise<Database> {
 		return this.client.call<Database>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/databases/*', 'name')}`,
 			responseType: 'sylphx.data.v1.Database',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -2799,21 +2799,21 @@ export class DatabasesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListDatabasesRequest): Promise<ListDatabasesResponse> {
+	async list(request: ListDatabasesRequest, options?: runtime.CallOptions): Promise<ListDatabasesResponse> {
 		return this.client.call<ListDatabasesResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/databases`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.data.v1.ListDatabasesResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListDatabasesRequest): AsyncGenerator<Database> {
+	async *listAll(request: ListDatabasesRequest, options?: runtime.CallOptions): AsyncGenerator<Database> {
 		let next: ListDatabasesRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.databases ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -2828,7 +2828,7 @@ export class DatabasesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`.
 	 */
-	async checkCatalogReadiness(request: CheckDatabaseCatalogReadinessRequest): Promise<DatabaseCatalogReadiness> {
+	async checkCatalogReadiness(request: CheckDatabaseCatalogReadinessRequest, options?: runtime.CallOptions): Promise<DatabaseCatalogReadiness> {
 		return this.client.call<DatabaseCatalogReadiness>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/databases/*', 'name')}:checkCatalogReadiness`,
@@ -2836,7 +2836,7 @@ export class DatabasesCollection {
 			bodyType: 'sylphx.data.v1.CheckDatabaseCatalogReadinessRequest',
 			responseType: 'sylphx.data.v1.DatabaseCatalogReadiness',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2847,7 +2847,7 @@ export class DatabasesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async queryCatalogTargets(request: QueryDatabaseCatalogTargetsRequest): Promise<QueryDatabaseCatalogTargetsResponse> {
+	async queryCatalogTargets(request: QueryDatabaseCatalogTargetsRequest, options?: runtime.CallOptions): Promise<QueryDatabaseCatalogTargetsResponse> {
 		return this.client.call<QueryDatabaseCatalogTargetsResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/databases:queryCatalogTargets`,
@@ -2855,7 +2855,7 @@ export class DatabasesCollection {
 			bodyType: 'sylphx.data.v1.QueryDatabaseCatalogTargetsRequest',
 			responseType: 'sylphx.data.v1.QueryDatabaseCatalogTargetsResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2865,7 +2865,7 @@ export class DatabasesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `PLAN_LIMIT_REACHED`, `SPEND_LIMIT_REACHED`.
 	 */
-	async create(request: CreateDatabaseRequest): Promise<runtime.Operation<Database>> {
+	async create(request: CreateDatabaseRequest, options?: runtime.CallOptions): Promise<runtime.Operation<Database>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/databases`,
@@ -2874,7 +2874,7 @@ export class DatabasesCollection {
 			bodyType: 'sylphx.data.v1.Database',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<Database>(this.client, operation, 'sylphx.data.v1.Database')
 	}
 
@@ -2889,7 +2889,7 @@ export class DatabasesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `ETAG_MISMATCH`, `FAILED_PRECONDITION`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async update(request: UpdateDatabaseRequest): Promise<runtime.Operation<Database>> {
+	async update(request: UpdateDatabaseRequest, options?: runtime.CallOptions): Promise<runtime.Operation<Database>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'PATCH',
 			path: `/v1/${runtime.pathParam(request.database?.name, 'orgs/*/projects/*/envs/*/databases/*', 'database.name')}`,
@@ -2898,7 +2898,7 @@ export class DatabasesCollection {
 			bodyType: 'sylphx.data.v1.Database',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<Database>(this.client, operation, 'sylphx.data.v1.Database')
 	}
 
@@ -2909,14 +2909,14 @@ export class DatabasesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`, `INVALID_STATE`, `DELETION_PROTECTED`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async delete(request: DeleteDatabaseRequest): Promise<runtime.Operation<Record<string, never>>> {
+	async delete(request: DeleteDatabaseRequest, options?: runtime.CallOptions): Promise<runtime.Operation<Record<string, never>>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'DELETE',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/databases/*', 'name')}`,
 			query: { etag: request.etag, allow_missing: request.allowMissing, validate_only: request.validateOnly },
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<Record<string, never>>(this.client, operation, undefined)
 	}
 
@@ -2928,7 +2928,7 @@ export class DatabasesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_STATE`.
 	 */
-	async connect(request: ConnectDatabaseRequest): Promise<ConnectDatabaseResponse> {
+	async connect(request: ConnectDatabaseRequest, options?: runtime.CallOptions): Promise<ConnectDatabaseResponse> {
 		return this.client.call<ConnectDatabaseResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/databases/*', 'name')}:connect`,
@@ -2936,7 +2936,7 @@ export class DatabasesCollection {
 			bodyType: 'sylphx.data.v1.ConnectDatabaseRequest',
 			responseType: 'sylphx.data.v1.ConnectDatabaseResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -2947,7 +2947,7 @@ export class DatabasesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async rotateCredentials(request: RotateDatabaseCredentialsRequest): Promise<runtime.Operation<Database>> {
+	async rotateCredentials(request: RotateDatabaseCredentialsRequest, options?: runtime.CallOptions): Promise<runtime.Operation<Database>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/databases/*', 'name')}:rotateCredentials`,
@@ -2955,7 +2955,7 @@ export class DatabasesCollection {
 			bodyType: 'sylphx.data.v1.RotateDatabaseCredentialsRequest',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<Database>(this.client, operation, 'sylphx.data.v1.Database')
 	}
 
@@ -2967,7 +2967,7 @@ export class DatabasesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async restore(request: RestoreDatabaseRequest): Promise<runtime.Operation<Database>> {
+	async restore(request: RestoreDatabaseRequest, options?: runtime.CallOptions): Promise<runtime.Operation<Database>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/databases/*', 'name')}:restore`,
@@ -2975,7 +2975,7 @@ export class DatabasesCollection {
 			bodyType: 'sylphx.data.v1.RestoreDatabaseRequest',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<Database>(this.client, operation, 'sylphx.data.v1.Database')
 	}
 }
@@ -2995,13 +2995,13 @@ export class KvNamespacesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetKvNamespaceRequest): Promise<KvNamespace> {
+	async get(request: GetKvNamespaceRequest, options?: runtime.CallOptions): Promise<KvNamespace> {
 		return this.client.call<KvNamespace>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/kv_namespaces/*', 'name')}`,
 			responseType: 'sylphx.data.v1.KvNamespace',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -3011,21 +3011,21 @@ export class KvNamespacesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListKvNamespacesRequest): Promise<ListKvNamespacesResponse> {
+	async list(request: ListKvNamespacesRequest, options?: runtime.CallOptions): Promise<ListKvNamespacesResponse> {
 		return this.client.call<ListKvNamespacesResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/kv_namespaces`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.data.v1.ListKvNamespacesResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListKvNamespacesRequest): AsyncGenerator<KvNamespace> {
+	async *listAll(request: ListKvNamespacesRequest, options?: runtime.CallOptions): AsyncGenerator<KvNamespace> {
 		let next: ListKvNamespacesRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.kvNamespaces ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -3040,7 +3040,7 @@ export class KvNamespacesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `PLAN_LIMIT_REACHED`, `SPEND_LIMIT_REACHED`.
 	 */
-	async create(request: CreateKvNamespaceRequest): Promise<runtime.Operation<KvNamespace>> {
+	async create(request: CreateKvNamespaceRequest, options?: runtime.CallOptions): Promise<runtime.Operation<KvNamespace>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/kv_namespaces`,
@@ -3049,7 +3049,7 @@ export class KvNamespacesCollection {
 			bodyType: 'sylphx.data.v1.KvNamespace',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<KvNamespace>(this.client, operation, 'sylphx.data.v1.KvNamespace')
 	}
 
@@ -3060,7 +3060,7 @@ export class KvNamespacesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async update(request: UpdateKvNamespaceRequest): Promise<runtime.Operation<KvNamespace>> {
+	async update(request: UpdateKvNamespaceRequest, options?: runtime.CallOptions): Promise<runtime.Operation<KvNamespace>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'PATCH',
 			path: `/v1/${runtime.pathParam(request.kvNamespace?.name, 'orgs/*/projects/*/envs/*/kv_namespaces/*', 'kv_namespace.name')}`,
@@ -3069,7 +3069,7 @@ export class KvNamespacesCollection {
 			bodyType: 'sylphx.data.v1.KvNamespace',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<KvNamespace>(this.client, operation, 'sylphx.data.v1.KvNamespace')
 	}
 
@@ -3080,14 +3080,14 @@ export class KvNamespacesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`, `INVALID_STATE`, `DELETION_PROTECTED`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async delete(request: DeleteKvNamespaceRequest): Promise<runtime.Operation<Record<string, never>>> {
+	async delete(request: DeleteKvNamespaceRequest, options?: runtime.CallOptions): Promise<runtime.Operation<Record<string, never>>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'DELETE',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/kv_namespaces/*', 'name')}`,
 			query: { etag: request.etag, allow_missing: request.allowMissing, validate_only: request.validateOnly },
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<Record<string, never>>(this.client, operation, undefined)
 	}
 
@@ -3100,7 +3100,7 @@ export class KvNamespacesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_STATE`.
 	 */
-	async connect(request: ConnectKvNamespaceRequest): Promise<ConnectKvNamespaceResponse> {
+	async connect(request: ConnectKvNamespaceRequest, options?: runtime.CallOptions): Promise<ConnectKvNamespaceResponse> {
 		return this.client.call<ConnectKvNamespaceResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/kv_namespaces/*', 'name')}:connect`,
@@ -3108,7 +3108,7 @@ export class KvNamespacesCollection {
 			bodyType: 'sylphx.data.v1.ConnectKvNamespaceRequest',
 			responseType: 'sylphx.data.v1.ConnectKvNamespaceResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -3119,7 +3119,7 @@ export class KvNamespacesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async rotateCredentials(request: RotateKvNamespaceCredentialsRequest): Promise<runtime.Operation<KvNamespace>> {
+	async rotateCredentials(request: RotateKvNamespaceCredentialsRequest, options?: runtime.CallOptions): Promise<runtime.Operation<KvNamespace>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/kv_namespaces/*', 'name')}:rotateCredentials`,
@@ -3127,7 +3127,7 @@ export class KvNamespacesCollection {
 			bodyType: 'sylphx.data.v1.RotateKvNamespaceCredentialsRequest',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<KvNamespace>(this.client, operation, 'sylphx.data.v1.KvNamespace')
 	}
 }
@@ -3147,13 +3147,13 @@ export class BucketsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetBucketRequest): Promise<Bucket> {
+	async get(request: GetBucketRequest, options?: runtime.CallOptions): Promise<Bucket> {
 		return this.client.call<Bucket>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/buckets/*', 'name')}`,
 			responseType: 'sylphx.data.v1.Bucket',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -3163,21 +3163,21 @@ export class BucketsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListBucketsRequest): Promise<ListBucketsResponse> {
+	async list(request: ListBucketsRequest, options?: runtime.CallOptions): Promise<ListBucketsResponse> {
 		return this.client.call<ListBucketsResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/buckets`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.data.v1.ListBucketsResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListBucketsRequest): AsyncGenerator<Bucket> {
+	async *listAll(request: ListBucketsRequest, options?: runtime.CallOptions): AsyncGenerator<Bucket> {
 		let next: ListBucketsRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.buckets ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -3191,7 +3191,7 @@ export class BucketsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `PLAN_LIMIT_REACHED`, `SPEND_LIMIT_REACHED`.
 	 */
-	async create(request: CreateBucketRequest): Promise<runtime.Operation<Bucket>> {
+	async create(request: CreateBucketRequest, options?: runtime.CallOptions): Promise<runtime.Operation<Bucket>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/buckets`,
@@ -3200,7 +3200,7 @@ export class BucketsCollection {
 			bodyType: 'sylphx.data.v1.Bucket',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<Bucket>(this.client, operation, 'sylphx.data.v1.Bucket')
 	}
 
@@ -3213,7 +3213,7 @@ export class BucketsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async update(request: UpdateBucketRequest): Promise<runtime.Operation<Bucket>> {
+	async update(request: UpdateBucketRequest, options?: runtime.CallOptions): Promise<runtime.Operation<Bucket>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'PATCH',
 			path: `/v1/${runtime.pathParam(request.bucket?.name, 'orgs/*/projects/*/envs/*/buckets/*', 'bucket.name')}`,
@@ -3222,7 +3222,7 @@ export class BucketsCollection {
 			bodyType: 'sylphx.data.v1.Bucket',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<Bucket>(this.client, operation, 'sylphx.data.v1.Bucket')
 	}
 
@@ -3233,14 +3233,14 @@ export class BucketsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`, `INVALID_STATE`, `DELETION_PROTECTED`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async delete(request: DeleteBucketRequest): Promise<runtime.Operation<Record<string, never>>> {
+	async delete(request: DeleteBucketRequest, options?: runtime.CallOptions): Promise<runtime.Operation<Record<string, never>>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'DELETE',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/buckets/*', 'name')}`,
 			query: { etag: request.etag, allow_missing: request.allowMissing, validate_only: request.validateOnly },
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<Record<string, never>>(this.client, operation, undefined)
 	}
 
@@ -3254,7 +3254,7 @@ export class BucketsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`.
 	 */
-	async connect(request: ConnectBucketRequest): Promise<ConnectBucketResponse> {
+	async connect(request: ConnectBucketRequest, options?: runtime.CallOptions): Promise<ConnectBucketResponse> {
 		return this.client.call<ConnectBucketResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/buckets/*', 'name')}:connect`,
@@ -3262,7 +3262,7 @@ export class BucketsCollection {
 			bodyType: 'sylphx.data.v1.ConnectBucketRequest',
 			responseType: 'sylphx.data.v1.ConnectBucketResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -3273,7 +3273,7 @@ export class BucketsCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async rotateCredentials(request: RotateBucketCredentialsRequest): Promise<runtime.Operation<Bucket>> {
+	async rotateCredentials(request: RotateBucketCredentialsRequest, options?: runtime.CallOptions): Promise<runtime.Operation<Bucket>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/buckets/*', 'name')}:rotateCredentials`,
@@ -3281,7 +3281,7 @@ export class BucketsCollection {
 			bodyType: 'sylphx.data.v1.RotateBucketCredentialsRequest',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<Bucket>(this.client, operation, 'sylphx.data.v1.Bucket')
 	}
 }
@@ -3301,13 +3301,13 @@ export class SearchIndexesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`.
 	 */
-	async get(request: GetSearchIndexRequest): Promise<SearchIndex> {
+	async get(request: GetSearchIndexRequest, options?: runtime.CallOptions): Promise<SearchIndex> {
 		return this.client.call<SearchIndex>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/search_indexes/*', 'name')}`,
 			responseType: 'sylphx.data.v1.SearchIndex',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/**
@@ -3317,21 +3317,21 @@ export class SearchIndexesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_FIELD`, `PAGE_TOKEN_MISMATCH`.
 	 */
-	async list(request: ListSearchIndexesRequest): Promise<ListSearchIndexesResponse> {
+	async list(request: ListSearchIndexesRequest, options?: runtime.CallOptions): Promise<ListSearchIndexesResponse> {
 		return this.client.call<ListSearchIndexesResponse>({
 			method: 'GET',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/search_indexes`,
 			query: { page_size: request.pageSize, page_token: request.pageToken, filter: request.filter, order_by: request.orderBy },
 			responseType: 'sylphx.data.v1.ListSearchIndexesResponse',
 			mutation: false,
-		})
+		}, options)
 	}
 
 	/** Every item of every page of `list`. */
-	async *listAll(request: ListSearchIndexesRequest): AsyncGenerator<SearchIndex> {
+	async *listAll(request: ListSearchIndexesRequest, options?: runtime.CallOptions): AsyncGenerator<SearchIndex> {
 		let next: ListSearchIndexesRequest = request
 		for (;;) {
-			const page = await this.list(next)
+			const page = await this.list(next, options)
 			yield* page.searchIndexes ?? []
 			if (page.nextPageToken === undefined || page.nextPageToken === '') return
 			next = { ...request, pageToken: page.nextPageToken }
@@ -3346,7 +3346,7 @@ export class SearchIndexesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `RESOURCE_ALREADY_EXISTS`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `PLAN_LIMIT_REACHED`, `SPEND_LIMIT_REACHED`.
 	 */
-	async create(request: CreateSearchIndexRequest): Promise<runtime.Operation<SearchIndex>> {
+	async create(request: CreateSearchIndexRequest, options?: runtime.CallOptions): Promise<runtime.Operation<SearchIndex>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/search_indexes`,
@@ -3355,7 +3355,7 @@ export class SearchIndexesCollection {
 			bodyType: 'sylphx.data.v1.SearchIndex',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<SearchIndex>(this.client, operation, 'sylphx.data.v1.SearchIndex')
 	}
 
@@ -3366,7 +3366,7 @@ export class SearchIndexesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `UNKNOWN_FIELD`, `INVALID_FIELD`, `ETAG_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async update(request: UpdateSearchIndexRequest): Promise<runtime.Operation<SearchIndex>> {
+	async update(request: UpdateSearchIndexRequest, options?: runtime.CallOptions): Promise<runtime.Operation<SearchIndex>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'PATCH',
 			path: `/v1/${runtime.pathParam(request.searchIndex?.name, 'orgs/*/projects/*/envs/*/search_indexes/*', 'search_index.name')}`,
@@ -3375,7 +3375,7 @@ export class SearchIndexesCollection {
 			bodyType: 'sylphx.data.v1.SearchIndex',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<SearchIndex>(this.client, operation, 'sylphx.data.v1.SearchIndex')
 	}
 
@@ -3386,14 +3386,14 @@ export class SearchIndexesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`, `INVALID_STATE`, `DELETION_PROTECTED`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async delete(request: DeleteSearchIndexRequest): Promise<runtime.Operation<Record<string, never>>> {
+	async delete(request: DeleteSearchIndexRequest, options?: runtime.CallOptions): Promise<runtime.Operation<Record<string, never>>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'DELETE',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/search_indexes/*', 'name')}`,
 			query: { etag: request.etag, allow_missing: request.allowMissing, validate_only: request.validateOnly },
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<Record<string, never>>(this.client, operation, undefined)
 	}
 
@@ -3406,7 +3406,7 @@ export class SearchIndexesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_STATE`.
 	 */
-	async connect(request: ConnectSearchIndexRequest): Promise<ConnectSearchIndexResponse> {
+	async connect(request: ConnectSearchIndexRequest, options?: runtime.CallOptions): Promise<ConnectSearchIndexResponse> {
 		return this.client.call<ConnectSearchIndexResponse>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/search_indexes/*', 'name')}:connect`,
@@ -3414,7 +3414,7 @@ export class SearchIndexesCollection {
 			bodyType: 'sylphx.data.v1.ConnectSearchIndexRequest',
 			responseType: 'sylphx.data.v1.ConnectSearchIndexResponse',
 			mutation: true,
-		})
+		}, options)
 	}
 
 	/**
@@ -3425,7 +3425,7 @@ export class SearchIndexesCollection {
 	 *
 	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `ETAG_MISMATCH`, `INVALID_STATE`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`.
 	 */
-	async rotateCredentials(request: RotateSearchIndexCredentialsRequest): Promise<runtime.Operation<SearchIndex>> {
+	async rotateCredentials(request: RotateSearchIndexCredentialsRequest, options?: runtime.CallOptions): Promise<runtime.Operation<SearchIndex>> {
 		const operation = await this.client.call<common.Operation>({
 			method: 'POST',
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/search_indexes/*', 'name')}:rotateCredentials`,
@@ -3433,7 +3433,7 @@ export class SearchIndexesCollection {
 			bodyType: 'sylphx.data.v1.RotateSearchIndexCredentialsRequest',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
-		})
+		}, options)
 		return new runtime.Operation<SearchIndex>(this.client, operation, 'sylphx.data.v1.SearchIndex')
 	}
 }
