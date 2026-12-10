@@ -18,17 +18,7 @@
       "status"
     ],
     "build": [
-      "cache",
-      "image",
-      "logs",
-      "run",
-      "source"
-    ],
-    "build cache": [
-      "env"
-    ],
-    "build source": [
-      "env"
+      "logs"
     ],
     "completion": [],
     "data": [
@@ -40,9 +30,6 @@
       "sync"
     ],
     "deploy": [],
-    "devices": [
-      "run"
-    ],
     "env": [
       "get",
       "ls",

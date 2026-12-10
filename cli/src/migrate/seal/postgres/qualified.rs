@@ -4,14 +4,13 @@ use base64::{engine::general_purpose::STANDARD, Engine};
 use sha2::{Digest, Sha256};
 use sqlx::{postgres::PgRow, PgConnection, Row};
 
+use super::super::{Files, Result};
 use super::history::IndexIdentity;
-use crate::{Files, Result};
 use serde::Deserialize;
 
 const HEADER: &str = "-- atlas:txmode none\n\n";
 const DECLARATION: &str = "-- migration:concurrent-index-v1 ";
 const CONCURRENT_INDEX_MAX_STATEMENT_MS: u32 = 900_000;
-const CONCURRENT_INDEX_MAINTENANCE_WORK_MEM: &str = "256MB";
 
 /// This intentionally accepts only the SQL subset qualified by the upstream
 /// migration guard, not arbitrary CREATE INDEX statements.
@@ -275,111 +274,6 @@ pub(super) async fn pending(
     }))
 }
 
-async fn session_timeouts(db: &mut PgConnection, lock: &str, statement: &str) -> Result<()> {
-    sqlx::query("SELECT pg_catalog.set_config('lock_timeout', $1, false), pg_catalog.set_config('statement_timeout', $2, false)")
-        .bind(lock).bind(statement).execute(db).await.map(|_| ()).map_err(|_| "cannot set qualified migration timeouts".into())
-}
-
-async fn set_maintenance_work_mem(db: &mut PgConnection, value: &str) -> Result<()> {
-    sqlx::query("SELECT pg_catalog.set_config('maintenance_work_mem', $1, false)")
-        .bind(value)
-        .execute(db)
-        .await
-        .map(|_| ())
-        .map_err(|_| "cannot set qualified migration maintenance_work_mem".into())
-}
-
-fn drop_invalid_sql(d: &Declaration) -> String {
-    format!(
-        "DROP INDEX CONCURRENTLY IF EXISTS {}.{}",
-        quote(&d.schema),
-        quote(&d.index)
-    )
-}
-
-pub(super) async fn drop_invalid(
-    db: &mut PgConnection,
-    d: &Declaration,
-    expected: IndexIdentity,
-) -> Result<()> {
-    // Re-check outside any transaction before running DROP INDEX CONCURRENTLY IF EXISTS,
-    // which PostgreSQL forbids inside an explicit transaction block and which avoids an
-    // ACCESS EXCLUSIVE table lock.
-    if pending(db, d, true).await? != Some(expected) {
-        return Err("qualified table or index identity changed before cleanup; preserved".into());
-    }
-    sqlx::query(&drop_invalid_sql(d))
-        .execute(&mut *db)
-        .await
-        .map_err(|error| {
-            let code = error.as_database_error().and_then(|e| e.code());
-            format!(
-                "bounded qualified concurrent invalid-index cleanup failed (SQLSTATE {}); preserved",
-                code.as_deref().unwrap_or("unknown")
-            )
-        })?;
-    let remains: bool = sqlx::query_scalar(
-        "SELECT EXISTS (SELECT 1 FROM pg_catalog.pg_class WHERE oid::bigint = $1)",
-    )
-    .bind(expected.index_oid)
-    .fetch_one(&mut *db)
-    .await
-    .map_err(|_| "cannot confirm dropped qualified index identity")?;
-    if remains {
-        return Err("qualified index identity changed during cleanup; preserved".into());
-    }
-    Ok(())
-}
-
-pub(super) async fn build(
-    db: &mut PgConnection,
-    d: &Declaration,
-    expected: Option<IndexIdentity>,
-) -> Result<()> {
-    let (lock, statement, maintenance_work_mem): (String, String, String) = sqlx::query_as(
-        "SELECT pg_catalog.current_setting('lock_timeout'), pg_catalog.current_setting('statement_timeout'), pg_catalog.current_setting('maintenance_work_mem')",
-    )
-    .fetch_one(&mut *db)
-    .await
-    .map_err(|_| "cannot read qualified migration timeouts")?;
-    // Keep concurrent cleanup wait and lock acquisition intervals short even if catalog/DDL stalls.
-    let attempt = async {
-        if let Some(expected) = expected {
-            let short = format!("{}ms", d.lock_timeout_ms);
-            session_timeouts(db, &short, &short).await?;
-            drop_invalid(db, d, expected).await?;
-        } else {
-            pending(db, d, false).await?;
-        }
-        // CREATE has no IF NOT EXISTS: a post-cleanup collision is an error,
-        // never permission to drop again or bless somebody else's index.
-        session_timeouts(
-            db,
-            &format!("{}ms", d.lock_timeout_ms),
-            &format!("{}ms", d.statement_timeout_ms),
-        )
-        .await?;
-        set_maintenance_work_mem(db, CONCURRENT_INDEX_MAINTENANCE_WORK_MEM).await?;
-        sqlx::query(&d.sql())
-            .execute(&mut *db)
-            .await
-            .map_err(|error| {
-                let code = error.as_database_error().and_then(|e| e.code());
-                format!(
-                    "bounded qualified CREATE INDEX failed (SQLSTATE {})",
-                    code.as_deref().unwrap_or("unknown")
-                )
-            })?;
-        Ok(())
-    }
-    .await;
-    let restore_timeouts = session_timeouts(db, &lock, &statement).await;
-    let restore_mem = set_maintenance_work_mem(db, &maintenance_work_mem).await;
-    restore_timeouts?;
-    restore_mem?;
-    attempt
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -393,10 +287,6 @@ mod tests {
     fn accepts_exact_guard_contract() {
         let d = Declaration::parse(&file(JSON, SQL)).unwrap().unwrap();
         assert_eq!(d.sql(), SQL);
-        assert_eq!(
-            drop_invalid_sql(&d),
-            "DROP INDEX CONCURRENTLY IF EXISTS \"public\".\"events_owner_idx\""
-        );
         assert_eq!(quote("odd\"name"), "\"odd\"\"name\"");
     }
     #[test]

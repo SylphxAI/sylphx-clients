@@ -37,7 +37,7 @@ pub(super) struct Checked<'a> {
 impl Checked<'_> {
     pub(super) fn require_function_grant_authority(
         &self,
-        roles: Option<&crate::RuntimeRoles>,
+        roles: Option<&super::RuntimeRoles>,
     ) -> Result<(), &'static str> {
         if self.function_grants.is_empty() {
             return Ok(());

@@ -1,8 +1,10 @@
-//! Shared PostgreSQL migration engine.
+//! Read-only PostgreSQL migration tree validation, ledger inspection, and
+//! deterministic Release v2 plan sealing for the Sylphx CLI.
+#![allow(dead_code)]
+
 mod baseline;
 mod history;
 mod lint;
-pub mod platform;
 mod postgres;
 mod runtime_roles;
 mod sql;
@@ -16,10 +18,11 @@ type Files = BTreeMap<i64, Migration>;
 
 pub use history::{File, Report, Source};
 pub use lint::Diagnostic;
-pub use postgres::{connect, Apply};
-pub use runtime_roles::{ReceiptReader, RuntimeRoles};
+pub use postgres::{connect, TakeoverKind, VerifyOutcome};
+pub use runtime_roles::{grant_data_migrate_receipt_reads, ReceiptReader, RuntimeRoles};
 
 mod release;
+#[allow(unused_imports)]
 pub use release::{ReleasePlan, ReleasePlanError, ReleaseTarget};
 
 pub struct SourceTree {
@@ -155,30 +158,38 @@ impl SourceTree {
         postgres::inspect(db, &self.files).await
     }
 
+    /// Inspect any active ledger (`_data_migrate._data_schema_migrations`,
+    /// `public._sylphx_migrations`, `atlas_schema_revisions`, `_sqlx_migrations`,
+    /// or `drizzle`) without writing anything.
+    pub async fn inspect_any(&self, db: &mut sqlx::PgConnection) -> Result<Report<'_>> {
+        postgres::inspect_any(db, self).await
+    }
+
+    /// Inspect which legacy ledger (if any) requires import into
+    /// `_data_migrate._data_schema_migrations` for unsealed runs.
+    pub async fn detect_takeover(&self, db: &mut sqlx::PgConnection) -> Result<VerifyOutcome> {
+        postgres::detect_takeover(db, &self.files).await
+    }
+
     /// Opt in to column-only receipt reads for the sealed runtime roles.
     pub fn with_receipt_reader(mut self, reader: ReceiptReader) -> Self {
         self.receipt_reader = Some(reader);
         self
     }
 
-    pub async fn apply(&self, db: &mut sqlx::PgConnection) -> Result<Apply<'_>> {
-        if self.receipt_reader.is_some() {
-            return Err("receipt-reader requires sealed native apply".into());
+    /// Split contract directives (`-- sylphx:contract`) for two-phase Expand ->
+    /// Drain -> Contract releases without changing historical file checksums.
+    pub fn split_two_phase(&self) -> (Vec<String>, Vec<String>) {
+        let mut expand = Vec::new();
+        let mut contract = Vec::new();
+        for m in self.files.values() {
+            if is_contract_migration(&m.sql) {
+                contract.push(m.file.clone());
+            } else {
+                expand.push(m.file.clone());
+            }
         }
-        postgres::apply(db, self, None).await
-    }
-
-    /// Disposable CI / local test apply that optionally permits superuser roles
-    /// and upper version bounds. Never exposed on sealed Release apply paths.
-    pub async fn apply_ci(
-        &self,
-        db: &mut sqlx::PgConnection,
-        allow_superuser: bool,
-    ) -> Result<Apply<'_>> {
-        if self.receipt_reader.is_some() {
-            return Err("receipt-reader requires sealed native apply".into());
-        }
-        postgres::apply_ci(db, self, allow_superuser).await
+        (expand, contract)
     }
 
     /// Filter migrations strictly before or through an upper ID bound
@@ -189,6 +200,14 @@ impl SourceTree {
         self
     }
 
+    /// Retain only Expand files (`!is_contract_migration`) or only Contract
+    /// files when planning one phase of a Two-Phase Release.
+    pub fn retain_phase(mut self, contract_phase: bool) -> Self {
+        self.files
+            .retain(|_, m| is_contract_migration(&m.sql) == contract_phase);
+        self
+    }
+
     /// Compute per-file SHA-256 hex digest and file name for every forward SQL file.
     pub fn file_digests(&self) -> Vec<(i64, &str, &str)> {
         self.files
@@ -196,4 +215,10 @@ impl SourceTree {
             .map(|m| (m.id, m.file.as_str(), m.sha256.as_str()))
             .collect()
     }
+}
+
+/// Matches the repository-wide `-- sylphx:contract` line directive (ADR-2673 / Expand-Drain-Contract).
+pub fn is_contract_migration(sql: &str) -> bool {
+    sql.lines()
+        .any(|line| line.trim().eq_ignore_ascii_case("-- sylphx:contract"))
 }

@@ -2,19 +2,19 @@
 //!
 //! `sylphx <service> <collection> <verb> [NAME|PARENT|ID] [--flags]` is
 //! generated from the one schema (`generated/commands.json`) and calls the
-//! generated Rust SDK; the porcelain (`login`, `logout`, `whoami`, `link`,
-//! `init`, `api`, `devices`, `deploy`, `status`, `rollback`, `build run`, `build cache env`, `events listen`, `mcp`, `completion`) is hand-written on the
-//! same SDK.
+//! generated Rust SDK; the developer & AI-agent porcelain (`login`, `logout`,
+//! `whoami`, `link`, `init`, `api`, `deploy`, `status`, `rollback`, `env`,
+//! `logs`, `migrate`, `apply`, `events listen`, `mcp`, `completion`) is
+//! hand-written on the same SDK. Internal build-machine and device-farm
+//! operator workflows live in `sylphx-operator`.
 
 mod ai_aliases;
 mod apply;
 mod auth;
-mod build_cache;
-mod build_run;
-mod build_source;
+mod build_logs;
 mod context;
+mod defaults;
 mod detect;
-mod devices;
 mod docs_cmd;
 mod enable;
 mod env_cmd;
@@ -39,6 +39,7 @@ use serde_json::{json, Value};
 use sylphx::{Client, Error, HttpRequest};
 
 use context::Link;
+pub(crate) use defaults::{command_org, describe, Defaults, Failure};
 use invoke::confirm;
 
 use output::Format;
@@ -47,19 +48,13 @@ use tree::{MethodCmd, Tree};
 /// Subcommands of a generated service this binary writes itself, as
 /// `(service, word)`: each is matched in `run` before the generated tree, and
 /// a short command (`MethodPolicy.porcelain`) starting with the same word
-/// gives way to it. `build run`, `build image` and `build cache` run on a build
-/// machine and mint the cache env locally until Sylphx Build serves its
-/// methods; `build logs` prints and follows a served Build's log (the short
-/// `build logs read` gives way; `build builds read-logs` stays).
+/// gives way to it. `build logs` prints and follows a served Build's log (the
+/// short `build logs read` gives way; `build builds read-logs` stays).
 const HAND_WRITTEN: &[(&str, &str)] = &[
     ("ai", ai_aliases::COMMAND),
     ("auth", "enable"),
     ("auth", "status"),
-    ("build", "run"),
     ("build", "logs"),
-    ("build", "image"),
-    ("build", "cache"),
-    ("build", "source"),
     ("events", "listen"),
     ("hosting", hosting_gitlab::COMMAND),
     ("data", "docs"),
@@ -317,7 +312,6 @@ fn cli(tree: &Tree) -> Command {
                         ),
                 ),
         )
-        .subcommand(devices::command())
         .subcommand(env_cmd::command())
         .subcommand(logs_cmd::command())
         .subcommands(release_cmd::commands())
@@ -351,13 +345,9 @@ fn cli(tree: &Tree) -> Command {
                     .about("Show whether Sylphx Auth is enabled, and its instance"),
             )
         } else if s.get_name() == "build" {
-            // `build run` is porcelain on the generated `build` service: a
-            // command on a remote build machine (`build_run/`).
-            s.subcommand(build_run::command())
-                .subcommand(build_run::logs_command())
-                .subcommand(build_run::image_command())
-                .subcommand(build_cache::command())
-                .subcommand(build_source::command())
+            // `build logs` is customer porcelain on top of the served Build
+            // and Hosting log streams (`build_logs`).
+            s.subcommand(build_logs::command())
         } else if s.get_name() == "data" {
             // `data docs` is porcelain on the generated `data` service: a
             // Markdown tree in a search index (`docs_cmd`).
@@ -420,7 +410,6 @@ const HELP_GROUPS: &[(&str, &[&str])] = &[
             "apply",
             "api",
             "mcp",
-            "devices",
             "migrate",
             "completion",
             "help",
@@ -537,54 +526,6 @@ async fn main() -> ExitCode {
             ExitCode::from(1)
         }
         Err(Failure::Exit(code)) => ExitCode::from(code),
-    }
-}
-
-#[derive(Debug)]
-pub(crate) enum Failure {
-    Usage(String),
-    /// A local schema refusal, before any request can be submitted.
-    Input(sylphx_resource_codec::problem::ApiError),
-    /// A one-line reason on stderr, exit 1.
-    Refused(String),
-    Api(Error),
-    /// The command ran to a verdict and printed its own report; the number is
-    /// its exit status (`sylphx devices run`).
-    Exit(u8),
-}
-
-impl From<String> for Failure {
-    fn from(s: String) -> Self {
-        Failure::Usage(s)
-    }
-}
-
-impl From<Error> for Failure {
-    fn from(e: Error) -> Self {
-        Failure::Api(e)
-    }
-}
-
-fn describe(e: &Error) -> String {
-    match e {
-        Error::Api {
-            code,
-            status,
-            detail,
-            request_id,
-            retryable,
-            ..
-        } => {
-            let mut s = format!("error: {} ({status}): {detail}", code.as_str());
-            if *retryable {
-                s.push_str(" [retryable]");
-            }
-            if let Some(id) = request_id {
-                s.push_str(&format!("\nrequest id: {id}"));
-            }
-            s
-        }
-        other => format!("error: {other}"),
     }
 }
 
@@ -789,7 +730,6 @@ async fn run(tree: &Tree, m: &ArgMatches) -> Result<(), Failure> {
                 link(&client().await?, sub).await
             }
         }
-        "devices" => devices::run(&client().await?, sub).await,
         "env" => env_cmd::run(&client().await?, sub, org, format, m.get_flag("yes")).await,
         "logs" => logs_cmd::run(&client().await?, sub, org, format).await,
         "up" | "deploy" | "status" | "rollback" => {
@@ -900,29 +840,9 @@ async fn run(tree: &Tree, m: &ArgMatches) -> Result<(), Failure> {
             clap_complete::generate(shell, &mut cmd, "sylphx", &mut std::io::stdout());
             Ok(())
         }
-        "build" if sub.subcommand_name() == Some("run") => {
-            let (_, rm) = sub.subcommand().expect("checked");
-            let key = context::resolve(api_key.clone(), base_url.clone(), org).map(|r| r.key);
-            build_run::run(client().await, key, rm).await
-        }
         "build" if sub.subcommand_name() == Some("logs") => {
             let (_, lm) = sub.subcommand().expect("checked");
-            build_run::logs(client().await, lm).await
-        }
-        "build" if sub.subcommand_name() == Some("image") => {
-            let (_, im) = sub.subcommand().expect("checked");
-            let key = context::resolve(api_key.clone(), base_url.clone(), org).map(|r| r.key);
-            build_run::run_image(client().await, key, im).await
-        }
-        "build" if sub.subcommand_name() == Some("cache") => {
-            let (_, cm) = sub.subcommand().expect("checked");
-            let creds = context::resolve(api_key.clone(), base_url.clone(), org);
-            build_cache::run(creds, cm, format).await
-        }
-        "build" if sub.subcommand_name() == Some("source") => {
-            let (_, sm) = sub.subcommand().expect("checked");
-            let creds = context::resolve(api_key.clone(), base_url.clone(), org);
-            build_source::run(creds, sm, format).await
+            build_logs::logs(client().await, lm).await
         }
         "hosting" if sub.subcommand_name() == Some(hosting_gitlab::COMMAND) => {
             let (_, gm) = sub.subcommand().expect("checked");
@@ -958,25 +878,6 @@ async fn run(tree: &Tree, m: &ArgMatches) -> Result<(), Failure> {
             invoke::generated(&client().await?, method, &mm, m, format).await
         }
     }
-}
-
-/// A full resource name also selects its organization credential.
-fn command_org(matches: &ArgMatches) -> Option<&str> {
-    if let Some((_, sub)) = matches.subcommand() {
-        if let Some(org) = command_org(sub) {
-            return Some(org);
-        }
-    }
-    for id in matches.ids() {
-        if let Some(values) = matches.get_raw(id.as_str()) {
-            for value in values {
-                if let Some(name) = value.to_str().filter(|v| v.starts_with("orgs/")) {
-                    return Some(name);
-                }
-            }
-        }
-    }
-    None
 }
 
 /// `sylphx workflows schedules list|get`: the schedules a manifest declares
@@ -1557,90 +1458,6 @@ fn read_json_arg(s: &str) -> Result<Value, String> {
     serde_json::from_str(&text).map_err(|e| format!("not JSON: {e}"))
 }
 
-/// Defaults: process override, nearest link, then credential scope completed
-/// through public Access discovery/provisioning on first use.
-pub(crate) struct Defaults<'c> {
-    pub(crate) client: &'c Client,
-    pub(crate) link: Option<Link>,
-    pub(crate) org: Option<String>,
-}
-
-impl Defaults<'_> {
-    pub(crate) async fn at(&mut self, pattern: &str) -> Result<String, Failure> {
-        let level = tree::context_level(pattern).ok_or_else(|| {
-            Failure::Usage(format!("give the parent explicitly (it matches {pattern})"))
-        })?;
-        if self.link.is_none() {
-            let cwd = std::env::current_dir().map_err(|e| e.to_string())?;
-            self.link = Some(
-                match context::default_link_for(&cwd, self.org.as_deref())
-                    .map_err(Failure::Usage)?
-                {
-                    Some(l) => l,
-                    None => {
-                        let mine = Link::from_whoami(
-                            &self.client.invoke("access.whoami", json!({})).await?,
-                        );
-                        if let Some(selected) = self.org.as_deref() {
-                            let credentials = context::load_credentials();
-                            let selected = context::selected_org(&credentials, Some(selected))
-                                .map(|o| names::org_name(&o.id))
-                                .unwrap_or_else(|| names::org_name(selected));
-                            if selected != mine.org {
-                                return Err(Failure::Usage(
-                                    "--org does not match the signed-in credential".into(),
-                                ));
-                            }
-                        }
-                        mine
-                    }
-                },
-            );
-        }
-        if self.link.as_ref().and_then(|l| l.at(level)).is_none() {
-            let link = self.link.as_mut().expect("initialized above");
-            names::complete(self.client, link, level).await?;
-            // Do not rewrite a checkout belonging to another organization, or
-            // persist a process-only override into it.
-            let cwd = std::env::current_dir().map_err(|e| e.to_string())?;
-            if std::env::var(context::ENV_VAR)
-                .unwrap_or_default()
-                .trim()
-                .is_empty()
-                && context::find_link(&cwd).is_none_or(|(_, existing)| existing.org == link.org)
-            {
-                if let Err(error) = context::write_link(&cwd, link) {
-                    eprintln!("warning: could not persist default context: {error}; continuing with the resolved context");
-                }
-            }
-        }
-        let name = self
-            .link
-            .as_ref()
-            .and_then(|l| l.at(level))
-            .ok_or_else(|| {
-                Failure::Usage(format!(
-                    "no default for {pattern}: pass it explicitly or run `sylphx link --env …`"
-                ))
-            })?;
-        names::resolve(self.client, name).await
-    }
-
-    /// A full name from a full name or a bare id below the default parent.
-    pub(crate) async fn name(&mut self, value: &str, pattern: &str) -> Result<String, Failure> {
-        if value.starts_with("orgs/") {
-            // A full name may carry project and environment slugs.
-            return names::resolve(self.client, value).await;
-        }
-        if value.contains('/') || !pattern.contains('/') {
-            return Ok(value.to_string());
-        }
-        let (parent, collection) = tree::split_pattern(pattern)
-            .ok_or_else(|| Failure::Usage(format!("`{value}` must be a full name ({pattern})")))?;
-        Ok(format!("{}/{collection}/{value}", self.at(&parent).await?))
-    }
-}
-
 #[cfg(test)]
 mod hosting_contract_tests {
     use super::*;
@@ -1734,6 +1551,7 @@ mod hosting_contract_tests {
             "realtime",
             "entitlement",
             "porcelain-manifest",
+            "devices",
             "Other:",
         ] {
             assert!(!help.contains(leaked), "leaked `{leaked}` in:\n{help}");

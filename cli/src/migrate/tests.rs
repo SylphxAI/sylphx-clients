@@ -1,9 +1,10 @@
+use super::seal::SourceTree;
 use serde_json::json;
 use sha2::{Digest, Sha256};
-use sqlx::{postgres::PgConnectOptions, ConnectOptions, Connection, Executor, PgConnection};
-use sylphx_migrate::{connect, Apply, SourceTree};
+use sqlx::{postgres::PgConnectOptions, Connection, Executor, PgConnection};
 
-fn forward(sql: &str, pin: Option<&[u8]>) -> sylphx_migrate::Result<SourceTree> {
+#[allow(dead_code)]
+fn forward(sql: &str, pin: Option<&[u8]>) -> super::seal::Result<SourceTree> {
     SourceTree::from_blobs(vec![("1_legacy_index.sql".into(), sql.into())], pin)
 }
 
@@ -46,107 +47,65 @@ async fn apply_refuses_a_single_byte_of_baseline_drift_before_url_parsing() {
 }
 
 #[tokio::test]
-#[ignore = "requires disposable PostgreSQL admin URL: SYLPHX_MIGRATE_TEST_DATABASE_URL"]
-async fn legacy_autocommit_postgres_proof() {
-    let project: PgConnectOptions = std::env::var("SYLPHX_MIGRATE_TEST_DATABASE_URL")
-        .expect("disposable admin URL required")
-        .parse()
-        .unwrap();
+#[ignore = "requires disposable PostgreSQL admin URL and data-migrate: SYLPHX_MIGRATE_TEST_DATABASE_URL"]
+async fn data_migrate_concurrent_index_postgres_proof() {
+    let admin_raw =
+        std::env::var("SYLPHX_MIGRATE_TEST_DATABASE_URL").expect("disposable admin URL required");
+    let project: PgConnectOptions = admin_raw.parse().unwrap();
     let mut admin = PgConnection::connect_with(&project).await.unwrap();
-    let role = format!("s5_migrator_{}", std::process::id());
+    let role = format!("dm_conc_{}", std::process::id());
     admin
-        .execute(format!("CREATE ROLE {role} LOGIN NOSUPERUSER NOBYPASSRLS").as_str())
+        .execute(
+            format!("CREATE ROLE {role} LOGIN NOSUPERUSER NOBYPASSRLS PASSWORD 'fixture-only'")
+                .as_str(),
+        )
         .await
         .unwrap();
-    for case in ["valid", "partial", "envelope"] {
-        let db = format!("{role}_{case}");
-        admin
-            .execute(format!("CREATE DATABASE {db} OWNER {role}").as_str())
-            .await
-            .unwrap();
-        let options = project.clone().database(&db);
-        let mut session = connect(options.to_url_lossy().as_str()).await.unwrap();
-        session.execute(format!("SET ROLE {role}; CREATE TABLE t (x int); INSERT INTO t VALUES (1), (1); CREATE INDEX i ON t(x);").as_str()).await.unwrap();
-        if case == "envelope" {
-            let sql = "BEGIN;\nALTER TABLE t ADD y int;\nALTER TABLE missing ADD z int;\nCOMMIT;";
-            let review = pin(sql, &[(1, "MIG108"), (4, "MIG108")], false);
-            let pinned = forward(sql, Some(&review)).unwrap();
-            assert!(pinned.apply(&mut session).await.is_err());
-            let exists: bool = sqlx::query_scalar("SELECT EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid = 't'::regclass AND attname = 'y')")
-                .fetch_one(&mut session).await.unwrap();
-            assert!(
-                !exists,
-                "runner transaction must roll back earlier DDL in a legacy envelope"
-            );
-            let count: i64 = sqlx::query_scalar("SELECT count(*) FROM public._sylphx_migrations")
-                .fetch_one(&mut session)
-                .await
-                .unwrap();
-            assert_eq!(count, 0, "no committed migration receipt");
-        } else {
-            let unique = if case == "partial" { "UNIQUE " } else { "" };
-            // Deliberately no RESET: the runner must restore its session settings.
-            let sql = format!("SET lock_timeout = 0;\nDROP INDEX CONCURRENTLY IF EXISTS public.i;\nCREATE {unique}INDEX CONCURRENTLY i ON public.t(x);");
-            let review = pin(&sql, &[(1, "MIG002"), (2, "MIG107"), (3, "MIG107")], true);
-            let strict = forward(&sql, None).unwrap();
-            assert!(matches!(
-                strict.apply(&mut session).await.unwrap(),
-                Apply::LintFailed(_)
-            ));
-            let no_ledger: bool =
-                sqlx::query_scalar("SELECT to_regclass('public._sylphx_migrations') IS NULL")
-                    .fetch_one(&mut session)
-                    .await
-                    .unwrap();
-            assert!(no_ledger);
-            // Apply gets a new, unpooled connection as the CLI does.
-            session.close().await.unwrap();
-            session = connect(options.to_url_lossy().as_str()).await.unwrap();
-            session
-                .execute(format!("SET ROLE {role}").as_str())
-                .await
-                .unwrap();
-            let pinned = forward(&sql, Some(&review)).unwrap();
-            let result = pinned.apply(&mut session).await;
-            let valid: bool = sqlx::query_scalar(
-                "SELECT indisvalid FROM pg_index WHERE indexrelid = 'public.i'::regclass",
-            )
-            .fetch_one(&mut session)
-            .await
-            .unwrap();
-            let (done, sha): (bool, String) = sqlx::query_as(
-                "SELECT finished_at IS NOT NULL, sha256 FROM public._sylphx_migrations WHERE id=1",
-            )
-            .fetch_one(&mut session)
-            .await
-            .unwrap();
-            let timeout: String = sqlx::query_scalar("SHOW lock_timeout")
-                .fetch_one(&mut session)
-                .await
-                .unwrap();
-            assert_eq!(timeout, "2s");
-            assert_eq!(sha, format!("{:x}", Sha256::digest(sql.as_bytes())));
-            if case == "partial" {
-                assert!(result.err().unwrap().contains("23505"));
-                assert!(!done);
-                assert!(!valid);
-                assert!(pinned
-                    .inspect(&mut session)
-                    .await
-                    .err()
-                    .unwrap()
-                    .contains("unconfirmed concurrent"));
-            } else {
-                assert!(matches!(result.unwrap(), Apply::Applied(_)));
-                assert!(done && valid);
-            }
-        }
-        session.close().await.unwrap();
-        admin
-            .execute(format!("DROP DATABASE {db}").as_str())
-            .await
-            .unwrap();
+    let db = format!("{role}_db");
+    admin
+        .execute(format!("CREATE DATABASE {db} OWNER {role}").as_str())
+        .await
+        .unwrap();
+    let mut parsed = url::Url::parse(&admin_raw).unwrap();
+    parsed.set_username(&role).unwrap();
+    parsed.set_password(Some("fixture-only")).unwrap();
+    parsed.set_path(&format!("/{db}"));
+    let url = parsed.to_string();
+    let mut session = super::seal::connect(&url).await.unwrap();
+    session
+        .execute("CREATE TABLE public.t (id bigserial PRIMARY KEY, x int);")
+        .await
+        .unwrap();
+    session.close().await.unwrap();
+
+    let dir = std::env::temp_dir().join(format!("sylphx-dm-conc-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let sql = "CREATE INDEX CONCURRENTLY idx_t_x ON public.t (x);\n";
+    std::fs::write(dir.join("20270101000001_idx.sql"), sql).unwrap();
+    unsafe {
+        std::env::set_var("DATABASE_URL", &url);
     }
+    let args = super::command()
+        .try_get_matches_from(["migrate", "apply", "--dir", dir.to_str().unwrap()])
+        .unwrap();
+    let report = super::run(&args).await;
+    let _ = std::fs::remove_dir_all(&dir);
+    assert!(report.is_ok(), "data-migrate apply failed: {report:?}");
+
+    let mut check = super::seal::connect(&url).await.unwrap();
+    let valid: bool = sqlx::query_scalar(
+        "SELECT indisvalid FROM pg_index WHERE indexrelid = 'public.idx_t_x'::regclass",
+    )
+    .fetch_one(&mut check)
+    .await
+    .unwrap();
+    assert!(valid);
+    check.close().await.unwrap();
+    admin
+        .execute(format!("DROP DATABASE {db} WITH (FORCE)").as_str())
+        .await
+        .unwrap();
     admin
         .execute(format!("DROP ROLE {role}").as_str())
         .await

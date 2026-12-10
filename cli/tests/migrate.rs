@@ -11,15 +11,19 @@ use serde_json::{json, Value};
 use sha2::{Digest, Sha256, Sha384};
 use sqlx::{
     postgres::{PgConnectOptions, PgConnection},
-    ConnectOptions, Connection, Executor,
+    Connection, Executor,
 };
+
+#[allow(unused_imports)]
+#[path = "../src/migrate/seal/mod.rs"]
+mod seal;
 
 struct Project(PathBuf);
 impl Project {
     fn new() -> Self {
         static NEXT: AtomicUsize = AtomicUsize::new(0);
         let dir = std::env::temp_dir().join(format!(
-            "sylphx-migrate-{}-{}",
+            "sylphx-cli-migrate-{}-{}",
             std::process::id(),
             NEXT.fetch_add(1, Ordering::Relaxed)
         ));
@@ -153,10 +157,9 @@ fn legacy_baseline_pins_exact_bytes_and_findings_without_weakening_new_sql() {
 #[tokio::test]
 #[ignore = "requires disposable PostgreSQL admin URL: SYLPHX_MIGRATE_TEST_DATABASE_URL"]
 async fn postgres_migration_proof() {
-    let opts: PgConnectOptions = std::env::var("SYLPHX_MIGRATE_TEST_DATABASE_URL")
-        .expect("explicit disposable PostgreSQL URL required")
-        .parse()
-        .expect("invalid fixture URL");
+    let admin_raw = std::env::var("SYLPHX_MIGRATE_TEST_DATABASE_URL")
+        .expect("explicit disposable PostgreSQL URL required");
+    let opts: PgConnectOptions = admin_raw.parse().expect("invalid fixture URL");
     let mut admin = PgConnection::connect_with(&opts)
         .await
         .expect("fixture connection");
@@ -187,12 +190,16 @@ async fn postgres_migration_proof() {
             .database(&name)
             .username(&role)
             .password("slice-fixture-only");
-        let url = connection.to_url_lossy();
+        let mut parsed = url::Url::parse(&admin_raw).expect("invalid fixture URL");
+        parsed.set_username(&role).unwrap();
+        parsed.set_password(Some("slice-fixture-only")).unwrap();
+        parsed.set_path(&format!("/{name}"));
+        let url = parsed.to_string();
         let mut pg = PgConnection::connect_with(&connection)
             .await
             .expect("migrator connection");
         let project = Project::new();
-        let file = "200_old.sql";
+        let file = "202611260200_old.sql";
         let old = "CREATE TABLE old_table (id integer PRIMARY KEY);";
         project.write(file, old);
         if atlas || sqlx {
@@ -213,14 +220,14 @@ async fn postgres_migration_proof() {
             hash.update(old.as_bytes());
             sqlx::query(
                 "INSERT INTO atlas_schema_revisions.atlas_schema_revisions
-                         VALUES ('200',$1,2,1,1,NULL,NULL,'2026-01-01 00:00:00.000001+00')",
+                         VALUES ('202611260200',$1,2,1,1,NULL,NULL,'2026-01-01 00:00:00.000001+00')",
             )
             .bind(STANDARD.encode(hash.finalize()))
             .execute(&mut pg)
             .await
             .unwrap();
-            // A lower filename appeared after 200 ran, just one microsecond later.
-            let late_file = "150_atlas_late.sql";
+            // A lower filename appeared after 202611260200 ran, just one microsecond later.
+            let late_file = "202611260150_atlas_late.sql";
             let late_sql = "CREATE TABLE atlas_late (id int);";
             project.write(late_file, late_sql);
             pg.execute(late_sql).await.unwrap();
@@ -229,7 +236,7 @@ async fn postgres_migration_proof() {
             hash.update(late_sql.as_bytes());
             sqlx::query(
                 "INSERT INTO atlas_schema_revisions.atlas_schema_revisions
-                         VALUES ('150',$1,2,1,1,NULL,NULL,NULL)",
+                         VALUES ('202611260150',$1,2,1,1,NULL,NULL,NULL)",
             )
             .bind(STANDARD.encode(hash.finalize()))
             .execute(&mut pg)
@@ -238,17 +245,17 @@ async fn postgres_migration_proof() {
             let out = project.run("status", Some(url.as_str()));
             assert_eq!(out.status.code(), Some(1));
             assert!(String::from_utf8_lossy(&out.stderr)
-                .contains("Atlas revision 150 has no executed_at"));
+                .contains("Atlas revision 202611260150 has no executed_at"));
             pg.execute(
                 "UPDATE atlas_schema_revisions.atlas_schema_revisions
-                        SET executed_at = '2026-01-01 00:00:00.000002+00' WHERE version = '150'",
+                        SET executed_at = '2026-01-01 00:00:00.000002+00' WHERE version = '202611260150'",
             )
             .await
             .unwrap();
         }
         if sqlx {
             pg.execute("CREATE TABLE _sqlx_migrations (version bigint PRIMARY KEY, checksum bytea NOT NULL, success boolean NOT NULL)").await.unwrap();
-            sqlx::query("INSERT INTO _sqlx_migrations VALUES (200,$1,true)")
+            sqlx::query("INSERT INTO _sqlx_migrations VALUES (202611260200,$1,true)")
                 .bind(Sha384::digest(old.as_bytes()).to_vec())
                 .execute(&mut pg)
                 .await
@@ -260,22 +267,36 @@ async fn postgres_migration_proof() {
             usize::from(atlas || sqlx) + usize::from(atlas)
         );
         if atlas {
-            assert_eq!(state["applied"][0]["id"], "150");
+            assert_eq!(state["applied"][0]["id"], "202611260150");
             assert_eq!(state["applied"][0]["source"], "atlas");
         }
-        let no_ledger: bool =
-            sqlx::query_scalar("SELECT to_regclass('public._sylphx_migrations') IS NULL")
-                .fetch_one(&mut pg)
-                .await
-                .unwrap();
+        let no_ledger: bool = sqlx::query_scalar(
+            "SELECT to_regclass('public._sylphx_migrations') IS NULL
+                AND to_regclass('_data_migrate._data_schema_migrations') IS NULL",
+        )
+        .fetch_one(&mut pg)
+        .await
+        .unwrap();
         assert!(no_ledger, "status must not write");
         if !atlas && !sqlx {
             read(project.run("apply", Some(url.as_str())), 0);
         }
-        project.write("100_lower.sql", "CREATE TABLE lower_arrival (id int);");
+        // Lower-version arrival below the already-applied high-watermark must be
+        // refused by canonical data-migrate rather than applied out of order.
+        let lower_file = "202611260100_lower.sql";
+        project.write(lower_file, "CREATE TABLE lower_arrival (id int);");
+        let rejected = project.run("apply", Some(url.as_str()));
+        assert_eq!(rejected.status.code(), Some(1));
+        assert!(String::from_utf8_lossy(&rejected.stderr).contains("is not after applied version"));
+        fs::remove_file(project.0.join("sql").join(lower_file)).unwrap();
+
         project.write(
-            "300_index.sql",
-            "CREATE INDEX CONCURRENTLY idx_lower ON lower_arrival (id);",
+            "202611260250_next.sql",
+            "CREATE TABLE next_arrival (id int);",
+        );
+        project.write(
+            "202611260300_index.sql",
+            "CREATE INDEX CONCURRENTLY idx_next ON next_arrival (id);",
         );
         let plan = read(project.run("plan", Some(url.as_str())), 0);
         assert_eq!(
@@ -284,14 +305,14 @@ async fn postgres_migration_proof() {
                 .iter()
                 .map(|v| v["id"].as_str().unwrap())
                 .collect::<Vec<_>>(),
-            ["100", "300"]
+            ["202611260250", "202611260300"]
         );
         let state = read(project.run("apply", Some(url.as_str())), 0);
         let imported = state["applied"]
             .as_array()
             .unwrap()
             .iter()
-            .find(|row| row["id"] == "200")
+            .find(|row| row["id"] == "202611260200")
             .unwrap();
         assert_eq!(
             imported["source"],
@@ -310,7 +331,7 @@ async fn postgres_migration_proof() {
             format!("{:x}", Sha256::digest(old.as_bytes()))
         );
         let valid_index: bool = sqlx::query_scalar(
-            "SELECT indisvalid FROM pg_index WHERE indexrelid = 'idx_lower'::regclass",
+            "SELECT indisvalid FROM pg_index WHERE indexrelid = 'idx_next'::regclass",
         )
         .fetch_one(&mut pg)
         .await
@@ -320,8 +341,14 @@ async fn postgres_migration_proof() {
         project.write(file, "CREATE TABLE changed (id integer);");
         let out = project.run("apply", Some(url.as_str()));
         assert_eq!(out.status.code(), Some(1));
-        assert!(String::from_utf8_lossy(&out.stderr)
-            .contains("checksum drift for applied migration 200"));
+        let expected_drift = if atlas {
+            "Atlas checksum drift or unsupported revision lineage for migration 202611260200"
+        } else if sqlx {
+            "SQLx checksum drift for migration 202611260200"
+        } else {
+            "checksum drift for applied migration 202611260200"
+        };
+        assert!(String::from_utf8_lossy(&out.stderr).contains(expected_drift));
         pg.close().await.unwrap();
         admin
             .execute(format!("DROP DATABASE {name}").as_str())
@@ -337,7 +364,7 @@ async fn postgres_migration_proof() {
 #[tokio::test]
 #[ignore = "requires disposable PostgreSQL admin URL: SYLPHX_MIGRATE_TEST_DATABASE_URL"]
 async fn postgres_migration_proof_data_migrate() {
-    use sylphx_migrate::{ReleasePlan, ReleasePlanError, ReleaseTarget, RuntimeRoles, SourceTree};
+    use seal::{ReleasePlan, ReleasePlanError, ReleaseTarget, RuntimeRoles, SourceTree};
 
     let opts: PgConnectOptions = std::env::var("SYLPHX_MIGRATE_TEST_DATABASE_URL")
         .expect("explicit disposable PostgreSQL fixture URL")
@@ -377,10 +404,30 @@ async fn postgres_migration_proof_data_migrate() {
     let baseline = SourceTree::from_blobs(vec![first.clone()], None).unwrap();
     let tree = SourceTree::from_blobs(vec![first, next.clone()], None).unwrap();
     let roles = RuntimeRoles::default();
-    assert!(matches!(
-        baseline.apply(&mut pg).await.unwrap(),
-        sylphx_migrate::Apply::Applied(_)
-    ));
+    let first_sql = "CREATE TABLE first (id bigint);";
+    let first_sha = format!("{:x}", Sha256::digest(first_sql.as_bytes()));
+    sql(&mut pg, first_sql).await;
+    sql(
+        &mut pg,
+        "CREATE TABLE public._sylphx_migrations (
+            id bigint PRIMARY KEY,
+            file text NOT NULL,
+            sha256 text NOT NULL,
+            source text NOT NULL,
+            started_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+            finished_at timestamptz DEFAULT clock_timestamp(),
+            destructive_overrides text[] NOT NULL DEFAULT '{}'
+        ); REVOKE ALL ON TABLE public._sylphx_migrations FROM PUBLIC;",
+    )
+    .await;
+    sqlx::query(
+        "INSERT INTO public._sylphx_migrations (id, file, sha256, source)
+         VALUES (202611260001, '202611260001_first.sql', $1, 'sylphx')",
+    )
+    .bind(&first_sha)
+    .execute(&mut pg)
+    .await
+    .unwrap();
     // Apply owns session-level writer locks until the connection closes.
     drop(pg);
     let mut pg = PgConnection::connect_with(&opts.clone().username(&name).password("fixture-only"))

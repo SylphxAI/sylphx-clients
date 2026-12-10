@@ -1,35 +1,71 @@
-//! Use the sealed legacy inputs; canonical data-migrate owns ledger writes and DDL.
+//! Use the sealed legacy inputs; canonical `data-migrate` owns ledger writes and DDL.
 use std::{
     ffi::OsString,
     fs,
     path::{Path, PathBuf},
-    process::{Command, ExitStatus},
+    process::{Command, ExitStatus, Stdio},
 };
 
 use percent_encoding::percent_decode_str;
-use sylphx_migrate::{ReleaseTarget, RuntimeRoles, SourceTree};
 use url::Url;
 
+use super::seal::{
+    connect, grant_data_migrate_receipt_reads, ReceiptReader, ReleaseTarget, RuntimeRoles,
+    SourceTree, TakeoverKind,
+};
 use crate::Failure;
 
 const BINARY: &str = "/usr/local/bin/data-migrate";
+const BINARY_ENV: &str = "SYLPHX_DATA_MIGRATE_BIN";
 const JOB_URL: &str = "MIGRATOR_DATABASE_URL";
+const PHASE_ENV: &str = "SYLPHX_MIGRATION_PHASE";
 const PASSWORD_ENV: &str = "SYLPHX_DATA_MIGRATE_PASSWORD";
 const SYSTEM_CA: &str = "/etc/ssl/certs/ca-certificates.crt";
 
 type Result<T> = std::result::Result<T, Failure>;
 
-pub(super) async fn run(
+fn data_migrate_binary() -> PathBuf {
+    if let Ok(explicit) = std::env::var(BINARY_ENV) {
+        if !explicit.trim().is_empty() {
+            return PathBuf::from(explicit);
+        }
+    }
+    let default = PathBuf::from(BINARY);
+    if default.is_file() {
+        return default;
+    }
+    PathBuf::from("data-migrate")
+}
+
+fn phase_args() -> Result<Vec<OsString>> {
+    let raw = match std::env::var(PHASE_ENV) {
+        Ok(val) if !val.trim().is_empty() => val,
+        _ => return Ok(Vec::new()),
+    };
+    match raw.trim() {
+        "expand" => Ok(vec!["--phase".into(), "expand".into()]),
+        "contract" => Ok(vec![
+            "--phase".into(),
+            "contract".into(),
+            "--allow-contract".into(),
+        ]),
+        other => Err(Failure::Refused(format!(
+            "invalid {PHASE_ENV} value '{other}'; expected 'expand' or 'contract'"
+        ))),
+    }
+}
+
+pub(super) async fn run_sealed_json(
     seal: Option<&str>,
     dir: &Path,
     baseline: Option<&Path>,
     roles: RuntimeRoles,
-) -> Result<()> {
+    receipt_reader: Option<ReceiptReader>,
+    explicit_runtime_acl: bool,
+) -> Result<serde_json::Value> {
     let seal = required_seal(seal)?;
     let url = std::env::var(JOB_URL)
         .map_err(|_| Failure::Usage(format!("set {JOB_URL} for the intended PostgreSQL target")))?;
-    // PGSSLROOTCERT can override SQLx's default; client certificates also
-    // change its authentication. The adapter accepts only URL-configured roots.
     if ["PGSSLROOTCERT", "PGSSLCERT", "PGSSLKEY"]
         .iter()
         .any(|key| std::env::var_os(key).is_some())
@@ -38,9 +74,26 @@ pub(super) async fn run(
             "data-migrate requires TLS settings in MIGRATOR_DATABASE_URL, not PGSSL environment overrides".into(),
         ));
     }
-    run_verified(seal, &url, dir, baseline, roles, Path::new(BINARY)).await
+    let binary = data_migrate_binary();
+    run_verified_with(
+        seal,
+        &url,
+        dir,
+        baseline,
+        roles,
+        receipt_reader,
+        explicit_runtime_acl,
+        &binary,
+    )
+    .await?;
+    let tree = SourceTree::load(dir, baseline).map_err(Failure::Usage)?;
+    let mut db = connect(&url).await.map_err(Failure::Refused)?;
+    let report = tree.inspect_any(&mut db).await.map_err(Failure::Refused)?;
+    serde_json::to_value(&report)
+        .map_err(|_| Failure::Refused("cannot encode migration report".into()))
 }
 
+#[allow(dead_code)]
 async fn run_verified(
     seal: &str,
     url: &str,
@@ -49,47 +102,189 @@ async fn run_verified(
     roles: RuntimeRoles,
     binary: &Path,
 ) -> Result<()> {
+    run_verified_with(seal, url, dir, baseline, roles, None, false, binary).await
+}
+
+#[allow(clippy::too_many_arguments)]
+async fn run_verified_with(
+    seal: &str,
+    url: &str,
+    dir: &Path,
+    baseline: Option<&Path>,
+    roles: RuntimeRoles,
+    receipt_reader: Option<ReceiptReader>,
+    explicit_runtime_acl: bool,
+    binary: &Path,
+) -> Result<()> {
     let target = ReleaseTarget::parse_for_data_migrate(url).map_err(Failure::Refused)?;
     let connection = ConnectionArgs::parse(url)?;
+    let phase = phase_args()?;
     let cli_roles = roles.as_slice().to_vec();
-    let tree = SourceTree::load(dir, baseline)
+    let mut tree = SourceTree::load(dir, baseline)
         .map_err(Failure::Usage)?
-        .with_runtime_roles(roles);
-    let mut db = sylphx_migrate::connect(url)
-        .await
-        .map_err(Failure::Refused)?;
+        .with_runtime_roles(RuntimeRoles::new(cli_roles.iter()).map_err(Failure::Usage)?);
+    if let Some(reader) = receipt_reader {
+        tree = tree.with_receipt_reader(reader);
+    }
+    if explicit_runtime_acl {
+        tree = tree.with_explicit_runtime_acl();
+    }
+    let mut db = connect(url).await.map_err(Failure::Refused)?;
     let verified = tree
-        .verify_data_migrate_release(&mut db, &target, seal)
+        .verify_data_migrate_release_with_takeover(&mut db, &target, seal)
         .await;
-    let result = after_seal(verified, |legacy_exists| {
-        if !binary.is_file() {
+    let result = after_seal(verified, |outcome| {
+        if !binary.is_file() && binary.components().count() > 1 {
             return Err(Failure::Refused(format!(
                 "missing required migration binary {}",
                 binary.display()
             )));
         }
-        if baseline.is_some() {
-            eprintln!(
-                "--legacy-lint-baseline is bound by the release seal but ignored by data-migrate"
-            );
-        }
-        // Pass the exact forward SQL bytes loaded for the seal, not a second
-        // read of a potentially changed source directory.
         let snapshot = tempfile::tempdir()
             .map_err(|_| Failure::Refused("cannot stage sealed migration files".into()))?;
         for (name, sql) in tree.forward_sql() {
             fs::write(snapshot.path().join(name), sql)
                 .map_err(|_| Failure::Refused("cannot write sealed migration files".into()))?;
         }
-        if legacy_exists {
-            run_child(connection.command(binary, "import-sha256", snapshot.path(), &[]))?;
+        if outcome.needs_import {
+            match outcome.kind {
+                TakeoverKind::Sha256 => run_child(connection.command_with_extra(
+                    binary,
+                    "import-sha256",
+                    snapshot.path(),
+                    &[],
+                    &["--source-table".into(), "public._sylphx_migrations".into()],
+                ))?,
+                TakeoverKind::Atlas(table) => run_child(connection.command_with_extra(
+                    binary,
+                    "import-atlas",
+                    snapshot.path(),
+                    &[],
+                    &["--source-table".into(), table.into()],
+                ))?,
+                TakeoverKind::Sqlx => run_child(connection.command_with_extra(
+                    binary,
+                    "import-sqlx",
+                    snapshot.path(),
+                    &[],
+                    &["--source-table".into(), "public._sqlx_migrations".into()],
+                ))?,
+                TakeoverKind::None => {}
+            }
         }
-        run_child(connection.command(binary, "apply", snapshot.path(), &cli_roles))
+        let mut apply_extra = phase;
+        if explicit_runtime_acl {
+            apply_extra.push("--explicit-runtime-acl".into());
+        }
+        run_child(connection.command_with_extra(
+            binary,
+            "apply",
+            snapshot.path(),
+            &cli_roles,
+            &apply_extra,
+        ))?;
+        Ok(())
     });
-    // The SQLx session owns both legacy advisory locks until both child
-    // processes finish. The canonical engine takes its own writer claim.
+    if result.is_ok() {
+        if let Some(reader) = receipt_reader {
+            grant_data_migrate_receipt_reads(&mut db, &roles, reader)
+                .await
+                .map_err(Failure::Refused)?;
+        }
+    }
     drop(db);
     result
+}
+
+pub(super) async fn run_unsealed_json(
+    dir: &Path,
+    baseline: Option<&Path>,
+    roles: RuntimeRoles,
+    receipt_reader: Option<ReceiptReader>,
+    explicit_runtime_acl: bool,
+) -> Result<serde_json::Value> {
+    let tree = SourceTree::load(dir, baseline).map_err(Failure::Usage)?;
+    let diagnostics = tree.lint();
+    if !diagnostics.is_empty() {
+        let out = serde_json::json!({"diagnostics": diagnostics});
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&out)
+                .map_err(|_| Failure::Refused("cannot encode migration diagnostics".into()))?
+        );
+        return Err(Failure::Exit(1));
+    }
+    let url = std::env::var("DATABASE_URL").map_err(|_| {
+        Failure::Usage("set DATABASE_URL for the intended PostgreSQL target".into())
+    })?;
+    let connection = ConnectionArgs::parse_flexible(&url)?;
+    let phase = phase_args()?;
+    let cli_roles = roles.as_slice().to_vec();
+    let mut db = connect(&url).await.map_err(Failure::Refused)?;
+    let outcome = tree
+        .detect_takeover(&mut db)
+        .await
+        .map_err(Failure::Refused)?;
+    let binary = data_migrate_binary();
+    if !binary.is_file() && binary.components().count() > 1 {
+        return Err(Failure::Refused(format!(
+            "missing required migration binary {}",
+            binary.display()
+        )));
+    }
+    let snapshot =
+        tempfile::tempdir().map_err(|_| Failure::Refused("cannot stage migration files".into()))?;
+    for (name, sql) in tree.forward_sql() {
+        fs::write(snapshot.path().join(name), sql)
+            .map_err(|_| Failure::Refused("cannot write staged migration files".into()))?;
+    }
+    if outcome.needs_import {
+        match outcome.kind {
+            TakeoverKind::Sha256 => run_child(connection.command_with_extra(
+                &binary,
+                "import-sha256",
+                snapshot.path(),
+                &[],
+                &["--source-table".into(), "public._sylphx_migrations".into()],
+            ))?,
+            TakeoverKind::Atlas(table) => run_child(connection.command_with_extra(
+                &binary,
+                "import-atlas",
+                snapshot.path(),
+                &[],
+                &["--source-table".into(), table.into()],
+            ))?,
+            TakeoverKind::Sqlx => run_child(connection.command_with_extra(
+                &binary,
+                "import-sqlx",
+                snapshot.path(),
+                &[],
+                &["--source-table".into(), "public._sqlx_migrations".into()],
+            ))?,
+            TakeoverKind::None => {}
+        }
+    }
+    let mut apply_extra = phase;
+    if explicit_runtime_acl {
+        apply_extra.push("--explicit-runtime-acl".into());
+    }
+    run_child(connection.command_with_extra(
+        &binary,
+        "apply",
+        snapshot.path(),
+        &cli_roles,
+        &apply_extra,
+    ))?;
+    if let Some(reader) = receipt_reader {
+        if !roles.is_empty() {
+            grant_data_migrate_receipt_reads(&mut db, &roles, reader)
+                .await
+                .map_err(Failure::Refused)?;
+        }
+    }
+    let report = tree.inspect_any(&mut db).await.map_err(Failure::Refused)?;
+    serde_json::to_value(&report)
+        .map_err(|_| Failure::Refused("cannot encode migration report".into()))
 }
 
 fn required_seal(seal: Option<&str>) -> Result<&str> {
@@ -100,9 +295,9 @@ fn required_seal(seal: Option<&str>) -> Result<&str> {
 }
 
 fn after_seal<T>(
-    verified: std::result::Result<bool, String>,
-    execute: impl FnOnce(bool) -> Result<T>,
-) -> Result<T> {
+    verified: std::result::Result<T, String>,
+    execute: impl FnOnce(T) -> Result<()>,
+) -> Result<()> {
     execute(verified.map_err(Failure::Refused)?)
 }
 
@@ -111,12 +306,20 @@ struct ConnectionArgs {
     addr: String,
     user: String,
     database: String,
-    ca: PathBuf,
+    ca: Option<PathBuf>,
     password: String,
 }
 
 impl ConnectionArgs {
     fn parse(url: &str) -> Result<Self> {
+        Self::parse_inner(url, false)
+    }
+
+    fn parse_flexible(url: &str) -> Result<Self> {
+        Self::parse_inner(url, true)
+    }
+
+    fn parse_inner(url: &str, allow_loopback_disable: bool) -> Result<Self> {
         let invalid = || Failure::Usage("invalid data-migrate PostgreSQL connection URL".into());
         let url = Url::parse(url).map_err(|_| invalid())?;
         let address_host = url.host_str().ok_or_else(invalid)?;
@@ -127,7 +330,11 @@ impl ConnectionArgs {
         if password.is_empty() || password.contains('\0') {
             return Err(invalid());
         }
-        let ca = ca_path(&url)?;
+        let ca = if allow_loopback_disable && is_loopback(host) {
+            optional_ca_path(&url)?
+        } else {
+            Some(ca_path(&url)?)
+        };
         let port = url.port().unwrap_or(5432);
         if port == 0 {
             return Err(invalid());
@@ -142,6 +349,7 @@ impl ConnectionArgs {
         })
     }
 
+    #[allow(dead_code)]
     fn command(
         &self,
         binary: impl AsRef<Path>,
@@ -149,14 +357,29 @@ impl ConnectionArgs {
         dir: &Path,
         roles: &[String],
     ) -> Command {
-        let mut args: Vec<OsString> = vec![action.into(), "--dir".into(), dir.into()];
-        if action == "import-sha256" {
-            args.extend(["--source-table".into(), "public._sylphx_migrations".into()]);
+        let extra = if action == "import-sha256" {
+            vec!["--source-table".into(), "public._sylphx_migrations".into()]
         } else {
+            Vec::new()
+        };
+        self.command_with_extra(binary, action, dir, roles, &extra)
+    }
+
+    fn command_with_extra(
+        &self,
+        binary: impl AsRef<Path>,
+        action: &str,
+        dir: &Path,
+        roles: &[String],
+        extra: &[OsString],
+    ) -> Command {
+        let mut args: Vec<OsString> = vec![action.into(), "--dir".into(), dir.into()];
+        if action == "apply" {
             for role in roles {
                 args.extend(["--runtime-role".into(), role.into()]);
             }
         }
+        args.extend(extra.iter().cloned());
         args.extend([
             "--addr".into(),
             self.addr.as_str().into(),
@@ -166,11 +389,15 @@ impl ConnectionArgs {
             self.database.as_str().into(),
             "--password-env".into(),
             PASSWORD_ENV.into(),
-            "--tls-ca-cert".into(),
-            self.ca.as_os_str().into(),
-            "--tls-server-name".into(),
-            self.host.as_str().into(),
         ]);
+        if let Some(ca) = &self.ca {
+            args.extend([
+                "--tls-ca-cert".into(),
+                ca.as_os_str().into(),
+                "--tls-server-name".into(),
+                self.host.as_str().into(),
+            ]);
+        }
         let mut command = Command::new(binary.as_ref());
         command
             .args(args)
@@ -181,9 +408,35 @@ impl ConnectionArgs {
     }
 }
 
+fn is_loopback(host: &str) -> bool {
+    matches!(host, "127.0.0.1" | "::1" | "localhost")
+}
+
+fn optional_ca_path(url: &Url) -> Result<Option<PathBuf>> {
+    let mut ca = None;
+    let mut verify_full = false;
+    for (key, value) in url.query_pairs() {
+        match key.as_ref() {
+            "sslmode" if matches!(value.as_ref(), "disable" | "prefer") => {}
+            "sslmode" if value == "verify-full" => {
+                verify_full = true;
+                ca.get_or_insert_with(|| PathBuf::from(SYSTEM_CA));
+            }
+            "sslrootcert" => ca = Some(PathBuf::from(value.as_ref())),
+            _ => {
+                return Err(Failure::Usage(
+                    "data-migrate requires sslmode=verify-full or loopback sslmode=disable".into(),
+                ))
+            }
+        }
+    }
+    if !verify_full && ca.is_none() {
+        return Ok(None);
+    }
+    ca_path(url).map(Some)
+}
+
 fn ca_path(url: &Url) -> Result<PathBuf> {
-    // Both SQLx webpki-roots and the Debian runtime bundle derive their public
-    // roots from Mozilla. The bundles have independent publication cadences.
     let mut ca = PathBuf::from(SYSTEM_CA);
     let mut verify_full = false;
     for (key, value) in url.query_pairs() {
@@ -212,10 +465,15 @@ fn ca_path(url: &Url) -> Result<PathBuf> {
 }
 
 fn run_child(mut command: Command) -> Result<()> {
-    let status = command
-        .status()
+    let output = command
+        .stdout(Stdio::piped())
+        .stderr(Stdio::inherit())
+        .output()
         .map_err(|e| Failure::Refused(format!("cannot execute data-migrate: {e}")))?;
-    child_result(status)
+    if !output.status.success() && !output.stdout.is_empty() {
+        let _ = std::io::Write::write_all(&mut std::io::stderr(), &output.stdout);
+    }
+    child_result(output.status)
 }
 
 fn child_result(status: ExitStatus) -> Result<()> {

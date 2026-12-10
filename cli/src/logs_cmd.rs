@@ -9,7 +9,7 @@ use serde_json::{json, Value};
 use sylphx::Client;
 
 use crate::output::{self, Format};
-use crate::{build_run, names, Defaults, Failure};
+use crate::{build_logs, names, Defaults, Failure};
 
 const ENV_PATTERN: &str = "orgs/{org}/projects/{project}/envs/{env}";
 const POLL_INTERVAL: Duration = Duration::from_secs(2);
@@ -265,7 +265,7 @@ pub async fn run(
                 "unrecognized build target `{target}`: pass a build/attempt id (b…, bda_…), or omit the positional argument and use `--service {target}` for service runtime logs"
             )));
         }
-        return build_run::logs_for_target(client, target, sub).await;
+        return build_logs::logs_for_target(client, target, sub).await;
     }
     if sub.get_one::<String>("cursor").is_some() || sub.get_flag("show-cursor") {
         return Err(Failure::Usage(

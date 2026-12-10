@@ -1,4 +1,4 @@
-use crate::{lint, SourceTree};
+use super::super::{lint, SourceTree};
 
 fn rules(sql: &str) -> Vec<&'static str> {
     SourceTree::from_blobs(vec![("1_case.sql".into(), sql.into())], None)

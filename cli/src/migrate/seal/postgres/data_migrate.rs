@@ -1,15 +1,22 @@
 //! Read-only Postgres adapter for the data-migrate v0.1.0-canary.10 ledger.
 use std::collections::{BTreeMap, BTreeSet};
 
-use super::{history, runtime_roles, Connection, PgConnection, ReleaseTarget, Result};
-use crate::{File, Report, RuntimeRoles, Source, SourceTree};
+use sqlx::{Connection, PgConnection};
 
-pub(crate) async fn report<'a>(
+use super::super::{
+    runtime_roles, File, ReceiptReader, ReleaseTarget, Report, Result, RuntimeRoles, Source,
+    SourceTree,
+};
+use super::history;
+
+pub(crate) async fn report_with<'a>(
     db: &mut PgConnection,
     tree: &'a SourceTree,
     target: &ReleaseTarget,
     roles: &RuntimeRoles,
-) -> Result<(Report<'a>, String, bool)> {
+    receipt_reader: Option<ReceiptReader>,
+    explicit_runtime_acl: bool,
+) -> Result<(Report<'a>, String, super::VerifyOutcome)> {
     let mut tx = db
         .begin_with("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY")
         .await
@@ -74,9 +81,6 @@ pub(crate) async fn report<'a>(
     if legacy_exists != legacy_oid.is_some() {
         return Err("inconsistent Sylphx takeover source visibility".into());
     }
-    if !legacy_exists && !report.applied.is_empty() {
-        return Err("legacy migration history must be consolidated into public._sylphx_migrations before takeover".into());
-    }
     let mut receipts = BTreeMap::new();
     if safe_history == Some(true) {
         for (id, checksum, origin, complete) in sqlx::query_as::<_, (i64, String, String, bool)>(
@@ -119,13 +123,41 @@ pub(crate) async fn report<'a>(
             }
             legacy_ids.insert(id);
         }
-        if receipts.is_empty() && !report.pending.is_empty() {
-            return Err("initial data-migrate takeover must contain only the exact legacy baseline; ship new migrations separately".into());
-        }
         if legacy_ids.is_empty() {
             return Err("data-migrate takeover requires a non-empty legacy ledger".into());
         }
+    } else if !report.applied.is_empty() && !receipts.is_empty() {
+        for file in &report.applied {
+            let id = file.id.parse::<i64>().expect("checked migration ID");
+            let expected_origins: &[&str] = match file.source {
+                Some(Source::Atlas | Source::AtlasBaseline) => &["atlas_takeover", "native"],
+                Some(Source::Sqlx) => &["sqlx_takeover", "native"],
+                Some(Source::AtlasAndSqlx | Source::AtlasBaselineAndSqlx) => {
+                    &["atlas_takeover", "sqlx_takeover", "native"]
+                }
+                _ => {
+                    return Err(
+                        "legacy migration history must be consolidated before data-migrate takeover"
+                            .into(),
+                    );
+                }
+            };
+            if receipts
+                .get(&id)
+                .map(String::as_str)
+                .is_none_or(|o| !expected_origins.contains(&o))
+            {
+                return Err(format!(
+                    "migration {id} is missing canonical takeover receipt"
+                ));
+            }
+        }
     }
+    let existing_applied_ids: BTreeSet<i64> = report
+        .applied
+        .iter()
+        .map(|f| f.id.parse::<i64>().expect("checked migration ID"))
+        .collect();
     for (&id, origin) in &receipts {
         let source = match origin.as_str() {
             "sha256_takeover" if legacy_ids.contains(&id) => continue,
@@ -133,6 +165,9 @@ pub(crate) async fn report<'a>(
                 return Err(format!(
                     "canonical takeover receipt {id} has no legacy receipt"
                 ))
+            }
+            "native" | "atlas_takeover" | "sqlx_takeover" if existing_applied_ids.contains(&id) => {
+                continue
             }
             "native" => Source::Sylphx,
             "atlas_takeover" => Source::Atlas,
@@ -150,11 +185,55 @@ pub(crate) async fn report<'a>(
         .applied
         .sort_by_key(|f| f.id.parse::<i64>().expect("checked migration ID"));
     verify_takeover_evidence(&mut tx, &receipts, &legacy_ids, legacy_oid).await?;
-    let seal = tree.seal_data_migrate(target, &report, roles, legacy_oid, &receipts)?;
+    let seal = tree.seal_data_migrate(
+        target,
+        &report,
+        roles,
+        receipt_reader,
+        explicit_runtime_acl,
+        legacy_oid,
+        &receipts,
+    )?;
+    let imports_needed = !report.applied.is_empty() && receipts.is_empty();
+    let takeover = if legacy_exists {
+        super::VerifyOutcome {
+            legacy_exists: true,
+            kind: super::TakeoverKind::Sha256,
+            needs_import: legacy_ids.iter().any(|id| !receipts.contains_key(id)),
+        }
+    } else if !report.applied.is_empty() {
+        let has_atlas = super::exists(&mut tx, "atlas_schema_revisions.atlas_schema_revisions")
+            .await?
+            || super::exists(&mut tx, "public.atlas_schema_revisions").await?;
+        let atlas_table =
+            if super::exists(&mut tx, "atlas_schema_revisions.atlas_schema_revisions").await? {
+                "atlas_schema_revisions.atlas_schema_revisions"
+            } else {
+                "public.atlas_schema_revisions"
+            };
+        let kind = if has_atlas {
+            super::TakeoverKind::Atlas(atlas_table)
+        } else if super::exists(&mut tx, "public._sqlx_migrations").await? {
+            super::TakeoverKind::Sqlx
+        } else {
+            super::TakeoverKind::None
+        };
+        super::VerifyOutcome {
+            legacy_exists: false,
+            kind,
+            needs_import: imports_needed && kind != super::TakeoverKind::None,
+        }
+    } else {
+        super::VerifyOutcome {
+            legacy_exists: false,
+            kind: super::TakeoverKind::None,
+            needs_import: false,
+        }
+    };
     tx.commit()
         .await
         .map_err(|_| "cannot close data-migrate ledger snapshot")?;
-    Ok((report, seal, legacy_exists))
+    Ok((report, seal, takeover))
 }
 
 async fn verify_takeover_evidence(

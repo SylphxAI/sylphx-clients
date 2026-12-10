@@ -615,29 +615,6 @@ pub fn missing_required(m: &MethodCmd, args: &Value) -> Vec<String> {
         .collect()
 }
 
-/// Parses `.sylphx/project.json`-style patterns: how many `{collection}/{id}`
-/// pairs a named pattern has below the root, and whether it is the standard
-/// org/project/env chain.
-pub fn context_level(pattern: &str) -> Option<usize> {
-    match pattern {
-        "orgs/{org}" => Some(1),
-        "orgs/{org}/projects/{project}" => Some(2),
-        "orgs/{org}/projects/{project}/envs/{env}" => Some(3),
-        _ => None,
-    }
-}
-
-/// `(parent pattern, collection)` of a Resource pattern:
-/// `orgs/{org}/…/databases/{database}` → (`orgs/{org}/…`, `databases`).
-pub fn split_pattern(pattern: &str) -> Option<(String, String)> {
-    let segs: Vec<&str> = pattern.split('/').collect();
-    if segs.len() < 4 {
-        return None;
-    }
-    let collection = segs[segs.len() - 2].to_string();
-    Some((segs[..segs.len() - 2].join("/"), collection))
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;

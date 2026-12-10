@@ -28,7 +28,7 @@ use sha2::Sha256;
 use sylphx::events::{CloudEvent, LeaseQueueMessagesResponse, LeasedMessage, MessageLease};
 use sylphx::Client;
 
-use crate::{context, devices, names, Failure};
+use crate::{context, defaults, names, Failure};
 
 /// The env's whole bus, the one topic served today.
 const DEFAULT_TOPIC: &str = "default";
@@ -253,7 +253,7 @@ async fn target(
             .ok_or_else(|| Failure::Usage(format!("`{topic}` is not orgs/…/envs/…/topics/…")))?;
         return Ok((env, full));
     }
-    let env = devices::parent_env(client, env, org)
+    let env = defaults::parent_env(client, env, org)
         .await
         .map_err(Failure::Usage)?;
     let topic = format!("{env}/topics/{topic}");

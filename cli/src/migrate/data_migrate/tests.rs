@@ -1,5 +1,8 @@
-use std::{cell::Cell, ffi::OsStr};
+use std::{cell::Cell, ffi::OsStr, fs, path::Path};
 
+use sha2::{Digest, Sha256};
+
+use super::super::seal::{ReleaseTarget, RuntimeRoles, SourceTree};
 use super::*;
 
 const TLS_URL: &str = "postgresql://fixture_writer:sample%3B%24word@db.example.invalid:6432/fixture?sslmode=verify-full";
@@ -12,7 +15,7 @@ fn missing_malformed_or_mismatched_seal_never_reaches_the_launcher() {
     let called = Cell::new(false);
     let result = after_seal(
         Err("native migration plan changed before apply; no writes made".into()),
-        |_| {
+        |_: ()| {
             called.set(true);
             Ok(())
         },
@@ -174,11 +177,34 @@ async fn postgres_takeover_twice() {
     let tree = SourceTree::load(project.path(), Some(&baseline))
         .unwrap()
         .with_runtime_roles(RuntimeRoles::new([&role]).unwrap());
-    let mut legacy = sylphx_migrate::connect(writer_url.as_str()).await.unwrap();
-    assert!(matches!(
-        tree.apply(&mut legacy).await.unwrap(),
-        sylphx_migrate::Apply::Applied(_)
-    ));
+    let first_sql = "CREATE TABLE public.example (id bigint PRIMARY KEY);\n";
+    let first_sha = format!("{:x}", Sha256::digest(first_sql.as_bytes()));
+    let mut legacy = crate::migrate::seal::connect(writer_url.as_str())
+        .await
+        .unwrap();
+    legacy.execute(first_sql).await.unwrap();
+    legacy
+        .execute(
+            "CREATE TABLE public._sylphx_migrations (
+                id bigint PRIMARY KEY,
+                file text NOT NULL,
+                sha256 text NOT NULL,
+                source text NOT NULL,
+                started_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+                finished_at timestamptz DEFAULT clock_timestamp(),
+                destructive_overrides text[] NOT NULL DEFAULT '{}'
+            ); REVOKE ALL ON TABLE public._sylphx_migrations FROM PUBLIC;",
+        )
+        .await
+        .unwrap();
+    sqlx::query(
+        "INSERT INTO public._sylphx_migrations (id, file, sha256, source)
+         VALUES (202611260001, '202611260001_example.sql', $1, 'sylphx')",
+    )
+    .bind(&first_sha)
+    .execute(&mut legacy)
+    .await
+    .unwrap();
     drop(legacy);
     pg.execute(format!("CREATE SCHEMA _data_migrate AUTHORIZATION {writer}").as_str())
         .await
@@ -202,7 +228,9 @@ async fn postgres_takeover_twice() {
     assert!(no_ledger, "invalid seal must not start the child");
 
     for run in 0..2 {
-        let mut planner = sylphx_migrate::connect(writer_url.as_str()).await.unwrap();
+        let mut planner = crate::migrate::seal::connect(writer_url.as_str())
+            .await
+            .unwrap();
         let plan = tree
             .release_plan_for_data_migrate(
                 &mut planner,
@@ -260,7 +288,9 @@ async fn postgres_takeover_twice() {
     .unwrap();
     let roles = RuntimeRoles::new([&role]).unwrap();
     let next = SourceTree::load(project.path(), Some(&baseline)).unwrap();
-    let mut planner = sylphx_migrate::connect(writer_url.as_str()).await.unwrap();
+    let mut planner = crate::migrate::seal::connect(writer_url.as_str())
+        .await
+        .unwrap();
     let plan = next
         .release_plan_for_data_migrate(&mut planner, &target, &roles)
         .await

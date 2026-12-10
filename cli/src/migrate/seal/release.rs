@@ -5,9 +5,7 @@ use sha2::{Digest, Sha256};
 use sqlx::{postgres::PgConnectOptions, PgConnection};
 use url::Url;
 
-use crate::{
-    postgres, runtime_roles, Apply, ReceiptReader, Report, Result, RuntimeRoles, SourceTree,
-};
+use super::{postgres, runtime_roles, ReceiptReader, Report, Result, RuntimeRoles, SourceTree};
 
 #[derive(Serialize)]
 pub struct ReleaseTarget {
@@ -327,35 +325,134 @@ impl SourceTree {
         })
     }
 
-    /// Plan a sealed Release on the canonical PostgreSQL ledger.
+    /// Plan a sealed Release using the runtime_roles, receipt_reader, and
+    /// explicit_runtime_acl already attached to this `SourceTree`.
+    pub async fn release_plan_for_data_migrate_configured(
+        &self,
+        conn: &mut PgConnection,
+        target: &ReleaseTarget,
+    ) -> std::result::Result<ReleasePlan, ReleasePlanError> {
+        self.release_plan_for_data_migrate_with(
+            conn,
+            target,
+            &self.runtime_roles,
+            self.receipt_reader,
+            self.explicit_runtime_acl,
+        )
+        .await
+    }
+
+    /// Plan a sealed Release on the canonical PostgreSQL ledger (`_data_migrate`).
     pub async fn release_plan_for_data_migrate(
         &self,
         conn: &mut PgConnection,
         target: &ReleaseTarget,
         roles: &RuntimeRoles,
     ) -> std::result::Result<ReleasePlan, ReleasePlanError> {
+        self.release_plan_for_data_migrate_with(
+            conn,
+            target,
+            roles,
+            self.receipt_reader,
+            self.explicit_runtime_acl,
+        )
+        .await
+    }
+
+    /// Plan a sealed Release on `_data_migrate` with explicit command-derived
+    /// receipt reader and ACL flags.
+    pub async fn release_plan_for_data_migrate_with(
+        &self,
+        conn: &mut PgConnection,
+        target: &ReleaseTarget,
+        roles: &RuntimeRoles,
+        receipt_reader: Option<ReceiptReader>,
+        explicit_runtime_acl: bool,
+    ) -> std::result::Result<ReleasePlan, ReleasePlanError> {
         if self.files.is_empty() {
             return Err("native migration source is empty".to_string().into());
         }
-        let (report, seal, _) = postgres::data_migrate::report(conn, self, target, roles).await?;
+        if receipt_reader.is_some() && roles.is_empty() {
+            return Err("receipt-reader requires verified runtime roles"
+                .to_string()
+                .into());
+        }
+        if explicit_runtime_acl && roles.is_empty() {
+            return Err("--explicit-runtime-acl requires verified runtime roles"
+                .to_string()
+                .into());
+        }
+        let (report, seal, _) = postgres::data_migrate::report_with(
+            conn,
+            self,
+            target,
+            roles,
+            receipt_reader,
+            explicit_runtime_acl,
+        )
+        .await?;
         Ok(ReleasePlan {
             seal,
-            pending: self.release_pending(&report, None)?,
+            pending: self.release_pending(&report, explicit_runtime_acl.then_some(roles))?,
         })
     }
 
+    /// Revalidate the exact canonical seal without writing. The caller must retain
+    /// this dedicated session (and its writer locks) through delegated execution.
+    pub async fn verify_data_migrate_release(
+        &self,
+        db: &mut PgConnection,
+        target: &ReleaseTarget,
+        expected: &str,
+    ) -> Result<bool> {
+        let outcome = postgres::verify_data_migrate_release_with(
+            db,
+            self,
+            target,
+            expected,
+            self.receipt_reader,
+            self.explicit_runtime_acl,
+        )
+        .await?;
+        Ok(outcome.legacy_exists)
+    }
+
+    /// Revalidate the canonical seal and return full takeover source metadata.
+    pub async fn verify_data_migrate_release_with_takeover(
+        &self,
+        db: &mut PgConnection,
+        target: &ReleaseTarget,
+        expected: &str,
+    ) -> Result<postgres::VerifyOutcome> {
+        postgres::verify_data_migrate_release_with(
+            db,
+            self,
+            target,
+            expected,
+            self.receipt_reader,
+            self.explicit_runtime_acl,
+        )
+        .await
+    }
+
+    #[allow(clippy::too_many_arguments)]
     pub(super) fn seal_data_migrate(
         &self,
         target: &ReleaseTarget,
         report: &Report<'_>,
         roles: &RuntimeRoles,
+        receipt_reader: Option<ReceiptReader>,
+        explicit_runtime_acl: bool,
         legacy_oid: Option<i64>,
         receipts: &std::collections::BTreeMap<i64, String>,
     ) -> Result<String> {
-        if self.receipt_reader.is_some() {
-            return Err("receipt-reader is not supported by data-migrate".into());
-        }
-        let seal = self.seal_with_runtime_roles(target, report, roles, None, false)?;
+        let seal = self.seal_with_runtime_roles(
+            target,
+            report,
+            roles,
+            receipt_reader,
+            explicit_runtime_acl,
+        )?;
         let bytes =
             serde_json::to_vec(&("sylphx-release-data-migrate-v1", seal, legacy_oid, receipts))
                 .map_err(|_| "cannot encode data-migrate plan")?;
@@ -373,7 +470,7 @@ impl SourceTree {
             .iter()
             .map(|file| {
                 let m = &self.files[&file.id.parse::<i64>().expect("checked migration ID")];
-                let checked = crate::lint::admitted(m, true);
+                let checked = super::lint::admitted(m, true);
                 if let Some(d) = checked.diagnostics.first() {
                     return Err(ReleasePlanError::LintRefused {
                         reason: d.rule_id,
@@ -394,25 +491,7 @@ impl SourceTree {
             .collect()
     }
 
-    /// Revalidate the exact canonical seal without writing. The caller must retain
-    /// this dedicated session (and its writer locks) through delegated execution.
-    pub async fn verify_data_migrate_release(
-        &self,
-        db: &mut PgConnection,
-        target: &ReleaseTarget,
-        expected: &str,
-    ) -> Result<bool> {
-        postgres::verify_data_migrate_release(db, self, target, expected).await
-    }
-
-    pub async fn apply_release(
-        &self,
-        db: &mut PgConnection,
-        target: &ReleaseTarget,
-        expected: &str,
-    ) -> Result<Apply<'_>> {
-        postgres::apply(db, self, Some((target, expected))).await
-    }
+    // Read-only inspection and sealing have no DDL execution phase.
 }
 
 #[cfg(test)]
@@ -438,7 +517,7 @@ mod tests {
         .unwrap();
         let report = Report {
             applied: vec![],
-            pending: vec![crate::File {
+            pending: vec![super::super::File {
                 id: "1".into(),
                 file: "1_fixture.sql",
                 sha256: &tree.files[&1].sha256,
@@ -452,16 +531,16 @@ mod tests {
             legacy,
             "c9ab6c8a146e5e401448e295004cd20a0ac43e3ace4a4c7b50577e8ce2c29c51"
         );
-        tree.runtime_roles = crate::RuntimeRoles::new(["api_runtime"]).unwrap();
+        tree.runtime_roles = super::RuntimeRoles::new(["api_runtime"]).unwrap();
         let one = tree.seal(&target, &report).unwrap();
         assert_eq!(
             one,
             "2184ecef12120b20c3d8983678a348d9de250576bf62aae2d900d64d3a49b99d"
         );
-        tree.runtime_roles = crate::RuntimeRoles::new(["worker_runtime", "api_runtime"]).unwrap();
+        tree.runtime_roles = super::RuntimeRoles::new(["worker_runtime", "api_runtime"]).unwrap();
         let two = tree.seal(&target, &report).unwrap();
         assert_ne!(one, two);
-        tree.runtime_roles = crate::RuntimeRoles::new(["api_runtime", "worker_runtime"]).unwrap();
+        tree.runtime_roles = super::RuntimeRoles::new(["api_runtime", "worker_runtime"]).unwrap();
         assert_eq!(two, tree.seal(&target, &report).unwrap());
     }
 
@@ -485,7 +564,7 @@ mod tests {
         let sha256 = tree.files[&20270119000000].sha256.clone();
         let normal_report = Report {
             applied: vec![],
-            pending: vec![crate::File {
+            pending: vec![super::super::File {
                 id: "20270119000000".into(),
                 file: "20270119000000_fixture.sql",
                 sha256: &sha256,
@@ -496,7 +575,7 @@ mod tests {
         };
         let recovery_report = Report {
             applied: vec![],
-            pending: vec![crate::File {
+            pending: vec![super::super::File {
                 id: "20270119000000".into(),
                 file: "20270119000000_fixture.sql",
                 sha256: &sha256,

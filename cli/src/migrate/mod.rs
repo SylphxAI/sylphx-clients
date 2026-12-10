@@ -1,15 +1,16 @@
 //! Local PostgreSQL migration porcelain.
 mod data_migrate;
+mod seal;
 
 use crate::Failure;
 use clap::{value_parser, Arg, ArgMatches, Command};
+use seal::{ReceiptReader, ReleaseTarget, RuntimeRoles, SourceTree};
 use serde::Deserialize;
 use std::{
     ffi::OsString,
     fs,
     path::{Path, PathBuf},
 };
-use sylphx_migrate::{Apply, ReceiptReader, ReleaseTarget, RuntimeRoles, SourceTree};
 type Result<T> = std::result::Result<T, String>;
 
 pub(crate) fn command() -> Command {
@@ -55,17 +56,17 @@ pub(crate) fn command() -> Command {
                 .arg(receipt_reader_arg().requires("release")),
             Command::new("lint").about("Lint every SQL file without contacting PostgreSQL"),
             Command::new("apply")
-                .about("Lint and execute pending SQL against DATABASE_URL")
+                .about("Lint and execute pending SQL against DATABASE_URL via data-migrate")
                 .arg(Arg::new("release-seal").long("release-seal").hide(true))
                 .arg(
                     Arg::new("engine")
                         .long("engine")
                         .value_parser(["data-migrate"])
-                        .help("Use the canonical data-migrate binary (sealed Release Jobs only)"),
+                        .help("Canonical migration engine (data-migrate)"),
                 )
                 .arg(runtime_role_arg())
-                .arg(explicit_runtime_acl_arg().conflicts_with("engine"))
-                .arg(receipt_reader_arg().requires("release-seal").conflicts_with("engine")),
+                .arg(explicit_runtime_acl_arg())
+                .arg(receipt_reader_arg().requires("release-seal")),
             Command::new("status").about("Read target history and reconcile it with local SQL"),
         ])
 }
@@ -104,6 +105,15 @@ fn runtime_roles(args: &ArgMatches, fallback: Option<OsString>) -> Result<Runtim
                 .ok_or("SYLPHX_MIGRATE_RUNTIME_ROLES must be UTF-8")?
                 .split(','),
         ),
+    }
+}
+
+fn receipt_reader_opt(args: &ArgMatches) -> std::result::Result<Option<ReceiptReader>, Failure> {
+    match args.get_one::<String>("receipt-reader").map(String::as_str) {
+        Some("basic") => Ok(Some(ReceiptReader::Basic)),
+        Some("with-source") => Ok(Some(ReceiptReader::WithSource)),
+        Some(_) => Err(Failure::Usage("invalid receipt-reader projection".into())),
+        None => Ok(None),
     }
 }
 
@@ -165,25 +175,34 @@ pub(crate) async fn run(args: &ArgMatches) -> std::result::Result<(), Failure> {
         )
         .map_err(Failure::Usage)?,
     };
-    if action == "apply" && args.get_one::<String>("engine").is_some() {
-        let seal = args.get_one::<String>("release-seal").map(String::as_str);
+    let baseline = args
+        .get_one::<PathBuf>("legacy-lint-baseline")
+        .map(PathBuf::as_path);
+
+    if action == "apply" {
+        let seal_arg = args.get_one::<String>("release-seal").map(String::as_str);
         let roles = runtime_roles(args, std::env::var_os("SYLPHX_MIGRATE_RUNTIME_ROLES"))
             .map_err(Failure::Usage)?;
-        return data_migrate::run(
-            seal,
-            &dir,
-            args.get_one::<PathBuf>("legacy-lint-baseline")
-                .map(PathBuf::as_path),
-            roles,
-        )
-        .await;
+        let reader = receipt_reader_opt(args)?;
+        let explicit_acl = args.get_flag("explicit-runtime-acl");
+        if seal_arg.is_some() || args.get_one::<String>("engine").is_some() {
+            let report = data_migrate::run_sealed_json(
+                seal_arg,
+                &dir,
+                baseline,
+                roles,
+                reader,
+                explicit_acl,
+            )
+            .await?;
+            return write_json(&report);
+        }
+        let report =
+            data_migrate::run_unsealed_json(&dir, baseline, roles, reader, explicit_acl).await?;
+        return write_json(&report);
     }
-    let files = SourceTree::load(
-        &dir,
-        args.get_one::<PathBuf>("legacy-lint-baseline")
-            .map(PathBuf::as_path),
-    )
-    .map_err(Failure::Usage)?;
+
+    let files = SourceTree::load(&dir, baseline).map_err(Failure::Usage)?;
     if action == "lint" {
         let diagnostics = files.lint();
         write_json(&serde_json::json!({"diagnostics": diagnostics}))?;
@@ -193,13 +212,9 @@ pub(crate) async fn run(args: &ArgMatches) -> std::result::Result<(), Failure> {
             Err(Failure::Exit(1))
         };
     }
-    let seal = if action == "apply" {
-        args.get_one::<String>("release-seal")
-    } else {
-        None
-    };
+
     let release_plan = action == "plan" && args.get_flag("release");
-    let files = if release_plan || action == "apply" {
+    let files = if release_plan {
         files.with_runtime_roles(
             runtime_roles(args, std::env::var_os("SYLPHX_MIGRATE_RUNTIME_ROLES"))
                 .map_err(Failure::Usage)?,
@@ -207,63 +222,51 @@ pub(crate) async fn run(args: &ArgMatches) -> std::result::Result<(), Failure> {
     } else {
         files
     };
-    let files = if release_plan || action == "apply" {
-        match args.get_one::<String>("receipt-reader").map(String::as_str) {
-            Some("basic") => files.with_receipt_reader(ReceiptReader::Basic),
-            Some("with-source") => files.with_receipt_reader(ReceiptReader::WithSource),
-            Some(_) => return Err(Failure::Usage("invalid receipt-reader projection".into())),
+    let files = if release_plan {
+        match receipt_reader_opt(args)? {
+            Some(reader) => files.with_receipt_reader(reader),
             None => files,
         }
     } else {
         files
     };
-    let files = if (release_plan || action == "apply") && args.get_flag("explicit-runtime-acl") {
+    let files = if release_plan && args.get_flag("explicit-runtime-acl") {
         files.with_explicit_runtime_acl()
     } else {
         files
     };
-    let key = if release_plan || seal.is_some() {
+    let key = if release_plan {
         "MIGRATOR_DATABASE_URL"
     } else {
         "DATABASE_URL"
     };
     let url = std::env::var(key)
         .map_err(|_| Failure::Usage(format!("set {key} for the intended PostgreSQL target")))?;
-    let target = (release_plan || seal.is_some())
-        .then(|| ReleaseTarget::parse(&url))
+    let target = release_plan
+        .then(|| {
+            if url.contains("sslmode=verify-full") {
+                ReleaseTarget::parse_for_data_migrate(&url)
+            } else {
+                ReleaseTarget::parse(&url)
+            }
+        })
         .transpose()
         .map_err(Failure::Refused)?;
-    let mut db = sylphx_migrate::connect(&url)
-        .await
-        .map_err(Failure::Refused)?;
+    let mut db = seal::connect(&url).await.map_err(Failure::Refused)?;
     if release_plan {
+        let target = target.as_ref().expect("release target");
         let plan = files
-            .release_plan(&mut db, target.as_ref().expect("release target"))
+            .release_plan_for_data_migrate_configured(&mut db, target)
             .await
-            .map_err(Failure::Refused)?;
+            .map_err(|e| Failure::Refused(String::from(e)))?;
         let pending: Vec<_> = plan.pending.iter().map(|(file, _)| file).collect();
         return write_json(&serde_json::json!({"seal": plan.seal, "pending": pending}));
     }
-    if action == "apply" {
-        let result = if let Some((target, seal)) = target.as_ref().zip(seal) {
-            files.apply_release(&mut db, target, seal).await
-        } else {
-            files.apply(&mut db).await
-        };
-        match result.map_err(Failure::Refused)? {
-            Apply::Applied(report) => write_json(&report),
-            Apply::LintFailed(diagnostics) => {
-                write_json(&serde_json::json!({"diagnostics": diagnostics}))?;
-                Err(Failure::Exit(1))
-            }
-        }
+    let report = files.inspect_any(&mut db).await.map_err(Failure::Refused)?;
+    if action == "plan" {
+        write_json(&report.pending)
     } else {
-        let report = files.inspect(&mut db).await.map_err(Failure::Refused)?;
-        if action == "plan" {
-            write_json(&report.pending)
-        } else {
-            write_json(&report)
-        }
+        write_json(&report)
     }
 }
 

@@ -112,9 +112,11 @@ mod tests {
         assert!(c["login"].is_array());
         assert_eq!(c["org"], json!(["use"]));
         assert!(c["help"].is_array());
-        assert!(c["devices"].as_array().is_some_and(|d| !d.is_empty()));
+        assert_eq!(c["events"], json!(["listen"]));
+        assert!(c["devices"].is_null());
         // Hand-written commands mounted on generated services.
         assert_eq!(c["auth"], json!(["enable", "status"]));
+        assert_eq!(c["build"], json!(["logs"]));
         // Generated services and the hidden build command are not porcelain.
         assert!(c["access"].is_null());
         assert!(c[COMMAND].is_null());
