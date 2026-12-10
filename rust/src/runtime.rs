@@ -1506,10 +1506,7 @@ impl StreamTransport for HttpTransport {
         for (k, v) in headers {
             rb = rb.header(k.as_str(), v.as_str());
         }
-        let response = rb
-            .send()
-            .await
-            .map_err(|e| classify_reqwest_error(&e))?;
+        let response = rb.send().await.map_err(|e| classify_reqwest_error(&e))?;
         if !response.status().is_success() {
             let status = response.status().as_u16();
             let problem = response
@@ -1628,8 +1625,8 @@ mod tests {
     #[cfg(feature = "http")]
     #[tokio::test]
     async fn default_http_transport_refuses_redirects_without_forwarding_auth() {
-        use std::sync::Arc;
         use std::sync::atomic::{AtomicUsize, Ordering};
+        use std::sync::Arc;
         use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
