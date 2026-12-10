@@ -151,16 +151,245 @@ fn short(id: &str) -> &str {
     id.rsplit('/').next().unwrap_or(id)
 }
 
-/// One Release as lines: its id, state, reason and each service's artifact.
+fn human_state_label(state: &str) -> &str {
+    match state.trim().to_ascii_lowercase().as_str() {
+        "live" | "ready" | "active" | "succeeded" | "success" => "live",
+        "rolling_out" | "deploying" | "promoting" => "rolling out",
+        "building" => "building",
+        "queued" | "pending" => "queued",
+        "waiting" | "awaiting_checks" | "admission" => "waiting",
+        "rejected" | "blocked" => "blocked",
+        "failed" | "error" => "failed",
+        "stalled" => "stalled",
+        "rolled_back" => "rolled back",
+        "superseded" => "superseded",
+        "cancelled" | "canceled" | "withdrawn" => "cancelled",
+        _ => state,
+    }
+}
+
+/// Strip raw internal infrastructure tokens from any customer-facing CLI line.
+fn sanitize_cli_copy(raw: &str) -> String {
+    let mut out = raw.trim().to_string();
+    for (needle, replacement) in [
+        ("Knative Serving", "serverless runtime"),
+        ("Knative", "runtime"),
+        ("knative", "runtime"),
+        ("HTTPRoute", "public route"),
+        ("httproute", "public route"),
+        ("canonical_default", "default deploy policy"),
+        ("release_v2", "deployment"),
+        ("ksvc", "service"),
+    ] {
+        out = out.replace(needle, replacement);
+    }
+    if let Some(rest) = out.strip_prefix("admission:") {
+        out = rest.to_string();
+    }
+    out
+}
+
+/// Translate a Release state + optional machine reason code into a clear
+/// plain-English explanation and actionable fix. Every non-live state gets a
+/// human explanation (never "no reason recorded" or raw internal jargon).
+fn humanize_reason(state: &str, raw_reason: &str) -> Option<(String, Option<&'static str>)> {
+    let trimmed = raw_reason.trim();
+    let lower = trimmed.to_ascii_lowercase();
+    let lookup = lower.strip_prefix("admission:").unwrap_or(&lower);
+
+    if !trimmed.is_empty() {
+        if let Some(rest) = trimmed
+            .strip_prefix("check_failed:")
+            .or_else(|| trimmed.strip_prefix("admission:check_failed:"))
+        {
+            let check = sanitize_cli_copy(rest.split(':').next().unwrap_or(rest));
+            return Some((
+                format!("required check `{check}` did not pass"),
+                Some("Fix the failing check and push, or re-run it and run `sylphx deploy --redeploy`."),
+            ));
+        }
+        if let Some(rest) = trimmed.strip_prefix("auto_halt:") {
+            let service = rest.rsplit(':').next().unwrap_or("");
+            let msg = if !service.is_empty() && service != "unavailable" {
+                format!(
+                    "service `{}` became unavailable after traffic shifted",
+                    sanitize_cli_copy(service)
+                )
+            } else {
+                "the new version became unavailable after traffic shifted".to_string()
+            };
+            return Some((
+                msg,
+                Some("Check service logs (`sylphx logs`) and health check responses."),
+            ));
+        }
+
+        let matched: Option<(&str, Option<&'static str>)> = match () {
+            _ if lookup.starts_with("waiting_for_in_flight_release") => Some((
+                "queued behind an earlier deployment that is still rolling out",
+                Some("No action needed — starts automatically when the active rollout finishes."),
+            )),
+            _ if lookup.starts_with("no_required_checks") => Some((
+                "waiting for required production checks on this commit",
+                Some("Confirm your CI checks run on this branch, or review your environment deploy policy."),
+            )),
+            _ if lookup.starts_with("gitlab_requires_named_checks") => Some((
+                "waiting for required GitLab pipeline checks on this commit",
+                Some("Verify your GitLab pipeline checks ran on this commit, or update your deploy policy."),
+            )),
+            _ if lookup.starts_with("github_required_checks_unreadable") => Some((
+                "could not read branch protection checks from GitHub",
+                Some("Reconnect the GitHub integration with repository read permissions, then redeploy."),
+            )),
+            _ if lookup.starts_with("admission_deadline_exceeded") => Some((
+                "required checks did not finish before the deploy deadline",
+                Some("Confirm your required CI workflows ran on this commit, then redeploy."),
+            )),
+            _ if lookup.starts_with("awaiting_trunk_proof") => Some((
+                "waiting for branch verification checks to pass on this commit",
+                Some("Ensure your verification workflow ran on the tracked branch and succeeded."),
+            )),
+            _ if lookup.starts_with("awaiting_post_merge") => Some((
+                "waiting for post-merge verification checks to pass on this commit",
+                Some("Ensure your post-merge workflow ran on this commit and succeeded."),
+            )),
+            _ if lookup == "admission" => Some((
+                "waiting for required CI checks to pass on this commit",
+                Some("No action needed — rolls out automatically when checks pass."),
+            )),
+            _ if lookup.starts_with("revision_failed") => Some((
+                "the new version started but failed its health check (previous version still serving)",
+                Some("Check service logs (`sylphx logs`) and verify your health check endpoint returns HTTP 200."),
+            )),
+            _ if lookup.starts_with("rollout_deadline_exceeded") => Some((
+                "the new version did not become ready in time (previous version still serving)",
+                Some("Check service logs, startup time, and health check path."),
+            )),
+            _ if lookup.starts_with("render_failed") => Some((
+                "service configuration could not be resolved (missing variable or secret)",
+                Some("Add the missing secret (`sylphx env set`) or fix `sylphx.toml`."),
+            )),
+            _ if lookup.starts_with("destructive_expand_migration") => Some((
+                "a destructive database migration would run before the new version is live",
+                Some("Move DROP/RENAME SQL into a migration marked `-- sylphx:contract`."),
+            )),
+            _ if lookup.starts_with("migration_failed:deadline") => Some((
+                "database migration timed out (previous version still serving)",
+                Some("Split long backfills into batches or raise `[database.migrations] timeout` in `sylphx.toml`."),
+            )),
+            _ if lookup.starts_with("migration_failed") => Some((
+                "database migration exited with an error (previous version still serving)",
+                Some("Check migration logs, push a fix, or retry once resolved."),
+            )),
+            _ if lookup.starts_with("migration_waiting") => Some((
+                "waiting for the environment database to finish provisioning",
+                Some("No action needed — deployment continues automatically once ready."),
+            )),
+            _ if lookup.starts_with("database_unprovisioned") => Some((
+                "the environment database did not become ready in time",
+                Some("Check the database status in this environment, then redeploy."),
+            )),
+            _ if lookup.starts_with("apply_failed") => Some((
+                "a declared resource in `sylphx.toml` could not be applied",
+                Some("Fix the resource declaration in `sylphx.toml` and push."),
+            )),
+            _ if lookup.starts_with("public_route_unready") => Some((
+                "the public URL did not pass its readiness check",
+                Some("Confirm your public health path returns HTTP 200 before redeploying."),
+            )),
+            _ if lookup.starts_with("route_not_applied") => Some((
+                "traffic routing could not switch to the new version",
+                Some("Check environment domains and service port configuration, then redeploy."),
+            )),
+            _ if lookup.starts_with("canary_regressed") => Some((
+                "rolled back automatically after error rate or latency spiked",
+                Some("Inspect logs and metrics for the new version, fix the regression, and push."),
+            )),
+            _ if lookup.starts_with("rollout_stalled") || lookup.starts_with("stalled_deadline") => Some((
+                "rollout stalled while shifting traffic to the new version",
+                Some("Check `sylphx status` and `sylphx logs` before redeploying."),
+            )),
+            _ if lookup.starts_with("environment_not_provisioned") => Some((
+                "this environment is not ready to accept deployments yet",
+                Some("Wait a moment for environment setup to finish and retry."),
+            )),
+            _ if lookup.starts_with("environment_retired") => Some((
+                "cancelled because this environment was removed",
+                None,
+            )),
+            _ if lookup.starts_with("superseded") => Some((
+                "replaced by a newer deployment to this environment",
+                None,
+            )),
+            _ if lookup.starts_with("fence_lost") => Some((
+                "stopped safely because another environment change took precedence",
+                Some("Check `sylphx status` before starting another deployment."),
+            )),
+            _ if lookup.starts_with("reason_unavailable") => Some((
+                "detailed failure information requires authenticated project access",
+                Some("Open this deployment in the Sylphx console with project access."),
+            )),
+            _ => None,
+        };
+
+        if let Some((msg, fix)) = matched {
+            return Some((msg.to_string(), fix));
+        }
+        return Some((sanitize_cli_copy(trimmed), None));
+    }
+
+    match state.trim().to_ascii_lowercase().as_str() {
+        "live" | "ready" | "active" | "succeeded" | "success" | "" => None,
+        "rolling_out" | "deploying" | "promoting" => Some((
+            "starting new version and verifying health checks".to_string(),
+            None,
+        )),
+        "building" => Some(("building application image from source".to_string(), None)),
+        "queued" | "pending" => Some(("queued to start build and rollout".to_string(), None)),
+        "waiting" | "awaiting_checks" | "admission" => Some((
+            "waiting for required checks or an active rollout to finish".to_string(),
+            None,
+        )),
+        "rejected" | "blocked" => Some((
+            "blocked before rollout by a deploy check or policy".to_string(),
+            Some("Check commit checks and `sylphx status` for details."),
+        )),
+        "superseded" => Some((
+            "replaced by a newer deployment to this environment".to_string(),
+            None,
+        )),
+        "stalled" => Some((
+            "rollout did not finish health checks in time".to_string(),
+            Some("Inspect service logs with `sylphx logs`."),
+        )),
+        "rolled_back" => Some((
+            "traffic was restored to the previous healthy version".to_string(),
+            None,
+        )),
+        "cancelled" | "canceled" | "withdrawn" => {
+            Some(("cancelled before going live".to_string(), None))
+        }
+        _ => Some((
+            "deployment did not complete".to_string(),
+            Some("Inspect service logs with `sylphx logs` or open the deployment in the console."),
+        )),
+    }
+}
+
+/// One Release as lines: its id, state, human reason/fix and each service's artifact.
 fn describe(release: &Value) -> String {
+    let state = text(release, "/status/state");
     let mut out = format!(
         "{}  {}",
         short(text(release, "/name")),
-        text(release, "/status/state")
+        human_state_label(state)
     );
-    let reason = text(release, "/status/reason");
-    if !reason.is_empty() {
+    let raw_reason = text(release, "/status/reason");
+    if let Some((reason, fix)) = humanize_reason(state, raw_reason) {
         out.push_str(&format!("  ({reason})"));
+        if let Some(fix) = fix {
+            out.push_str(&format!("\n  fix: {fix}"));
+        }
     }
     if release["projection_incomplete"] == true {
         out.push_str("\n  Some inputs or serving observations are unavailable; lifecycle is not a traffic check.");
@@ -229,15 +458,26 @@ async fn follow(
             }
             print(&release, format);
             return if ended {
-                let reason = text(&release, "/status/reason");
+                let raw_reason = text(&release, "/status/reason");
+                let (human, fix) = humanize_reason(state, raw_reason).unwrap_or_else(|| {
+                    (
+                        "deployment did not complete".to_string(),
+                        Some("Inspect service logs with `sylphx logs`."),
+                    )
+                });
+                let code_note = if !raw_reason.is_empty()
+                    && !raw_reason.starts_with("admission:")
+                    && sanitize_cli_copy(raw_reason) == raw_reason.trim()
+                {
+                    format!(" [{raw_reason}]")
+                } else {
+                    String::new()
+                };
+                let fix_note = fix.map(|f| format!(" {f}")).unwrap_or_default();
                 Err(Failure::Refused(format!(
-                    "{} {state}: {}",
+                    "{} {}: {human}{code_note}.{fix_note}",
                     short(name),
-                    if reason.is_empty() {
-                        "no reason recorded"
-                    } else {
-                        reason
-                    }
+                    human_state_label(state),
                 )))
             } else {
                 Ok(())
@@ -245,13 +485,14 @@ async fn follow(
         }
         if started.elapsed() >= timeout {
             return Err(Failure::Refused(format!(
-                "{} is still {state} after {}s; follow it with `sylphx status`",
+                "{} is still {} after {}s; follow it with `sylphx status`",
                 short(name),
+                human_state_label(state),
                 timeout.as_secs()
             )));
         }
         if tty {
-            eprint!("\r{} {state}…", short(name));
+            eprint!("\r{} {}…", short(name), human_state_label(state));
         }
         tokio::time::sleep(POLL).await;
     }
@@ -406,8 +647,32 @@ mod tests {
         });
         assert_eq!(
             describe(&release),
-            "rel_1  failed  (auto_halt:unavailable:web)\n  web  sha256:aa  b4a3\n  api  sha256:bb  source unknown"
+            "rel_1  failed  (service `web` became unavailable after traffic shifted)\n  fix: Check service logs (`sylphx logs`) and health check responses.\n  web  sha256:aa  b4a3\n  api  sha256:bb  source unknown"
         );
+    }
+
+    #[test]
+    fn non_live_releases_always_explain_status_without_internal_jargon() {
+        for (state, reason) in [
+            ("waiting", "admission:waiting_for_in_flight_release"),
+            ("rejected", "admission:no_required_checks"),
+            ("failed", ""),
+            ("rolling_out", ""),
+            ("failed", "Knative ksvc HTTPRoute failed in release_v2"),
+        ] {
+            let release = json!({
+                "name": "orgs/o/projects/p/envs/e/releases/rel_1",
+                "status": {"state": state, "reason": reason}
+            });
+            let text = describe(&release);
+            assert!(text.contains('('), "missing human reason for {state}/{reason}: {text}");
+            for forbidden in ["Knative", "HTTPRoute", "canonical_default", "release_v2", "ksvc", "admission:"] {
+                assert!(
+                    !text.contains(forbidden),
+                    "leaked internal jargon `{forbidden}` in: {text}"
+                );
+            }
+        }
     }
 
     #[test]
@@ -482,7 +747,10 @@ mod tests {
         assert_eq!(describe(&release), "rel_1  live");
         release["status"]["current_release"] = release["name"].clone();
         release["status"]["state"] = json!("rolling_out");
-        assert_eq!(describe(&release), "rel_1  rolling_out");
+        assert_eq!(
+            describe(&release),
+            "rel_1  rolling out  (starting new version and verifying health checks)"
+        );
     }
 
     #[test]
