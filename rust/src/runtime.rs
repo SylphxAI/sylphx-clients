@@ -48,6 +48,16 @@ pub trait StreamTransport: Transport {
         &self,
         request: HttpRequest,
     ) -> impl Future<Output = Result<ResponseStream<serde_json::Value>, Error>> + Send;
+
+    /// Opens an SSE stream with caller-supplied headers (such as
+    /// `last-event-id` or `x-sylphx-user`).
+    fn stream_with_headers(
+        &self,
+        request: HttpRequest,
+        _headers: &[(String, String)],
+    ) -> impl Future<Output = Result<ResponseStream<serde_json::Value>, Error>> + Send {
+        self.stream(request)
+    }
 }
 
 impl<T: StreamTransport> Client<T> {
@@ -56,6 +66,19 @@ impl<T: StreamTransport> Client<T> {
         request: HttpRequest,
     ) -> Result<ResponseStream<R>, Error> {
         let stream = self.transport.stream(request).await?;
+        Ok(Box::pin(stream.map(|item| {
+            serde_json::from_value(item?).map_err(|e| Error::Decode(e.to_string()))
+        })))
+    }
+
+    /// Opens a typed SSE stream with extra request headers (e.g.
+    /// `last-event-id`, `x-sylphx-user`).
+    pub async fn stream_with_headers<R: DeserializeOwned + Send + 'static>(
+        &self,
+        request: HttpRequest,
+        headers: &[(String, String)],
+    ) -> Result<ResponseStream<R>, Error> {
+        let stream = self.transport.stream_with_headers(request, headers).await?;
         Ok(Box::pin(stream.map(|item| {
             serde_json::from_value(item?).map_err(|e| Error::Decode(e.to_string()))
         })))
@@ -104,6 +127,32 @@ pub struct HttpResponse {
     pub body: Vec<u8>,
 }
 
+impl HttpResponse {
+    /// Parses a `retry_after` / `retry_after_seconds` hint from the response
+    /// JSON body if present. For the raw HTTP `Retry-After` header, see
+    /// [`HttpTransport::send_with_headers_meta`].
+    pub fn retry_after(&self) -> Option<std::time::Duration> {
+        let raw = serde_json::from_slice::<serde_json::Value>(&self.body).ok()?;
+        let secs = raw
+            .get("retry_after_seconds")
+            .or_else(|| raw.get("retry_after"))
+            .and_then(|v| {
+                v.as_u64()
+                    .or_else(|| v.as_str().and_then(|s| s.trim().parse::<u64>().ok()))
+            })?;
+        Some(std::time::Duration::from_secs(secs))
+    }
+}
+
+/// Structured classification of [`Error::Transport`] failures.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TransportErrorKind {
+    Connect,
+    Timeout,
+    Io,
+    Other,
+}
+
 /// Every failure of a generated call.
 #[derive(Debug)]
 #[non_exhaustive]
@@ -145,6 +194,23 @@ impl std::fmt::Display for Error {
 impl std::error::Error for Error {}
 
 impl Error {
+    /// Structured classification for [`Error::Transport`] errors
+    /// (`Connect`, `Timeout`, `Io`, or `Other`). Returns `None` for non-transport errors.
+    pub fn transport_kind(&self) -> Option<TransportErrorKind> {
+        let Error::Transport(msg) = self else {
+            return None;
+        };
+        if msg.starts_with("[connect] ") {
+            Some(TransportErrorKind::Connect)
+        } else if msg.starts_with("[timeout] ") || msg.contains("deadline exceeded") {
+            Some(TransportErrorKind::Timeout)
+        } else if msg.starts_with("[io] ") {
+            Some(TransportErrorKind::Io)
+        } else {
+            Some(TransportErrorKind::Other)
+        }
+    }
+
     fn from_problem(
         problem: crate::common::ProblemDetails,
         status: u16,
@@ -822,6 +888,9 @@ pub struct HttpTransport {
     timeout: Option<std::time::Duration>,
     deadline: Option<std::time::Instant>,
     max_retries: u32,
+    observe_in_progress: bool,
+    max_response_bytes: Option<usize>,
+    default_headers: Vec<(String, String)>,
     origins: std::collections::BTreeMap<String, String>,
 }
 
@@ -835,6 +904,9 @@ pub struct HttpTransportBuilder {
     api_version: Option<String>,
     timeout: Option<std::time::Duration>,
     max_retries: Option<u32>,
+    observe_in_progress: Option<bool>,
+    max_response_bytes: Option<usize>,
+    default_headers: Vec<(String, String)>,
     origins: std::collections::BTreeMap<String, String>,
     http: Option<reqwest::Client>,
 }
@@ -885,6 +957,23 @@ impl HttpTransportBuilder {
         self.max_retries = Some(n);
         self
     }
+    /// Whether `409 IDEMPOTENCY_IN_PROGRESS` automatically polls until completion
+    /// independently of `max_retries`; default `true`. Set `false` to return
+    /// `409 IDEMPOTENCY_IN_PROGRESS` immediately when `max_retries(0)` is set.
+    pub fn observe_in_progress(mut self, enabled: bool) -> Self {
+        self.observe_in_progress = Some(enabled);
+        self
+    }
+    /// Adds a default header sent on every unary and streaming request.
+    pub fn default_header(mut self, name: impl Into<String>, value: impl Into<String>) -> Self {
+        self.default_headers.push((name.into(), value.into()));
+        self
+    }
+    /// Caps the maximum buffered response body size in bytes for unary calls.
+    pub fn max_response_bytes(mut self, bytes: usize) -> Self {
+        self.max_response_bytes = Some(bytes);
+        self
+    }
     /// A preconfigured reqwest client (proxies, extra roots). Configure its
     /// connect and total socket timeouts; `timeout` still bounds the whole call.
     pub fn http_client(mut self, client: reqwest::Client) -> Self {
@@ -899,7 +988,7 @@ impl HttpTransportBuilder {
                 .connect_timeout(std::time::Duration::from_secs(5))
                 .timeout(DEFAULT_SOCKET_TIMEOUT)
                 .build()
-                .map_err(|e| Error::Transport(e.to_string()))?,
+                .map_err(|e| classify_reqwest_error(&e))?,
         };
         let publishable_key = match self.publishable_key {
             Some(ref k) if !k.is_empty() => {
@@ -934,6 +1023,9 @@ impl HttpTransportBuilder {
             timeout: self.timeout,
             deadline: None,
             max_retries: self.max_retries.unwrap_or(3),
+            observe_in_progress: self.observe_in_progress.unwrap_or(true),
+            max_response_bytes: self.max_response_bytes,
+            default_headers: self.default_headers,
             origins: self.origins,
         })
     }
@@ -1096,6 +1188,9 @@ impl HttpTransport {
                 rb = rb.header("Sylphx-Effect-Id", k);
             }
         }
+        for (k, v) in &self.default_headers {
+            rb = rb.header(k.as_str(), v.as_str());
+        }
         for (k, v) in extra
             .iter()
             .filter(|(k, _)| !k.eq_ignore_ascii_case("idempotency-key"))
@@ -1106,7 +1201,7 @@ impl HttpTransport {
             let left = deadline.saturating_duration_since(std::time::Instant::now());
             if left.is_zero() {
                 return Err(Error::Transport(
-                    "deadline exceeded before the request was sent".into(),
+                    "[timeout] deadline exceeded before the request was sent".into(),
                 ));
             }
             // Protocol origins omit Resource API headers, not local deadlines.
@@ -1119,43 +1214,50 @@ impl HttpTransport {
         if let Some(body) = &request.body {
             rb = rb.json(body);
         }
-        let exchange = async {
-            let response = rb
-                .send()
+        let max_bytes = self.max_response_bytes;
+        let send_fut = rb.send();
+        let response = match deadline {
+            Some(deadline) => tokio::time::timeout_at(deadline.into(), send_fut)
                 .await
-                .map_err(|e| Error::Transport(e.to_string()))?;
-            let status = response.status().as_u16();
-            let header = |name: &str| {
-                response
-                    .headers()
-                    .get(name)
-                    .and_then(|v| v.to_str().ok())
-                    .map(str::to_string)
-            };
-            let request_id = header("sylphx-request-id");
-            let retry_after = header("retry-after")
-                .and_then(|v| v.trim().parse::<u64>().ok())
-                .map(std::time::Duration::from_secs);
-            let body = response
-                .bytes()
-                .await
-                .map_err(|e| Error::Transport(e.to_string()))?
-                .to_vec();
-            Ok((
-                HttpResponse {
-                    status,
-                    request_id,
-                    body,
-                },
-                retry_after,
-            ))
+                .map_err(|_| Error::Transport("[timeout] request deadline exceeded".into()))?
+                .map_err(|e| classify_reqwest_error(&e))?,
+            None => send_fut.await.map_err(|e| classify_reqwest_error(&e))?,
         };
-        match deadline {
-            Some(deadline) => tokio::time::timeout_at(deadline.into(), exchange)
+        let status = response.status().as_u16();
+        let header = |name: &str| {
+            response
+                .headers()
+                .get(name)
+                .and_then(|v| v.to_str().ok())
+                .map(str::to_string)
+        };
+        let request_id = header("sylphx-request-id");
+        let retry_after = header("retry-after")
+            .and_then(|v| v.trim().parse::<u64>().ok())
+            .map(std::time::Duration::from_secs);
+        let read_body = read_bounded_body(response, max_bytes);
+        let body_res = match deadline {
+            Some(deadline) => tokio::time::timeout_at(deadline.into(), read_body)
                 .await
-                .map_err(|_| Error::Transport("request deadline exceeded".into()))?,
-            None => exchange.await,
-        }
+                .map_err(|_| Error::Transport("[timeout] response body deadline exceeded".into()))
+                .and_then(|r| r),
+            None => read_body.await,
+        };
+        let body = match body_res {
+            Ok(bytes) => bytes,
+            // Preserve the received non-2xx HTTP status when an error body stalls
+            // or disconnects before finishing, so callers still see the status code.
+            Err(Error::Transport(_)) if status >= 400 => Vec::new(),
+            Err(err) => return Err(err),
+        };
+        Ok((
+            HttpResponse {
+                status,
+                request_id,
+                body,
+            },
+            retry_after,
+        ))
     }
 }
 
@@ -1185,6 +1287,18 @@ impl HttpTransport {
         request: HttpRequest,
         headers: &[(String, String)],
     ) -> Result<HttpResponse, Error> {
+        self.send_with_headers_meta(request, headers)
+            .await
+            .map(|(r, _)| r)
+    }
+
+    /// Like [`Self::send_with_headers`], also returning the parsed `Retry-After`
+    /// duration when the server sent a `Retry-After` header.
+    pub async fn send_with_headers_meta(
+        &self,
+        request: HttpRequest,
+        headers: &[(String, String)],
+    ) -> Result<(HttpResponse, Option<std::time::Duration>), Error> {
         // One key per logical call, reused across its retries (§3.6): every
         // mutation, and every call of an effect-id surface.
         let key = headers
@@ -1218,12 +1332,12 @@ impl HttpTransport {
             let result = self
                 .send_once(&request, key.as_deref(), headers, deadline)
                 .await;
-            if resend {
+            if resend && self.observe_in_progress {
                 if let Ok((response, after)) = &result {
                     if in_progress(response) {
                         let wait = after.unwrap_or(std::time::Duration::from_secs(1));
                         if deadline.is_some_and(|d| std::time::Instant::now() + wait >= d) {
-                            return result.map(|(r, _)| r);
+                            return result;
                         }
                         tokio::time::sleep(wait).await;
                         continue;
@@ -1238,19 +1352,61 @@ impl HttpTransport {
                 // A GET, or a mutation that carries an idempotency key, is
                 // safe to resend after a transport failure.
                 Err(Error::Transport(_)) => None,
-                _ => return result.map(|(r, _)| r),
+                _ => return result,
             };
             if (!resend && !propagation_rejection) || attempt >= self.max_retries {
-                return result.map(|(r, _)| r);
+                return result;
             }
             let wait = retry_after.unwrap_or_else(|| backoff(attempt));
             if deadline.is_some_and(|d| std::time::Instant::now() + wait >= d) {
-                return result.map(|(r, _)| r);
+                return result;
             }
             tokio::time::sleep(wait).await;
             attempt += 1;
         }
     }
+}
+
+#[cfg(feature = "http")]
+fn classify_reqwest_error(e: &reqwest::Error) -> Error {
+    let tag = if e.is_timeout() {
+        "[timeout]"
+    } else if e.is_connect() {
+        "[connect]"
+    } else if e.is_body() || e.is_decode() {
+        "[io]"
+    } else {
+        "[other]"
+    };
+    Error::Transport(format!("{tag} {e}"))
+}
+
+#[cfg(feature = "http")]
+async fn read_bounded_body(
+    mut response: reqwest::Response,
+    max_bytes: Option<usize>,
+) -> Result<Vec<u8>, Error> {
+    let Some(limit) = max_bytes else {
+        return response
+            .bytes()
+            .await
+            .map(|b| b.to_vec())
+            .map_err(|e| classify_reqwest_error(&e));
+    };
+    let mut out = Vec::new();
+    while let Some(chunk) = response
+        .chunk()
+        .await
+        .map_err(|e| classify_reqwest_error(&e))?
+    {
+        if out.len().saturating_add(chunk.len()) > limit {
+            return Err(Error::Decode(format!(
+                "response body exceeded max_response_bytes ({limit})"
+            )));
+        }
+        out.extend_from_slice(&chunk);
+    }
+    Ok(out)
 }
 
 /// Pending observation of the same accepted effect, separate from the
@@ -1319,6 +1475,14 @@ impl StreamTransport for HttpTransport {
         &self,
         request: HttpRequest,
     ) -> Result<ResponseStream<serde_json::Value>, Error> {
+        self.stream_with_headers(request, &[]).await
+    }
+
+    async fn stream_with_headers(
+        &self,
+        request: HttpRequest,
+        headers: &[(String, String)],
+    ) -> Result<ResponseStream<serde_json::Value>, Error> {
         let base = self.request_base(&request);
         let method = reqwest::Method::from_bytes(request.method.as_bytes())
             .map_err(|e| Error::InvalidArgument(e.to_string()))?;
@@ -1333,10 +1497,16 @@ impl StreamTransport for HttpTransport {
         if let Some(version) = &self.api_version {
             rb = rb.header("sylphx-version", version);
         }
+        for (k, v) in &self.default_headers {
+            rb = rb.header(k.as_str(), v.as_str());
+        }
+        for (k, v) in headers {
+            rb = rb.header(k.as_str(), v.as_str());
+        }
         let response = rb
             .send()
             .await
-            .map_err(|e| Error::Transport(e.to_string()))?;
+            .map_err(|e| classify_reqwest_error(&e))?;
         if !response.status().is_success() {
             let status = response.status().as_u16();
             let problem = response
@@ -1371,7 +1541,7 @@ impl StreamTransport for HttpTransport {
                     }
                     match chunks.next().await {
                         Some(Ok(chunk)) => buffer.extend_from_slice(&chunk),
-                        Some(Err(error)) => return Err(Error::Transport(error.to_string())),
+                        Some(Err(error)) => return Err(classify_reqwest_error(&error)),
                         None => return Ok(None),
                     }
                 }
@@ -1425,5 +1595,30 @@ mod tests {
         let raw = serde_json::json!({"error": {"code": "redeploy_refused"}});
         let problem = protocol_problem(&raw, 409);
         assert_eq!(problem.detail, "redeploy_refused");
+    }
+
+    #[test]
+    fn transport_kind_and_response_retry_after_helpers_work() {
+        use super::{Error, HttpResponse, TransportErrorKind};
+        assert_eq!(
+            Error::Transport("[connect] refused".into()).transport_kind(),
+            Some(TransportErrorKind::Connect)
+        );
+        assert_eq!(
+            Error::Transport("[timeout] timed out".into()).transport_kind(),
+            Some(TransportErrorKind::Timeout)
+        );
+        assert_eq!(
+            Error::Transport("[io] eof".into()).transport_kind(),
+            Some(TransportErrorKind::Io)
+        );
+        assert_eq!(Error::Decode("bad".into()).transport_kind(), None);
+
+        let resp = HttpResponse {
+            status: 429,
+            request_id: None,
+            body: br#"{"retry_after": 7}"#.to_vec(),
+        };
+        assert_eq!(resp.retry_after(), Some(std::time::Duration::from_secs(7)));
     }
 }
