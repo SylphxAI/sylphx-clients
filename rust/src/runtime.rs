@@ -358,7 +358,9 @@ impl<T: Transport> Client<T> {
         Self::decode(response, Some((&request, validate)))
     }
 
-    pub(crate) async fn call_with_idempotency_key<R: DeserializeOwned>(
+    /// Sends a Resource API mutation with a caller-supplied `Idempotency-Key`
+    /// (replacing the auto-generated UUIDv7 and reused across retries).
+    pub async fn call_with_idempotency_key<R: DeserializeOwned>(
         &self,
         request: HttpRequest,
         key: &str,
@@ -387,7 +389,7 @@ impl<T: Transport> Client<T> {
         response: HttpResponse,
         validate: Option<(&HttpRequest, ResponseValidator)>,
     ) -> Result<R, Error> {
-        if response.status >= 400 {
+        if response.status >= 300 {
             let raw: serde_json::Value = serde_json::from_slice(&response.body).unwrap_or_default();
             // RFC 9457 (the Resource API) has no `error` member; a service's
             // own shape (`{code, error}`, `{error: {code, message}}`) does.
@@ -985,6 +987,7 @@ impl HttpTransportBuilder {
             Some(c) => c,
             None => reqwest::Client::builder()
                 .user_agent(concat!("sylphx-rust/", env!("CARGO_PKG_VERSION")))
+                .redirect(reqwest::redirect::Policy::none())
                 .connect_timeout(std::time::Duration::from_secs(5))
                 .timeout(DEFAULT_SOCKET_TIMEOUT)
                 .build()
@@ -1620,5 +1623,116 @@ mod tests {
             body: br#"{"retry_after": 7}"#.to_vec(),
         };
         assert_eq!(resp.retry_after(), Some(std::time::Duration::from_secs(7)));
+    }
+
+    #[cfg(feature = "http")]
+    #[tokio::test]
+    async fn default_http_transport_refuses_redirects_without_forwarding_auth() {
+        use std::sync::Arc;
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        let hits = Arc::new(AtomicUsize::new(0));
+        let server_hits = hits.clone();
+        let server = tokio::spawn(async move {
+            for _ in 0..2 {
+                let Ok((mut stream, _)) = listener.accept().await else {
+                    break;
+                };
+                server_hits.fetch_add(1, Ordering::SeqCst);
+                let mut buf = [0u8; 1024];
+                let _ = stream.read(&mut buf).await;
+                let resp = format!(
+                    "HTTP/1.1 307 Temporary Redirect\r\nLocation: http://{addr}/leak\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+                );
+                let _ = stream.write_all(resp.as_bytes()).await;
+            }
+        });
+
+        let transport = super::HttpTransport::builder()
+            .base_url(format!("http://{addr}"))
+            .api_key("sylphx_sk_secret_do_not_forward")
+            .max_retries(0)
+            .build()
+            .unwrap();
+        let client = super::Client::new(transport);
+        let err = client
+            .call::<serde_json::Value>(super::HttpRequest {
+                method: "GET",
+                path: "/v1/test".into(),
+                query: Vec::new(),
+                body: None,
+                mutation: false,
+                origin: None,
+                effect_ids: false,
+            })
+            .await
+            .unwrap_err();
+        server.abort();
+        assert_eq!(
+            hits.load(Ordering::SeqCst),
+            1,
+            "redirect target must never be requested"
+        );
+        match err {
+            super::Error::Api { status, .. } => assert_eq!(status, 307),
+            other => panic!("expected Api error with status 307, got {other:?}"),
+        }
+    }
+
+    #[cfg(feature = "http")]
+    #[tokio::test]
+    async fn call_with_idempotency_key_sends_caller_key_and_rejects_invalid() {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        let server = tokio::spawn(async move {
+            let (mut stream, _) = listener.accept().await.unwrap();
+            let mut buf = [0u8; 2048];
+            let n = stream.read(&mut buf).await.unwrap();
+            let req = String::from_utf8_lossy(&buf[..n]).to_string();
+            let resp = "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 11\r\nConnection: close\r\n\r\n{\"ok\":true}";
+            stream.write_all(resp.as_bytes()).await.unwrap();
+            req
+        });
+
+        let transport = super::HttpTransport::builder()
+            .base_url(format!("http://{addr}"))
+            .api_key("sylphx_sk_test")
+            .max_retries(0)
+            .build()
+            .unwrap();
+        let client = super::Client::new(transport);
+        let req = super::HttpRequest {
+            method: "POST",
+            path: "/v1/charges".into(),
+            query: Vec::new(),
+            body: Some(serde_json::json!({"amount": 100})),
+            mutation: true,
+            origin: None,
+            effect_ids: false,
+        };
+
+        assert!(matches!(
+            client
+                .call_with_idempotency_key::<serde_json::Value>(req.clone(), " bad ")
+                .await,
+            Err(super::Error::InvalidArgument(_))
+        ));
+
+        let body: serde_json::Value = client
+            .call_with_idempotency_key(req, "attempt-42")
+            .await
+            .unwrap();
+        assert_eq!(body["ok"], serde_json::json!(true));
+        let raw = server.await.unwrap();
+        assert!(
+            raw.to_ascii_lowercase()
+                .contains("idempotency-key: attempt-42\r\n"),
+            "expected caller Idempotency-Key header, got:\n{raw}"
+        );
     }
 }
