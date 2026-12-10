@@ -665,8 +665,18 @@ mod tests {
                 "status": {"state": state, "reason": reason}
             });
             let text = describe(&release);
-            assert!(text.contains('('), "missing human reason for {state}/{reason}: {text}");
-            for forbidden in ["Knative", "HTTPRoute", "canonical_default", "release_v2", "ksvc", "admission:"] {
+            assert!(
+                text.contains('('),
+                "missing human reason for {state}/{reason}: {text}"
+            );
+            for forbidden in [
+                "Knative",
+                "HTTPRoute",
+                "canonical_default",
+                "release_v2",
+                "ksvc",
+                "admission:",
+            ] {
                 assert!(
                     !text.contains(forbidden),
                     "leaked internal jargon `{forbidden}` in: {text}"
