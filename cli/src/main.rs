@@ -43,6 +43,11 @@ pub(crate) use defaults::{command_org, describe, Defaults, Failure};
 use invoke::confirm;
 
 use output::Format;
+
+pub(crate) fn sha256_hex(input: &[u8]) -> String {
+    use sha2::Digest;
+    format!("{:x}", sha2::Sha256::digest(input))
+}
 use tree::{MethodCmd, Tree};
 
 /// Subcommands of a generated service this binary writes itself, as

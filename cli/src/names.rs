@@ -286,10 +286,9 @@ async fn discover_or_create(
     } else {
         ("environment", json!({"slug": slug, "mode": "live"}))
     };
-    use sha2::Digest;
     let key = format!(
-        "cli-bootstrap:{:x}",
-        sha2::Sha256::digest(format!("{parent}/{collection}/{slug}"))
+        "cli-bootstrap:{}",
+        crate::sha256_hex(format!("{parent}/{collection}/{slug}").as_bytes())
     );
     // Stable across invocations, so a lost create reply cannot duplicate a
     // first-use target. Access namespaces replay keys by org and principal.
