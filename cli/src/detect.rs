@@ -8,6 +8,181 @@ use std::path::Path;
 
 use serde::Serialize;
 
+/// Unified Static + Hybrid SSR + Backend API + Cron detection summary (parity
+/// with `sylphx_manifest::zero_config` while keeping `clients/` standalone MIT).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct UnifiedRuntimePlan {
+    pub frontend: Option<DetectedProject>,
+    pub backend: Option<DetectedProject>,
+    pub edge_asset_prefixes: Vec<String>,
+    pub crons: Vec<DetectedCronJob>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct DetectedCronJob {
+    pub path: String,
+    pub schedule: String,
+    pub service: String,
+}
+
+fn next_config_is_static_export(dir: &Path) -> bool {
+    for name in ["next.config.ts", "next.config.mjs", "next.config.js"] {
+        if let Ok(content) = fs::read_to_string(dir.join(name)) {
+            if content.contains("output: 'export'")
+                || content.contains("output: \"export\"")
+                || content.contains("output:'export'")
+                || content.contains("output:\"export\"")
+            {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+fn astro_config_is_ssr(dir: &Path, pkg: &serde_json::Value) -> bool {
+    const ADAPTERS: &[&str] = &[
+        "@astrojs/node",
+        "@astrojs/cloudflare",
+        "@astrojs/vercel",
+        "@astrojs/netlify",
+        "@astrojs/deno",
+    ];
+    if ADAPTERS.iter().any(|dep| has_dep(pkg, dep)) {
+        return true;
+    }
+    for name in ["astro.config.ts", "astro.config.mjs", "astro.config.js"] {
+        if let Ok(content) = fs::read_to_string(dir.join(name)) {
+            if content.contains("output: 'server'")
+                || content.contains("output: \"server\"")
+                || content.contains("output: 'hybrid'")
+                || content.contains("output: \"hybrid\"")
+            {
+                return true;
+            }
+        }
+    }
+    dir.join("src/pages/api").is_dir()
+}
+
+fn has_runtime_dep(pkg: &serde_json::Value, name: &str) -> bool {
+    pkg.get("dependencies").and_then(|m| m.get(name)).is_some()
+}
+
+fn detect_local_crons(dir: &Path, target_service: &str) -> Vec<DetectedCronJob> {
+    let mut out = Vec::new();
+    for (file, pointer) in [
+        ("sylphx.cron.json", "/crons"),
+        ("vercel.json", "/crons"),
+        ("package.json", "/sylphx/crons"),
+    ] {
+        let Ok(raw) = fs::read_to_string(dir.join(file)) else {
+            continue;
+        };
+        let Ok(doc) = serde_json::from_str::<serde_json::Value>(&raw) else {
+            continue;
+        };
+        let Some(entries) = doc.pointer(pointer).and_then(serde_json::Value::as_array) else {
+            continue;
+        };
+        for entry in entries {
+            let Some(path) = entry
+                .get("path")
+                .and_then(serde_json::Value::as_str)
+                .map(str::trim)
+                .filter(|p| p.starts_with('/'))
+            else {
+                continue;
+            };
+            let Some(schedule) = entry
+                .get("schedule")
+                .and_then(serde_json::Value::as_str)
+                .map(str::trim)
+                .filter(|s| s.split_whitespace().count() == 5)
+            else {
+                continue;
+            };
+            let service = entry
+                .get("service")
+                .and_then(serde_json::Value::as_str)
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .unwrap_or(target_service)
+                .to_owned();
+            out.push(DetectedCronJob {
+                path: path.to_owned(),
+                schedule: schedule.to_owned(),
+                service,
+            });
+        }
+    }
+    out
+}
+
+/// Detect a unified Static/Hybrid frontend + Backend API + Edge static offload
+/// + Cron plan from a local directory (parity with `sylphx_manifest::zero_config`).
+#[must_use]
+pub fn detect_unified_runtime(dir: &Path) -> Option<UnifiedRuntimePlan> {
+    let frontend = ["", "web", "frontend", "client", "apps/web", "site"]
+        .iter()
+        .find_map(|sub| {
+            let target = if sub.is_empty() {
+                dir.to_path_buf()
+            } else {
+                dir.join(sub)
+            };
+            let detected = detect_project(&target)?;
+            matches!(
+                detected.framework.as_str(),
+                "solid-start"
+                    | "solidjs"
+                    | "nextjs"
+                    | "nextjs-static"
+                    | "nuxt"
+                    | "sveltekit"
+                    | "remix"
+                    | "astro"
+                    | "astro-ssr"
+                    | "vite-static"
+                    | "static"
+            )
+            .then_some(detected)
+        });
+    let backend = ["api", "server", "backend", "apps/api", "services/api"]
+        .iter()
+        .find_map(|sub| {
+            let target = dir.join(sub);
+            target.is_dir().then(|| detect_project(&target)).flatten()
+        })
+        .or_else(|| {
+            if frontend.is_none() {
+                detect_project(dir)
+            } else {
+                None
+            }
+        });
+    if frontend.is_none() && backend.is_none() {
+        return None;
+    }
+    let edge_asset_prefixes = match frontend.as_ref().map(|f| f.framework.as_str()) {
+        Some("solid-start") => vec!["/_solid/assets".to_owned()],
+        Some("nextjs") => vec!["/_next/static".to_owned()],
+        Some("nuxt") => vec!["/_nuxt".to_owned()],
+        Some("sveltekit") => vec!["/_app/immutable".to_owned()],
+        Some("remix") => vec!["/assets".to_owned()],
+        Some("astro-ssr") => vec!["/_astro".to_owned()],
+        _ => Vec::new(),
+    };
+    let cron_service = if backend.is_some() { "api" } else { "web" };
+    let crons = detect_local_crons(dir, cron_service);
+    Some(UnifiedRuntimePlan {
+        frontend,
+        backend,
+        edge_asset_prefixes,
+        crons,
+    })
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct DetectedProject {
     pub service_name: String,
@@ -163,6 +338,20 @@ fn detect_js_project(dir: &Path) -> Option<DetectedProject> {
     }
 
     if has_dep(&pkg, "next") {
+        if next_config_is_static_export(dir) {
+            return Some(DetectedProject {
+                service_name,
+                runtime,
+                framework: "nextjs-static".to_owned(),
+                package_manager: Some(package_manager.to_owned()),
+                build_command: build_command.or_else(|| Some(format!("{run_prefix} build"))),
+                start_command: None,
+                dockerfile_path: None,
+                healthcheck_path: "/".to_owned(),
+                port: 80,
+                output_dir: Some("out".to_owned()),
+            });
+        }
         return Some(DetectedProject {
             service_name,
             runtime,
@@ -173,7 +362,53 @@ fn detect_js_project(dir: &Path) -> Option<DetectedProject> {
             dockerfile_path: None,
             healthcheck_path: "/".to_owned(),
             port: 3000,
-            output_dir: Some(".next".to_owned()),
+            output_dir: Some(".next/static".to_owned()),
+        });
+    }
+
+    if has_dep(&pkg, "astro") {
+        let is_ssr = astro_config_is_ssr(dir, &pkg);
+        return Some(DetectedProject {
+            service_name,
+            runtime,
+            framework: if is_ssr { "astro-ssr" } else { "astro" }.to_owned(),
+            package_manager: Some(package_manager.to_owned()),
+            build_command: build_command.or_else(|| Some(format!("{run_prefix} build"))),
+            start_command: if is_ssr {
+                Some("node dist/server/entry.mjs".to_owned())
+            } else {
+                None
+            },
+            dockerfile_path: None,
+            healthcheck_path: "/".to_owned(),
+            port: if is_ssr { 3000 } else { 80 },
+            output_dir: Some(if is_ssr { "dist/client" } else { "dist" }.to_owned()),
+        });
+    }
+
+    let has_runtime_server_dep = [
+        "hono",
+        "@nestjs/core",
+        "fastify",
+        "express",
+        "elysia",
+        "koa",
+    ]
+    .iter()
+    .any(|dep| has_runtime_dep(&pkg, dep));
+
+    if dir.join("index.html").exists() && has_dep(&pkg, "vite") && !has_runtime_server_dep {
+        return Some(DetectedProject {
+            service_name,
+            runtime,
+            framework: "vite-static".to_owned(),
+            package_manager: Some(package_manager.to_owned()),
+            build_command: build_command.or_else(|| Some(format!("{run_prefix} build"))),
+            start_command: None,
+            dockerfile_path: None,
+            healthcheck_path: "/".to_owned(),
+            port: 80,
+            output_dir: Some("dist".to_owned()),
         });
     }
 
@@ -187,19 +422,6 @@ fn detect_js_project(dir: &Path) -> Option<DetectedProject> {
         "express"
     } else if has_dep(&pkg, "elysia") {
         "elysia"
-    } else if dir.join("index.html").exists() && has_dep(&pkg, "vite") {
-        return Some(DetectedProject {
-            service_name,
-            runtime,
-            framework: "vite-static".to_owned(),
-            package_manager: Some(package_manager.to_owned()),
-            build_command: build_command.or_else(|| Some(format!("{run_prefix} build"))),
-            start_command: None,
-            dockerfile_path: None,
-            healthcheck_path: "/".to_owned(),
-            port: 80,
-            output_dir: Some("dist".to_owned()),
-        });
     } else {
         runtime.as_str()
     };
@@ -387,6 +609,28 @@ pub fn detect_project(dir: &Path) -> Option<DetectedProject> {
     None
 }
 
+/// Renders a unified schema v2 `sylphx.toml` when a repo contains both
+/// frontend + backend or cron schedules, otherwise renders the single service.
+#[must_use]
+pub fn render_unified_sylphx_toml(plan: &UnifiedRuntimePlan, fallback: &DetectedProject) -> String {
+    let mut out = render_minimal_sylphx_toml(fallback);
+    if !plan.edge_asset_prefixes.is_empty() {
+        out.push_str(&format!(
+            "# Edge static offload prefixes: {}\n",
+            plan.edge_asset_prefixes.join(", ")
+        ));
+    }
+    if !plan.crons.is_empty() {
+        for cron in &plan.crons {
+            out.push_str(&format!(
+                "\n[[compute.schedules]]\nservice = \"{}\"\npath = \"{}\"\ncalendar = {{ kind = \"cron\", expression = \"{}\", timezone = \"UTC\" }}\n",
+                cron.service, cron.path, cron.schedule
+            ));
+        }
+    }
+    out
+}
+
 /// Renders a clean, zero-bloat Sylphx schema v2 `sylphx.toml` from detected metadata.
 #[must_use]
 pub fn render_minimal_sylphx_toml(detected: &DetectedProject) -> String {
@@ -498,5 +742,66 @@ mod tests {
         assert_eq!(df.runtime, "dockerfile");
         assert_eq!(df.port, 9090);
         assert!(render_minimal_sylphx_toml(&df).contains("buildpack = \"dockerfile\""));
+    }
+
+    #[test]
+    fn cli_detector_handles_next_static_export_vite_with_dev_server_and_unified_fullstack() {
+        // 1. Next.js static export (`output: 'export'`) must NOT assume standalone server.js
+        let next_export = tempdir().unwrap();
+        fs::write(
+            next_export.path().join("package.json"),
+            r#"{"name":"docs","dependencies":{"next":"15.1.0"}}"#,
+        )
+        .unwrap();
+        fs::write(
+            next_export.path().join("next.config.ts"),
+            "export default { output: 'export' };",
+        )
+        .unwrap();
+        let detected = detect_project(next_export.path()).unwrap();
+        assert_eq!(detected.framework, "nextjs-static");
+        assert_eq!(detected.port, 80);
+        assert_eq!(detected.output_dir.as_deref(), Some("out"));
+        assert!(detected.start_command.is_none());
+
+        // 2. Vite SPA with dev-only express mock server -> STILL vite-static (port 80, dist/)
+        let vite_dir = tempdir().unwrap();
+        fs::write(vite_dir.path().join("index.html"), "<html></html>").unwrap();
+        fs::write(
+            vite_dir.path().join("package.json"),
+            r#"{"name":"spa","devDependencies":{"vite":"^6.0.0","express":"^4.21.0"},"scripts":{"build":"vite build"}}"#,
+        )
+        .unwrap();
+        let vite = detect_project(vite_dir.path()).unwrap();
+        assert_eq!(vite.framework, "vite-static");
+        assert_eq!(vite.port, 80);
+        assert_eq!(vite.output_dir.as_deref(), Some("dist"));
+        assert!(vite.start_command.is_none());
+
+        // 3. Unified Fullstack Repo (web/ Vite SPA + api/ Rust Axum + vercel.json cron)
+        let full = tempdir().unwrap();
+        fs::create_dir_all(full.path().join("web")).unwrap();
+        fs::create_dir_all(full.path().join("api")).unwrap();
+        fs::write(full.path().join("web/index.html"), "<html></html>").unwrap();
+        fs::write(
+            full.path().join("web/package.json"),
+            r#"{"devDependencies":{"vite":"^6.0.0"},"scripts":{"build":"vite build"}}"#,
+        )
+        .unwrap();
+        fs::write(
+            full.path().join("api/Cargo.toml"),
+            "[package]\nname = \"api\"\nversion = \"0.1.0\"\n",
+        )
+        .unwrap();
+        fs::write(
+            full.path().join("vercel.json"),
+            r#"{"crons":[{"path":"/api/cron/tick","schedule":"*/5 * * * *"}]}"#,
+        )
+        .unwrap();
+        let unified = detect_unified_runtime(full.path()).expect("unified synthesis");
+        assert_eq!(unified.frontend.as_ref().unwrap().framework, "vite-static");
+        assert_eq!(unified.backend.as_ref().unwrap().runtime, "rust");
+        assert_eq!(unified.crons.len(), 1);
+        assert_eq!(unified.crons[0].service, "api");
     }
 }

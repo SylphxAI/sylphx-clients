@@ -1351,7 +1351,10 @@ fn handle_zero_config_flags(
                     "could not detect a supported runtime/framework in current directory".into(),
                 )
             })?;
-            let rendered = detect::render_minimal_sylphx_toml(info);
+            let rendered = match detect::detect_unified_runtime(cwd) {
+                Some(plan) => detect::render_unified_sylphx_toml(&plan, info),
+                None => detect::render_minimal_sylphx_toml(info),
+            };
             std::fs::write(&toml_path, rendered)
                 .map_err(|e| format!("write {}: {e}", toml_path.display()))?;
             if matches!(format, Format::Table) {
