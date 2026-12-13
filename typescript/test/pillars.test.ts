@@ -349,10 +349,10 @@ describe('Clean-cut 8-pillar @sylphx/sdk facade', () => {
 		expect(h1).toBe(h2)
 
 		// Standard Webhooks verification helper
-		const secret = 'whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw'
+		const webhookKey = `whsec_${Buffer.from('test-webhook-signing-key').toString('base64')}`
 		const ts = Math.floor(Date.now() / 1000)
 		const payload = JSON.stringify({ event: 'user.created' })
-		const sig = await sx.flow.webhooks.sign('msg_1', ts, payload, secret)
+		const sig = await sx.flow.webhooks.sign('msg_1', ts, payload, webhookKey)
 		await sx.flow.webhooks.verify(
 			payload,
 			new Headers({
@@ -360,7 +360,7 @@ describe('Clean-cut 8-pillar @sylphx/sdk facade', () => {
 				'webhook-timestamp': String(ts),
 				'webhook-signature': sig,
 			}),
-			secret,
+			webhookKey,
 		)
 	})
 
