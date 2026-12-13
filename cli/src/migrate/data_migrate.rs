@@ -93,7 +93,7 @@ pub(super) async fn run_sealed_json(
         .map_err(|_| Failure::Refused("cannot encode migration report".into()))
 }
 
-#[allow(dead_code)]
+#[cfg(test)]
 async fn run_verified(
     seal: &str,
     url: &str,
@@ -105,7 +105,11 @@ async fn run_verified(
     run_verified_with(seal, url, dir, baseline, roles, None, false, binary).await
 }
 
-#[allow(clippy::too_many_arguments)]
+// Reason: the test harness supplies a substitute binary without changing the release inputs.
+#[allow(
+    clippy::too_many_arguments,
+    reason = "tests inject the executable independently of the sealed migration inputs"
+)]
 async fn run_verified_with(
     seal: &str,
     url: &str,
@@ -349,7 +353,7 @@ impl ConnectionArgs {
         })
     }
 
-    #[allow(dead_code)]
+    #[cfg(test)]
     fn command(
         &self,
         binary: impl AsRef<Path>,

@@ -22,8 +22,7 @@ pub use postgres::{connect, TakeoverKind, VerifyOutcome};
 pub use runtime_roles::{grant_data_migrate_receipt_reads, ReceiptReader, RuntimeRoles};
 
 mod release;
-#[allow(unused_imports)]
-pub use release::{ReleasePlan, ReleasePlanError, ReleaseTarget};
+pub use release::ReleaseTarget;
 
 pub struct SourceTree {
     files: Files,

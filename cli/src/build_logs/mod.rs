@@ -4,7 +4,7 @@ use std::io::Write;
 use std::time::Duration;
 
 use clap::{Arg, ArgAction, ArgMatches, Command};
-use sylphx::build::{self as bld, ReadBuildLogsRequest};
+use sylphx::build::ReadBuildLogsRequest;
 use sylphx::{Client, Error};
 
 use crate::{Defaults, Failure};
@@ -204,6 +204,3 @@ fn read_log_failure(e: &Error) -> Failure {
         other => Failure::Refused(format!("reading the build log: {other}")),
     }
 }
-
-#[allow(dead_code)]
-fn _use_bld(_: bld::Build) {}

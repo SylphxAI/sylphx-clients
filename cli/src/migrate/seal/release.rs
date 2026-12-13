@@ -435,7 +435,11 @@ impl SourceTree {
         .await
     }
 
-    #[allow(clippy::too_many_arguments)]
+    // Reason: the seal must bind both the grant policy and the observed ledger in one digest.
+    #[allow(
+        clippy::too_many_arguments,
+        reason = "the seal binds runtime access policy and legacy ledger evidence together"
+    )]
     pub(super) fn seal_data_migrate(
         &self,
         target: &ReleaseTarget,

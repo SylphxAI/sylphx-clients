@@ -1,12 +1,6 @@
-use super::seal::SourceTree;
 use serde_json::json;
 use sha2::{Digest, Sha256};
 use sqlx::{postgres::PgConnectOptions, Connection, Executor, PgConnection};
-
-#[allow(dead_code)]
-fn forward(sql: &str, pin: Option<&[u8]>) -> super::seal::Result<SourceTree> {
-    SourceTree::from_blobs(vec![("1_legacy_index.sql".into(), sql.into())], pin)
-}
 
 fn pin(sql: &str, findings: &[(usize, &str)], autocommit: bool) -> Vec<u8> {
     serde_json::to_vec(&json!([{
