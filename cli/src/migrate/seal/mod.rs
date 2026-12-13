@@ -21,7 +21,7 @@ pub use lint::Diagnostic;
 pub use postgres::{connect, TakeoverKind, VerifyOutcome};
 pub use runtime_roles::{grant_data_migrate_receipt_reads, ReceiptReader, RuntimeRoles};
 
-mod release;
+pub(crate) mod release;
 pub use release::ReleaseTarget;
 
 pub struct SourceTree {
