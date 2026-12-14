@@ -3,7 +3,8 @@
 
 #![allow(clippy::all)]
 
-#[allow(unused_imports)]
+// Generated modules share parent types only when their schema references siblings.
+#[allow(unused_imports, reason = "schema-dependent sibling types")]
 use super::*;
 
 /// The request of BatchCheckEntitlements.

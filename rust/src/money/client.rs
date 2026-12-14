@@ -3,7 +3,8 @@
 
 #![allow(clippy::all)]
 
-#[allow(unused_imports)]
+// Generated modules share parent types only when their schema references siblings.
+#[allow(unused_imports, reason = "schema-dependent sibling types")]
 use super::*;
 
 impl<T: crate::runtime::Transport> crate::runtime::Client<T> {
