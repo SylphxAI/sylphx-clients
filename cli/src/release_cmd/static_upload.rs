@@ -79,6 +79,7 @@ fn scan(root: &Path) -> Result<Manifest, Failure> {
 #[derive(Deserialize)]
 struct Plan {
     uid: String,
+    #[serde(default)]
     missing_hashes: BTreeSet<String>,
 }
 #[derive(Deserialize)]
@@ -91,7 +92,7 @@ struct Seal {
 }
 
 async fn post<T: serde::de::DeserializeOwned>(
-    client: &Client,
+    client: &Client<impl sylphx::Transport>,
     env: &str,
     action: &str,
     body: Value,
@@ -110,7 +111,11 @@ async fn post<T: serde::de::DeserializeOwned>(
         .await?)
 }
 
-pub(super) async fn upload(client: &Client, env: &str, root: &Path) -> Result<String, Failure> {
+pub(super) async fn upload(
+    client: &Client<impl sylphx::Transport>,
+    env: &str,
+    root: &Path,
+) -> Result<String, Failure> {
     let Manifest { files, blobs } = scan(root)?;
     let plan: Plan = post(
         client,
@@ -164,6 +169,40 @@ pub(super) async fn upload(client: &Client, env: &str, root: &Path) -> Result<St
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test]
+    async fn omitted_missing_hashes_seals_without_uploading_blobs() {
+        const ENV: &str = "orgs/org_a/projects/prj_a/envs/env_a";
+        struct Deduped;
+        impl sylphx::Transport for Deduped {
+            async fn send(&self, req: HttpRequest) -> Result<sylphx::HttpResponse, sylphx::Error> {
+                let body = match req.path.rsplit_once(':').unwrap().1 {
+                    "planStaticUpload" => {
+                        assert_eq!(req.body.unwrap()["files"].as_array().unwrap().len(), 1);
+                        // ProtoJSON omits empty repeated fields.
+                        json!({"name":format!("{ENV}/static_uploads/up_a"),"uid":"up_a"})
+                    }
+                    "sealStaticUpload" => {
+                        assert_eq!(req.body, Some(json!({"upload_id":"up_a"})));
+                        json!({"static_manifest_digest":"sealed"})
+                    }
+                    action => panic!("unexpected request: {action}"),
+                };
+                Ok(sylphx::HttpResponse {
+                    status: 200,
+                    request_id: None,
+                    body: serde_json::to_vec(&body).unwrap(),
+                })
+            }
+        }
+        let dir = tempfile::tempdir().unwrap();
+        fs::write(dir.path().join("index.html"), b"ok").unwrap();
+        let digest = upload(&Client::new(Deduped), ENV, dir.path())
+            .await
+            .unwrap();
+        assert_eq!(digest, "sealed");
+    }
+
     #[test]
     fn rejects_missing_empty_and_non_directory_sources() {
         let dir = tempfile::tempdir().unwrap();
