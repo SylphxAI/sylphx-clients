@@ -407,51 +407,8 @@ async fn secret_bindings_only_exposes_metadata_reads() {
     assert!(log[1].line.starts_with(&format!("GET /v1/{binding} ")));
 }
 
-/// Admission's done Operation does not mean the Release is serving. Both
-/// porcelain writes must read the Release's current live pointer before exit 0.
-#[tokio::test(flavor = "multi_thread")]
-async fn release_writes_follow_their_recorded_release_until_it_serves() {
-    for verb in ["deploy", "rollback"] {
-        let sb = Sandbox::new(&format!("release-{verb}"));
-        let name = format!("{ENV}/releases/rel_new");
-        let release = json!({
-            "name": name,
-            "status": {"state": "live", "current_release": name,
-                "served_hostnames": ["app.example.com"]}
-        });
-        let (url, log) = serve(vec![
-            (200, json!({"done": true, "response": {"name": name}})),
-            (200, release.clone()),
-        ])
-        .await;
-        let args = if verb == "deploy" {
-            vec!["deploy", "--redeploy", "-o", "json"]
-        } else {
-            vec!["rollback", "--to", "rel_old", "--yes", "-o", "json"]
-        };
-        let out = run(&sb, &url, &args).await;
-        assert!(
-            out.status.success(),
-            "{}",
-            String::from_utf8_lossy(&out.stderr)
-        );
-        let printed: Value = serde_json::from_slice(&out.stdout).unwrap();
-        assert_eq!(printed, release);
-        let log = log.lock();
-        assert_eq!(log.len(), 2);
-        assert!(log[0]
-            .line
-            .starts_with(&format!("POST /v1/{ENV}/releases:{verb} ")));
-        assert!(log[0].head.to_lowercase().contains("idempotency-key:"));
-        let body: Value = serde_json::from_str(&log[0].body).unwrap();
-        if verb == "rollback" {
-            assert_eq!(body["release"], format!("{ENV}/releases/rel_old"));
-        } else {
-            assert_eq!(body["commit"], "");
-        }
-        assert!(log[1].line.starts_with(&format!("GET /v1/{name} ")));
-    }
-}
+#[path = "support/releases.rs"]
+mod releases;
 
 #[tokio::test(flavor = "multi_thread")]
 async fn release_status_fetches_the_live_pointer_not_the_newest_release() {
