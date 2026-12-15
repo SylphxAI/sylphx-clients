@@ -7,6 +7,8 @@ use url::Url;
 
 use super::{postgres, runtime_roles, ReceiptReader, Report, Result, RuntimeRoles, SourceTree};
 
+pub(super) const DATA_MIGRATE_PROTOCOL: &str = "sylphx-release-data-migrate-v1";
+
 #[derive(Serialize)]
 pub struct ReleaseTarget {
     host: String,
@@ -457,9 +459,8 @@ impl SourceTree {
             receipt_reader,
             explicit_runtime_acl,
         )?;
-        let bytes =
-            serde_json::to_vec(&("sylphx-release-data-migrate-v1", seal, legacy_oid, receipts))
-                .map_err(|_| "cannot encode data-migrate plan")?;
+        let bytes = serde_json::to_vec(&(DATA_MIGRATE_PROTOCOL, seal, legacy_oid, receipts))
+            .map_err(|_| "cannot encode data-migrate plan")?;
         Ok(format!("{:x}", Sha256::digest(bytes)))
     }
 

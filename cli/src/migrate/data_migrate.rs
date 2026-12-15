@@ -11,7 +11,7 @@ use url::Url;
 
 use super::seal::{
     connect, grant_data_migrate_receipt_reads, ReceiptReader, ReleaseTarget, RuntimeRoles,
-    SourceTree, TakeoverKind,
+    SourceTree, TakeoverKind, VerifyOutcome,
 };
 use crate::Failure;
 
@@ -58,7 +58,7 @@ fn phase_args() -> Result<Vec<OsString>> {
 pub(super) async fn run_sealed_json(
     seal: Option<&str>,
     dir: &Path,
-    baseline: Option<&Path>,
+    legacy: LegacyOptions<'_>,
     roles: RuntimeRoles,
     receipt_reader: Option<ReceiptReader>,
     explicit_runtime_acl: bool,
@@ -79,14 +79,14 @@ pub(super) async fn run_sealed_json(
         seal,
         &url,
         dir,
-        baseline,
+        legacy,
         roles,
         receipt_reader,
         explicit_runtime_acl,
         &binary,
     )
     .await?;
-    let tree = SourceTree::load(dir, baseline).map_err(Failure::Usage)?;
+    let tree = SourceTree::load(dir, legacy.baseline).map_err(Failure::Usage)?;
     let mut db = connect(&url).await.map_err(Failure::Refused)?;
     let report = tree.inspect_any(&mut db).await.map_err(Failure::Refused)?;
     serde_json::to_value(&report)
@@ -102,7 +102,20 @@ async fn run_verified(
     roles: RuntimeRoles,
     binary: &Path,
 ) -> Result<()> {
-    run_verified_with(seal, url, dir, baseline, roles, None, false, binary).await
+    run_verified_with(
+        seal,
+        url,
+        dir,
+        LegacyOptions {
+            baseline,
+            sequential: false,
+        },
+        roles,
+        None,
+        false,
+        binary,
+    )
+    .await
 }
 
 // Reason: the test harness supplies a substitute binary without changing the release inputs.
@@ -114,7 +127,7 @@ async fn run_verified_with(
     seal: &str,
     url: &str,
     dir: &Path,
-    baseline: Option<&Path>,
+    legacy: LegacyOptions<'_>,
     roles: RuntimeRoles,
     receipt_reader: Option<ReceiptReader>,
     explicit_runtime_acl: bool,
@@ -124,7 +137,7 @@ async fn run_verified_with(
     let connection = ConnectionArgs::parse(url)?;
     let phase = phase_args()?;
     let cli_roles = roles.as_slice().to_vec();
-    let mut tree = SourceTree::load(dir, baseline)
+    let mut tree = SourceTree::load(dir, legacy.baseline)
         .map_err(Failure::Usage)?
         .with_runtime_roles(RuntimeRoles::new(cli_roles.iter()).map_err(Failure::Usage)?);
     if let Some(reader) = receipt_reader {
@@ -138,56 +151,18 @@ async fn run_verified_with(
         .verify_data_migrate_release_with_takeover(&mut db, &target, seal)
         .await;
     let result = after_seal(verified, |outcome| {
-        if !binary.is_file() && binary.components().count() > 1 {
-            return Err(Failure::Refused(format!(
-                "missing required migration binary {}",
-                binary.display()
-            )));
-        }
-        let snapshot = tempfile::tempdir()
-            .map_err(|_| Failure::Refused("cannot stage sealed migration files".into()))?;
-        for (name, sql) in tree.forward_sql() {
-            fs::write(snapshot.path().join(name), sql)
-                .map_err(|_| Failure::Refused("cannot write sealed migration files".into()))?;
-        }
-        if outcome.needs_import {
-            match outcome.kind {
-                TakeoverKind::Sha256 => run_child(connection.command_with_extra(
-                    binary,
-                    "import-sha256",
-                    snapshot.path(),
-                    &[],
-                    &["--source-table".into(), "public._sylphx_migrations".into()],
-                ))?,
-                TakeoverKind::Atlas(table) => run_child(connection.command_with_extra(
-                    binary,
-                    "import-atlas",
-                    snapshot.path(),
-                    &[],
-                    &["--source-table".into(), table.into()],
-                ))?,
-                TakeoverKind::Sqlx => run_child(connection.command_with_extra(
-                    binary,
-                    "import-sqlx",
-                    snapshot.path(),
-                    &[],
-                    &["--source-table".into(), "public._sqlx_migrations".into()],
-                ))?,
-                TakeoverKind::None => {}
-            }
-        }
         let mut apply_extra = phase;
         if explicit_runtime_acl {
             apply_extra.push("--explicit-runtime-acl".into());
         }
-        run_child(connection.command_with_extra(
+        legacy.execute(
+            &tree,
+            &connection,
             binary,
-            "apply",
-            snapshot.path(),
+            outcome,
             &cli_roles,
             &apply_extra,
-        ))?;
-        Ok(())
+        )
     });
     if result.is_ok() {
         if let Some(reader) = receipt_reader {
@@ -202,12 +177,12 @@ async fn run_verified_with(
 
 pub(super) async fn run_unsealed_json(
     dir: &Path,
-    baseline: Option<&Path>,
+    legacy: LegacyOptions<'_>,
     roles: RuntimeRoles,
     receipt_reader: Option<ReceiptReader>,
     explicit_runtime_acl: bool,
 ) -> Result<serde_json::Value> {
-    let tree = SourceTree::load(dir, baseline).map_err(Failure::Usage)?;
+    let tree = SourceTree::load(dir, legacy.baseline).map_err(Failure::Usage)?;
     let diagnostics = tree.lint();
     if !diagnostics.is_empty() {
         let out = serde_json::json!({"diagnostics": diagnostics});
@@ -230,55 +205,18 @@ pub(super) async fn run_unsealed_json(
         .await
         .map_err(Failure::Refused)?;
     let binary = data_migrate_binary();
-    if !binary.is_file() && binary.components().count() > 1 {
-        return Err(Failure::Refused(format!(
-            "missing required migration binary {}",
-            binary.display()
-        )));
-    }
-    let snapshot =
-        tempfile::tempdir().map_err(|_| Failure::Refused("cannot stage migration files".into()))?;
-    for (name, sql) in tree.forward_sql() {
-        fs::write(snapshot.path().join(name), sql)
-            .map_err(|_| Failure::Refused("cannot write staged migration files".into()))?;
-    }
-    if outcome.needs_import {
-        match outcome.kind {
-            TakeoverKind::Sha256 => run_child(connection.command_with_extra(
-                &binary,
-                "import-sha256",
-                snapshot.path(),
-                &[],
-                &["--source-table".into(), "public._sylphx_migrations".into()],
-            ))?,
-            TakeoverKind::Atlas(table) => run_child(connection.command_with_extra(
-                &binary,
-                "import-atlas",
-                snapshot.path(),
-                &[],
-                &["--source-table".into(), table.into()],
-            ))?,
-            TakeoverKind::Sqlx => run_child(connection.command_with_extra(
-                &binary,
-                "import-sqlx",
-                snapshot.path(),
-                &[],
-                &["--source-table".into(), "public._sqlx_migrations".into()],
-            ))?,
-            TakeoverKind::None => {}
-        }
-    }
     let mut apply_extra = phase;
     if explicit_runtime_acl {
         apply_extra.push("--explicit-runtime-acl".into());
     }
-    run_child(connection.command_with_extra(
+    legacy.execute(
+        &tree,
+        &connection,
         &binary,
-        "apply",
-        snapshot.path(),
+        outcome,
         &cli_roles,
         &apply_extra,
-    ))?;
+    )?;
     if let Some(reader) = receipt_reader {
         if !roles.is_empty() {
             grant_data_migrate_receipt_reads(&mut db, &roles, reader)
@@ -289,6 +227,71 @@ pub(super) async fn run_unsealed_json(
     let report = tree.inspect_any(&mut db).await.map_err(Failure::Refused)?;
     serde_json::to_value(&report)
         .map_err(|_| Failure::Refused("cannot encode migration report".into()))
+}
+
+#[derive(Clone, Copy, Default)]
+pub(super) struct LegacyOptions<'a> {
+    pub baseline: Option<&'a Path>,
+    pub sequential: bool,
+}
+
+impl LegacyOptions<'_> {
+    fn add_args(self, tree: &SourceTree, action: &str, command: &mut Command) {
+        if matches!(
+            action,
+            "import-sha256" | "import-sqlx" | "apply" | "plan" | "lint"
+        ) && (self.sequential || tree.has_sequential_versions())
+        {
+            command.arg("--allow-legacy-sequential-versions");
+        }
+        if let Some(path) = self.baseline {
+            command.arg("--legacy-lint-baseline").arg(path);
+        }
+    }
+
+    fn execute(
+        self,
+        tree: &SourceTree,
+        connection: &ConnectionArgs,
+        binary: &Path,
+        outcome: VerifyOutcome,
+        roles: &[String],
+        apply_extra: &[OsString],
+    ) -> Result<()> {
+        if !binary.is_file() && binary.components().count() > 1 {
+            return Err(Failure::Refused(format!(
+                "missing required migration binary {}",
+                binary.display()
+            )));
+        }
+        let snapshot = tempfile::tempdir()
+            .map_err(|_| Failure::Refused("cannot stage migration files".into()))?;
+        for (name, sql) in tree.forward_sql() {
+            fs::write(snapshot.path().join(name), sql)
+                .map_err(|_| Failure::Refused("cannot write migration files".into()))?;
+        }
+        let dir = snapshot.path();
+        let launch = |action: &str, extra: &[OsString]| {
+            let mut command = connection.command_with_extra(binary, action, dir, roles, extra);
+            if let Some(path) = self.baseline {
+                tree.verify_baseline_path(path).map_err(Failure::Refused)?;
+            }
+            self.add_args(tree, action, &mut command);
+            run_child(command)
+        };
+        if outcome.needs_import {
+            let source = match outcome.kind {
+                TakeoverKind::Sha256 => Some(("import-sha256", "public._sylphx_migrations")),
+                TakeoverKind::Atlas(table) => Some(("import-atlas", table)),
+                TakeoverKind::Sqlx => Some(("import-sqlx", "public._sqlx_migrations")),
+                TakeoverKind::None => None,
+            };
+            if let Some((action, table)) = source {
+                launch(action, &["--source-table".into(), table.into()])?;
+            }
+        }
+        launch("apply", apply_extra)
+    }
 }
 
 fn required_seal(seal: Option<&str>) -> Result<&str> {

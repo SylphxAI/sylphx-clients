@@ -139,6 +139,20 @@ impl SourceTree {
         self
     }
 
+    pub(super) fn has_sequential_versions(&self) -> bool {
+        self.files.keys().next().is_some_and(|id| *id < 10_000_000)
+    }
+
+    // The engine reopens the supplied path. Refuse drift since plan validation.
+    pub(super) fn verify_baseline_path(&self, path: &Path) -> Result<()> {
+        let bytes = fs::read(path).map_err(|_| "cannot reread legacy lint baseline")?;
+        let digest = format!("{:x}", Sha256::digest(bytes));
+        if self.baseline_sha.as_ref() != Some(&digest) {
+            return Err("legacy lint baseline changed after validation".into());
+        }
+        Ok(())
+    }
+
     /// The already-validated forward SQL bytes bound by a Release seal.
     pub fn forward_sql(&self) -> impl Iterator<Item = (&str, &str)> {
         self.files

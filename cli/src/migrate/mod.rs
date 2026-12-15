@@ -42,6 +42,13 @@ pub(crate) fn command() -> Command {
                 .value_name("PATH")
                 .help("Validate reviewed legacy findings and replay options pinned to whole-file SHA-256"),
         )
+        .arg(
+            Arg::new("allow-legacy-sequential-versions")
+                .long("allow-legacy-sequential-versions")
+                .global(true)
+                .action(clap::ArgAction::SetTrue)
+                .help("Allow legacy sequential migration IDs (automatic for forward IDs below 10000000)"),
+        )
         .subcommands([
             Command::new("plan")
                 .about("Read target history and list local SQL pending execution")
@@ -180,25 +187,23 @@ pub(crate) async fn run(args: &ArgMatches) -> std::result::Result<(), Failure> {
         .map(PathBuf::as_path);
 
     if action == "apply" {
+        let legacy = data_migrate::LegacyOptions {
+            baseline,
+            sequential: args.get_flag("allow-legacy-sequential-versions"),
+        };
         let seal_arg = args.get_one::<String>("release-seal").map(String::as_str);
         let roles = runtime_roles(args, std::env::var_os("SYLPHX_MIGRATE_RUNTIME_ROLES"))
             .map_err(Failure::Usage)?;
         let reader = receipt_reader_opt(args)?;
         let explicit_acl = args.get_flag("explicit-runtime-acl");
         if seal_arg.is_some() || args.get_one::<String>("engine").is_some() {
-            let report = data_migrate::run_sealed_json(
-                seal_arg,
-                &dir,
-                baseline,
-                roles,
-                reader,
-                explicit_acl,
-            )
-            .await?;
+            let report =
+                data_migrate::run_sealed_json(seal_arg, &dir, legacy, roles, reader, explicit_acl)
+                    .await?;
             return write_json(&report);
         }
         let report =
-            data_migrate::run_unsealed_json(&dir, baseline, roles, reader, explicit_acl).await?;
+            data_migrate::run_unsealed_json(&dir, legacy, roles, reader, explicit_acl).await?;
         return write_json(&report);
     }
 

@@ -331,3 +331,79 @@ async fn postgres_takeover_twice() {
         .await
         .unwrap();
 }
+
+fn legacy_args(files: &[&str], action: &str, options: LegacyOptions<'_>) -> Vec<OsString> {
+    let dir = tempfile::tempdir().unwrap();
+    for name in files {
+        fs::write(dir.path().join(name), "SELECT 1;").unwrap();
+    }
+    let tree = SourceTree::load(dir.path(), None).unwrap();
+    let mut command = Command::new(BINARY);
+    options.add_args(&tree, action, &mut command);
+    command.get_args().map(OsStr::to_owned).collect()
+}
+
+#[test]
+fn mixed_forward_ids_enable_sequential_versions_only_on_supported_actions() {
+    let files = ["1_init.sql", "10_aff.sql", "20261206064300_acl.sql"];
+    for action in ["import-sha256", "import-sqlx", "apply", "plan", "lint"] {
+        assert_eq!(
+            legacy_args(&files, action, LegacyOptions::default()),
+            ["--allow-legacy-sequential-versions"],
+            "{action}"
+        );
+    }
+    assert!(legacy_args(&files, "import-atlas", LegacyOptions::default()).is_empty());
+}
+
+#[test]
+fn timestamp_only_stays_strict_unless_explicitly_requested() {
+    let files = ["20261206064300_acl.sql"];
+    for action in ["import-sha256", "apply", "plan", "lint"] {
+        assert!(legacy_args(&files, action, LegacyOptions::default()).is_empty());
+        let args = super::super::command()
+            .try_get_matches_from(["migrate", "apply", "--allow-legacy-sequential-versions"])
+            .unwrap();
+        let sequential = args
+            .subcommand()
+            .unwrap()
+            .1
+            .get_flag("allow-legacy-sequential-versions");
+        assert_eq!(
+            legacy_args(
+                &files,
+                action,
+                LegacyOptions {
+                    sequential,
+                    baseline: None
+                }
+            ),
+            ["--allow-legacy-sequential-versions"]
+        );
+    }
+    assert!(legacy_args(
+        &["10000000_edge.sql", "1_old.down.sql"],
+        "apply",
+        LegacyOptions::default()
+    )
+    .is_empty());
+}
+
+#[test]
+fn baseline_path_is_preserved_through_takeover_and_apply() {
+    let path = "/migrate-legacy-lint.json";
+    for action in ["import-sha256", "apply", "plan", "lint"] {
+        let options = LegacyOptions {
+            sequential: false,
+            baseline: Some(Path::new(path)),
+        };
+        assert_eq!(
+            legacy_args(&["10_aff.sql"], action, options),
+            [
+                "--allow-legacy-sequential-versions",
+                "--legacy-lint-baseline",
+                path
+            ]
+        );
+    }
+}

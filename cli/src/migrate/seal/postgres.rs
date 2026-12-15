@@ -476,8 +476,12 @@ pub(super) async fn verify_data_migrate_release_with(
             .zip(expected.bytes())
             .fold(0u8, |acc, (a, b)| acc | (a ^ b))
             == 0;
-    if tree.files.is_empty() || !equal {
-        return Err("data-migrate plan changed before apply; no writes made".into());
+    if tree.files.is_empty() {
+        return Err("data-migrate plan has no forward migrations; no writes made".into());
+    }
+    if !equal {
+        // A digest alone cannot distinguish protocol skew from changed inputs.
+        return Err(format!("data-migrate plan changed before apply; no writes made. Check migration inputs and ledger, then re-plan with matching planner and CLI release-seal protocol versions (CLI: {})", super::release::DATA_MIGRATE_PROTOCOL));
     }
     tree.release_pending(&report, explicit_runtime_acl.then_some(&tree.runtime_roles))?;
     Ok(outcome)
