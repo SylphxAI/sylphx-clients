@@ -3,7 +3,7 @@
 // and own-entitlement checks.
 
 import { describe, expect, test } from 'bun:test'
-import { type FetchLike, Sylphx } from '../src/index.js'
+import { createSylphx, type FetchLike, Sylphx } from '../src/index.js'
 
 interface Sent {
 	method: string
@@ -376,5 +376,72 @@ describe('Money storefront and client/user lifecycle SDK', () => {
 		expect(() => server.asUser(USER_JWT)).toThrow(TypeError)
 		const pub = new Sylphx({ publishableKey: PK })
 		expect(() => pub.asUser('')).toThrow(TypeError)
+	})
+})
+
+describe('Money server pillar wire contract', () => {
+	const parent = `orgs/${ORG}/projects/${PROJECT}/envs/${ENV}`
+	const baseUrl = 'https://api.example'
+	const subject = { endUser: 'usr_123' }
+
+	test('checkout and portal create scoped, idempotent sessions with unwrapped bodies', async () => {
+		const checkout = 'https://pay.example/checkout'
+		const portal = 'https://pay.example/portal'
+		const { sent, fetch } = fake([
+			{ status: 200, body: { url: checkout } },
+			{ status: 200, body: { url: portal } },
+		])
+		const { money } = createSylphx({ apiKey: SK, baseUrl, env: parent, fetch })
+		const successUrl = 'https://app.example/done'
+		const returnUrl = 'https://app.example/billing'
+		const session = await money.checkout.create({
+			session: { subject, successUrl },
+			sessionId: 'cs_1',
+		})
+		const redirect = await money.portal.create({ subject, returnUrl }, { sessionId: 'ps_1' })
+		expect(session.url).toBe(checkout)
+		expect(redirect.url).toBe(portal)
+		expect(sent.map(({ url }) => url.href)).toEqual([
+			`${baseUrl}/v1/${parent}/checkout_sessions?checkout_session_id=cs_1`,
+			`${baseUrl}/v1/${parent}/portal_sessions?portal_session_id=ps_1`,
+		])
+		expect(sent.map(({ body }) => body)).toEqual([
+			{ subject: { end_user: subject.endUser }, success_url: successUrl },
+			{ subject: { end_user: subject.endUser }, return_url: returnUrl },
+		])
+		for (const request of sent) {
+			expect(request.method).toBe('POST')
+			expect(request.headers.authorization).toBe(`Bearer ${SK}`)
+			expect(request.headers['idempotency-key']).toBeTruthy()
+		}
+	})
+
+	test('subscriptions and usage invoices preserve filters and pagination without GET bodies', async () => {
+		const { sent, fetch } = fake([
+			{ status: 200, body: { customer_subscriptions: [{ uid: 'sub_1' }], next_page_token: 's2' } },
+			{ status: 200, body: { usage_invoices: [{ uid: 'inv_1' }], next_page_token: 'i2' } },
+		])
+		const { money } = createSylphx({ apiKey: SK, baseUrl, env: parent, fetch })
+		const filter = 'product_key = "pro"'
+		const subs = await money.subscriptions.list({ parent, filter, pageSize: 5 })
+		const invoices = await money.usage.invoices.list({ parent, pageToken: 'i+1' })
+		expect(subs.customerSubscriptions?.[0]?.uid).toBe('sub_1')
+		expect(subs.nextPageToken).toBe('s2')
+		expect(invoices.usageInvoices?.[0]?.uid).toBe('inv_1')
+		expect(invoices.nextPageToken).toBe('i2')
+		expect(sent.map(({ url }) => url.pathname)).toEqual([
+			`/v1/${parent}/customer_subscriptions`,
+			`/v1/${parent}/usage_invoices`,
+		])
+		expect(sent.map(({ url }) => Object.fromEntries(url.searchParams))).toEqual([
+			{ filter, page_size: '5' },
+			{ page_token: 'i+1' },
+		])
+		for (const request of sent) {
+			expect(request.method).toBe('GET')
+			expect(request.body).toBeUndefined()
+			expect(request.headers.authorization).toBe(`Bearer ${SK}`)
+			expect(request.headers['idempotency-key']).toBeUndefined()
+		}
 	})
 })
