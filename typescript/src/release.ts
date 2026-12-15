@@ -50,6 +50,8 @@ export interface DeployReleaseRequest {
 	 * of its ancestors is refused.
 	 */
 	commit?: string
+	/** Sealed static manifest SHA-256 hex. Exclusive with commit and live reuse. */
+	staticManifestDigest?: string
 }
 
 /** The request of GetRelease. */
@@ -144,6 +146,14 @@ export interface Placement {
 	attributes?: Record<string, string>
 	/** Replicas per cell; default 1. */
 	replicas?: number
+}
+
+/** Request for PlanStaticUpload. */
+export interface PlanStaticUploadRequest {
+	/** The target environment. */
+	parent: string
+	/** All files in the site. */
+	files: StaticFile[]
 }
 
 /** The request of ReadBuildAttemptLogs. */
@@ -339,6 +349,20 @@ export interface RolloutPolicy {
 	skipWaves?: boolean
 }
 
+/** Request for SealStaticUpload. */
+export interface SealStaticUploadRequest {
+	/** The target environment. */
+	parent: string
+	/** Session UID returned by PlanStaticUpload. */
+	uploadId: string
+}
+
+/** Response for SealStaticUpload. */
+export interface SealStaticUploadResponse {
+	/** Immutable manifest SHA-256 hex. */
+	staticManifestDigest?: string
+}
+
 /** SecretPin pins a Secret binding to one version for a Release. */
 export interface SecretPin {
 	/** The binding. */
@@ -348,6 +372,46 @@ export interface SecretPin {
 	 * admission.
 	 */
 	version?: string
+}
+
+/** A relative path and its exact raw content identity. */
+export interface StaticFile {
+	/** Relative UTF-8 path using slash separators. */
+	path?: string
+	/** Lowercase SHA-256 hex of the raw bytes. */
+	sha256?: string
+	/** Raw size in bytes, including zero for an empty file. */
+	size?: number
+}
+
+/** A content-addressed staging session. Repeating the plan refreshes missing hashes. */
+export interface StaticUpload {
+	/** Session name. */
+	name?: string
+	/** Session identifier. */
+	readonly uid?: string
+	/** Session metadata. */
+	readonly meta?: common.ResourceMeta
+	/** Distinct missing SHA-256 hashes. */
+	readonly missingHashes?: string[]
+}
+
+/** Request for UploadStaticBlob. */
+export interface UploadStaticBlobRequest {
+	/** The target environment. */
+	parent: string
+	/** Session UID returned by PlanStaticUpload. */
+	uploadId: string
+	/** Declared file hash. */
+	sha256: string
+	/** Standard padded base64 bytes. Empty for an empty file. */
+	contentBase64?: string
+}
+
+/** Response for UploadStaticBlob. */
+export interface UploadStaticBlobResponse {
+	/** Verified hash. */
+	sha256?: string
 }
 
 /** Wave is one step of a rollout. */
@@ -390,7 +454,9 @@ runtime.registerSchemas({
 		['serviceId', 'service_id'],
 	],
 	'sylphx.release.v1.CancelReleaseRequest': [],
-	'sylphx.release.v1.DeployReleaseRequest': [],
+	'sylphx.release.v1.DeployReleaseRequest': [
+		['staticManifestDigest', 'static_manifest_digest'],
+	],
 	'sylphx.release.v1.GetReleaseRequest': [],
 	'sylphx.release.v1.GetRolloutRequest': [],
 	'sylphx.release.v1.ListBuildAttemptsRequest': [
@@ -421,6 +487,9 @@ runtime.registerSchemas({
 	],
 	'sylphx.release.v1.Placement': [
 		['attributes', 'attributes', undefined, 'map'],
+	],
+	'sylphx.release.v1.PlanStaticUploadRequest': [
+		['files', 'files', 'sylphx.release.v1.StaticFile'],
 	],
 	'sylphx.release.v1.ReadBuildAttemptLogsRequest': [
 		['pageToken', 'page_token'],
@@ -480,7 +549,23 @@ runtime.registerSchemas({
 		['haltOnFailure', 'halt_on_failure'],
 		['skipWaves', 'skip_waves'],
 	],
+	'sylphx.release.v1.SealStaticUploadRequest': [
+		['uploadId', 'upload_id'],
+	],
+	'sylphx.release.v1.SealStaticUploadResponse': [
+		['staticManifestDigest', 'static_manifest_digest'],
+	],
 	'sylphx.release.v1.SecretPin': [],
+	'sylphx.release.v1.StaticFile': [],
+	'sylphx.release.v1.StaticUpload': [
+		['meta', 'meta', 'sylphx.common.v1.ResourceMeta'],
+		['missingHashes', 'missing_hashes'],
+	],
+	'sylphx.release.v1.UploadStaticBlobRequest': [
+		['uploadId', 'upload_id'],
+		['contentBase64', 'content_base64'],
+	],
+	'sylphx.release.v1.UploadStaticBlobResponse': [],
 	'sylphx.release.v1.Wave': [
 		['healthyCellCount', 'healthy_cell_count'],
 		['startTime', 'start_time'],
@@ -499,12 +584,15 @@ export class ReleaseApi {
 	readonly releases: ReleasesCollection
 	/** The `build_attempts` collection. */
 	readonly buildAttempts: BuildAttemptsCollection
+	/** The `static_uploads` collection. */
+	readonly staticUploads: StaticUploadsCollection
 	/** The `rollouts` collection. */
 	readonly rollouts: RolloutsCollection
 
 	constructor(client: runtime.Client) {
 		this.releases = new ReleasesCollection(client)
 		this.buildAttempts = new BuildAttemptsCollection(client)
+		this.staticUploads = new StaticUploadsCollection(client)
 		this.rollouts = new RolloutsCollection(client)
 	}
 }
@@ -562,11 +650,11 @@ export class ReleasesCollection {
 	}
 
 	/**
-	 * Deploys through the existing redeploy writer. An explicit commit can
+	 * Deploys a sealed static manifest or uses the redeploy writer. An explicit commit can
 	 * start missing native builds and provision declared resources, then refuse
 	 * with commit_not_fully_built before recording a Release. That response
 	 * returns no pending operation or build IDs; read progress before resubmitting.
-	 * Without `commit`, reuse live members, or the newest recorded commit if no
+	 * Without either selector, reuse live members, or the newest recorded commit if no
 	 * live Release exists. With no prior Release, require an explicit commit.
 	 * A recorded Release still needs normal admission and post-merge proof.
 	 * The Operation is done once the Release is recorded; its `status.state`
@@ -686,6 +774,69 @@ export class BuildAttemptsCollection {
 			query: { page_token: request.pageToken },
 			responseType: 'sylphx.release.v1.ReadBuildAttemptLogsResponse',
 			mutation: false,
+		}, options)
+	}
+}
+
+/** `static_uploads` of Sylphx Release: Resource type `release.sylphx.com/StaticUpload`. */
+export class StaticUploadsCollection {
+	private readonly client: runtime.Client
+
+	constructor(client: runtime.Client) {
+		this.client = client
+	}
+
+	/**
+	 * Plans a static upload of up to 1024 files, 2 MiB each and 32 MiB total.
+	 *
+	 * `POST /v1/{parent=orgs/*\/projects/*\/envs/*}/static_uploads:planStaticUpload` · permission `release:write` · effect `write`
+	 *
+	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `UNAVAILABLE`.
+	 */
+	async planStaticUpload(request: PlanStaticUploadRequest, options?: runtime.CallOptions): Promise<StaticUpload> {
+		return this.client.call<StaticUpload>({
+			method: 'POST',
+			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/static_uploads:planStaticUpload`,
+			body: runtime.omit(request, ['parent']),
+			bodyType: 'sylphx.release.v1.PlanStaticUploadRequest',
+			responseType: 'sylphx.release.v1.StaticUpload',
+			mutation: true,
+		}, options)
+	}
+
+	/**
+	 * Verifies and stores one missing blob.
+	 *
+	 * `POST /v1/{parent=orgs/*\/projects/*\/envs/*}/static_uploads:uploadStaticBlob` · permission `release:write` · effect `write`
+	 *
+	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `UNAVAILABLE`.
+	 */
+	async uploadStaticBlob(request: UploadStaticBlobRequest, options?: runtime.CallOptions): Promise<UploadStaticBlobResponse> {
+		return this.client.call<UploadStaticBlobResponse>({
+			method: 'POST',
+			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/static_uploads:uploadStaticBlob`,
+			body: runtime.omit(request, ['parent']),
+			bodyType: 'sylphx.release.v1.UploadStaticBlobRequest',
+			responseType: 'sylphx.release.v1.UploadStaticBlobResponse',
+			mutation: true,
+		}, options)
+	}
+
+	/**
+	 * Seals a complete static upload for deployment.
+	 *
+	 * `POST /v1/{parent=orgs/*\/projects/*\/envs/*}/static_uploads:sealStaticUpload` · permission `release:write` · effect `write`
+	 *
+	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `UNAVAILABLE`.
+	 */
+	async sealStaticUpload(request: SealStaticUploadRequest, options?: runtime.CallOptions): Promise<SealStaticUploadResponse> {
+		return this.client.call<SealStaticUploadResponse>({
+			method: 'POST',
+			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/static_uploads:sealStaticUpload`,
+			body: runtime.omit(request, ['parent']),
+			bodyType: 'sylphx.release.v1.SealStaticUploadRequest',
+			responseType: 'sylphx.release.v1.SealStaticUploadResponse',
+			mutation: true,
 		}, options)
 	}
 }

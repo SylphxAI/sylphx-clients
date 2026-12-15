@@ -29749,6 +29749,12 @@
                   "flag": "--commit",
                   "summary": "The full 40-character commit SHA to deploy. Missing builds may start before a commit_not_fully_built refusal. Empty reuses live members, or the newest recorded commit when there is no live Release. A commit that would move a live service to an artifact built at a commit that is not this one or one of its ancestors is refused.",
                   "type": "string"
+                },
+                {
+                  "field": "static_manifest_digest",
+                  "flag": "--static-manifest-digest",
+                  "summary": "Sealed static manifest SHA-256 hex. Exclusive with commit and live reuse.",
+                  "type": "string"
                 }
               ],
               "http": "POST /v1/{parent=orgs/*/projects/*/envs/*}/releases:deploy",
@@ -29760,7 +29766,7 @@
                 "field": "parent",
                 "pattern": "orgs/{org}/projects/{project}/envs/{env}"
               },
-              "summary": "Deploys through the existing redeploy writer. An explicit commit can start missing native builds and provision declared resources, then refuse with commit_not_fully_built before recording a Release. That response returns no pending operation or build IDs; read progress before resubmitting. Without `commit`, reuse live members, or the newest recorded commit if no live Release exists. With no prior Release, require an explicit commit. A recorded Release still needs normal admission and post-merge proof. The Operation is done once the Release is recorded; its `status.state` then follows admission and rollout.",
+              "summary": "Deploys a sealed static manifest or uses the redeploy writer. An explicit commit can start missing native builds and provision declared resources, then refuse with commit_not_fully_built before recording a Release. That response returns no pending operation or build IDs; read progress before resubmitting. Without either selector, reuse live members, or the newest recorded commit if no live Release exists. With no prior Release, require an explicit commit. A recorded Release still needs normal admission and post-merge proof. The Operation is done once the Release is recorded; its `status.state` then follows admission and rollout.",
               "verb": "deploy",
               "waits": {
                 "default": true,
@@ -29881,6 +29887,96 @@
           ],
           "noun": "build-attempts",
           "resource_type": "release.sylphx.com/BuildAttempt"
+        },
+        {
+          "collection": "static_uploads",
+          "commands": [
+            {
+              "effect": "write",
+              "flags": [
+                {
+                  "field": "files",
+                  "flag": "--files",
+                  "repeated": true,
+                  "required": true,
+                  "summary": "All files in the site.",
+                  "type": "json"
+                }
+              ],
+              "http": "POST /v1/{parent=orgs/*/projects/*/envs/*}/static_uploads:planStaticUpload",
+              "method": "release.static_uploads.plan_static_upload",
+              "permission": "release:write",
+              "positional": {
+                "arg": "NAME",
+                "default_from_context": false,
+                "field": "parent",
+                "pattern": "orgs/{org}/projects/{project}/envs/{env}"
+              },
+              "summary": "Plans a static upload of up to 1024 files, 2 MiB each and 32 MiB total.",
+              "verb": "plan-static-upload"
+            },
+            {
+              "effect": "write",
+              "flags": [
+                {
+                  "field": "upload_id",
+                  "flag": "--upload-id",
+                  "required": true,
+                  "summary": "Session UID returned by PlanStaticUpload.",
+                  "type": "string"
+                },
+                {
+                  "field": "sha256",
+                  "flag": "--sha256",
+                  "required": true,
+                  "summary": "Declared file hash.",
+                  "type": "string"
+                },
+                {
+                  "field": "content_base64",
+                  "flag": "--content-base64",
+                  "summary": "Standard padded base64 bytes. Empty for an empty file.",
+                  "type": "string"
+                }
+              ],
+              "http": "POST /v1/{parent=orgs/*/projects/*/envs/*}/static_uploads:uploadStaticBlob",
+              "method": "release.static_uploads.upload_static_blob",
+              "permission": "release:write",
+              "positional": {
+                "arg": "NAME",
+                "default_from_context": false,
+                "field": "parent",
+                "pattern": "orgs/{org}/projects/{project}/envs/{env}"
+              },
+              "summary": "Verifies and stores one missing blob.",
+              "verb": "upload-static-blob"
+            },
+            {
+              "effect": "write",
+              "flags": [
+                {
+                  "field": "upload_id",
+                  "flag": "--upload-id",
+                  "required": true,
+                  "summary": "Session UID returned by PlanStaticUpload.",
+                  "type": "string"
+                }
+              ],
+              "http": "POST /v1/{parent=orgs/*/projects/*/envs/*}/static_uploads:sealStaticUpload",
+              "method": "release.static_uploads.seal_static_upload",
+              "permission": "release:write",
+              "positional": {
+                "arg": "NAME",
+                "default_from_context": false,
+                "field": "parent",
+                "pattern": "orgs/{org}/projects/{project}/envs/{env}"
+              },
+              "summary": "Seals a complete static upload for deployment.",
+              "verb": "seal-static-upload"
+            }
+          ],
+          "noun": "static-uploads",
+          "resource_type": "release.sylphx.com/StaticUpload"
         },
         {
           "collection": "rollouts",

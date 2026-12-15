@@ -131,6 +131,14 @@ pub struct DeployReleaseRequest {
         deserialize_with = "crate::runtime::null_default"
     )]
     pub commit: String,
+    /// Sealed static manifest SHA-256 hex. Exclusive with commit and live reuse.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "staticManifestDigest"
+    )]
+    pub static_manifest_digest: String,
 }
 
 /// The request of GetRelease.
@@ -393,6 +401,30 @@ pub struct Placement {
         deserialize_with = "crate::runtime::null_default"
     )]
     pub replicas: i32,
+}
+
+/// Request for PlanStaticUpload.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct PlanStaticUploadRequest {
+    /// The target environment.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub parent: String,
+    /// All files in the site.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub files: Vec<StaticFile>,
 }
 
 /// The request of ReadBuildAttemptLogs.
@@ -950,6 +982,45 @@ pub struct RolloutPolicy {
     pub skip_waves: bool,
 }
 
+/// Request for SealStaticUpload.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct SealStaticUploadRequest {
+    /// The target environment.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub parent: String,
+    /// Session UID returned by PlanStaticUpload.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "uploadId"
+    )]
+    pub upload_id: String,
+}
+
+/// Response for SealStaticUpload.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct SealStaticUploadResponse {
+    /// Immutable manifest SHA-256 hex.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "staticManifestDigest"
+    )]
+    pub static_manifest_digest: String,
+}
+
 /// SecretPin pins a Secret binding to one version for a Release.
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]
@@ -971,6 +1042,131 @@ pub struct SecretPin {
         deserialize_with = "crate::runtime::null_default"
     )]
     pub version: String,
+}
+
+/// A relative path and its exact raw content identity.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct StaticFile {
+    /// Relative UTF-8 path using slash separators.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub path: String,
+    /// Lowercase SHA-256 hex of the raw bytes.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub sha256: String,
+    /// Raw size in bytes, including zero for an empty file.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub size: u32,
+}
+
+/// A content-addressed staging session. Repeating the plan refreshes missing hashes.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct StaticUpload {
+    /// Session name.
+    ///
+    /// Field behavior: `identifier`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub name: String,
+    /// Session identifier.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub uid: String,
+    /// Session metadata.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub meta: Option<crate::common::ResourceMeta>,
+    /// Distinct missing SHA-256 hashes.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "missingHashes"
+    )]
+    pub missing_hashes: Vec<String>,
+}
+
+/// Request for UploadStaticBlob.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct UploadStaticBlobRequest {
+    /// The target environment.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub parent: String,
+    /// Session UID returned by PlanStaticUpload.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "uploadId"
+    )]
+    pub upload_id: String,
+    /// Declared file hash.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub sha256: String,
+    /// Standard padded base64 bytes. Empty for an empty file.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "contentBase64"
+    )]
+    pub content_base64: String,
+}
+
+/// Response for UploadStaticBlob.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct UploadStaticBlobResponse {
+    /// Verified hash.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub sha256: String,
 }
 
 /// Wave is one step of a rollout.
@@ -1377,6 +1573,13 @@ impl<'a, T: crate::runtime::Transport> ReleaseApi<'a, T> {
         }
     }
 
+    /// The `static_uploads` collection.
+    pub fn static_uploads(&self) -> StaticUploadsCollection<'a, T> {
+        StaticUploadsCollection {
+            client: self.client,
+        }
+    }
+
     /// The `rollouts` collection.
     pub fn rollouts(&self) -> RolloutsCollection<'a, T> {
         RolloutsCollection {
@@ -1464,11 +1667,11 @@ impl<'a, T: crate::runtime::Transport> ReleasesCollection<'a, T> {
         }
     }
 
-    /// Deploys through the existing redeploy writer. An explicit commit can
+    /// Deploys a sealed static manifest or uses the redeploy writer. An explicit commit can
     /// start missing native builds and provision declared resources, then refuse
     /// with commit_not_fully_built before recording a Release. That response
     /// returns no pending operation or build IDs; read progress before resubmitting.
-    /// Without `commit`, reuse live members, or the newest recorded commit if no
+    /// Without either selector, reuse live members, or the newest recorded commit if no
     /// live Release exists. With no prior Release, require an explicit commit.
     /// A recorded Release still needs normal admission and post-merge proof.
     /// The Operation is done once the Release is recorded; its `status.state`
@@ -1643,6 +1846,91 @@ impl<'a, T: crate::runtime::Transport> BuildAttemptsCollection<'a, T> {
             query: query.0,
             body: None,
             mutation: false,
+            origin: None,
+            effect_ids: false,
+        };
+        self.client.call(http).await
+    }
+}
+
+/// `static_uploads` of Sylphx Release: Resource type `release.sylphx.com/StaticUpload`.
+pub struct StaticUploadsCollection<'a, T> {
+    client: &'a crate::runtime::Client<T>,
+}
+
+impl<'a, T: crate::runtime::Transport> StaticUploadsCollection<'a, T> {
+    /// Plans a static upload of up to 1024 files, 2 MiB each and 32 MiB total.
+    ///
+    /// `POST /v1/{parent=orgs/*/projects/*/envs/*}/static_uploads:planStaticUpload` · permission `release:write` · effect `write`
+    ///
+    /// Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `UNAVAILABLE`.
+    pub async fn plan_static_upload(
+        &self,
+        request: PlanStaticUploadRequest,
+    ) -> Result<StaticUpload, crate::runtime::Error> {
+        let path = format!(
+            "/v1/{}/static_uploads:planStaticUpload",
+            crate::runtime::path_param(&request.parent, "orgs/*/projects/*/envs/*", "parent")?
+        );
+        let query = crate::runtime::Query::default();
+        let http = crate::runtime::HttpRequest {
+            method: "POST",
+            path,
+            query: query.0,
+            body: Some(crate::runtime::body_without(&request, &["parent"])?),
+            mutation: true,
+            origin: None,
+            effect_ids: false,
+        };
+        self.client.call(http).await
+    }
+
+    /// Verifies and stores one missing blob.
+    ///
+    /// `POST /v1/{parent=orgs/*/projects/*/envs/*}/static_uploads:uploadStaticBlob` · permission `release:write` · effect `write`
+    ///
+    /// Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `UNAVAILABLE`.
+    pub async fn upload_static_blob(
+        &self,
+        request: UploadStaticBlobRequest,
+    ) -> Result<UploadStaticBlobResponse, crate::runtime::Error> {
+        let path = format!(
+            "/v1/{}/static_uploads:uploadStaticBlob",
+            crate::runtime::path_param(&request.parent, "orgs/*/projects/*/envs/*", "parent")?
+        );
+        let query = crate::runtime::Query::default();
+        let http = crate::runtime::HttpRequest {
+            method: "POST",
+            path,
+            query: query.0,
+            body: Some(crate::runtime::body_without(&request, &["parent"])?),
+            mutation: true,
+            origin: None,
+            effect_ids: false,
+        };
+        self.client.call(http).await
+    }
+
+    /// Seals a complete static upload for deployment.
+    ///
+    /// `POST /v1/{parent=orgs/*/projects/*/envs/*}/static_uploads:sealStaticUpload` · permission `release:write` · effect `write`
+    ///
+    /// Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `UNAVAILABLE`.
+    pub async fn seal_static_upload(
+        &self,
+        request: SealStaticUploadRequest,
+    ) -> Result<SealStaticUploadResponse, crate::runtime::Error> {
+        let path = format!(
+            "/v1/{}/static_uploads:sealStaticUpload",
+            crate::runtime::path_param(&request.parent, "orgs/*/projects/*/envs/*", "parent")?
+        );
+        let query = crate::runtime::Query::default();
+        let http = crate::runtime::HttpRequest {
+            method: "POST",
+            path,
+            query: query.0,
+            body: Some(crate::runtime::body_without(&request, &["parent"])?),
+            mutation: true,
             origin: None,
             effect_ids: false,
         };

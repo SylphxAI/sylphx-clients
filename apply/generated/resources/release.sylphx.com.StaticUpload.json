@@ -1,0 +1,22 @@
+{
+  "collection": "static_uploads",
+  "controller": "",
+  "deletion_protection": false,
+  "fail_mode": "",
+  "in_snapshot": false,
+  "kind": "StaticUpload",
+  "message": "sylphx.release.v1.StaticUpload",
+  "meters": [],
+  "parent_pattern": "orgs/{org}/projects/{project}/envs/{env}",
+  "pattern": "orgs/{org}/projects/{project}/envs/{env}/static_uploads/{static_upload}",
+  "plural": "staticUploads",
+  "priority_chunk": false,
+  "reconciled": false,
+  "service": "release",
+  "shape": "record",
+  "singular": "staticUpload",
+  "stale_bound": null,
+  "storage": "service",
+  "terraform": false,
+  "type": "release.sylphx.com/StaticUpload"
+}

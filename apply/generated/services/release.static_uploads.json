@@ -1,0 +1,30 @@
+{
+  "collections": [
+    {
+      "methods": [
+        {
+          "http": {
+            "query_params": []
+          },
+          "id": "release.static_uploads.plan_static_upload",
+          "kind": "custom"
+        },
+        {
+          "http": {
+            "query_params": []
+          },
+          "id": "release.static_uploads.upload_static_blob",
+          "kind": "custom"
+        },
+        {
+          "http": {
+            "query_params": []
+          },
+          "id": "release.static_uploads.seal_static_upload",
+          "kind": "custom"
+        }
+      ],
+      "resource_type": "release.sylphx.com/StaticUpload"
+    }
+  ]
+}

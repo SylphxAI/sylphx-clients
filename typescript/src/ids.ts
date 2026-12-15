@@ -245,6 +245,7 @@ export const PREFIXES = [
 	{ prefix: 'saud', entity: 'SupportAuditEvent', service: 'notify', collection: null },
 	{ prefix: 'srec', entity: 'SupportReconciliation', service: 'notify', collection: null },
 	{ prefix: 'inmsg', entity: 'InboundMessage', service: 'notify', collection: 'inbound_messages' },
+	{ prefix: 'stu', entity: 'StaticUpload', service: 'release', collection: 'static_uploads' },
 ] as const satisfies readonly PrefixInfo[]
 
 /** A registered prefix, for example `'prj'`. */

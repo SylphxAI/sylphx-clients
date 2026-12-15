@@ -46176,6 +46176,10 @@
             "description": "The environment to deploy.",
             "type": "string",
             "x-sylphx-resource-reference": "release.sylphx.com/Release"
+          },
+          "static_manifest_digest": {
+            "description": "Sealed static manifest SHA-256 hex. Exclusive with commit and live reuse.",
+            "type": "string"
           }
         },
         "required": [
@@ -46382,6 +46386,28 @@
             "type": "integer"
           }
         },
+        "type": "object"
+      },
+      "sylphx.release.v1.PlanStaticUploadRequest": {
+        "description": "Request for PlanStaticUpload.",
+        "properties": {
+          "files": {
+            "description": "All files in the site.",
+            "items": {
+              "$ref": "#/components/schemas/sylphx.release.v1.StaticFile"
+            },
+            "type": "array"
+          },
+          "parent": {
+            "description": "The target environment.",
+            "type": "string",
+            "x-sylphx-resource-reference": "release.sylphx.com/StaticUpload"
+          }
+        },
+        "required": [
+          "parent",
+          "files"
+        ],
         "type": "object"
       },
       "sylphx.release.v1.ReadBuildAttemptLogsRequest": {
@@ -46797,6 +46823,35 @@
         ],
         "type": "string"
       },
+      "sylphx.release.v1.SealStaticUploadRequest": {
+        "description": "Request for SealStaticUpload.",
+        "properties": {
+          "parent": {
+            "description": "The target environment.",
+            "type": "string",
+            "x-sylphx-resource-reference": "release.sylphx.com/StaticUpload"
+          },
+          "upload_id": {
+            "description": "Session UID returned by PlanStaticUpload.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "parent",
+          "upload_id"
+        ],
+        "type": "object"
+      },
+      "sylphx.release.v1.SealStaticUploadResponse": {
+        "description": "Response for SealStaticUpload.",
+        "properties": {
+          "static_manifest_digest": {
+            "description": "Immutable manifest SHA-256 hex.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "sylphx.release.v1.SecretPin": {
         "description": "SecretPin pins a Secret binding to one version for a Release.",
         "properties": {
@@ -46814,6 +46869,96 @@
         "required": [
           "binding"
         ],
+        "type": "object"
+      },
+      "sylphx.release.v1.StaticFile": {
+        "description": "A relative path and its exact raw content identity.",
+        "properties": {
+          "path": {
+            "description": "Relative UTF-8 path using slash separators.",
+            "type": "string"
+          },
+          "sha256": {
+            "description": "Lowercase SHA-256 hex of the raw bytes.",
+            "type": "string"
+          },
+          "size": {
+            "description": "Raw size in bytes, including zero for an empty file.",
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "path",
+          "sha256"
+        ],
+        "type": "object"
+      },
+      "sylphx.release.v1.StaticUpload": {
+        "description": "A content-addressed staging session. Repeating the plan refreshes missing hashes.",
+        "properties": {
+          "meta": {
+            "$ref": "#/components/schemas/sylphx.common.v1.ResourceMeta",
+            "description": "Session metadata.",
+            "readOnly": true
+          },
+          "missing_hashes": {
+            "description": "Distinct missing SHA-256 hashes.",
+            "items": {
+              "type": "string"
+            },
+            "readOnly": true,
+            "type": "array"
+          },
+          "name": {
+            "description": "Session name.",
+            "type": "string"
+          },
+          "uid": {
+            "description": "Session identifier.",
+            "readOnly": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "sylphx.release.v1.UploadStaticBlobRequest": {
+        "description": "Request for UploadStaticBlob.",
+        "properties": {
+          "content_base64": {
+            "description": "Standard padded base64 bytes. Empty for an empty file.",
+            "type": "string"
+          },
+          "parent": {
+            "description": "The target environment.",
+            "type": "string",
+            "x-sylphx-resource-reference": "release.sylphx.com/StaticUpload"
+          },
+          "sha256": {
+            "description": "Declared file hash.",
+            "type": "string"
+          },
+          "upload_id": {
+            "description": "Session UID returned by PlanStaticUpload.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "parent",
+          "upload_id",
+          "sha256"
+        ],
+        "type": "object"
+      },
+      "sylphx.release.v1.UploadStaticBlobResponse": {
+        "description": "Response for UploadStaticBlob.",
+        "properties": {
+          "sha256": {
+            "description": "Verified hash.",
+            "type": "string"
+          }
+        },
         "type": "object"
       },
       "sylphx.release.v1.Wave": {
@@ -122196,7 +122341,7 @@
     },
     "/v1/orgs/{org}/projects/{project}/envs/{env}/releases:deploy": {
       "post": {
-        "description": "Deploys through the existing redeploy writer. An explicit commit can\nstart missing native builds and provision declared resources, then refuse\nwith commit_not_fully_built before recording a Release. That response\nreturns no pending operation or build IDs; read progress before resubmitting.\nWithout `commit`, reuse live members, or the newest recorded commit if no\nlive Release exists. With no prior Release, require an explicit commit.\nA recorded Release still needs normal admission and post-merge proof.\nThe Operation is done once the Release is recorded; its `status.state`\nthen follows admission and rollout.",
+        "description": "Deploys a sealed static manifest or uses the redeploy writer. An explicit commit can\nstart missing native builds and provision declared resources, then refuse\nwith commit_not_fully_built before recording a Release. That response\nreturns no pending operation or build IDs; read progress before resubmitting.\nWithout either selector, reuse live members, or the newest recorded commit if no\nlive Release exists. With no prior Release, require an explicit commit.\nA recorded Release still needs normal admission and post-merge proof.\nThe Operation is done once the Release is recorded; its `status.state`\nthen follows admission and rollout.",
         "operationId": "release_releases_deploy",
         "parameters": [
           {
@@ -122237,6 +122382,10 @@
                 "properties": {
                   "commit": {
                     "description": "The full 40-character commit SHA to deploy. Missing builds may start before\na commit_not_fully_built refusal. Empty reuses live members, or the newest\nrecorded commit when there is no live Release. A commit that would move a\nlive service to an artifact built at a commit that is not this one or one\nof its ancestors is refused.",
+                    "type": "string"
+                  },
+                  "static_manifest_digest": {
+                    "description": "Sealed static manifest SHA-256 hex. Exclusive with commit and live reuse.",
                     "type": "string"
                   }
                 },
@@ -122279,7 +122428,7 @@
             "$ref": "#/components/responses/Problem"
           }
         },
-        "summary": "Deploys through the existing redeploy writer. An explicit commit can start missing native builds and provision declared resources, then refuse with commit_not_fully_built before recording a Release. That response returns no pending operation or build IDs; read progress before resubmitting. Without `commit`, reuse live members, or the newest recorded commit if no live Release exists. With no prior Release, require an explicit commit. A recorded Release still needs normal admission and post-merge proof. The Operation is done once the Release is recorded; its `status.state` then follows admission and rollout.",
+        "summary": "Deploys a sealed static manifest or uses the redeploy writer. An explicit commit can start missing native builds and provision declared resources, then refuse with commit_not_fully_built before recording a Release. That response returns no pending operation or build IDs; read progress before resubmitting. Without either selector, reuse live members, or the newest recorded commit if no live Release exists. With no prior Release, require an explicit commit. A recorded Release still needs normal admission and post-merge proof. The Operation is done once the Release is recorded; its `status.state` then follows admission and rollout.",
         "tags": [
           "release"
         ],
@@ -134211,6 +134360,327 @@
         ],
         "x-sylphx-method": "knowledge.relations.close",
         "x-sylphx-permission": "knowledge:write",
+        "x-sylphx-stage": "preview"
+      }
+    },
+    "/v1/orgs/{org}/projects/{project}/envs/{env}/static_uploads:planStaticUpload": {
+      "post": {
+        "description": "Plans a static upload of up to 1024 files, 2 MiB each and 32 MiB total.",
+        "operationId": "release_static_uploads_plan_static_upload",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "env",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/SylphxVersion"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "files": {
+                    "description": "All files in the site.",
+                    "items": {
+                      "$ref": "#/components/schemas/sylphx.release.v1.StaticFile"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "files"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/sylphx.release.v1.StaticUpload"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "summary": "Plans a static upload of up to 1024 files, 2 MiB each and 32 MiB total.",
+        "tags": [
+          "release"
+        ],
+        "x-sylphx-effect": "write",
+        "x-sylphx-errors": [
+          "UNAUTHENTICATED",
+          "PERMISSION_DENIED",
+          "RESOURCE_NOT_FOUND",
+          "INVALID_FIELD",
+          "INVALID_STATE",
+          "UNAVAILABLE"
+        ],
+        "x-sylphx-method": "release.static_uploads.plan_static_upload",
+        "x-sylphx-permission": "release:write",
+        "x-sylphx-stage": "preview"
+      }
+    },
+    "/v1/orgs/{org}/projects/{project}/envs/{env}/static_uploads:sealStaticUpload": {
+      "post": {
+        "description": "Seals a complete static upload for deployment.",
+        "operationId": "release_static_uploads_seal_static_upload",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "env",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/SylphxVersion"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "upload_id": {
+                    "description": "Session UID returned by PlanStaticUpload.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "upload_id"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/sylphx.release.v1.SealStaticUploadResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "summary": "Seals a complete static upload for deployment.",
+        "tags": [
+          "release"
+        ],
+        "x-sylphx-effect": "write",
+        "x-sylphx-errors": [
+          "UNAUTHENTICATED",
+          "PERMISSION_DENIED",
+          "RESOURCE_NOT_FOUND",
+          "INVALID_FIELD",
+          "INVALID_STATE",
+          "UNAVAILABLE"
+        ],
+        "x-sylphx-method": "release.static_uploads.seal_static_upload",
+        "x-sylphx-permission": "release:write",
+        "x-sylphx-stage": "preview"
+      }
+    },
+    "/v1/orgs/{org}/projects/{project}/envs/{env}/static_uploads:uploadStaticBlob": {
+      "post": {
+        "description": "Verifies and stores one missing blob.",
+        "operationId": "release_static_uploads_upload_static_blob",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "env",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/SylphxVersion"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "content_base64": {
+                    "description": "Standard padded base64 bytes. Empty for an empty file.",
+                    "type": "string"
+                  },
+                  "sha256": {
+                    "description": "Declared file hash.",
+                    "type": "string"
+                  },
+                  "upload_id": {
+                    "description": "Session UID returned by PlanStaticUpload.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "upload_id",
+                  "sha256"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/sylphx.release.v1.UploadStaticBlobResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "summary": "Verifies and stores one missing blob.",
+        "tags": [
+          "release"
+        ],
+        "x-sylphx-effect": "write",
+        "x-sylphx-errors": [
+          "UNAUTHENTICATED",
+          "PERMISSION_DENIED",
+          "RESOURCE_NOT_FOUND",
+          "INVALID_FIELD",
+          "INVALID_STATE",
+          "UNAVAILABLE"
+        ],
+        "x-sylphx-method": "release.static_uploads.upload_static_blob",
+        "x-sylphx-permission": "release:write",
         "x-sylphx-stage": "preview"
       }
     },

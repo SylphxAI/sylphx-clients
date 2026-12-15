@@ -805,6 +805,8 @@ pub const INMSG: Prefix = Prefix::new(
     "notify",
     Some("inbound_messages"),
 );
+/// StaticUpload (`stu`, release).
+pub const STU: Prefix = Prefix::new("stu", "StaticUpload", "release", Some("static_uploads"));
 
 /// Every registered prefix, in registry order.
 pub const ALL: &[Prefix] = &[
@@ -821,4 +823,5 @@ pub const ALL: &[Prefix] = &[
     CPL, CSUB, EGNT, LKEY, LTOK, RVS, RVF, RVSUM, FXR, MACT, PSN, SCN, SPU, SCR, SCC, URES, UEVT,
     CGRT, UINV, USET, UTIER, UMTR, UMPR, SPC, EPI, KEN, KREL, KSCH, SNUM, ISMS, PNUM, UPT, DPROT,
     SVRT, SVOB, UPSRC, UPMF, PEV, CHP, CHR, BTA, BRC, SINB, SCAS, SMSG, SACT, SAUD, SREC, INMSG,
+    STU,
 ];

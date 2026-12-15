@@ -140191,6 +140191,25 @@
             "kind": "scalar",
             "scalar": "string"
           }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Sealed static manifest SHA-256 hex. Exclusive with commit and live reuse.",
+          "filterable": false,
+          "name": "static_manifest_digest",
+          "number": 3,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
         }
       ],
       "name": "sylphx.release.v1.DeployReleaseRequest",
@@ -140742,6 +140761,51 @@
         }
       ],
       "name": "sylphx.release.v1.Placement",
+      "package": "sylphx.release.v1"
+    },
+    {
+      "doc": "Request for PlanStaticUpload.",
+      "fields": [
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "The target environment.",
+          "filterable": false,
+          "name": "parent",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": "release.sylphx.com/StaticUpload",
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "All files in the site.",
+          "filterable": false,
+          "name": "files",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": true,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "message",
+            "name": "sylphx.release.v1.StaticFile"
+          }
+        }
+      ],
+      "name": "sylphx.release.v1.PlanStaticUploadRequest",
       "package": "sylphx.release.v1"
     },
     {
@@ -141891,6 +141955,75 @@
       "package": "sylphx.release.v1"
     },
     {
+      "doc": "Request for SealStaticUpload.",
+      "fields": [
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "The target environment.",
+          "filterable": false,
+          "name": "parent",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": "release.sylphx.com/StaticUpload",
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Session UID returned by PlanStaticUpload.",
+          "filterable": false,
+          "name": "upload_id",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        }
+      ],
+      "name": "sylphx.release.v1.SealStaticUploadRequest",
+      "package": "sylphx.release.v1"
+    },
+    {
+      "doc": "Response for SealStaticUpload.",
+      "fields": [
+        {
+          "behaviors": [],
+          "cli_flag": "",
+          "doc": "Immutable manifest SHA-256 hex.",
+          "filterable": false,
+          "name": "static_manifest_digest",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        }
+      ],
+      "name": "sylphx.release.v1.SealStaticUploadResponse",
+      "package": "sylphx.release.v1"
+    },
+    {
       "doc": "SecretPin pins a Secret binding to one version for a Release.",
       "fields": [
         {
@@ -141933,6 +142066,260 @@
         }
       ],
       "name": "sylphx.release.v1.SecretPin",
+      "package": "sylphx.release.v1"
+    },
+    {
+      "doc": "A relative path and its exact raw content identity.",
+      "fields": [
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Relative UTF-8 path using slash separators.",
+          "filterable": false,
+          "name": "path",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Lowercase SHA-256 hex of the raw bytes.",
+          "filterable": false,
+          "name": "sha256",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Raw size in bytes, including zero for an empty file.",
+          "filterable": false,
+          "name": "size",
+          "number": 3,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "uint32"
+          }
+        }
+      ],
+      "name": "sylphx.release.v1.StaticFile",
+      "package": "sylphx.release.v1"
+    },
+    {
+      "doc": "A content-addressed staging session. Repeating the plan refreshes missing hashes.",
+      "fields": [
+        {
+          "behaviors": [
+            "IDENTIFIER"
+          ],
+          "cli_flag": "",
+          "doc": "Session name.",
+          "filterable": false,
+          "name": "name",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Session identifier.",
+          "filterable": false,
+          "name": "uid",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Session metadata.",
+          "filterable": false,
+          "name": "meta",
+          "number": 3,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "message",
+            "name": "sylphx.common.v1.ResourceMeta"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Distinct missing SHA-256 hashes.",
+          "filterable": false,
+          "name": "missing_hashes",
+          "number": 4,
+          "oneof": null,
+          "optional": false,
+          "repeated": true,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        }
+      ],
+      "name": "sylphx.release.v1.StaticUpload",
+      "package": "sylphx.release.v1"
+    },
+    {
+      "doc": "Request for UploadStaticBlob.",
+      "fields": [
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "The target environment.",
+          "filterable": false,
+          "name": "parent",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": "release.sylphx.com/StaticUpload",
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Session UID returned by PlanStaticUpload.",
+          "filterable": false,
+          "name": "upload_id",
+          "number": 2,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "REQUIRED"
+          ],
+          "cli_flag": "",
+          "doc": "Declared file hash.",
+          "filterable": false,
+          "name": "sha256",
+          "number": 3,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Standard padded base64 bytes. Empty for an empty file.",
+          "filterable": false,
+          "name": "content_base64",
+          "number": 4,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        }
+      ],
+      "name": "sylphx.release.v1.UploadStaticBlobRequest",
+      "package": "sylphx.release.v1"
+    },
+    {
+      "doc": "Response for UploadStaticBlob.",
+      "fields": [
+        {
+          "behaviors": [],
+          "cli_flag": "",
+          "doc": "Verified hash.",
+          "filterable": false,
+          "name": "sha256",
+          "number": 1,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        }
+      ],
+      "name": "sylphx.release.v1.UploadStaticBlobResponse",
       "package": "sylphx.release.v1"
     },
     {
@@ -167241,6 +167628,28 @@
       "storage": "kernel",
       "terraform": false,
       "type": "release.sylphx.com/Rollout"
+    },
+    {
+      "collection": "static_uploads",
+      "controller": "",
+      "deletion_protection": false,
+      "fail_mode": "",
+      "in_snapshot": false,
+      "kind": "StaticUpload",
+      "message": "sylphx.release.v1.StaticUpload",
+      "meters": [],
+      "parent_pattern": "orgs/{org}/projects/{project}/envs/{env}",
+      "pattern": "orgs/{org}/projects/{project}/envs/{env}/static_uploads/{static_upload}",
+      "plural": "staticUploads",
+      "priority_chunk": false,
+      "reconciled": false,
+      "service": "release",
+      "shape": "record",
+      "singular": "staticUpload",
+      "stale_bound": null,
+      "storage": "service",
+      "terraform": false,
+      "type": "release.sylphx.com/StaticUpload"
     },
     {
       "collection": "runners",
@@ -201997,7 +202406,7 @@
             {
               "cancellable": false,
               "cli_verb": "",
-              "doc": "Deploys through the existing redeploy writer. An explicit commit can\nstart missing native builds and provision declared resources, then refuse\nwith commit_not_fully_built before recording a Release. That response\nreturns no pending operation or build IDs; read progress before resubmitting.\nWithout `commit`, reuse live members, or the newest recorded commit if no\nlive Release exists. With no prior Release, require an explicit commit.\nA recorded Release still needs normal admission and post-merge proof.\nThe Operation is done once the Release is recorded; its `status.state`\nthen follows admission and rollout.",
+              "doc": "Deploys a sealed static manifest or uses the redeploy writer. An explicit commit can\nstart missing native builds and provision declared resources, then refuse\nwith commit_not_fully_built before recording a Release. That response\nreturns no pending operation or build IDs; read progress before resubmitting.\nWithout either selector, reuse live members, or the newest recorded commit if no\nlive Release exists. With no prior Release, require an explicit commit.\nA recorded Release still needs normal admission and post-merge proof.\nThe Operation is done once the Release is recorded; its `status.state`\nthen follows admission and rollout.",
               "effect": "write",
               "errors": [
                 "UNAUTHENTICATED",
@@ -202234,6 +202643,138 @@
           ],
           "name": "build_attempts",
           "resource_type": "release.sylphx.com/BuildAttempt"
+        },
+        {
+          "methods": [
+            {
+              "cancellable": false,
+              "cli_verb": "",
+              "doc": "Plans a static upload of up to 1024 files, 2 MiB each and 32 MiB total.",
+              "effect": "write",
+              "errors": [
+                "UNAUTHENTICATED",
+                "PERMISSION_DENIED",
+                "RESOURCE_NOT_FOUND",
+                "INVALID_FIELD",
+                "INVALID_STATE",
+                "UNAVAILABLE"
+              ],
+              "http": {
+                "body": "*",
+                "method": "POST",
+                "path_params": [
+                  {
+                    "field": "parent",
+                    "named_pattern": "orgs/{org}/projects/{project}/envs/{env}",
+                    "pattern": "orgs/*/projects/*/envs/*"
+                  }
+                ],
+                "query_params": [],
+                "template": "/v1/{parent=orgs/*/projects/*/envs/*}/static_uploads:planStaticUpload"
+              },
+              "id": "release.static_uploads.plan_static_upload",
+              "kind": "custom",
+              "lro": null,
+              "mcp": "default",
+              "page": null,
+              "permission": "release:write",
+              "proto": "sylphx.release.v1.ReleaseService.PlanStaticUpload",
+              "publishable_ok": false,
+              "rate_class": "default",
+              "request": "sylphx.release.v1.PlanStaticUploadRequest",
+              "resource_field": null,
+              "response": "sylphx.release.v1.StaticUpload",
+              "supports_validate_only": false,
+              "validate_only_unsupported": true,
+              "verb": "plan_static_upload"
+            },
+            {
+              "cancellable": false,
+              "cli_verb": "",
+              "doc": "Verifies and stores one missing blob.",
+              "effect": "write",
+              "errors": [
+                "UNAUTHENTICATED",
+                "PERMISSION_DENIED",
+                "RESOURCE_NOT_FOUND",
+                "INVALID_FIELD",
+                "INVALID_STATE",
+                "UNAVAILABLE"
+              ],
+              "http": {
+                "body": "*",
+                "method": "POST",
+                "path_params": [
+                  {
+                    "field": "parent",
+                    "named_pattern": "orgs/{org}/projects/{project}/envs/{env}",
+                    "pattern": "orgs/*/projects/*/envs/*"
+                  }
+                ],
+                "query_params": [],
+                "template": "/v1/{parent=orgs/*/projects/*/envs/*}/static_uploads:uploadStaticBlob"
+              },
+              "id": "release.static_uploads.upload_static_blob",
+              "kind": "custom",
+              "lro": null,
+              "mcp": "default",
+              "page": null,
+              "permission": "release:write",
+              "proto": "sylphx.release.v1.ReleaseService.UploadStaticBlob",
+              "publishable_ok": false,
+              "rate_class": "default",
+              "request": "sylphx.release.v1.UploadStaticBlobRequest",
+              "resource_field": null,
+              "response": "sylphx.release.v1.UploadStaticBlobResponse",
+              "supports_validate_only": false,
+              "validate_only_unsupported": true,
+              "verb": "upload_static_blob"
+            },
+            {
+              "cancellable": false,
+              "cli_verb": "",
+              "doc": "Seals a complete static upload for deployment.",
+              "effect": "write",
+              "errors": [
+                "UNAUTHENTICATED",
+                "PERMISSION_DENIED",
+                "RESOURCE_NOT_FOUND",
+                "INVALID_FIELD",
+                "INVALID_STATE",
+                "UNAVAILABLE"
+              ],
+              "http": {
+                "body": "*",
+                "method": "POST",
+                "path_params": [
+                  {
+                    "field": "parent",
+                    "named_pattern": "orgs/{org}/projects/{project}/envs/{env}",
+                    "pattern": "orgs/*/projects/*/envs/*"
+                  }
+                ],
+                "query_params": [],
+                "template": "/v1/{parent=orgs/*/projects/*/envs/*}/static_uploads:sealStaticUpload"
+              },
+              "id": "release.static_uploads.seal_static_upload",
+              "kind": "custom",
+              "lro": null,
+              "mcp": "default",
+              "page": null,
+              "permission": "release:write",
+              "proto": "sylphx.release.v1.ReleaseService.SealStaticUpload",
+              "publishable_ok": false,
+              "rate_class": "default",
+              "request": "sylphx.release.v1.SealStaticUploadRequest",
+              "resource_field": null,
+              "response": "sylphx.release.v1.SealStaticUploadResponse",
+              "supports_validate_only": false,
+              "validate_only_unsupported": true,
+              "verb": "seal_static_upload"
+            }
+          ],
+          "name": "static_uploads",
+          "resource_type": "release.sylphx.com/StaticUpload"
         },
         {
           "methods": [
