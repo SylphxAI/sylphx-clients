@@ -554,3 +554,57 @@ async fn postgres_migration_proof_data_migrate() {
         assert!(message.contains(reason), "{message}");
     }
 }
+
+#[cfg(unix)]
+#[test]
+fn phase_previews_delegate_to_the_engine_and_keep_json_output() {
+    use std::os::unix::fs::PermissionsExt;
+    let project = Project::new();
+    project.write("1_create.sql", "CREATE TABLE t(id int);");
+    project.write(
+        "20261215_validate.sql",
+        "ALTER TABLE t VALIDATE CONSTRAINT valid_id;",
+    );
+    let engine = project.0.join("data-migrate");
+    fs::write(
+        &engine,
+        r#"#!/bin/sh
+set -eu
+test "$2" = --dir
+test -f "$3/1_create.sql"
+test -f "$3/20261215_validate.sql"
+test "$4 $5 $6" = '--phase contract --allow-contract'
+test -z "${DATABASE_URL-}${MIGRATOR_DATABASE_URL-}"
+case "$1" in
+lint) test "$7" = --allow-legacy-sequential-versions; test "$#" = 7 ;;
+plan) test "$7" = --addr; test "$SYLPHX_DATA_MIGRATE_PASSWORD" = fixture
+      echo 'already_applied=1 pending=1 release_phase=contract'
+      echo 'pending_versions: 20261215' ;;
+*) exit 42 ;;
+esac
+"#,
+    )
+    .unwrap();
+    fs::set_permissions(&engine, fs::Permissions::from_mode(0o700)).unwrap();
+    for action in ["lint", "plan"] {
+        let output = Command::new(env!("CARGO_BIN_EXE_sylphx"))
+            .current_dir(&project.0)
+            .args(["migrate", action, "--phase", "contract", "--allow-contract"])
+            .env("SYLPHX_DATA_MIGRATE_BIN", &engine)
+            .env(
+                "DATABASE_URL",
+                "postgres://writer:fixture@localhost/db?sslmode=disable",
+            )
+            .env("MIGRATOR_DATABASE_URL", "not-for-preview")
+            .output()
+            .unwrap();
+        assert!(output.status.success(), "{output:?}");
+        let result: Value = serde_json::from_slice(&output.stdout).unwrap();
+        if action == "lint" {
+            assert_eq!(result, json!({"diagnostics": []}));
+        } else {
+            assert_eq!(result.as_array().unwrap().len(), 1);
+            assert_eq!(result[0]["file"], "20261215_validate.sql");
+        }
+    }
+}

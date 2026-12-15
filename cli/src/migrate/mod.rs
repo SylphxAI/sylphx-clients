@@ -50,24 +50,31 @@ pub(crate) fn command() -> Command {
                 .help("Allow legacy sequential migration IDs (automatic for forward IDs below 10000000)"),
         )
         .subcommands([
-            Command::new("plan")
+            phase_command("plan")
                 .about("Read target history and list local SQL pending execution")
                 .arg(
                     Arg::new("release")
                         .long("release")
+                        .conflicts_with_all(["phase", "allow-contract"])
                         .action(clap::ArgAction::SetTrue)
                         .hide(true),
                 )
                 .arg(runtime_role_arg().requires("release"))
                 .arg(explicit_runtime_acl_arg().requires("release"))
                 .arg(receipt_reader_arg().requires("release")),
-            Command::new("lint").about("Lint every SQL file without contacting PostgreSQL"),
-            Command::new("apply")
+            phase_command("lint").about("Lint SQL without contacting PostgreSQL"),
+            phase_command("apply")
                 .about("Lint and execute pending SQL against DATABASE_URL via data-migrate")
-                .arg(Arg::new("release-seal").long("release-seal").hide(true))
+                .arg(
+                    Arg::new("release-seal")
+                        .long("release-seal")
+                        .conflicts_with_all(["phase", "allow-contract"])
+                        .hide(true),
+                )
                 .arg(
                     Arg::new("engine")
                         .long("engine")
+                        .conflicts_with_all(["phase", "allow-contract"])
                         .value_parser(["data-migrate"])
                         .help("Canonical migration engine (data-migrate)"),
                 )
@@ -76,6 +83,23 @@ pub(crate) fn command() -> Command {
                 .arg(receipt_reader_arg().requires("release-seal")),
             Command::new("status").about("Read target history and reconcile it with local SQL"),
         ])
+}
+
+// Release plans seal the full tree. Only the controller selects a sealed job's phase.
+fn phase_command(action: &'static str) -> Command {
+    Command::new(action)
+        .arg(
+            Arg::new("phase")
+                .long("phase")
+                .value_parser(["expand", "contract"])
+                .help("Select a data-migrate phase for an unsealed migration"),
+        )
+        .arg(
+            Arg::new("allow-contract")
+                .long("allow-contract")
+                .action(clap::ArgAction::SetTrue)
+                .help("Permit contract migrations without requiring a phase filter"),
+        )
 }
 
 fn receipt_reader_arg() -> Arg {
@@ -186,11 +210,11 @@ pub(crate) async fn run(args: &ArgMatches) -> std::result::Result<(), Failure> {
         .get_one::<PathBuf>("legacy-lint-baseline")
         .map(PathBuf::as_path);
 
+    let legacy = data_migrate::LegacyOptions {
+        baseline,
+        sequential: args.get_flag("allow-legacy-sequential-versions"),
+    };
     if action == "apply" {
-        let legacy = data_migrate::LegacyOptions {
-            baseline,
-            sequential: args.get_flag("allow-legacy-sequential-versions"),
-        };
         let seal_arg = args.get_one::<String>("release-seal").map(String::as_str);
         let roles = runtime_roles(args, std::env::var_os("SYLPHX_MIGRATE_RUNTIME_ROLES"))
             .map_err(Failure::Usage)?;
@@ -202,12 +226,20 @@ pub(crate) async fn run(args: &ArgMatches) -> std::result::Result<(), Failure> {
                     .await?;
             return write_json(&report);
         }
+        let phase = data_migrate::phase_args(args, true)?;
         let report =
-            data_migrate::run_unsealed_json(&dir, legacy, roles, reader, explicit_acl).await?;
+            data_migrate::run_unsealed_json(&dir, legacy, roles, reader, explicit_acl, phase)
+                .await?;
         return write_json(&report);
     }
 
     let files = SourceTree::load(&dir, baseline).map_err(Failure::Usage)?;
+    if matches!(action, "lint" | "plan") {
+        let phase = data_migrate::phase_args(args, false)?;
+        if !phase.is_empty() {
+            return write_json(&legacy.preview(&files, action, &phase)?);
+        }
+    }
     if action == "lint" {
         let diagnostics = files.lint();
         write_json(&serde_json::json!({"diagnostics": diagnostics}))?;

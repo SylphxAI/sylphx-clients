@@ -407,3 +407,88 @@ fn baseline_path_is_preserved_through_takeover_and_apply() {
         );
     }
 }
+
+#[test]
+fn phase_options_round_trip_without_implicit_flags() {
+    for action in ["lint", "plan", "apply"] {
+        for flags in [
+            &[][..],
+            &["--phase", "expand"],
+            &["--phase", "contract"],
+            &["--allow-contract"],
+            &["--phase", "contract", "--allow-contract"],
+        ] {
+            let matches = super::super::command()
+                .try_get_matches_from(["migrate", action].iter().chain(flags))
+                .unwrap();
+            let args = matches.subcommand_matches(action).unwrap();
+            let extra = phase_args(args, false).unwrap();
+            assert_eq!(extra, flags);
+            if action != "lint" {
+                let cmd = ConnectionArgs::parse(TLS_URL).unwrap().command_with_extra(
+                    BINARY,
+                    action,
+                    Path::new("/sql"),
+                    &[],
+                    &extra,
+                );
+                assert_eq!(
+                    cmd.get_args()
+                        .skip(3)
+                        .take_while(|arg| *arg != "--addr")
+                        .collect::<Vec<_>>(),
+                    flags
+                );
+            }
+        }
+        let error = super::super::command()
+            .try_get_matches_from(["migrate", action, "--phase", "drain"])
+            .unwrap_err();
+        assert_eq!(error.kind(), clap::error::ErrorKind::InvalidValue);
+        assert!(error.to_string().contains("expand, contract"));
+    }
+}
+
+#[test]
+fn controller_phase_cannot_be_overridden_or_broadened() {
+    assert_eq!(
+        resolve_phase(None, false, Some("contract")).unwrap(),
+        ["--phase", "contract", "--allow-contract"]
+    );
+    assert_eq!(
+        resolve_phase(None, false, Some("expand")).unwrap(),
+        ["--phase", "expand"]
+    );
+    assert!(resolve_phase(None, false, Some("bad")).is_err());
+    assert!(resolve_phase(Some("contract"), true, Some("expand")).is_err());
+    assert!(resolve_phase(None, true, Some("expand")).is_err());
+    assert!(resolve_phase(Some("expand"), true, None).is_err());
+    for prefix in [
+        &["migrate", "plan", "--release"][..],
+        &["migrate", "apply", "--release-seal", &"a".repeat(64)],
+        &["migrate", "apply", "--engine", "data-migrate"],
+        &["migrate", "status"],
+    ] {
+        for flags in [&["--allow-contract"][..], &["--phase", "contract"]] {
+            assert!(super::super::command()
+                .try_get_matches_from(prefix.iter().chain(flags))
+                .is_err());
+        }
+    }
+}
+
+#[test]
+fn plan_output_must_reference_unique_staged_versions() {
+    let tree = SourceTree::from_blobs(
+        vec![("1_test.sql".into(), "CREATE TABLE t(id int);".into())],
+        None,
+    )
+    .unwrap();
+    assert_eq!(
+        pending_json(&tree, b"pending_versions: none\n").unwrap(),
+        serde_json::json!([])
+    );
+    for malformed in ["", "pending_versions: 1, 1", "pending_versions: 2"] {
+        assert!(pending_json(&tree, malformed.as_bytes()).is_err());
+    }
+}

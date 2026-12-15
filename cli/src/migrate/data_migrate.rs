@@ -37,22 +37,44 @@ fn data_migrate_binary() -> PathBuf {
     PathBuf::from("data-migrate")
 }
 
-fn phase_args() -> Result<Vec<OsString>> {
-    let raw = match std::env::var(PHASE_ENV) {
-        Ok(val) if !val.trim().is_empty() => val,
-        _ => return Ok(Vec::new()),
+pub(super) fn phase_args(args: &clap::ArgMatches, apply: bool) -> Result<Vec<OsString>> {
+    let env = if apply {
+        std::env::var(PHASE_ENV).ok()
+    } else {
+        None
     };
-    match raw.trim() {
-        "expand" => Ok(vec!["--phase".into(), "expand".into()]),
-        "contract" => Ok(vec![
-            "--phase".into(),
-            "contract".into(),
-            "--allow-contract".into(),
-        ]),
-        other => Err(Failure::Refused(format!(
+    resolve_phase(
+        args.get_one::<String>("phase").map(String::as_str),
+        args.get_flag("allow-contract"),
+        env.as_deref(),
+    )
+}
+
+fn resolve_phase(selected: Option<&str>, allow: bool, env: Option<&str>) -> Result<Vec<OsString>> {
+    let env = env.map(str::trim).filter(|v| !v.is_empty());
+    if let Some(other) = env.filter(|v| !matches!(*v, "expand" | "contract")) {
+        return Err(Failure::Refused(format!(
             "invalid {PHASE_ENV} value '{other}'; expected 'expand' or 'contract'"
-        ))),
+        )));
     }
+    if selected.zip(env).is_some_and(|(cli, job)| cli != job) {
+        return Err(Failure::Usage(format!(
+            "--phase conflicts with {PHASE_ENV}"
+        )));
+    }
+    let mut extra = Vec::new();
+    if let Some(phase) = selected.or(env) {
+        if phase == "expand" && allow {
+            return Err(Failure::Usage(
+                "--phase expand cannot be combined with --allow-contract".into(),
+            ));
+        }
+        extra.extend([OsString::from("--phase"), phase.into()]);
+    }
+    if allow || env == Some("contract") {
+        extra.push("--allow-contract".into());
+    }
+    Ok(extra)
 }
 
 pub(super) async fn run_sealed_json(
@@ -135,7 +157,7 @@ async fn run_verified_with(
 ) -> Result<()> {
     let target = ReleaseTarget::parse_for_data_migrate(url).map_err(Failure::Refused)?;
     let connection = ConnectionArgs::parse(url)?;
-    let phase = phase_args()?;
+    let phase = resolve_phase(None, false, std::env::var(PHASE_ENV).ok().as_deref())?;
     let cli_roles = roles.as_slice().to_vec();
     let mut tree = SourceTree::load(dir, legacy.baseline)
         .map_err(Failure::Usage)?
@@ -181,6 +203,7 @@ pub(super) async fn run_unsealed_json(
     roles: RuntimeRoles,
     receipt_reader: Option<ReceiptReader>,
     explicit_runtime_acl: bool,
+    phase: Vec<OsString>,
 ) -> Result<serde_json::Value> {
     let tree = SourceTree::load(dir, legacy.baseline).map_err(Failure::Usage)?;
     let diagnostics = tree.lint();
@@ -197,7 +220,6 @@ pub(super) async fn run_unsealed_json(
         Failure::Usage("set DATABASE_URL for the intended PostgreSQL target".into())
     })?;
     let connection = ConnectionArgs::parse_flexible(&url)?;
-    let phase = phase_args()?;
     let cli_roles = roles.as_slice().to_vec();
     let mut db = connect(&url).await.map_err(Failure::Refused)?;
     let outcome = tree
@@ -229,6 +251,16 @@ pub(super) async fn run_unsealed_json(
         .map_err(|_| Failure::Refused("cannot encode migration report".into()))
 }
 
+fn snapshot(tree: &SourceTree) -> Result<tempfile::TempDir> {
+    let snapshot =
+        tempfile::tempdir().map_err(|_| Failure::Refused("cannot stage migration files".into()))?;
+    for (name, sql) in tree.forward_sql() {
+        fs::write(snapshot.path().join(name), sql)
+            .map_err(|_| Failure::Refused("cannot write migration files".into()))?;
+    }
+    Ok(snapshot)
+}
+
 #[derive(Clone, Copy, Default)]
 pub(super) struct LegacyOptions<'a> {
     pub baseline: Option<&'a Path>,
@@ -249,6 +281,52 @@ impl LegacyOptions<'_> {
         }
     }
 
+    pub(super) fn preview(
+        self,
+        tree: &SourceTree,
+        action: &str,
+        phase: &[OsString],
+    ) -> Result<serde_json::Value> {
+        let snapshot = snapshot(tree)?;
+        let binary = data_migrate_binary();
+        let mut command = if action == "lint" {
+            let mut command = Command::new(binary);
+            command
+                .arg("lint")
+                .arg("--dir")
+                .arg(snapshot.path())
+                .args(phase)
+                .env_remove(JOB_URL)
+                .env_remove("DATABASE_URL")
+                .env_remove(PASSWORD_ENV);
+            command
+        } else {
+            let url = std::env::var("DATABASE_URL").map_err(|_| {
+                Failure::Usage("set DATABASE_URL for the intended PostgreSQL target".into())
+            })?;
+            ConnectionArgs::parse_flexible(&url)?.command_with_extra(
+                binary,
+                "plan",
+                snapshot.path(),
+                &[],
+                phase,
+            )
+        };
+        let output = self.launch(tree, action, &mut command)?;
+        if action == "lint" {
+            return Ok(serde_json::json!({"diagnostics": []}));
+        }
+        pending_json(tree, &output)
+    }
+
+    fn launch(self, tree: &SourceTree, action: &str, command: &mut Command) -> Result<Vec<u8>> {
+        if let Some(path) = self.baseline {
+            tree.verify_baseline_path(path).map_err(Failure::Refused)?;
+        }
+        self.add_args(tree, action, command);
+        run_child(command)
+    }
+
     fn execute(
         self,
         tree: &SourceTree,
@@ -264,20 +342,11 @@ impl LegacyOptions<'_> {
                 binary.display()
             )));
         }
-        let snapshot = tempfile::tempdir()
-            .map_err(|_| Failure::Refused("cannot stage migration files".into()))?;
-        for (name, sql) in tree.forward_sql() {
-            fs::write(snapshot.path().join(name), sql)
-                .map_err(|_| Failure::Refused("cannot write migration files".into()))?;
-        }
+        let snapshot = snapshot(tree)?;
         let dir = snapshot.path();
         let launch = |action: &str, extra: &[OsString]| {
             let mut command = connection.command_with_extra(binary, action, dir, roles, extra);
-            if let Some(path) = self.baseline {
-                tree.verify_baseline_path(path).map_err(Failure::Refused)?;
-            }
-            self.add_args(tree, action, &mut command);
-            run_child(command)
+            self.launch(tree, action, &mut command).map(|_| ())
         };
         if outcome.needs_import {
             let source = match outcome.kind {
@@ -471,7 +540,41 @@ fn ca_path(url: &Url) -> Result<PathBuf> {
     Ok(ca)
 }
 
-fn run_child(mut command: Command) -> Result<()> {
+// data-migrate plan reports version IDs, not JSON. Resolve them against the
+// exact staged bytes rather than reimplementing its SQL phase classifier.
+fn pending_json(tree: &SourceTree, output: &[u8]) -> Result<serde_json::Value> {
+    let invalid = || Failure::Refused("unexpected data-migrate plan output".into());
+    let versions = std::str::from_utf8(output)
+        .map_err(|_| invalid())?
+        .lines()
+        .find_map(|line| line.strip_prefix("pending_versions: "))
+        .ok_or_else(invalid)?;
+    let mut pending = Vec::new();
+    if versions != "none" {
+        let mut files = tree
+            .file_digests()
+            .into_iter()
+            .map(|(id, file, sha256)| {
+                (
+                    id,
+                    super::seal::File {
+                        id: id.to_string(),
+                        file,
+                        sha256,
+                        source: None,
+                    },
+                )
+            })
+            .collect::<std::collections::BTreeMap<_, _>>();
+        for version in versions.split(", ") {
+            let id: i64 = version.parse().map_err(|_| invalid())?;
+            pending.push(files.remove(&id).ok_or_else(invalid)?);
+        }
+    }
+    Ok(serde_json::json!(pending))
+}
+
+fn run_child(command: &mut Command) -> Result<Vec<u8>> {
     let output = command
         .stdout(Stdio::piped())
         .stderr(Stdio::inherit())
@@ -480,7 +583,8 @@ fn run_child(mut command: Command) -> Result<()> {
     if !output.status.success() && !output.stdout.is_empty() {
         let _ = std::io::Write::write_all(&mut std::io::stderr(), &output.stdout);
     }
-    child_result(output.status)
+    child_result(output.status)?;
+    Ok(output.stdout)
 }
 
 fn child_result(status: ExitStatus) -> Result<()> {
