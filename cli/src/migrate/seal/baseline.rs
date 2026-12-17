@@ -52,7 +52,14 @@ pub(super) fn verify(bytes: &[u8], files: &mut Files) -> Result<()> {
             ));
         }
         let checked = lint::check(file);
-        if (entry.findings.is_empty() && !entry.atlas_baseline)
+        // The canonical writer also checks SQL admission and release phases.
+        // Its exact-byte pins need no synthetic Sylphx finding or Atlas trust.
+        let writer_only = entry.findings.is_empty()
+            && entry.justification.as_deref().is_some_and(|s| {
+                s.strip_prefix("data-migrate:")
+                    .is_some_and(|reason| !reason.trim().is_empty())
+            });
+        if (entry.findings.is_empty() && !entry.atlas_baseline && !writer_only)
             || checked.diagnostics.iter().any(|d| {
                 !matches!(
                     d.rule_id,

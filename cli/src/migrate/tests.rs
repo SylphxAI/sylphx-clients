@@ -75,7 +75,11 @@ async fn data_migrate_concurrent_index_postgres_proof() {
     let dir = std::env::temp_dir().join(format!("sylphx-dm-conc-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    let sql = "CREATE INDEX CONCURRENTLY idx_t_x ON public.t (x);\n";
+    let sql = r#"-- atlas:txmode none
+
+-- migration:concurrent-index-v1 {"schema":"public","table":"t","index":"idx_t_x","columns":["x"],"lock_timeout_ms":3000,"statement_timeout_ms":180000}
+CREATE INDEX CONCURRENTLY "idx_t_x" ON "public"."t" USING btree ("x");
+"#;
     std::fs::write(dir.join("20270101000001_idx.sql"), sql).unwrap();
     unsafe {
         std::env::set_var("DATABASE_URL", &url);
@@ -83,6 +87,9 @@ async fn data_migrate_concurrent_index_postgres_proof() {
     let args = super::command()
         .try_get_matches_from(["migrate", "apply", "--dir", dir.to_str().unwrap()])
         .unwrap();
+    // Both post-apply inspection and takeover detection on rerun must see
+    // the writer receipt before treating a valid index as a pending conflict.
+    super::run(&args).await.unwrap();
     let report = super::run(&args).await;
     let _ = std::fs::remove_dir_all(&dir);
     assert!(report.is_ok(), "data-migrate apply failed: {report:?}");
@@ -95,6 +102,17 @@ async fn data_migrate_concurrent_index_postgres_proof() {
     .await
     .unwrap();
     assert!(valid);
+    check.execute("DROP INDEX public.idx_t_x").await.unwrap();
+    let tree = super::seal::SourceTree::from_blobs(
+        vec![("20270101000001_idx.sql".into(), sql.into())],
+        None,
+    )
+    .unwrap();
+    assert!(tree
+        .detect_takeover(&mut check)
+        .await
+        .unwrap_err()
+        .contains("missing"));
     check.close().await.unwrap();
     admin
         .execute(format!("DROP DATABASE {db} WITH (FORCE)").as_str())

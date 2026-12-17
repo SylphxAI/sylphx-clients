@@ -247,7 +247,7 @@ async fn history_with_qualified<'a>(
         } else {
             Vec::new()
         };
-    let mut report = history::reconcile(files, &canonical, &atlas, &sqlx_history, &drizzle)?;
+    let report = history::reconcile(files, &canonical, &atlas, &sqlx_history, &drizzle)?;
     if let Some((id, recovery)) = interrupted {
         if report
             .pending
@@ -262,6 +262,16 @@ async fn history_with_qualified<'a>(
             return Err(format!("interrupted qualified migration {id} is not the first pending revision on the authoritative lineage"));
         }
     }
+    Ok((ledger_exists, report, interrupted))
+}
+
+async fn verify_qualified(
+    db: &mut PgConnection,
+    files: &Files,
+    declarations: &qualified::Declarations,
+    report: &mut Report<'_>,
+    interrupted: Option<(i64, Interrupted)>,
+) -> Result<()> {
     for (id, d) in declarations {
         if report
             .applied
@@ -281,7 +291,7 @@ async fn history_with_qualified<'a>(
             }
         }
     }
-    Ok((ledger_exists, report, interrupted))
+    Ok(())
 }
 
 pub(super) async fn inspect<'a>(db: &mut PgConnection, files: &'a Files) -> Result<Report<'a>> {
@@ -290,24 +300,26 @@ pub(super) async fn inspect<'a>(db: &mut PgConnection, files: &'a Files) -> Resu
         .begin_with("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY")
         .await
         .map_err(|_| "cannot start read-only ledger snapshot")?;
-    let (_, report, _) = history_with_qualified(&mut tx, files, &declarations).await?;
+    let (_, mut report, interrupted) =
+        history_with_qualified(&mut tx, files, &declarations).await?;
+    verify_qualified(&mut tx, files, &declarations, &mut report, interrupted).await?;
     tx.commit()
         .await
         .map_err(|_| "cannot close read-only ledger snapshot")?;
     Ok(report)
 }
 
-pub(super) async fn inspect_any<'a>(
+// A qualified index is pending only if neither ledger records it. Merge
+// verified writer receipts before checking the catalog, in the same snapshot.
+async fn history_any<'a>(
     db: &mut PgConnection,
-    tree: &'a super::SourceTree,
-) -> Result<Report<'a>> {
-    let declarations = qualified::declarations(&tree.files)?;
-    let mut tx = db
-        .begin_with("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY")
-        .await
-        .map_err(|_| "cannot start read-only ledger snapshot")?;
-    let (_, mut report, _) = history_with_qualified(&mut tx, &tree.files, &declarations).await?;
-    if exists(&mut tx, "_data_migrate._data_schema_migrations").await? {
+    files: &'a Files,
+    declarations: &qualified::Declarations,
+) -> Result<(bool, Report<'a>, BTreeSet<i64>)> {
+    let (legacy_exists, mut report, interrupted) =
+        history_with_qualified(db, files, declarations).await?;
+    let mut receipts = BTreeSet::new();
+    if exists(db, "_data_migrate._data_schema_migrations").await? {
         let mut seen: BTreeSet<i64> = report
             .applied
             .iter()
@@ -316,19 +328,24 @@ pub(super) async fn inspect_any<'a>(
         for (id, checksum, origin, complete) in sqlx::query_as::<_, (i64, String, String, bool)>(
             "SELECT version, checksum, origin, completed FROM ONLY _data_migrate._data_schema_migrations ORDER BY version",
         )
-        .fetch_all(&mut *tx)
+        .fetch_all(&mut *db)
         .await
         .map_err(|_| "cannot read data-migrate history")?
         {
             if !complete {
                 return Err(format!("data-migrate receipt {id} is incomplete"));
             }
-            let file = tree
-                .files
+            let file = files
                 .get(&id)
                 .ok_or_else(|| format!("data-migrate receipt {id} has no source file"))?;
             if file.sha256 != checksum {
                 return Err(format!("checksum drift for applied migration {id}"));
+            }
+            if !receipts.insert(id) {
+                return Err(format!("duplicate data-migrate receipt {id}"));
+            }
+            if interrupted.is_some_and(|(version, _)| version == id) {
+                return Err(format!("interrupted migration {id} has a data-migrate receipt"));
             }
             if seen.insert(id) {
                 let source = match origin.as_str() {
@@ -347,6 +364,20 @@ pub(super) async fn inspect_any<'a>(
             .applied
             .sort_by_key(|f| f.id.parse::<i64>().expect("checked migration ID"));
     }
+    verify_qualified(db, files, declarations, &mut report, interrupted).await?;
+    Ok((legacy_exists, report, receipts))
+}
+
+pub(super) async fn inspect_any<'a>(
+    db: &mut PgConnection,
+    tree: &'a super::SourceTree,
+) -> Result<Report<'a>> {
+    let declarations = qualified::declarations(&tree.files)?;
+    let mut tx = db
+        .begin_with("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY")
+        .await
+        .map_err(|_| "cannot start read-only ledger snapshot")?;
+    let (_, report, _) = history_any(&mut tx, &tree.files, &declarations).await?;
     tx.commit()
         .await
         .map_err(|_| "cannot close read-only ledger snapshot")?;
@@ -359,28 +390,7 @@ pub(super) async fn detect_takeover(db: &mut PgConnection, files: &Files) -> Res
         .begin_with("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY")
         .await
         .map_err(|_| "cannot start read-only ledger snapshot")?;
-    let (legacy_exists, report, _) = history_with_qualified(&mut tx, files, &declarations).await?;
-    let mut receipts = BTreeSet::new();
-    if exists(&mut tx, "_data_migrate._data_schema_migrations").await? {
-        for (id, checksum, complete) in sqlx::query_as::<_, (i64, String, bool)>(
-            "SELECT version, checksum, completed FROM ONLY _data_migrate._data_schema_migrations",
-        )
-        .fetch_all(&mut *tx)
-        .await
-        .map_err(|_| "cannot read data-migrate history")?
-        {
-            if !complete {
-                return Err(format!("data-migrate receipt {id} is incomplete"));
-            }
-            let file = files
-                .get(&id)
-                .ok_or_else(|| format!("data-migrate receipt {id} has no source file"))?;
-            if file.sha256 != checksum {
-                return Err(format!("checksum drift for applied migration {id}"));
-            }
-            receipts.insert(id);
-        }
-    }
+    let (legacy_exists, report, receipts) = history_any(&mut tx, files, &declarations).await?;
     let outcome = if legacy_exists {
         let mut legacy_ids = Vec::new();
         for (id,) in sqlx::query_as::<_, (i64,)>("SELECT id FROM ONLY public._sylphx_migrations")

@@ -162,3 +162,21 @@ fn only_a_plain_begin_commit_envelope_is_replaced_by_the_runner_transaction() {
     assert_eq!(file.legacy, Legacy::ImportOnly);
     assert_eq!(lint::admitted(file, true).diagnostics.len(), 3);
 }
+
+#[test]
+fn writer_only_pin_is_exact_and_does_not_authorize_an_atlas_baseline() {
+    let sql = "ALTER TABLE t VALIDATE CONSTRAINT t_check;";
+    let mut pin = review(sql, &[], false);
+    assert!(load(sql, &pin).is_err());
+    pin[0]["justification"] = json!("data-migrate:  ");
+    assert!(load(sql, &pin).is_err());
+    pin[0]["justification"] = json!("data-migrate: historical contract step");
+    let tree = load(sql, &pin).unwrap();
+    assert!(!tree.files[&1].atlas_baseline_pin);
+    assert_eq!(tree.files[&1].legacy, Legacy::Strict);
+    assert!(load(&format!("{sql} "), &pin).is_err());
+    let destructive = "DROP TABLE t;";
+    let mut omitted = review(destructive, &[], false);
+    omitted[0]["justification"] = pin[0]["justification"].clone();
+    assert!(load(destructive, &omitted).is_err());
+}
