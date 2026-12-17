@@ -87,6 +87,10 @@ export interface BillingAccountStatus {
 	 * none is saved.
 	 */
 	readonly paymentMethod?: string
+	/** Monthly UK Direct Debit binding: verified, legacy (verified retained default), revoked, or empty. */
+	readonly bacsStatus?: string
+	/** Latest unpromoted Checkout attempt: pending, failed, expired, or empty. */
+	readonly bacsSetupStatus?: string
 }
 
 /**
@@ -662,10 +666,7 @@ export interface SetupPaymentMethodRequest {
 	name: string
 }
 
-/**
- * The response of SetupPaymentMethod: what the console needs to collect a
- * payment method with the provider's own client library.
- */
+/** The response of SetupPaymentMethod: hosted Checkout for Bacs or Stripe.js for cards. */
 export interface SetupPaymentMethodResponse {
 	/** The provider, `stripe`. */
 	readonly provider?: string
@@ -673,6 +674,8 @@ export interface SetupPaymentMethodResponse {
 	readonly clientSecret?: string
 	/** The provider's publishable key for its client library. */
 	readonly publishableKey?: string
+	/** Stripe-hosted Checkout URL for GBP Bacs setup on `/default` only. */
+	readonly checkoutUrl?: string
 }
 
 /** The request of UpdateBillingAccount. */
@@ -835,6 +838,8 @@ runtime.registerSchemas({
 		['paymentMethodVerified', 'payment_method_verified'],
 		['effectiveSpendLimit', 'effective_spend_limit', 'sylphx.billing.v1.Money'],
 		['paymentMethod', 'payment_method'],
+		['bacsStatus', 'bacs_status'],
+		['bacsSetupStatus', 'bacs_setup_status'],
 	],
 	'sylphx.billing.v1.BudgetLease': [
 		['meta', 'meta', 'sylphx.common.v1.ResourceMeta'],
@@ -1010,6 +1015,7 @@ runtime.registerSchemas({
 	'sylphx.billing.v1.SetupPaymentMethodResponse': [
 		['clientSecret', 'client_secret'],
 		['publishableKey', 'publishable_key'],
+		['checkoutUrl', 'checkout_url'],
 	],
 	'sylphx.billing.v1.UpdateBillingAccountRequest': [
 		['billingAccount', 'billing_account', 'sylphx.billing.v1.BillingAccount'],
@@ -1251,10 +1257,11 @@ export class BillingAccountsCollection {
 	}
 
 	/**
-	 * Starts saving a payment method for the org: returns a client secret the
-	 * console confirms with Stripe.js, so card data never reaches Sylphx. The
-	 * saved method becomes the account's default and is charged off-session
-	 * for each finalized invoice.
+	 * Starts monthly off-session setup on `orgs/{org}/billing_accounts/default`.
+	 * After explicit consent, send `Idempotency-Key: monthly-bacs-v1:<uuid>` for GBP
+	 * Bacs and redirect to `checkout_url`, or `monthly-card-v1:<uuid>` for USD cards
+	 * and confirm the client secret with Stripe.js. Reuse the key only to retry the
+	 * same setup. Returning from Checkout does not verify a mandate.
 	 *
 	 * `POST /v1/{name=orgs/*\/billing_accounts/*}:setupPaymentMethod` · permission `billing:admin` · effect `write`
 	 *

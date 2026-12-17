@@ -211,6 +211,26 @@ pub struct BillingAccountStatus {
         alias = "paymentMethod"
     )]
     pub payment_method: String,
+    /// Monthly UK Direct Debit binding: verified, legacy (verified retained default), revoked, or empty.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "bacsStatus"
+    )]
+    pub bacs_status: String,
+    /// Latest unpromoted Checkout attempt: pending, failed, expired, or empty.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "bacsSetupStatus"
+    )]
+    pub bacs_setup_status: String,
 }
 
 /// A BudgetLease is budget Billing pre-authorized for one holder to spend
@@ -1900,8 +1920,7 @@ pub struct SetupPaymentMethodRequest {
     pub name: String,
 }
 
-/// The response of SetupPaymentMethod: what the console needs to collect a
-/// payment method with the provider's own client library.
+/// The response of SetupPaymentMethod: hosted Checkout for Bacs or Stripe.js for cards.
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]
 pub struct SetupPaymentMethodResponse {
@@ -1934,6 +1953,16 @@ pub struct SetupPaymentMethodResponse {
         alias = "publishableKey"
     )]
     pub publishable_key: String,
+    /// Stripe-hosted Checkout URL for GBP Bacs setup on `/default` only.
+    ///
+    /// Field behavior: `output_only`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "checkoutUrl"
+    )]
+    pub checkout_url: String,
 }
 
 /// The request of UpdateBillingAccount.
@@ -2996,10 +3025,11 @@ impl<'a, T: crate::runtime::Transport> BillingAccountsCollection<'a, T> {
         self.client.call(http).await
     }
 
-    /// Starts saving a payment method for the org: returns a client secret the
-    /// console confirms with Stripe.js, so card data never reaches Sylphx. The
-    /// saved method becomes the account's default and is charged off-session
-    /// for each finalized invoice.
+    /// Starts monthly off-session setup on `orgs/{org}/billing_accounts/default`.
+    /// After explicit consent, send `Idempotency-Key: monthly-bacs-v1:<uuid>` for GBP
+    /// Bacs and redirect to `checkout_url`, or `monthly-card-v1:<uuid>` for USD cards
+    /// and confirm the client secret with Stripe.js. Reuse the key only to retry the
+    /// same setup. Returning from Checkout does not verify a mandate.
     ///
     /// `POST /v1/{name=orgs/*/billing_accounts/*}:setupPaymentMethod` · permission `billing:admin` · effect `write`
     ///

@@ -172,6 +172,8 @@ func billingBillingAccountStatus() []def.Field {
 		{Name: "payment_method_verified", Kind: def.Bool, Flags: def.OutputOnly, Doc: "A payment method is on file and verified."},
 		{Name: "effective_spend_limit", Kind: def.Message, Msg: billingMoney, Flags: def.OutputOnly, Doc: "The spend limit in force, after the default is applied; unset when unlimited."},
 		{Name: "payment_method", Kind: def.String, Flags: def.OutputOnly, Doc: "The default payment method, for example `visa •••• 4242`; empty when none is saved."},
+		{Name: "bacs_status", Kind: def.String, Flags: def.OutputOnly, Doc: "Monthly UK Direct Debit binding: verified, legacy (verified retained default), revoked, or empty."},
+		{Name: "bacs_setup_status", Kind: def.String, Flags: def.OutputOnly, Doc: "Latest unpromoted Checkout attempt: pending, failed, expired, or empty."},
 	}
 }
 

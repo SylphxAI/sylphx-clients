@@ -12578,9 +12578,9 @@
         "idempotentHint": false,
         "openWorldHint": false,
         "readOnlyHint": false,
-        "title": "Starts saving a payment method for the org: returns a client secret the console confirms with Stripe.js, so card data never reaches Sylphx. The saved method becomes the account's default and is charged off-session for each finalized invoice."
+        "title": "Starts monthly off-session setup on `orgs/{org}/billing_accounts/default`. After explicit consent, send `Idempotency-Key: monthly-bacs-v1:<uuid>` for GBP Bacs and redirect to `checkout_url`, or `monthly-card-v1:<uuid>` for USD cards and confirm the client secret with Stripe.js. Reuse the key only to retry the same setup. Returning from Checkout does not verify a mandate."
       },
-      "description": "Starts saving a payment method for the org: returns a client secret the\nconsole confirms with Stripe.js, so card data never reaches Sylphx. The\nsaved method becomes the account's default and is charged off-session\nfor each finalized invoice.",
+      "description": "Starts monthly off-session setup on `orgs/{org}/billing_accounts/default`.\nAfter explicit consent, send `Idempotency-Key: monthly-bacs-v1:<uuid>` for GBP\nBacs and redirect to `checkout_url`, or `monthly-card-v1:<uuid>` for USD cards\nand confirm the client secret with Stripe.js. Reuse the key only to retry the\nsame setup. Returning from Checkout does not verify a mandate.",
       "effect": "write",
       "http": "POST /v1/{name=orgs/*/billing_accounts/*}:setupPaymentMethod",
       "input_schema": {

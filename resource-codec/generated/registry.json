@@ -37580,6 +37580,44 @@
             "kind": "scalar",
             "scalar": "string"
           }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Monthly UK Direct Debit binding: verified, legacy (verified retained default), revoked, or empty.",
+          "filterable": false,
+          "name": "bacs_status",
+          "number": 18,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Latest unpromoted Checkout attempt: pending, failed, expired, or empty.",
+          "filterable": false,
+          "name": "bacs_setup_status",
+          "number": 19,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
         }
       ],
       "name": "sylphx.billing.v1.BillingAccountStatus",
@@ -41061,7 +41099,7 @@
       "package": "sylphx.billing.v1"
     },
     {
-      "doc": "The response of SetupPaymentMethod: what the console needs to collect a\npayment method with the provider's own client library.",
+      "doc": "The response of SetupPaymentMethod: hosted Checkout for Bacs or Stripe.js for cards.",
       "fields": [
         {
           "behaviors": [
@@ -41110,6 +41148,25 @@
           "filterable": false,
           "name": "publishable_key",
           "number": 3,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
+        },
+        {
+          "behaviors": [
+            "OUTPUT_ONLY"
+          ],
+          "cli_flag": "",
+          "doc": "Stripe-hosted Checkout URL for GBP Bacs setup on `/default` only.",
+          "filterable": false,
+          "name": "checkout_url",
+          "number": 4,
           "oneof": null,
           "optional": false,
           "repeated": false,
@@ -176447,7 +176504,7 @@
             {
               "cancellable": false,
               "cli_verb": "",
-              "doc": "Starts saving a payment method for the org: returns a client secret the\nconsole confirms with Stripe.js, so card data never reaches Sylphx. The\nsaved method becomes the account's default and is charged off-session\nfor each finalized invoice.",
+              "doc": "Starts monthly off-session setup on `orgs/{org}/billing_accounts/default`.\nAfter explicit consent, send `Idempotency-Key: monthly-bacs-v1:<uuid>` for GBP\nBacs and redirect to `checkout_url`, or `monthly-card-v1:<uuid>` for USD cards\nand confirm the client secret with Stripe.js. Reuse the key only to retry the\nsame setup. Returning from Checkout does not verify a mandate.",
               "effect": "write",
               "errors": [
                 "UNAUTHENTICATED",

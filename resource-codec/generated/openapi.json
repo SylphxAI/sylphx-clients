@@ -10917,6 +10917,16 @@
       "sylphx.billing.v1.BillingAccountStatus": {
         "description": "BillingAccountStatus is the observed state of a BillingAccount.",
         "properties": {
+          "bacs_setup_status": {
+            "description": "Latest unpromoted Checkout attempt: pending, failed, expired, or empty.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "bacs_status": {
+            "description": "Monthly UK Direct Debit binding: verified, legacy (verified retained default), revoked, or empty.",
+            "readOnly": true,
+            "type": "string"
+          },
           "conditions": {
             "description": "Ready, Reconciling, Stalled.",
             "items": {
@@ -12220,8 +12230,13 @@
         "type": "object"
       },
       "sylphx.billing.v1.SetupPaymentMethodResponse": {
-        "description": "The response of SetupPaymentMethod: what the console needs to collect a\npayment method with the provider's own client library.",
+        "description": "The response of SetupPaymentMethod: hosted Checkout for Bacs or Stripe.js for cards.",
         "properties": {
+          "checkout_url": {
+            "description": "Stripe-hosted Checkout URL for GBP Bacs setup on `/default` only.",
+            "readOnly": true,
+            "type": "string"
+          },
           "client_secret": {
             "description": "The provider's client secret for this setup; single use.",
             "readOnly": true,
@@ -60918,7 +60933,7 @@
     },
     "/v1/orgs/{org}/billing_accounts/{billing_account}:setupPaymentMethod": {
       "post": {
-        "description": "Starts saving a payment method for the org: returns a client secret the\nconsole confirms with Stripe.js, so card data never reaches Sylphx. The\nsaved method becomes the account's default and is charged off-session\nfor each finalized invoice.",
+        "description": "Starts monthly off-session setup on `orgs/{org}/billing_accounts/default`.\nAfter explicit consent, send `Idempotency-Key: monthly-bacs-v1:<uuid>` for GBP\nBacs and redirect to `checkout_url`, or `monthly-card-v1:<uuid>` for USD cards\nand confirm the client secret with Stripe.js. Reuse the key only to retry the\nsame setup. Returning from Checkout does not verify a mandate.",
         "operationId": "billing_billing_accounts_setup_payment_method",
         "parameters": [
           {
@@ -60982,7 +60997,7 @@
             "$ref": "#/components/responses/Problem"
           }
         },
-        "summary": "Starts saving a payment method for the org: returns a client secret the console confirms with Stripe.js, so card data never reaches Sylphx. The saved method becomes the account's default and is charged off-session for each finalized invoice.",
+        "summary": "Starts monthly off-session setup on `orgs/{org}/billing_accounts/default`. After explicit consent, send `Idempotency-Key: monthly-bacs-v1:<uuid>` for GBP Bacs and redirect to `checkout_url`, or `monthly-card-v1:<uuid>` for USD cards and confirm the client secret with Stripe.js. Reuse the key only to retry the same setup. Returning from Checkout does not verify a mandate.",
         "tags": [
           "billing"
         ],
