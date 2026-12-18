@@ -1,5 +1,7 @@
 //! Keel host adapters. Supply separate, least-privilege SDK clients per capability.
+pub mod live_config;
 pub mod ports;
+pub mod telemetry;
 use ports::*;
 use serde_json::{json, Value};
 use sylphx::auth::verify::{key_id, verify_with_keys, Claims};
