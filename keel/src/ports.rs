@@ -98,3 +98,22 @@ pub trait AiGatewayPort {
         prompt: &str,
     ) -> impl Future<Output = Result<String, Self::Error>> + Send;
 }
+/// Verify a login response against the nonce retained by the host for this attempt.
+pub trait OidcPort: AuthPort {
+    fn id_subject(&self, token: &str, nonce: &str, now: i64) -> Result<String, Self::Error>;
+}
+/// Authoritative current access, distinct from offline proof of purchase.
+pub trait AccessPort {
+    type Error;
+    fn entitled(
+        &self,
+        user: &str,
+        feature: &str,
+    ) -> impl Future<Output = Result<bool, Self::Error>> + Send;
+}
+pub trait ConditionalConfigPort: LiveConfigPort {
+    fn snapshot_if_changed(
+        &self,
+        etag: Option<&str>,
+    ) -> impl Future<Output = Result<Value, Self::Error>> + Send;
+}

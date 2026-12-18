@@ -300,3 +300,47 @@ async fn rejects_missing_or_blank_ai_text() {
         ));
     }
 }
+#[test]
+fn oidc_binds_login_to_nonce_and_client() {
+    let auth = Auth {
+        keys: keys(),
+        expect: Expect::issuer("https://issuer.example").audience("game"),
+    };
+    let claims = json!({"iss":"https://issuer.example","aud":"game","sub":"player","exp":110,"iat":90,"nonce":"challenge"});
+    let token = sign(claims.clone(), 7);
+    assert_eq!(auth.id_subject(&token, "challenge", 100).unwrap(), "player");
+    assert!(auth.id_subject(&token, "different", 100).is_err());
+    for (field, value) in [
+        ("azp", json!("other")),
+        ("aud", json!(["game", "other"])),
+        ("iat", Value::Null),
+        ("nonce", Value::Null),
+    ] {
+        let mut bad = claims.clone();
+        bad[field] = value;
+        assert!(auth.id_subject(&sign(bad, 7), "challenge", 100).is_err());
+    }
+}
+#[tokio::test]
+async fn access_requires_consistent_platform_decision() {
+    let service = |response| {
+        mock(
+            "/v1/orgs/o/projects/p/envs/e/entitlement_grants:check",
+            json!({"subject":{"end_user":"player"},"feature":"premium"}),
+            response,
+        )
+    };
+    for (decision, entitled) in [("entitled", true), ("not_entitled", false)] {
+        assert_eq!(
+            service(json!({"decision":decision,"entitled":entitled}))
+                .entitled("player", "premium")
+                .await
+                .unwrap(),
+            entitled
+        );
+    }
+    assert!(service(json!({"decision":"not_entitled","entitled":true}))
+        .entitled("player", "premium")
+        .await
+        .is_err());
+}

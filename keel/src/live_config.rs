@@ -3,9 +3,11 @@
 //! `live-config+jwt`, a pinned Ed25519 `kid`, the configured issuer, the full
 //! flag resource name as `aud`, Unix `iat`/`exp`, unsigned integer `version`
 //! and a JSON object `config`. The snapshot ETag is only a cache validator.
-use crate::{key_id, verify_with_keys, Expect, KeySet, Services, VerifyError};
+use crate::{
+    key_id, ports::ConditionalConfigPort, verify_with_keys, Expect, KeySet, Services, VerifyError,
+};
 use serde::Deserialize;
-use serde_json::{json, Value};
+use serde_json::Value;
 use sylphx::{Error, Transport};
 
 #[derive(Debug)]
@@ -73,12 +75,9 @@ impl<T: Transport> LiveConfig<T> {
 
     /// Poll using trusted Unix seconds. Never advance the ETag on a bad update.
     pub async fn fetch(&mut self, now: i64) -> Result<&Value, FetchError> {
-        let args =
-            json!({"parent":self.services.parent,"if_none_match":self.valid(now).map(|v| &v.etag)});
         let response = self
             .services
-            .client
-            .invoke("config.config_flags.snapshot", args)
+            .snapshot_if_changed(self.valid(now).map(|v| v.etag.as_str()))
             .await
             .map_err(FetchError::Platform)?;
         let snapshot: Snapshot =
@@ -149,6 +148,7 @@ mod tests {
     use super::*;
     use base64::{engine::general_purpose::URL_SAFE_NO_PAD as B64, Engine};
     use ed25519_dalek::{Signer, SigningKey};
+    use serde_json::json;
     use std::{collections::VecDeque, sync::Mutex};
     use sylphx::{Client, HttpRequest, HttpResponse};
 

@@ -15,11 +15,39 @@ pub struct Auth {
 impl AuthPort for Auth {
     type Error = VerifyError;
     fn subject(&self, token: &str, now: i64) -> Result<String, VerifyError> {
-        verify_with_keys(token, &self.keys, &self.expect, now)?
-            .subject()
-            .filter(|s| !s.trim().is_empty())
-            .map(String::from)
-            .ok_or_else(|| VerifyError::Malformed("missing subject".into()))
+        subject(verify_with_keys(token, &self.keys, &self.expect, now)?)
+    }
+}
+fn subject(claims: Claims) -> Result<String, VerifyError> {
+    claims
+        .subject()
+        .filter(|s| !s.trim().is_empty())
+        .map(String::from)
+        .ok_or_else(|| VerifyError::Malformed("missing subject".into()))
+}
+impl OidcPort for Auth {
+    // Configure a single client ID. The host must consume the nonce once.
+    fn id_subject(&self, token: &str, nonce: &str, now: i64) -> Result<String, VerifyError> {
+        let invalid = || VerifyError::Malformed("invalid ID token binding".into());
+        let [client] = self.expect.audiences.as_slice() else {
+            return Err(invalid());
+        };
+        let c = verify_with_keys(token, &self.keys, &self.expect, now)?;
+        let field = |key: &str| c.get(key).and_then(Value::as_str);
+        if [nonce, client, &self.expect.issuer]
+            .iter()
+            .any(|v| v.trim().is_empty())
+            || field("iss") != Some(&self.expect.issuer)
+            || field("nonce") != Some(nonce)
+            || c.get("iat").and_then(Value::as_i64).is_none()
+            || (c.get("azp").is_some() && field("azp") != Some(client))
+            || c.get("aud")
+                .and_then(Value::as_array)
+                .is_some_and(|a| a.len() != 1)
+        {
+            return Err(invalid());
+        }
+        subject(c)
     }
 }
 
@@ -133,6 +161,28 @@ fn required(v: &Value, path: &str) -> Result<String, Error> {
         .map(String::from)
         .ok_or_else(|| Error::InvalidArgument(format!("missing response field {path}")))
 }
+impl<T: Transport> AccessPort for Services<T> {
+    type Error = Error;
+    async fn entitled(&self, user: &str, feature: &str) -> Result<bool, Error> {
+        use sylphx::money::{CheckEntitlementRequest, Subject};
+        if user.trim().is_empty() || feature.trim().is_empty() {
+            return Err(Error::InvalidArgument("missing user or feature".into()));
+        }
+        let mut subject = Subject::default();
+        subject.end_user = Some(user.into());
+        let mut request = CheckEntitlementRequest::default();
+        request.parent = self.parent.clone();
+        request.subject = Some(subject);
+        request.feature = feature.into();
+        Ok(self
+            .client
+            .money()
+            .entitlement_grants()
+            .check(request)
+            .await?
+            .entitled)
+    }
+}
 impl<T: Transport> IapPort for Services<T> {
     type Error = Error;
     async fn validate(&self, p: Purchase<'_>, receipt: &str) -> Result<String, Error> {
@@ -211,10 +261,15 @@ impl<T: Transport> TelemetryPort for Services<T> {
 impl<T: Transport> LiveConfigPort for Services<T> {
     type Error = Error;
     async fn snapshot(&self) -> Result<Value, Error> {
+        self.snapshot_if_changed(None).await
+    }
+}
+impl<T: Transport> ConditionalConfigPort for Services<T> {
+    async fn snapshot_if_changed(&self, etag: Option<&str>) -> Result<Value, Error> {
         self.client
             .invoke(
                 "config.config_flags.snapshot",
-                json!({"parent":self.parent}),
+                json!({"parent":self.parent,"if_none_match":etag}),
             )
             .await
     }

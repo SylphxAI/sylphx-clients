@@ -22,8 +22,10 @@ pub enum Flush {
 
 pub struct Telemetry<P> {
     port: P,
-    queue: VecDeque<(Value, usize)>,
+    queue: VecDeque<Value>,
+    sizes: VecDeque<usize>,
     capacity: usize,
+    consent: bool,
     retry_at: Option<Instant>,
     delay: Duration,
 }
@@ -33,22 +35,41 @@ impl<P: TelemetryPort> Telemetry<P> {
         Self {
             port,
             capacity,
+            consent: true,
             queue: VecDeque::new(),
+            sizes: VecDeque::new(),
             retry_at: None,
             delay: Duration::from_secs(1),
         }
     }
 
-    /// Return the original event on overflow or if it cannot fit in one batch.
+    /// The host supplies consented events by default. Revoking consent purges
+    /// pending retries and prevents collection until explicitly enabled again.
+    pub fn set_consent(&mut self, consent: bool) {
+        self.consent = consent;
+        if !consent {
+            self.queue.clear();
+            self.sizes.clear();
+            self.reset_retry();
+        }
+    }
+
+    fn reset_retry(&mut self) {
+        self.retry_at = None;
+        self.delay = Duration::from_secs(1);
+    }
+
+    /// Return the event on opt-out, overflow or if it cannot fit in one batch.
     pub fn enqueue(&mut self, event: Value) -> Result<(), Value> {
-        if self.queue.len() >= self.capacity {
+        if !self.consent || self.queue.len() >= self.capacity {
             return Err(event);
         }
         let size = event.to_string().len() + 1;
         if size > BUDGET {
             return Err(event);
         }
-        self.queue.push_back((event, size));
+        self.queue.push_back(event);
+        self.sizes.push_back(size);
         Ok(())
     }
 
@@ -70,19 +91,19 @@ impl<P: TelemetryPort> Telemetry<P> {
             return Ok(Flush::Backoff(wait));
         }
         let mut remaining = BUDGET;
-        let mut batch = Vec::new();
-        for (event, size) in self.queue.iter().take(MAX_EVENTS) {
+        let mut count = 0;
+        for size in self.sizes.iter().take(MAX_EVENTS) {
             if *size > remaining {
                 break;
             }
             remaining -= size;
-            batch.push(event.clone());
+            count += 1;
         }
-        match self.port.emit(&batch).await {
+        match self.port.emit(&self.queue.make_contiguous()[..count]).await {
             Ok(response) => {
-                self.queue.drain(..batch.len());
-                self.retry_at = None;
-                self.delay = Duration::from_secs(1);
+                self.queue.drain(..count);
+                self.sizes.drain(..count);
+                self.reset_retry();
                 Ok(Flush::Completed(response))
             }
             Err(error) => {
@@ -142,8 +163,15 @@ mod tests {
             t.flush(tick(3)).await,
             Ok(Flush::Backoff(Duration::from_secs(1)))
         );
+        t.set_consent(false);
+        assert_eq!(t.flush(tick(5)).await, Ok(Flush::Empty));
+        assert!(t.enqueue(json!(501)).is_err());
+        t.set_consent(true);
+        t.enqueue(json!(502)).unwrap();
+        assert!(t.flush(tick(5)).await.is_err());
         let calls = t.port.0.lock().unwrap();
         assert_eq!(calls[0], calls[2]);
+        assert_eq!(calls[4], vec![json!(502)]);
         assert_eq!(calls[3], vec![json!(500)]);
     }
 
