@@ -525,11 +525,9 @@ mod tests {
         let (sk, jwk) = es256();
         let keys = Jwks { keys: vec![jwk] };
         let t = sign_es(&sk, json!({"alg": "ES256", "kid": "k1"}), good());
-        let none = Expect::issuer("https://api.sylphx.com");
-        assert_eq!(
-            verify_with_keys(&t, &keys, &none, NOW).unwrap_err(),
-            VerifyError::Audience
-        );
+        let err = verify_with_keys(&t, &keys, &Expect::issuer("https://api.sylphx.com"), NOW)
+            .unwrap_err();
+        assert_eq!(err, VerifyError::Audience);
     }
 
     #[test]
@@ -542,7 +540,8 @@ mod tests {
             f(&mut c);
             sign_es(&sk, h.clone(), Value::Object(c))
         };
-        let cases: Vec<(&str, String, fn(&VerifyError) -> bool)> = vec![
+        type VerifyCase = (&'static str, String, fn(&VerifyError) -> bool);
+        let cases: Vec<VerifyCase> = vec![
             (
                 "expired",
                 with(&|c| {

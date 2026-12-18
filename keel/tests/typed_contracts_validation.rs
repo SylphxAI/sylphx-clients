@@ -1,8 +1,12 @@
+#[cfg(feature = "http")]
 use std::time::Duration;
 
+#[cfg(feature = "http")]
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD as B64, Engine as _};
+#[cfg(feature = "http")]
 use ed25519_dalek::SigningKey;
 use serde_json::{json, Value};
+#[cfg(feature = "http")]
 use sylphx::auth::verify::Jwk;
 use sylphx::{Client, Error, HttpRequest, HttpResponse, Transport};
 use sylphx_keel::ports::*;
@@ -10,6 +14,7 @@ use sylphx_keel::*;
 
 const ENV: &str = "orgs/o/projects/p/envs/e";
 
+#[cfg(feature = "http")]
 fn jwk(kid: &str, seed: u8) -> Jwk {
     let key = SigningKey::from_bytes(&[seed; 32]).verifying_key();
     serde_json::from_value(json!({
@@ -22,6 +27,7 @@ fn jwk(kid: &str, seed: u8) -> Jwk {
     .unwrap()
 }
 
+#[cfg(feature = "http")]
 fn keys() -> KeySet {
     KeySet {
         keys: vec![jwk("old", 1), jwk("new", 7)],
