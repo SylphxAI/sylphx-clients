@@ -12253,9 +12253,11 @@ pub fn method(id: &str) -> Option<&'static MethodSpec> {
 
 pub(crate) fn response_validator(id: &str) -> Option<crate::runtime::ResponseValidator> {
     match id {
+        #[cfg(feature = "service-money")]
         "money.entitlement_grants.batch_check" => {
             Some(crate::money::validate_batch_check_entitlements)
         }
+        #[cfg(feature = "service-money")]
         "money.entitlement_grants.check" => Some(crate::money::validate_check_entitlement),
         _ => None,
     }

@@ -12,37 +12,70 @@
 //! Generated from the Sylphx schema registry (`contracts/`) by `sylphx-gen`;
 //! the wire is <https://api.sylphx.com/v1/openapi.json>.
 
+#[cfg(feature = "service-access")]
 pub mod access;
+#[cfg(feature = "service-agents")]
 pub mod agents;
+#[cfg(feature = "service-ai")]
 pub mod ai;
+#[cfg(feature = "service-analytics")]
 pub mod analytics;
+#[cfg(feature = "service-artifacts")]
 pub mod artifacts;
+#[cfg(any(
+    feature = "service-auth",
+    feature = "http",
+    feature = "verify",
+    feature = "resource"
+))]
 pub mod auth;
+#[cfg(feature = "service-billing")]
 pub mod billing;
+#[cfg(feature = "service-broker")]
 pub mod broker;
+#[cfg(feature = "service-build")]
 pub mod build;
 pub mod common;
+#[cfg(feature = "service-config")]
 pub mod config;
+#[cfg(feature = "service-connections")]
 pub mod connections;
+#[cfg(feature = "service-data")]
 pub mod data;
+#[cfg(feature = "service-entitlement")]
 pub mod entitlement;
+#[cfg(any(feature = "service-events", feature = "webhooks"))]
 pub mod events;
+#[cfg(feature = "service-flags")]
 pub mod flags;
+#[cfg(feature = "service-hosting")]
 pub mod hosting;
 pub mod ids;
+#[cfg(feature = "service-keys")]
 pub mod keys;
+#[cfg(feature = "service-knowledge")]
 pub mod knowledge;
 pub mod methods;
+#[cfg(feature = "service-money")]
 pub mod money;
+#[cfg(feature = "service-network")]
 pub mod network;
+#[cfg(feature = "service-notify")]
 pub mod notify;
+#[cfg(feature = "service-observability")]
 pub mod observability;
+#[cfg(feature = "service-realtime")]
 pub mod realtime;
+#[cfg(feature = "service-release")]
 pub mod release;
+#[cfg(feature = "service-runners")]
 pub mod runners;
 pub mod runtime;
+#[cfg(any(feature = "service-sandboxes", feature = "stream"))]
 pub mod sandboxes;
+#[cfg(feature = "service-secrets")]
 pub mod secrets;
+#[cfg(feature = "service-workflows")]
 pub mod workflows;
 
 pub use runtime::{Client, Error, HttpRequest, HttpResponse, MethodSpec, Operation, Transport};

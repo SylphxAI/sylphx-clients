@@ -21,9 +21,12 @@ impl AuthPort for Auth {
     }
 }
 
-const ISSUER: &str = "https://api.sylphx.com/v1/money";
+const DEFAULT_ISSUER: &str = "https://api.sylphx.com/v1/money";
+const DEFAULT_TYP: &str = "money-grant+jwt";
 pub struct GrantVerifier {
     keys: KeySet,
+    issuer: String,
+    typ: String,
     audience: String,
     product_ids: Vec<String>,
     sandbox: bool,
@@ -34,10 +37,22 @@ impl GrantVerifier {
             .retain(|k| k.kty == "OKP" && k.crv == "Ed25519" && !k.kid.is_empty());
         Self {
             keys,
+            issuer: DEFAULT_ISSUER.into(),
+            typ: DEFAULT_TYP.into(),
             audience: format!("sylphx:env:{environment_id}"),
             product_ids,
             sandbox: false,
         }
+    }
+    /// Override the expected `iss` claim (matches `keel_commerce::grant::GrantPolicy`).
+    pub fn with_issuer(mut self, issuer: impl Into<String>) -> Self {
+        self.issuer = issuer.into();
+        self
+    }
+    /// Override the expected JOSE `typ` header (matches `keel_commerce::grant::GrantPolicy`).
+    pub fn with_typ(mut self, typ: impl Into<String>) -> Self {
+        self.typ = typ.into();
+        self
     }
     pub fn allow_sandbox_for_tests(mut self) -> Self {
         self.sandbox = true;
@@ -71,21 +86,17 @@ impl EntitlementPort for GrantVerifier {
             return Err(invalid());
         }
         let expect = Expect {
-            issuer: ISSUER.into(),
+            issuer: self.issuer.clone(),
             audiences: vec![self.audience.clone()],
-            typ: Some("money-grant+jwt".into()),
+            typ: Some(self.typ.clone()),
             leeway: std::time::Duration::ZERO,
         };
         let c = verify_with_keys(token, &self.keys, &expect, now)?;
         let field = |name: &str| c.get(name).and_then(Value::as_str);
-        let platform = match p.store {
-            Store::AppStore => "ios",
-            Store::GooglePlay => "android",
-        };
-        if field("iss") != Some(ISSUER)
+        if field("iss") != Some(self.issuer.as_str())
             || field("aud") != Some(&self.audience)
             || c.subject() != Some(p.user_id)
-            || field("platform") != Some(platform)
+            || field("platform") != Some(p.store.wire_name())
             || field("bundle_or_package") != Some(p.bundle_or_package)
             || field("product_id") != Some(p.product_id)
             || field("transaction_id").is_none_or(|s| s.trim().is_empty())
@@ -125,10 +136,27 @@ impl<T: Transport> IapPort for Services<T> {
         if !p.valid() || receipt.trim().is_empty() {
             return Err(Error::InvalidArgument("missing purchase or receipt".into()));
         }
+        // Accept both raw store tokens and `keel_commerce` GRANT_CONTRACT.md prefixed receipts.
         let mut args = match p.store {
-            Store::AppStore => json!({"store":"app_store","signed_transaction":receipt}),
+            Store::AppStore => {
+                let raw = receipt.strip_prefix("storekit-native:").unwrap_or(receipt);
+                if raw.trim().is_empty() {
+                    return Err(Error::InvalidArgument("empty storekit receipt".into()));
+                }
+                json!({"store":"app_store","signed_transaction":raw})
+            }
             Store::GooglePlay => {
-                json!({"store":"google_play","purchase_token":receipt,"product_id":p.product_id,"package_name":p.bundle_or_package})
+                let raw = receipt.strip_prefix("play-native:").unwrap_or(receipt);
+                if raw.trim().is_empty() {
+                    return Err(Error::InvalidArgument("empty play receipt".into()));
+                }
+                json!({"store":"google_play","purchase_token":raw,"product_id":p.product_id,"package_name":p.bundle_or_package})
+            }
+            Store::Web | Store::Desktop => {
+                return Err(Error::InvalidArgument(format!(
+                    "store_purchases.client_verify does not verify {} store receipts",
+                    p.store.wire_name()
+                )));
             }
         };
         args["subject"] = json!({"end_user":p.user_id});

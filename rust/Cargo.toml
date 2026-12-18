@@ -13,8 +13,11 @@ repository.workspace = true
 homepage.workspace = true
 
 [features]
-# `resource` and `stream` are default so CI tests and clippy build both.
-default = ["http", "verify", "webhooks", "resource", "stream"]
+# `resource`, `stream`, and `all-services` are default so existing SDK consumers,
+# CI tests, and clippy keep full API coverage. Downstream crates that want fast
+# incremental builds can set `default-features = false` and opt into only the
+# `service-*` modules they call (plus `http`/`verify`/`webhooks`/`stream`/`resource`).
+default = ["http", "verify", "webhooks", "resource", "stream", "all-services"]
 # The production transport (reqwest + rustls). Without it, bring a `Transport`.
 http = ["dep:reqwest", "dep:tokio", "dep:fastrand"]
 # Offline verification of Sylphx-signed tokens (`sylphx::auth::verify`) and webhooks.
@@ -26,6 +29,66 @@ webhooks = ["dep:base64", "dep:sha2"]
 stream = ["dep:base64"]
 # Protected-resource OAuth for MCP servers (`sylphx::auth::resource`).
 resource = ["http", "dep:base64", "dep:sha2"]
+# Every generated service namespace (137K+ LOC). Disable default features and
+# enable only the `service-*` flags you need to skip unused service codegen.
+all-services = [
+    "service-access",
+    "service-agents",
+    "service-ai",
+    "service-analytics",
+    "service-artifacts",
+    "service-auth",
+    "service-billing",
+    "service-broker",
+    "service-build",
+    "service-config",
+    "service-connections",
+    "service-data",
+    "service-entitlement",
+    "service-events",
+    "service-flags",
+    "service-hosting",
+    "service-keys",
+    "service-knowledge",
+    "service-money",
+    "service-network",
+    "service-notify",
+    "service-observability",
+    "service-realtime",
+    "service-release",
+    "service-runners",
+    "service-sandboxes",
+    "service-secrets",
+    "service-workflows",
+]
+service-access = []
+service-agents = ["service-sandboxes"]
+service-ai = []
+service-analytics = []
+service-artifacts = []
+service-auth = []
+service-billing = []
+service-broker = []
+service-build = []
+service-config = []
+service-connections = []
+service-data = []
+service-entitlement = []
+service-events = []
+service-flags = ["service-config"]
+service-hosting = []
+service-keys = []
+service-knowledge = []
+service-money = []
+service-network = []
+service-notify = []
+service-observability = []
+service-realtime = []
+service-release = []
+service-runners = []
+service-sandboxes = []
+service-secrets = []
+service-workflows = []
 
 [dependencies]
 serde = { version = "1", features = ["derive"] }

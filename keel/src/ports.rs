@@ -1,11 +1,44 @@
-//! Host contracts. No SDK, transport, or executor dependency.
+//! Host/backend-side Keel contracts (zero SDK, transport, or executor dependency).
+//!
+//! Two-side symmetry with `SylphxAI/keel` (`keel-commerce`):
+//! - `keel-commerce` owns the client/game-loop synchronous poll ports (`sign_in`,
+//!   `purchase`, `poll`) and the `GRANT_CONTRACT.md` wire format (`Store` wire names
+//!   `ios`/`android`/`web`/`desktop`, `storekit-native:`/`play-native:` receipt
+//!   prefixes, and JWS grant claims).
+//! - `sylphx-keel::ports` owns the async host/server-side service ports that back a
+//!   Keel title against Sylphx Platform, speaking that exact `GRANT_CONTRACT.md` wire
+//!   contract without taking a private-registry dependency on `keel-commerce`.
 use serde_json::Value;
 use std::future::Future;
 
-#[derive(Clone, Copy, PartialEq, Eq)]
+/// Distribution store matching `keel_commerce::iap::Store` and `grant::store_wire`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Store {
     AppStore,
     GooglePlay,
+    Web,
+    Desktop,
+}
+impl Store {
+    /// Wire name in `GRANT_CONTRACT.md` (`platform` claim and validate body).
+    pub const fn wire_name(self) -> &'static str {
+        match self {
+            Store::AppStore => "ios",
+            Store::GooglePlay => "android",
+            Store::Web => "web",
+            Store::Desktop => "desktop",
+        }
+    }
+    /// Parse a `GRANT_CONTRACT.md` `platform` wire name.
+    pub fn from_wire(name: &str) -> Option<Self> {
+        Some(match name {
+            "ios" => Store::AppStore,
+            "android" => Store::GooglePlay,
+            "web" => Store::Web,
+            "desktop" => Store::Desktop,
+            _ => return None,
+        })
+    }
 }
 #[derive(Clone, Copy)]
 pub struct Purchase<'a> {

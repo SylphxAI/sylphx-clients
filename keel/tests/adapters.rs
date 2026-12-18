@@ -184,3 +184,72 @@ async fn service_routes_and_bodies() {
     );
     assert_eq!(ai.complete("m", "hi").await.unwrap(), "hello");
 }
+
+#[tokio::test]
+async fn keel_wire_store_names_and_prefixed_receipts_align_with_grant_contract() {
+    for (store, wire) in [
+        (Store::AppStore, "ios"),
+        (Store::GooglePlay, "android"),
+        (Store::Web, "web"),
+        (Store::Desktop, "desktop"),
+    ] {
+        assert_eq!(store.wire_name(), wire);
+        assert_eq!(Store::from_wire(wire), Some(store));
+    }
+    assert_eq!(Store::from_wire("unknown"), None);
+
+    // Web & Desktop grants verify offline with their `GRANT_CONTRACT.md` platform claim.
+    for store in [Store::Web, Store::Desktop] {
+        let mut c = claims();
+        c["platform"] = json!(store.wire_name());
+        let p = Purchase {
+            store,
+            ..purchase()
+        };
+        assert!(verifier().verify(&sign(c, 7), p, 100).is_ok());
+    }
+
+    // Custom issuer + typ mirror `keel_commerce::grant::GrantPolicy`.
+    let custom_header = json!({"alg":"EdDSA","kid":"new","typ":"custom-grant+jwt"});
+    let mut custom_claims = claims();
+    custom_claims["iss"] = json!("https://staging.sylphx.com/v1/money");
+    let input = format!(
+        "{}.{}",
+        B64.encode(custom_header.to_string()),
+        B64.encode(custom_claims.to_string())
+    );
+    let sig = SigningKey::from_bytes(&[7; 32]).sign(input.as_bytes());
+    let custom_token = format!("{input}.{}", B64.encode(sig.to_bytes()));
+    let custom_v = verifier()
+        .with_issuer("https://staging.sylphx.com/v1/money")
+        .with_typ("custom-grant+jwt");
+    assert!(custom_v.verify(&custom_token, purchase(), 100).is_ok());
+
+    // `storekit-native:` and `play-native:` prefixes from `keel_commerce` normalize cleanly.
+    let path = "/v1/orgs/o/projects/p/envs/e/store_purchases:clientVerify";
+    let apple_body =
+        json!({"subject":{"end_user":"u1"},"store":"app_store","signed_transaction":"jws-payload"});
+    assert_eq!(
+        mock(path, apple_body, json!({"grant_token":"signed"}))
+            .validate(purchase(), "storekit-native:jws-payload")
+            .await
+            .unwrap(),
+        "signed"
+    );
+    let play_body = json!({"subject":{"end_user":"u1"},"store":"google_play","purchase_token":"play-tok","product_id":"annual","package_name":"app"});
+    let play_p = Purchase {
+        store: Store::GooglePlay,
+        ..purchase()
+    };
+    assert_eq!(
+        mock(path, play_body, json!({"grant_token":"signed"}))
+            .validate(play_p, "play-native:play-tok")
+            .await
+            .unwrap(),
+        "signed"
+    );
+    assert!(mock(path, Value::Null, json!({}))
+        .validate(purchase(), "storekit-native:")
+        .await
+        .is_err());
+}
