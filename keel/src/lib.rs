@@ -104,7 +104,8 @@ impl EntitlementPort for GrantVerifier {
                 c.get("quantity").and_then(Value::as_u64),
                 Some(1..=4294967295)
             )
-            || c.get("iat").and_then(Value::as_u64).is_none()
+            // Match the SDK's signed timestamp range so it always checks future iat.
+            || !matches!(c.get("iat").and_then(Value::as_i64), Some(0..))
             || !(field("environment") == Some("production")
                 || self.sandbox && field("environment") == Some("sandbox"))
         {
@@ -133,23 +134,25 @@ fn required(v: &Value, path: &str) -> Result<String, Error> {
 impl<T: Transport> IapPort for Services<T> {
     type Error = Error;
     async fn validate(&self, p: Purchase<'_>, receipt: &str) -> Result<String, Error> {
-        if !p.valid() || receipt.trim().is_empty() {
-            return Err(Error::InvalidArgument("missing purchase or receipt".into()));
+        if !p.valid() {
+            return Err(Error::InvalidArgument("missing purchase fields".into()));
         }
         // Accept both raw store tokens and `keel_commerce` GRANT_CONTRACT.md prefixed receipts.
+        let (store, raw) = if let Some(raw) = receipt.strip_prefix("storekit-native:") {
+            (Store::AppStore, raw)
+        } else if let Some(raw) = receipt.strip_prefix("play-native:") {
+            (Store::GooglePlay, raw)
+        } else {
+            (p.store, receipt)
+        };
+        if store != p.store || raw.trim().is_empty() {
+            return Err(Error::InvalidArgument(
+                "empty receipt or mismatched store".into(),
+            ));
+        }
         let mut args = match p.store {
-            Store::AppStore => {
-                let raw = receipt.strip_prefix("storekit-native:").unwrap_or(receipt);
-                if raw.trim().is_empty() {
-                    return Err(Error::InvalidArgument("empty storekit receipt".into()));
-                }
-                json!({"store":"app_store","signed_transaction":raw})
-            }
+            Store::AppStore => json!({"store":"app_store","signed_transaction":raw}),
             Store::GooglePlay => {
-                let raw = receipt.strip_prefix("play-native:").unwrap_or(receipt);
-                if raw.trim().is_empty() {
-                    return Err(Error::InvalidArgument("empty play receipt".into()));
-                }
                 json!({"store":"google_play","purchase_token":raw,"product_id":p.product_id,"package_name":p.bundle_or_package})
             }
             Store::Web | Store::Desktop => {

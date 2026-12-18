@@ -57,6 +57,8 @@ fn rejects_wrong_signer_and_signed_invalid_claims() {
     for (field, value) in [
         ("exp", json!(100)),
         ("iat", json!(101)),
+        ("iat", json!(u64::MAX)),
+        ("iat", json!(-1)),
         ("sub", json!("other")),
         ("platform", json!("android")),
         ("bundle_or_package", json!("other")),
@@ -94,7 +96,13 @@ fn verifies_auth_subject_and_audience() {
         7,
     );
     assert_eq!(auth.subject(&t, 100).unwrap(), "player");
-    assert!(auth.subject(&sign(claims(), 7), 100).is_err());
+    for (aud, sub) in [("other", "player"), ("game", "  ")] {
+        let token = sign(
+            json!({"iss":"https://issuer.example","aud":aud,"sub":sub,"exp":110}),
+            7,
+        );
+        assert!(auth.subject(&token, 100).is_err());
+    }
 }
 const ENV: &str = "orgs/o/projects/p/envs/e";
 struct Mock(&'static str, Value, Value, u16);
@@ -252,4 +260,43 @@ async fn keel_wire_store_names_and_prefixed_receipts_align_with_grant_contract()
         .validate(purchase(), "storekit-native:")
         .await
         .is_err());
+}
+
+#[tokio::test]
+async fn rejects_incompatible_receipts_before_transport() {
+    let services = mock("must not send", Value::Null, Value::Null);
+    for (store, receipt) in [
+        (Store::AppStore, "play-native:token"),
+        (Store::GooglePlay, "storekit-native:jws"),
+        (Store::GooglePlay, "play-native:  "),
+        (Store::Web, "token"),
+        (Store::Desktop, "token"),
+    ] {
+        let p = Purchase {
+            store,
+            ..purchase()
+        };
+        assert!(matches!(
+            services.validate(p, receipt).await,
+            Err(Error::InvalidArgument(_))
+        ));
+    }
+}
+
+#[tokio::test]
+async fn rejects_missing_or_blank_ai_text() {
+    for response in [
+        json!({"choices":[]}),
+        json!({"choices":[{"message":{"content":"  "}}]}),
+    ] {
+        let ai = mock(
+            "/v1/chat/completions",
+            json!({"model":"m","messages":[{"role":"user","content":"hi"}]}),
+            response,
+        );
+        assert!(matches!(
+            ai.complete("m", "hi").await,
+            Err(Error::InvalidArgument(_))
+        ));
+    }
 }
