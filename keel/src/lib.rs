@@ -154,7 +154,7 @@ impl<T: Transport> IapPort for Services<T> {
             }
             Store::Web | Store::Desktop => {
                 return Err(Error::InvalidArgument(format!(
-                    "store_purchases.client_verify does not verify {} store receipts",
+                    "store_purchases.verify does not verify {} store receipts",
                     p.store.wire_name()
                 )));
             }
@@ -164,7 +164,7 @@ impl<T: Transport> IapPort for Services<T> {
         required(
             &self
                 .client
-                .invoke("money.store_purchases.client_verify", args)
+                .invoke("money.store_purchases.verify", args)
                 .await?,
             "/grant_token",
         )

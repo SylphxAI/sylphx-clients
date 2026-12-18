@@ -115,7 +115,7 @@ fn mock(path: &'static str, body: Value, response: Value) -> Services<Mock> {
 }
 #[tokio::test]
 async fn receipt_wire_formats_and_fail_closed_decode() {
-    let path = "/v1/orgs/o/projects/p/envs/e/store_purchases:clientVerify";
+    let path = "/v1/orgs/o/projects/p/envs/e/store_purchases:verify";
     let apple = json!({"subject":{"end_user":"u1"},"store":"app_store","signed_transaction":"tx"});
     let play = json!({"subject":{"end_user":"u1"},"store":"google_play","purchase_token":"tx","product_id":"annual","package_name":"app"});
     for (store, body) in [(Store::AppStore, apple), (Store::GooglePlay, play)] {
@@ -226,7 +226,7 @@ async fn keel_wire_store_names_and_prefixed_receipts_align_with_grant_contract()
     assert!(custom_v.verify(&custom_token, purchase(), 100).is_ok());
 
     // `storekit-native:` and `play-native:` prefixes from `keel_commerce` normalize cleanly.
-    let path = "/v1/orgs/o/projects/p/envs/e/store_purchases:clientVerify";
+    let path = "/v1/orgs/o/projects/p/envs/e/store_purchases:verify";
     let apple_body =
         json!({"subject":{"end_user":"u1"},"store":"app_store","signed_transaction":"jws-payload"});
     assert_eq!(
