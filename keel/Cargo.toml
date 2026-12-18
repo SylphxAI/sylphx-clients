@@ -7,6 +7,10 @@ license.workspace = true
 repository.workspace = true
 description = "Async Sylphx service adapters and offline purchase verification for Keel hosts"
 
+[features]
+default = []
+http = ["sylphx/http"]
+
 [dependencies]
 sylphx = { path = "../rust", version = "0.3.85", default-features = false, features = ["verify", "service-money"] }
 serde = { version = "1", features = ["derive"] }

@@ -40,12 +40,19 @@ impl Store {
         })
     }
 }
-#[derive(Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Purchase<'a> {
     pub user_id: &'a str,
     pub product_id: &'a str,
     pub store: Store,
     pub bundle_or_package: &'a str,
+}
+impl Purchase<'_> {
+    pub(crate) fn is_valid(self) -> bool {
+        [self.user_id, self.product_id, self.bundle_or_package]
+            .iter()
+            .all(|s| !s.trim().is_empty())
+    }
 }
 pub trait AuthPort {
     type Error;
@@ -85,6 +92,14 @@ pub trait ExperimentsPort {
 pub trait TelemetryPort {
     type Error;
     fn emit(&self, events: &[Value]) -> impl Future<Output = Result<Value, Self::Error>> + Send;
+}
+/// Crash / error reporting port backed by Sylphx Observability (`observability.error_groups.capture`).
+pub trait CrashPort {
+    type Error;
+    fn capture(
+        &self,
+        error_event: Value,
+    ) -> impl Future<Output = Result<Value, Self::Error>> + Send;
 }
 pub trait LiveConfigPort {
     type Error;
