@@ -7,6 +7,7 @@
 // reused across its retries (spec §3.6).
 
 import type { Operation as OperationMessage, ProblemDetails } from './common.js'
+import { SseParser } from './sse.js'
 
 /** `[camelName, wireName, messageType?, 'map' | 'json'?]`. */
 export type FieldSpec = readonly [string, string, (string | undefined)?, ('map' | 'json')?]
@@ -187,6 +188,13 @@ export class SylphxError extends Error {
 	}
 }
 
+/** Narrow a caught value, optionally to a specific registry code. */
+export function isSylphxError(error: unknown): error is SylphxError
+export function isSylphxError<C extends string>(error: unknown, code: C): error is SylphxError & { readonly code: C }
+export function isSylphxError(error: unknown, code?: string): boolean {
+	return error instanceof SylphxError && (code === undefined || error.code === code)
+}
+
 declare const process: { env: Record<string, string | undefined> } | undefined
 
 const RETRYABLE_STATUS = new Set([429, 502, 503, 504])
@@ -360,60 +368,52 @@ export class Client {
 		if (this.apiVersion !== undefined) headers['sylphx-version'] = this.apiVersion
 		if (lastEventId !== undefined) headers['last-event-id'] = lastEventId
 		const controller = new AbortController()
+		let reader: ReadableStreamDefaultReader<Uint8Array> | undefined
 		const abort = () => {
-			controller.abort()
-			void reader?.cancel().catch(() => {})
+			controller.abort(signal?.reason)
+			// Also release while suspended at yield, even if the caller never resumes.
+			if (reader) {
+				void reader.cancel(signal?.reason).catch(() => {})
+				reader.releaseLock()
+				reader = undefined
+			}
 		}
 		signal?.addEventListener('abort', abort, { once: true })
-		let reader: ReadableStreamDefaultReader<Uint8Array> | undefined
 		try {
 			if (signal?.aborted) return
 			const init: RequestInit = { method: call.method, headers, signal: controller.signal }
 			if (this.redirect !== undefined) init.redirect = this.redirect
 			if (this.cache !== undefined) init.cache = this.cache
 			const response = await this.fetchImpl(url, init)
+			if (controller.signal.aborted) {
+				void response.body?.cancel(signal?.reason).catch(() => {})
+				return
+			}
 			if (!response.ok) {
-				const problem = fromWire('sylphx.common.v1.ProblemDetails', await response.json().catch(() => ({}))) as ProblemDetails
+				const json: unknown = await response.json().catch(() => undefined)
+				const problem = json && typeof json === 'object' && !Array.isArray(json)
+					? fromWire('sylphx.common.v1.ProblemDetails', json) as ProblemDetails
+					: protocolProblem({}, response.status)
 				throw new SylphxError(problem, response.status, response.headers.get('sylphx-request-id') ?? undefined)
 			}
-			if (response.body === null || response.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase() !== 'text/event-stream') {
+			reader = response.body?.getReader()
+			if (!reader || response.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase() !== 'text/event-stream') {
 				throw new Error('Expected a text/event-stream response')
 			}
-			reader = response.body.getReader()
-			const decoder = new TextDecoder()
-			let buffer = ''
-			let event = ''
-			let id: string | undefined
-			let data: string[] = []
+			const parser = new SseParser()
 			while (!controller.signal.aborted) {
 				const chunk = await reader.read()
-				if (chunk.done) return
-				buffer += decoder.decode(chunk.value, { stream: true })
-				while (!controller.signal.aborted) {
-					const end = buffer.search(/[\r\n]/)
-					if (end < 0 || (buffer[end] === '\r' && end + 1 === buffer.length)) break
-					const line = buffer.slice(0, end)
-					buffer = buffer.slice(end + (buffer.slice(end, end + 2) === '\r\n' ? 2 : 1))
-					if (line === '') {
-						if (data.length) yield { event, id, data: data.join('\n') }
-						event = ''
-						id = undefined
-						data = []
-						continue
-					}
-					const colon = line.indexOf(':')
-					const field = colon < 0 ? line : line.slice(0, colon)
-					const value = colon < 0 ? '' : line.slice(colon + 1).replace(/^ /, '')
-					if (field === 'event') event = value
-					else if (field === 'id') id = value
-					else if (field === 'data') data.push(value)
+				if (chunk.done || controller.signal.aborted) return
+				for (const frame of parser.push(chunk.value)) {
+					yield frame
+					if (controller.signal.aborted) return
 				}
 			}
+		} catch (error) {
+			if (!signal?.aborted) throw error
 		} finally {
 			signal?.removeEventListener('abort', abort)
-			controller.abort()
-			await reader?.cancel().catch(() => {})
-			reader?.releaseLock()
+			abort()
 		}
 	}
 

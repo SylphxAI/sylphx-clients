@@ -38,6 +38,7 @@ export {
 	Client,
 	type ClientOptions,
 	type FetchLike,
+	isSylphxError,
 	type MethodSpec,
 	Operation,
 	SylphxError,
