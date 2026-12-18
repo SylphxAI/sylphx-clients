@@ -288,7 +288,7 @@ impl<T: Transport> Services<T> {
         self.client
             .invoke(
                 "money.usage_events.batch_ingest",
-                json!({"parent": self.parent, "events": events}),
+                json!({"parent": self.parent, "usage_events": events}),
             )
             .await
     }

@@ -155,11 +155,28 @@ async fn typed_finops_experiments_config_telemetry_crash_and_ai() {
     .await
     .unwrap();
 
-    let ev = json!({"meter":"ai.tokens","quantity":"10"});
+    let ev = json!({
+        "event_id": "evt-batch-1",
+        "subject": {"end_user": "u1"},
+        "meter": "ai.tokens",
+        "quantity": "10",
+        "occurred_time": "2026-12-18T14:00:00Z"
+    });
+    let expected_wire = json!({"usage_events": [ev]});
+    // Contract proof against the real generated money-api request struct (prevents mock drift).
+    let decoded: sylphx::money::BatchIngestUsageEventsRequest = serde_json::from_value(json!({
+        "parent": "orgs/o/projects/p/envs/e",
+        "usage_events": [ev]
+    }))
+    .expect("wire payload must deserialize into money-api BatchIngestUsageEventsRequest");
+    assert_eq!(decoded.usage_events.len(), 1);
+    assert_eq!(decoded.usage_events[0].event_id, "evt-batch-1");
+    assert_eq!(decoded.usage_events[0].meter, "ai.tokens");
+    assert_eq!(decoded.usage_events[0].quantity, 10);
     mock(
         "/v1/orgs/o/projects/p/envs/e/usage_events:batchIngest",
-        json!({"events":[ev]}),
-        json!({"ingested":1}),
+        expected_wire,
+        json!({"results":[{"event_id":"evt-batch-1","status":"INGESTED"}]}),
     )
     .batch_ingest_usage(&[ev])
     .await
