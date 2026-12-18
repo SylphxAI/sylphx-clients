@@ -4,6 +4,7 @@ use std::collections::VecDeque;
 use std::future::Future;
 use std::sync::Mutex;
 
+use serde::Deserialize;
 use serde_json::{json, Value};
 use sylphx::{money, Client, Error, HttpRequest, HttpResponse, Transport};
 
@@ -94,8 +95,7 @@ fn checkout_typed_and_dynamic_calls_send_only_the_session_body() {
         "metadata": {"consent_id": "consent-1"}
     });
     let args = json!({"parent": ENV, "checkout_session": session});
-    let request: money::CreateCheckoutSessionRequest =
-        serde_json::from_value(args.clone()).unwrap();
+    let request = Deserialize::deserialize(&args).unwrap();
     let result = ready(client.money().checkout_sessions().create(request)).unwrap();
     assert_eq!(result.url, "https://checkout.example/session");
     ready(client.invoke("money.checkout_sessions.create", args)).unwrap();
@@ -118,13 +118,13 @@ fn entitlement_check_preserves_subject_feature_limit_and_expiry() {
         json!({"decision": "not_entitled", "entitled": false}),
     ]));
     let args = json!({"parent": ENV, "subject": {"end_user": "learner"}, "feature": "pro"});
-    let request: money::CheckEntitlementRequest = serde_json::from_value(args.clone()).unwrap();
+    let request = Deserialize::deserialize(&args).unwrap();
     let grant = ready(client.money().entitlement_grants().check(request)).unwrap();
     assert!(grant.entitled);
     assert_eq!(grant.decision, Some(money::EntitlementDecision::Entitled));
     assert_eq!(grant.limit, "50");
     assert_eq!(grant.expire_time, "2030-01-01T00:00:00Z");
-    let request: money::CheckEntitlementRequest = serde_json::from_value(args.clone()).unwrap();
+    let request = Deserialize::deserialize(&args).unwrap();
     let denied = ready(client.money().entitlement_grants().check(request)).unwrap();
     assert!(!denied.entitled);
     assert_eq!(
@@ -191,7 +191,7 @@ fn entitlement_check_refuses_success_bodies_without_a_coherent_decision() {
             replies: Mutex::new([body.to_vec(), body.to_vec()].into()),
             ..Recorder::default()
         });
-        let request: money::CheckEntitlementRequest = serde_json::from_value(args.clone()).unwrap();
+        let request = Deserialize::deserialize(&args).unwrap();
         assert!(
             matches!(
                 ready(client.money().entitlement_grants().check(request)),
@@ -215,15 +215,11 @@ fn entitlement_batch_validates_cardinality_decision_and_parent() {
         json!({"parent": ENV, "subject": {"end_user": "learner"}, "features": ["pro", "pro"]});
     let grant = json!({"decision":"entitled", "entitled":true, "entitlement_grant":format!("{ENV}/entitlement_grants/eg-1")});
     let denied = json!({"decision":"not_entitled"});
-    let good = json!({"results": [grant.clone(), denied.clone()]});
     let foreign = json!({"decision":"entitled","entitled":true,"entitlementGrant":"orgs/o/projects/p/envs/elsewhere/entitlement_grants/eg-1"});
     for (body, valid) in [
-        (good, true),
-        (json!({"results": [grant.clone()]}), false),
-        (
-            json!({"results": [grant.clone(), denied.clone(), denied.clone()]}),
-            false,
-        ),
+        (json!({"results": [grant, denied]}), true),
+        (json!({"results": [grant]}), false),
+        (json!({"results": [grant, denied, denied]}), false),
         (
             json!({"results": [grant, {"decision":"not_entitled","entitled":true}]}),
             false,
@@ -231,7 +227,7 @@ fn entitlement_batch_validates_cardinality_decision_and_parent() {
         (json!({"results": [foreign, denied]}), false),
     ] {
         let client = Client::new(Recorder::replies([body.clone(), body]));
-        let request = serde_json::from_value(args.clone()).unwrap();
+        let request = Deserialize::deserialize(&args).unwrap();
         let typed = ready(client.money().entitlement_grants().batch_check(request));
         let dynamic = ready(client.invoke("money.entitlement_grants.batch_check", args.clone()));
         if valid {

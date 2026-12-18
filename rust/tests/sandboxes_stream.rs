@@ -8,6 +8,7 @@
 
 use std::collections::HashMap;
 
+use serde::Deserialize;
 use serde_json::{json, Value};
 use sylphx::sandboxes::stream::*;
 use sylphx::sandboxes::stream_mock::*;
@@ -106,12 +107,11 @@ fn chunking_is_byte_identical_and_joins_back() {
 
 #[test]
 fn large_clips_travel_as_chunks_and_limits_hold() {
-    let text = "粵語 Cantonese 🀄 ".repeat(8000); // ~170 KiB
     let clip = Clip {
         seq: 3,
         items: vec![ClipItem {
             mime: ClipMime::TextPlain,
-            data: text.clone(),
+            data: "粵語 Cantonese 🀄 ".repeat(8000), // ~170 KiB
         }],
     };
     assert_eq!(clip.check(), Ok(()));
@@ -126,13 +126,13 @@ fn large_clips_travel_as_chunks_and_limits_hold() {
             got = joiner.push(&ch).unwrap();
         }
     }
-    assert_eq!(got.unwrap().items[0].data, text);
+    assert_eq!(got, Some(clip));
     // A small clip is one frame.
     let small = Clip {
         seq: 1,
         items: vec![],
     };
-    assert_eq!(small.frames(), vec![Clipboard::Clip(small.clone())]);
+    assert_eq!(small.frames(), vec![Clipboard::Clip(small)]);
 
     let big_text = Clip {
         seq: 1,
@@ -213,15 +213,15 @@ impl Run {
                 org: l["org"].as_str().unwrap().into(),
                 project: l["project"].as_str().unwrap().into(),
                 generation: l["generation"].as_i64().unwrap(),
-                holder: serde_json::from_value(l["holder"].clone()).unwrap(),
+                holder: Deserialize::deserialize(&l["holder"]).unwrap(),
                 epoch: l["epoch"].as_i64().unwrap(),
                 label: l["label"].as_str().unwrap().into(),
-                monitors: serde_json::from_value(l["monitors"].clone()).unwrap(),
+                monitors: Deserialize::deserialize(&l["monitors"]).unwrap(),
             });
         }
         let mut tokens = HashMap::new();
         for (name, claims) in fx["hub"]["tokens"].as_object().unwrap() {
-            let claims: MockClaims = serde_json::from_value(claims.clone()).unwrap();
+            let claims = MockClaims::deserialize(claims).unwrap();
             tokens.insert(name.clone(), hub.mint_token(claims));
         }
         Run {
@@ -240,11 +240,11 @@ impl Run {
             .unwrap_or_else(|| name.to_string())
     }
 
-    fn peer_name(&self, id: SessionId) -> String {
+    fn peer_name(&self, id: SessionId) -> &str {
         self.peers
             .iter()
             .find(|(_, v)| **v == id)
-            .map(|(k, _)| k.clone())
+            .map(|(k, _)| k.as_str())
             .unwrap()
     }
 
@@ -255,7 +255,7 @@ impl Run {
                 .map(|o| {
                     json!({
                         "peer": self.peer_name(o.session),
-                        "ch": serde_json::to_value(o.channel).unwrap(),
+                        "ch": o.channel,
                         "msg": o.frame,
                     })
                 })
@@ -271,7 +271,7 @@ impl Run {
             "held_buttons": l.held_buttons,
             "typed": l.typed,
             "pointer": l.pointer.as_ref().map(|(m, x, y)| json!({"m": m, "x": x, "y": y})),
-            "clipboard": serde_json::to_value(&l.clipboard).unwrap(),
+            "clipboard": l.clipboard,
             "combos": l.combos,
             "controller": l.controller.map(|c| self.peer_name(c)),
         })
@@ -301,7 +301,7 @@ impl Run {
         }
         if let Some(peer) = step.get("peer").and_then(Value::as_str) {
             let id = self.peers[peer];
-            let ch: Channel = serde_json::from_value(step["ch"].clone()).unwrap();
+            let ch = Channel::deserialize(&step["ch"]).unwrap();
             let text = match step.get("send_raw") {
                 Some(raw) => raw.as_str().unwrap().to_string(),
                 None => {
@@ -320,7 +320,7 @@ impl Run {
             let lease = step["lease"].as_str().unwrap_or("");
             match step["hub"].as_str().unwrap() {
                 "acquire" => {
-                    let holder: Holder = serde_json::from_value(step["holder"].clone()).unwrap();
+                    let holder = Holder::deserialize(&step["holder"]).unwrap();
                     self.hub
                         .acquire(lease, holder, step["label"].as_str().unwrap());
                 }
@@ -332,8 +332,7 @@ impl Run {
                     self.hub.revoke(&token);
                 }
                 "machine_clipboard" => {
-                    let items: Vec<ClipItem> =
-                        serde_json::from_value(step["items"].clone()).unwrap();
+                    let items: Vec<ClipItem> = Deserialize::deserialize(&step["items"]).unwrap();
                     self.hub.set_machine_clipboard(lease, items);
                 }
                 other => panic!("{at}: unknown hub step {other}"),
