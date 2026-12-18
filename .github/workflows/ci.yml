@@ -176,6 +176,9 @@ jobs:
           venv="$RUNNER_TEMP/client-workflow-yaml"
           python3 -m venv "$venv"
           "$venv/bin/python" -m pip install --disable-pip-version-check --only-binary=:all: PyYAML==6.0.3
+          if git grep -il 'NPM[_]TOKEN' -- .github/workflows; then
+            echo '::error::Use npm trusted publishing instead of a static token'; exit 1
+          fi
           for workflow in .github/workflows/*.yml; do
             "$venv/bin/python" -c "import sys, yaml; print(yaml.safe_load(open(sys.argv[1]))['name'])" "$workflow"
           done

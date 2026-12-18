@@ -270,7 +270,7 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 24
-          registry-url: https://registry.npmjs.org
+      - run: npm install --global npm@11.21.0
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.0
@@ -347,8 +347,6 @@ jobs:
           echo "any=$([ -s "$out/list" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
       - name: Publish
         if: steps.pack.outputs.any == 'true'
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           set -euo pipefail
           while read -r tgz tag name version; do
