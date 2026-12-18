@@ -1,0 +1,186 @@
+use base64::{engine::general_purpose::URL_SAFE_NO_PAD as B64, Engine};
+use ed25519_dalek::{Signer, SigningKey};
+use serde_json::{json, Value};
+use sylphx::{Client, Error, HttpRequest, HttpResponse, Transport};
+use sylphx_keel::{ports::*, *};
+
+fn keys() -> KeySet {
+    let key = SigningKey::from_bytes(&[7; 32]);
+    serde_json::from_value(json!({"keys":[{"kty":"OKP","crv":"Ed25519","kid":"new","x":B64.encode(key.verifying_key().as_bytes())}]})).unwrap()
+}
+fn sign(payload: Value, seed: u8) -> String {
+    let header = json!({"alg":"EdDSA","kid":"new","typ":"money-grant+jwt"});
+    let input = format!(
+        "{}.{}",
+        B64.encode(header.to_string()),
+        B64.encode(payload.to_string())
+    );
+    let sig = SigningKey::from_bytes(&[seed; 32]).sign(input.as_bytes());
+    format!("{input}.{}", B64.encode(sig.to_bytes()))
+}
+fn purchase() -> Purchase<'static> {
+    Purchase {
+        user_id: "u1",
+        store: Store::AppStore,
+        product_id: "annual",
+        bundle_or_package: "app",
+    }
+}
+fn claims() -> Value {
+    json!({"iss":"https://api.sylphx.com/v1/money","aud":"sylphx:env:e","iat":90,"exp":110,"sub":"u1","product_id":"annual","transaction_id":"123","platform":"ios","bundle_or_package":"app","quantity":1,"environment":"production"})
+}
+fn verifier() -> GrantVerifier {
+    GrantVerifier::new(keys(), "e", vec!["monthly".into(), "annual".into()])
+}
+#[test]
+fn allows_each_sku_only_for_matching_purchase() {
+    for id in ["monthly", "annual", "other"] {
+        let mut c = claims();
+        c["product_id"] = json!(id);
+        let token = sign(c, 7);
+        let p = Purchase {
+            product_id: id,
+            ..purchase()
+        };
+        assert_eq!(verifier().verify(&token, p, 100).is_ok(), id != "other");
+        assert_eq!(
+            verifier().verify(&token, purchase(), 100).is_ok(),
+            id == "annual"
+        );
+    }
+}
+#[test]
+fn rejects_wrong_signer_and_signed_invalid_claims() {
+    assert!(verifier()
+        .verify(&sign(claims(), 8), purchase(), 100)
+        .is_err());
+    for (field, value) in [
+        ("exp", json!(100)),
+        ("iat", json!(101)),
+        ("sub", json!("other")),
+        ("platform", json!("android")),
+        ("bundle_or_package", json!("other")),
+        ("transaction_id", json!("")),
+        ("quantity", json!(0)),
+        ("iss", json!("other")),
+        ("aud", json!("other")),
+        ("environment", json!("sandbox")),
+    ] {
+        let mut c = claims();
+        c[field] = value;
+        let token = sign(c, 7);
+        assert!(
+            verifier().verify(&token, purchase(), 100).is_err(),
+            "{field}"
+        );
+        if field == "environment" {
+            assert!(verifier()
+                .allow_sandbox_for_tests()
+                .verify(&token, purchase(), 100)
+                .is_ok());
+        }
+    }
+}
+#[test]
+fn verifies_auth_subject_and_audience() {
+    let mut expect = Expect::issuer("https://issuer.example");
+    expect.audiences.push("game".into());
+    let auth = Auth {
+        keys: keys(),
+        expect,
+    };
+    let t = sign(
+        json!({"iss":"https://issuer.example","aud":"game","sub":"player","exp":110}),
+        7,
+    );
+    assert_eq!(auth.subject(&t, 100).unwrap(), "player");
+    assert!(auth.subject(&sign(claims(), 7), 100).is_err());
+}
+const ENV: &str = "orgs/o/projects/p/envs/e";
+struct Mock(&'static str, Value, Value, u16);
+impl Transport for Mock {
+    async fn send(&self, r: HttpRequest) -> Result<HttpResponse, Error> {
+        assert_eq!(r.path, self.0);
+        assert_eq!(r.method, if self.1.is_null() { "GET" } else { "POST" });
+        assert_eq!(r.body.unwrap_or_default(), self.1);
+        Ok(HttpResponse {
+            status: self.3,
+            body: self.2.to_string().into_bytes(),
+            request_id: None,
+        })
+    }
+}
+fn mock(path: &'static str, body: Value, response: Value) -> Services<Mock> {
+    Services::new(Client::new(Mock(path, body, response, 200)), ENV.into())
+}
+#[tokio::test]
+async fn receipt_wire_formats_and_fail_closed_decode() {
+    let path = "/v1/orgs/o/projects/p/envs/e/store_purchases:clientVerify";
+    let apple = json!({"subject":{"end_user":"u1"},"store":"app_store","signed_transaction":"tx"});
+    let play = json!({"subject":{"end_user":"u1"},"store":"google_play","purchase_token":"tx","product_id":"annual","package_name":"app"});
+    for (store, body) in [(Store::AppStore, apple), (Store::GooglePlay, play)] {
+        let p = Purchase {
+            store,
+            ..purchase()
+        };
+        assert_eq!(
+            mock(path, body.clone(), json!({"grant_token":"signed"}))
+                .validate(p, "tx")
+                .await
+                .unwrap(),
+            "signed"
+        );
+        assert!(mock(path, body.clone(), json!({}))
+            .validate(p, "tx")
+            .await
+            .is_err());
+        let denied = Services::new(
+            Client::new(Mock(path, body, json!({"grant_token":"signed"}), 403)),
+            ENV.into(),
+        );
+        assert!(denied.validate(p, "tx").await.is_err());
+    }
+}
+#[tokio::test]
+async fn service_routes_and_bodies() {
+    let usage = json!({"quantity":"1"});
+    mock(
+        "/v1/orgs/o/projects/p/envs/e/usage_events",
+        usage.clone(),
+        json!({}),
+    )
+    .record(usage)
+    .await
+    .unwrap();
+    mock(
+        "/v1/orgs/o/projects/p/envs/e/config_flags:evaluate",
+        json!({"context":{"user_id":"u"},"config_flags":["a"]}),
+        json!({"evaluations":[]}),
+    )
+    .evaluate(&["a"], json!({"user_id":"u"}))
+    .await
+    .unwrap();
+    mock(
+        "/v1/orgs/o/projects/p/envs/e/config_flags:snapshot",
+        Value::Null,
+        json!({}),
+    )
+    .snapshot()
+    .await
+    .unwrap();
+    let event = json!({"name":"open"});
+    mock(
+        "/v1/orgs/o/projects/p/envs/e/analytics_events:batch",
+        json!({"events":[event]}),
+        json!({}),
+    )
+    .emit(&[event])
+    .await
+    .unwrap();
+    let ai = mock(
+        "/v1/chat/completions",
+        json!({"model":"m","messages":[{"role":"user","content":"hi"}]}),
+        json!({"choices":[{"message":{"content":"hello"}}]}),
+    );
+    assert_eq!(ai.complete("m", "hi").await.unwrap(), "hello");
+}

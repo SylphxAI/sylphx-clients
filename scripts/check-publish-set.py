@@ -14,6 +14,7 @@ import urllib.request
 # packages in dependency order without uploading during the dry run.
 PUBLISH_ORDER = (
     "sylphx",
+"sylphx-keel",
     "sylphx-resource-codec",
     "sylphx-workload",
     "sylphx-apply",
