@@ -17,7 +17,9 @@ use crate::Failure;
 /// Build the `sylphx dev` command.
 pub fn command() -> Command {
     Command::new("dev")
-        .about("Run services from sylphx.toml locally with env injection and sibling service wiring")
+        .about(
+            "Run services from sylphx.toml locally with env injection and sibling service wiring",
+        )
         .arg(
             Arg::new("service")
                 .long("service")
@@ -182,7 +184,10 @@ pub async fn run(
     tokio::signal::ctrl_c()
         .await
         .map_err(|e| Failure::Refused(format!("signal wait failed: {e}")))?;
-    eprintln!("\nsylphx dev: shutting down {} service(s)...", children.len());
+    eprintln!(
+        "\nsylphx dev: shutting down {} service(s)...",
+        children.len()
+    );
     for (name, mut child) in children {
         let _ = child.start_kill();
         let _ = child.wait().await;
@@ -276,7 +281,13 @@ pub(crate) fn build_local_plan(
             }
             let prefix = peer
                 .chars()
-                .map(|c| if c.is_ascii_alphanumeric() { c.to_ascii_uppercase() } else { '_' })
+                .map(|c| {
+                    if c.is_ascii_alphanumeric() {
+                        c.to_ascii_uppercase()
+                    } else {
+                        '_'
+                    }
+                })
                 .collect::<String>();
             let url = format!("http://127.0.0.1:{peer_port}");
             env.entry(format!("{prefix}_INTERNAL_URL"))

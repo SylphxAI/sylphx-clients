@@ -59,12 +59,7 @@ pub(crate) async fn run_pull(
     org: Option<&str>,
     format: Format,
 ) -> Result<(), Failure> {
-    let env = resolve_env_arg(
-        client,
-        vm.get_one::<String>("env").map(String::as_str),
-        org,
-    )
-    .await?;
+    let env = resolve_env_arg(client, vm.get_one::<String>("env").map(String::as_str), org).await?;
     let service = vm.get_one::<String>("service").map(String::as_str);
     let with_token = vm.get_flag("with-token");
 
@@ -82,10 +77,8 @@ pub(crate) async fn run_pull(
     match target {
         None | Some("-") => {
             if format == Format::Json {
-                let map: serde_json::Map<String, Value> = entries
-                    .drain_filter_to_json()
-                    .into_iter()
-                    .collect();
+                let map: serde_json::Map<String, Value> =
+                    entries.drain_filter_to_json().into_iter().collect();
                 println!("{}", serde_json::to_string_pretty(&map).unwrap_or_default());
             } else if !body.is_empty() {
                 print!("{body}");

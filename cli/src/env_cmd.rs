@@ -88,9 +88,9 @@ pub fn command() -> Command {
             Command::new("pull")
                 .about("Write decrypted environment secrets and manifest defaults in .env format")
                 .arg(
-                    Arg::new("file")
-                        .value_name("FILE")
-                        .help("Destination file path (e.g. .env.local, or `-` / omitted for stdout)"),
+                    Arg::new("file").value_name("FILE").help(
+                        "Destination file path (e.g. .env.local, or `-` / omitted for stdout)",
+                    ),
                 )
                 .arg(
                     Arg::new("service")
@@ -212,7 +212,10 @@ pub(crate) async fn list_all_secrets(client: &Client, env: &str) -> Result<Vec<V
     Ok(items)
 }
 
-pub(crate) async fn access_secret_value(client: &Client, version_name: &str) -> Result<String, Failure> {
+pub(crate) async fn access_secret_value(
+    client: &Client,
+    version_name: &str,
+) -> Result<String, Failure> {
     let res = client
         .invoke(
             "secrets.secret_versions.access",
