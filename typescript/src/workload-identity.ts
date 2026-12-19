@@ -110,10 +110,7 @@ function decodeVarint(buf: Uint8Array, offset: number): [number, number] {
 function decodeFirstJwtSvidFromGrpc(frame: Uint8Array): string | undefined {
 	if (frame.length < 5) return undefined
 	const msgLen =
-		((frame[1] ?? 0) << 24) |
-		((frame[2] ?? 0) << 16) |
-		((frame[3] ?? 0) << 8) |
-		(frame[4] ?? 0)
+		((frame[1] ?? 0) << 24) | ((frame[2] ?? 0) << 16) | ((frame[3] ?? 0) << 8) | (frame[4] ?? 0)
 	const body = frame.subarray(5, 5 + msgLen)
 	let pos = 0
 	while (pos < body.length) {
@@ -158,19 +155,44 @@ function decodeFirstJwtSvidFromGrpc(frame: Uint8Array): string | undefined {
 	return undefined
 }
 
+// Keep the optional Node transport independent of ambient Node types.
+interface SpiffeFs {
+	existsSync(path: string): boolean
+}
+
+interface SpiffeNet {
+	connect(path: string): unknown
+}
+
+interface SpiffeHttp2 {
+	connect(
+		authority: string,
+		options: { createConnection: () => unknown },
+	): {
+		destroy(): void
+		close(): void
+		on(event: 'error', listener: () => void): void
+		request(headers: Record<string, string>): {
+			on(event: 'data', listener: (chunk: Uint8Array) => void): void
+			on(event: 'error' | 'end', listener: () => void): void
+			end(frame: Uint8Array): void
+		}
+	}
+}
+
 async function fetchSpiffeJwtSvid(socketPath: string): Promise<string | undefined> {
 	const normalized = socketPath.replace(/^unix:\/\//, '').replace(/^unix:/, '')
-	let fs: typeof import('node:fs')
-	let http2: typeof import('node:http2')
-	let net: typeof import('node:net')
+	let fs: SpiffeFs
+	let http2: SpiffeHttp2
+	let net: SpiffeNet
 	try {
 		const fsName = 'node:fs'
 		const h2Name = 'node:http2'
 		const netName = 'node:net'
-		fs = (await import(/* @vite-ignore */ fsName)) as typeof import('node:fs')
+		fs = (await import(/* @vite-ignore */ fsName)) as SpiffeFs
 		if (!fs.existsSync(normalized)) return undefined
-		http2 = (await import(/* @vite-ignore */ h2Name)) as typeof import('node:http2')
-		net = (await import(/* @vite-ignore */ netName)) as typeof import('node:net')
+		http2 = (await import(/* @vite-ignore */ h2Name)) as SpiffeHttp2
+		net = (await import(/* @vite-ignore */ netName)) as SpiffeNet
 	} catch {
 		return undefined
 	}
