@@ -9,6 +9,18 @@ use super::super::{
 };
 use super::history;
 
+// The unsealed report also includes native data-migrate rows. Read only
+// completed legacy IDs in the same snapshot used for checksum reconciliation.
+pub(super) async fn legacy_versions(db: &mut PgConnection) -> Result<BTreeSet<i64>> {
+    sqlx::query_scalar::<_, i64>(
+        "SELECT id FROM ONLY public._sylphx_migrations WHERE finished_at IS NOT NULL",
+    )
+    .fetch_all(db)
+    .await
+    .map(|ids| ids.into_iter().collect())
+    .map_err(|_| "cannot read public._sylphx_migrations".into())
+}
+
 pub(crate) async fn report_with<'a>(
     db: &mut PgConnection,
     tree: &'a SourceTree,
@@ -200,6 +212,7 @@ pub(crate) async fn report_with<'a>(
             legacy_exists: true,
             kind: super::TakeoverKind::Sha256,
             needs_import: legacy_ids.iter().any(|id| !receipts.contains_key(id)),
+            legacy_versions: legacy_ids,
         }
     } else if !report.applied.is_empty() {
         let has_atlas = super::exists(&mut tx, "atlas_schema_revisions.atlas_schema_revisions")
@@ -222,12 +235,14 @@ pub(crate) async fn report_with<'a>(
             legacy_exists: false,
             kind,
             needs_import: imports_needed && kind != super::TakeoverKind::None,
+            legacy_versions: report.takeover_versions(kind),
         }
     } else {
         super::VerifyOutcome {
             legacy_exists: false,
             kind: super::TakeoverKind::None,
             needs_import: false,
+            legacy_versions: BTreeSet::new(),
         }
     };
     tx.commit()

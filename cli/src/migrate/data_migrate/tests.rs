@@ -1,7 +1,5 @@
 use std::{cell::Cell, ffi::OsStr, fs, path::Path};
 
-use sha2::{Digest, Sha256};
-
 use super::super::seal::{ReleaseTarget, RuntimeRoles, SourceTree};
 use super::*;
 
@@ -124,213 +122,7 @@ fn preserves_nonzero_exit_code() {
     ));
 }
 
-#[tokio::test]
-#[ignore = "requires dedicated disposable PostgreSQL 18 TLS and verified canonical binary"]
-async fn postgres_takeover_twice() {
-    use sqlx::{Connection as _, Executor as _, PgConnection};
-
-    let admin = std::env::var("SYLPHX_MIGRATE_TEST_DATABASE_URL")
-        .expect("explicit disposable PostgreSQL fixture URL");
-    let admin_url = Url::parse(&admin).unwrap();
-    assert_eq!(admin_url.host_str(), Some("127.0.0.1"));
-    assert_eq!(admin_url.path(), "/postgres");
-    assert!(admin_url.port().is_some());
-    let ca = std::env::var("SYLPHX_MIGRATE_TEST_TLS_CA").expect("fixture CA path");
-    let binary = PathBuf::from(
-        std::env::var_os("SYLPHX_MIGRATE_TEST_DATA_MIGRATE")
-            .expect("verified canonical binary path"),
-    );
-    assert!(binary.is_absolute() && binary.is_file());
-    let mut admin_db = PgConnection::connect(&admin).await.unwrap();
-    let suffix = std::process::id();
-    let db = format!("adapter_fixture_{suffix}");
-    let writer = format!("fixture_writer_{suffix}");
-    let role = format!("fixture_runtime_{suffix}");
-    admin_db.execute(format!("CREATE ROLE {writer} LOGIN PASSWORD 'migration-fixture-only';\nCREATE ROLE {role} LOGIN;").as_str()).await.unwrap();
-    admin_db
-        .execute(format!("CREATE DATABASE {db}").as_str())
-        .await
-        .unwrap();
-    let mut admin_target = admin_url.clone();
-    admin_target.set_path(&format!("/{db}"));
-    let mut pg = PgConnection::connect(admin_target.as_str()).await.unwrap();
-    let project = tempfile::tempdir().unwrap();
-    let baseline_dir = tempfile::tempdir().unwrap();
-    let baseline = baseline_dir.path().join("baseline.json");
-    fs::write(&baseline, "[]\n").unwrap();
-    fs::write(
-        project.path().join("202611260001_example.sql"),
-        "CREATE TABLE public.example (id bigint PRIMARY KEY);\n",
-    )
-    .unwrap();
-    let mut writer_url = admin_url.clone();
-    writer_url.set_username(&writer).unwrap();
-    writer_url
-        .set_password(Some("migration-fixture-only"))
-        .unwrap();
-    writer_url.set_path(&format!("/{db}"));
-    writer_url.set_query(Some("sslmode=verify-full"));
-    writer_url.query_pairs_mut().append_pair("sslrootcert", &ca);
-    pg.execute(format!("GRANT USAGE, CREATE ON SCHEMA public TO {writer}").as_str())
-        .await
-        .unwrap();
-    let tree = SourceTree::load(project.path(), Some(&baseline))
-        .unwrap()
-        .with_runtime_roles(RuntimeRoles::new([&role]).unwrap());
-    let first_sql = "CREATE TABLE public.example (id bigint PRIMARY KEY);\n";
-    let first_sha = format!("{:x}", Sha256::digest(first_sql.as_bytes()));
-    let mut legacy = crate::migrate::seal::connect(writer_url.as_str())
-        .await
-        .unwrap();
-    legacy.execute(first_sql).await.unwrap();
-    legacy
-        .execute(
-            "CREATE TABLE public._sylphx_migrations (
-                id bigint PRIMARY KEY,
-                file text NOT NULL,
-                sha256 text NOT NULL,
-                source text NOT NULL,
-                started_at timestamptz NOT NULL DEFAULT clock_timestamp(),
-                finished_at timestamptz DEFAULT clock_timestamp(),
-                destructive_overrides text[] NOT NULL DEFAULT '{}'
-            ); REVOKE ALL ON TABLE public._sylphx_migrations FROM PUBLIC;",
-        )
-        .await
-        .unwrap();
-    sqlx::query(
-        "INSERT INTO public._sylphx_migrations (id, file, sha256, source)
-         VALUES (202611260001, '202611260001_example.sql', $1, 'sylphx')",
-    )
-    .bind(&first_sha)
-    .execute(&mut legacy)
-    .await
-    .unwrap();
-    drop(legacy);
-    pg.execute(format!("CREATE SCHEMA _data_migrate AUTHORIZATION {writer}").as_str())
-        .await
-        .unwrap();
-    let target = ReleaseTarget::parse_for_data_migrate(writer_url.as_str()).unwrap();
-    let invalid = run_verified(
-        &"0".repeat(64),
-        writer_url.as_str(),
-        project.path(),
-        Some(&baseline),
-        RuntimeRoles::new([&role]).unwrap(),
-        Path::new("/definitely-absent/data-migrate"),
-    )
-    .await;
-    assert!(matches!(invalid, Err(Failure::Refused(ref msg)) if msg.contains("plan changed")));
-    let no_ledger: bool =
-        sqlx::query_scalar("SELECT to_regclass('_data_migrate._data_schema_migrations') IS NULL")
-            .fetch_one(&mut pg)
-            .await
-            .unwrap();
-    assert!(no_ledger, "invalid seal must not start the child");
-
-    for run in 0..2 {
-        let mut planner = crate::migrate::seal::connect(writer_url.as_str())
-            .await
-            .unwrap();
-        let plan = tree
-            .release_plan_for_data_migrate(
-                &mut planner,
-                &target,
-                &RuntimeRoles::new([&role]).unwrap(),
-            )
-            .await
-            .unwrap();
-        assert!(plan.pending.is_empty());
-        drop(planner);
-        let legacy_before: String = sqlx::query_scalar("SELECT jsonb_agg(jsonb_build_array(to_jsonb(t), xmin::text) ORDER BY id)::text FROM public._sylphx_migrations t").fetch_one(&mut pg).await.unwrap();
-        let snapshots = "SELECT (SELECT jsonb_agg(jsonb_build_array(to_jsonb(t), xmin::text) ORDER BY version) FROM _data_migrate._data_schema_migrations t)::text, (SELECT jsonb_agg(jsonb_build_array(to_jsonb(t), xmin::text) ORDER BY version) FROM _data_migrate.sha256_takeover_evidence t)::text";
-        let native_before: Option<(String, String)> = if run == 1 {
-            Some(sqlx::query_as(snapshots).fetch_one(&mut pg).await.unwrap())
-        } else {
-            None
-        };
-        run_verified(
-            &plan.seal,
-            writer_url.as_str(),
-            project.path(),
-            Some(&baseline),
-            RuntimeRoles::new([&role]).unwrap(),
-            &binary,
-        )
-        .await
-        .unwrap();
-        let native_after: (String, String) =
-            sqlx::query_as(snapshots).fetch_one(&mut pg).await.unwrap();
-        if let Some(native_before) = native_before {
-            assert_eq!(
-                native_before, native_after,
-                "takeover and apply must not change the native or evidence rows"
-            );
-        }
-        let legacy_after: String = sqlx::query_scalar("SELECT jsonb_agg(jsonb_build_array(to_jsonb(t), xmin::text) ORDER BY id)::text FROM public._sylphx_migrations t").fetch_one(&mut pg).await.unwrap();
-        assert_eq!(
-            legacy_before, legacy_after,
-            "legacy ledger stays byte-identical"
-        );
-        let executable = ConnectionArgs::parse(writer_url.as_str()).unwrap();
-        let checked = executable
-            .command(&binary, "plan", project.path(), std::slice::from_ref(&role))
-            .output()
-            .unwrap();
-        assert!(checked.status.success(), "canonical plan refused");
-        let output = String::from_utf8(checked.stdout).unwrap();
-        assert!(output.contains("already_applied=1 pending=0"), "{output}");
-        print!("adapter run {}: {output}", run + 1);
-    }
-    fs::write(
-        project.path().join("202611260002_second.sql"),
-        "ALTER TABLE public.example ADD COLUMN label text;\n",
-    )
-    .unwrap();
-    let roles = RuntimeRoles::new([&role]).unwrap();
-    let next = SourceTree::load(project.path(), Some(&baseline)).unwrap();
-    let mut planner = crate::migrate::seal::connect(writer_url.as_str())
-        .await
-        .unwrap();
-    let plan = next
-        .release_plan_for_data_migrate(&mut planner, &target, &roles)
-        .await
-        .unwrap();
-    assert_eq!(
-        plan.pending
-            .iter()
-            .map(|(name, _)| name.as_str())
-            .collect::<Vec<_>>(),
-        ["202611260002_second.sql"]
-    );
-    run_verified(
-        &plan.seal,
-        writer_url.as_str(),
-        project.path(),
-        Some(&baseline),
-        RuntimeRoles::new([&role]).unwrap(),
-        &binary,
-    )
-    .await
-    .unwrap();
-    assert!(next
-        .release_plan_for_data_migrate(&mut planner, &target, &roles)
-        .await
-        .unwrap()
-        .pending
-        .is_empty());
-    let written: (i64, i64) = sqlx::query_as("SELECT (SELECT count(*) FROM public._sylphx_migrations), (SELECT count(*) FROM _data_migrate._data_schema_migrations)").fetch_one(&mut pg).await.unwrap();
-    assert_eq!(written, (1, 2));
-    drop(planner);
-    drop(pg);
-    admin_db
-        .execute(format!("DROP DATABASE {db}").as_str())
-        .await
-        .unwrap();
-    admin_db
-        .execute(format!("DROP ROLE {writer}, {role}").as_str())
-        .await
-        .unwrap();
-}
+mod postgres_fixture;
 
 fn legacy_args(files: &[&str], action: &str, options: LegacyOptions<'_>) -> Vec<OsString> {
     let dir = tempfile::tempdir().unwrap();
@@ -490,5 +282,71 @@ fn plan_output_must_reference_unique_staged_versions() {
     );
     for malformed in ["", "pending_versions: 1, 1", "pending_versions: 2"] {
         assert!(pending_json(&tree, malformed.as_bytes()).is_err());
+    }
+}
+#[cfg(unix)]
+fn run_takeover(kind: TakeoverKind, ids: &[i64], count: i64) -> (Result<()>, String) {
+    use std::os::unix::fs::PermissionsExt;
+    let tmp = tempfile::tempdir().unwrap();
+    let binary = tmp.path().join("data-migrate");
+    fs::write(
+        &binary,
+        r#"#!/bin/sh
+set -eu
+[ "$2" = --dir ]
+exec >> "$0.log"
+echo "$1"
+for f in "$3"/*.sql; do
+    echo "$(basename "$f"):$(cat "$f")"
+done
+"#,
+    )
+    .unwrap();
+    fs::set_permissions(&binary, fs::Permissions::from_mode(0o700)).unwrap();
+    let files = (1..=count)
+        .map(|id| (format!("{id}_step.sql"), format!("SELECT {id};")))
+        .collect();
+    let tree = SourceTree::from_blobs(files, None).unwrap();
+    let outcome = VerifyOutcome {
+        legacy_exists: kind == TakeoverKind::Sha256,
+        kind,
+        needs_import: true,
+        legacy_versions: ids.iter().copied().collect(),
+    };
+    let conn = ConnectionArgs::parse(TLS_URL).unwrap();
+    let result = LegacyOptions::default().execute(&tree, &conn, &binary, outcome, &[], &[]);
+    (
+        result,
+        fs::read_to_string(binary.with_extension("log")).unwrap_or_default(),
+    )
+}
+
+#[cfg(unix)]
+#[test]
+fn import_only_receipts_then_apply_entire_tree() {
+    let legacy = "1_step.sql:SELECT 1;\n2_step.sql:SELECT 2;\n";
+    for (kind, action) in [
+        (TakeoverKind::Sha256, "import-sha256"),
+        (TakeoverKind::Sqlx, "import-sqlx"),
+        (
+            TakeoverKind::Atlas("public.atlas_schema_revisions"),
+            "import-atlas",
+        ),
+    ] {
+        for (count, pending) in [(2, ""), (3, "3_step.sql:SELECT 3;\n")] {
+            let (result, log) = run_takeover(kind, &[1, 2], count);
+            result.unwrap();
+            assert_eq!(log, format!("{action}\n{legacy}apply\n{legacy}{pending}"));
+        }
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn incomplete_takeover_inputs_refuse_before_launch() {
+    for ids in [&[][..], &[1, 3]] {
+        let (result, log) = run_takeover(TakeoverKind::Sha256, ids, 2);
+        assert!(matches!(result, Err(Failure::Refused(_))));
+        assert!(log.is_empty());
     }
 }

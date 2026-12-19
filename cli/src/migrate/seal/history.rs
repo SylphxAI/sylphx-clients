@@ -108,6 +108,25 @@ pub struct Report<'a> {
     pub(super) qualified_recovery: Option<(i64, &'static str, Option<IndexIdentity>)>,
 }
 
+impl Report<'_> {
+    // Mixed histories can include receipts belonging only to the other ledger.
+    pub(super) fn takeover_versions(
+        &self,
+        kind: super::TakeoverKind,
+    ) -> std::collections::BTreeSet<i64> {
+        self.imports
+            .iter()
+            .filter_map(|&(id, source)| match kind {
+                super::TakeoverKind::Atlas(_) if source.atlas() || source.atlas_baseline() => {
+                    Some(id)
+                }
+                super::TakeoverKind::Sqlx if source.sqlx() => Some(id),
+                _ => None,
+            })
+            .collect()
+    }
+}
+
 fn verify_atlas(
     files: &Files,
     atlas: &BTreeMap<i64, AtlasRevision>,

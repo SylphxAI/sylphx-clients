@@ -154,10 +154,10 @@ impl SourceTree {
     }
 
     /// The already-validated forward SQL bytes bound by a Release seal.
-    pub fn forward_sql(&self) -> impl Iterator<Item = (&str, &str)> {
+    pub fn forward_sql(&self) -> impl Iterator<Item = (i64, &str, &str)> {
         self.files
             .values()
-            .map(|m| (m.file.as_str(), m.sql.as_str()))
+            .map(|m| (m.id, m.file.as_str(), m.sql.as_str()))
     }
 
     pub fn lint(&self) -> Vec<Diagnostic<'_>> {

@@ -251,15 +251,8 @@ pub(super) async fn run_unsealed_json(
         .map_err(|_| Failure::Refused("cannot encode migration report".into()))
 }
 
-fn snapshot(tree: &SourceTree) -> Result<tempfile::TempDir> {
-    let snapshot =
-        tempfile::tempdir().map_err(|_| Failure::Refused("cannot stage migration files".into()))?;
-    for (name, sql) in tree.forward_sql() {
-        fs::write(snapshot.path().join(name), sql)
-            .map_err(|_| Failure::Refused("cannot write migration files".into()))?;
-    }
-    Ok(snapshot)
-}
+mod staging;
+use staging::snapshot;
 
 #[derive(Clone, Copy, Default)]
 pub(super) struct LegacyOptions<'a> {
@@ -325,41 +318,6 @@ impl LegacyOptions<'_> {
         }
         self.add_args(tree, action, command);
         run_child(command)
-    }
-
-    fn execute(
-        self,
-        tree: &SourceTree,
-        connection: &ConnectionArgs,
-        binary: &Path,
-        outcome: VerifyOutcome,
-        roles: &[String],
-        apply_extra: &[OsString],
-    ) -> Result<()> {
-        if !binary.is_file() && binary.components().count() > 1 {
-            return Err(Failure::Refused(format!(
-                "missing required migration binary {}",
-                binary.display()
-            )));
-        }
-        let snapshot = snapshot(tree)?;
-        let dir = snapshot.path();
-        let launch = |action: &str, extra: &[OsString]| {
-            let mut command = connection.command_with_extra(binary, action, dir, roles, extra);
-            self.launch(tree, action, &mut command).map(|_| ())
-        };
-        if outcome.needs_import {
-            let source = match outcome.kind {
-                TakeoverKind::Sha256 => Some(("import-sha256", "public._sylphx_migrations")),
-                TakeoverKind::Atlas(table) => Some(("import-atlas", table)),
-                TakeoverKind::Sqlx => Some(("import-sqlx", "public._sqlx_migrations")),
-                TakeoverKind::None => None,
-            };
-            if let Some((action, table)) = source {
-                launch(action, &["--source-table".into(), table.into()])?;
-            }
-        }
-        launch("apply", apply_extra)
     }
 }
 

@@ -25,11 +25,12 @@ pub enum TakeoverKind {
     Sqlx,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct VerifyOutcome {
     pub legacy_exists: bool,
     pub kind: TakeoverKind,
     pub needs_import: bool,
+    pub legacy_versions: BTreeSet<i64>,
 }
 
 const LOCK: i64 = 0x7379_6c70_6878_6d67;
@@ -392,18 +393,12 @@ pub(super) async fn detect_takeover(db: &mut PgConnection, files: &Files) -> Res
         .map_err(|_| "cannot start read-only ledger snapshot")?;
     let (legacy_exists, report, receipts) = history_any(&mut tx, files, &declarations).await?;
     let outcome = if legacy_exists {
-        let mut legacy_ids = Vec::new();
-        for (id,) in sqlx::query_as::<_, (i64,)>("SELECT id FROM ONLY public._sylphx_migrations")
-            .fetch_all(&mut *tx)
-            .await
-            .map_err(|_| "cannot read public._sylphx_migrations")?
-        {
-            legacy_ids.push(id);
-        }
+        let legacy_ids = data_migrate::legacy_versions(&mut tx).await?;
         VerifyOutcome {
             legacy_exists: true,
             kind: TakeoverKind::Sha256,
             needs_import: legacy_ids.iter().any(|id| !receipts.contains(id)),
+            legacy_versions: legacy_ids,
         }
     } else if !report.applied.is_empty() && receipts.is_empty() {
         let kind = if exists(&mut tx, "atlas_schema_revisions.atlas_schema_revisions").await? {
@@ -419,12 +414,14 @@ pub(super) async fn detect_takeover(db: &mut PgConnection, files: &Files) -> Res
             legacy_exists: false,
             kind,
             needs_import: kind != TakeoverKind::None,
+            legacy_versions: report.takeover_versions(kind),
         }
     } else {
         VerifyOutcome {
             legacy_exists: false,
             kind: TakeoverKind::None,
             needs_import: false,
+            legacy_versions: BTreeSet::new(),
         }
     };
     tx.commit()
