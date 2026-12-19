@@ -183,6 +183,10 @@ fn is_exec_argv(m: &MethodCmd, f: &FlagSpec) -> bool {
     m.method == "sandboxes.leases.exec" && f.field == "command"
 }
 
+mod required;
+pub use required::validate_required;
+use required::RUNTIME_HANDLE_HINT;
+
 /// The clap command of one generated method.
 pub fn method_command(m: &MethodCmd) -> Command {
     let mut about = m.summary.clone();
@@ -239,6 +243,9 @@ pub fn method_command(m: &MethodCmd) -> Command {
             _ if f.repeated => arg.action(ArgAction::Append).value_name(value_name(f)),
             _ => arg.action(ArgAction::Set).value_name(value_name(f)),
         };
+        if m.method == "agents.agents.run" && f.field == "runtime_credential_handle" {
+            arg = arg.help(format!("{} {RUNTIME_HANDLE_HINT}", f.summary));
+        }
         if is_exec_argv(m, f) {
             arg = arg.allow_hyphen_values(true).help(concat!(
                 "The program and its arguments. Repeat --command once per argv element ",
@@ -579,45 +586,16 @@ fn parse_value(f: &FlagSpec, raw: &[String]) -> Result<Value, String> {
     one(raw.last().map(String::as_str).unwrap_or_default())
 }
 
-/// Required flags a request still lacks after `--from-file` and the flags.
-/// A partial update leaves unselected resource fields unchanged; request-level
-/// preconditions remain required, as do all fields in a full replacement.
-pub fn missing_required(m: &MethodCmd, args: &Value) -> Vec<String> {
-    let mask = m
-        .is_update()
-        .then(|| args.get("update_mask").and_then(Value::as_str))
-        .flatten()
-        .filter(|mask| !mask.trim().is_empty());
-    let resource_prefix = m.resource_field().map(|field| format!("{field}."));
-    m.flags
-        .iter()
-        .filter(|f| f.required && get_path(args, &f.field).is_none())
-        .filter(|f| {
-            let Some((mask, field)) = mask.zip(
-                resource_prefix
-                    .as_deref()
-                    .and_then(|prefix| f.field.strip_prefix(prefix)),
-            ) else {
-                return true;
-            };
-            mask.split(',').map(str::trim).any(|path| {
-                path == "*"
-                    || path == field
-                    || field
-                        .strip_prefix(path)
-                        .is_some_and(|rest| rest.starts_with('.'))
-                    || path
-                        .strip_prefix(field)
-                        .is_some_and(|rest| rest.starts_with('.'))
-            })
-        })
-        .map(|f| f.flag.clone())
-        .collect()
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn missing_flags(m: &MethodCmd, args: &Value) -> Vec<String> {
+        required::missing_required(m, args)
+            .into_iter()
+            .map(|f| f.flag.clone())
+            .collect()
+    }
 
     fn root(hand_written: &[(&str, &str)]) -> Command {
         let mut cmd = Command::new("sylphx");
@@ -812,7 +790,7 @@ mod tests {
         }
         fields.insert("update_mask".into(), Value::String(mask.join(",")));
         let mut args = Value::Object(fields);
-        assert!(missing_required(&method, &args).is_empty());
+        assert!(missing_flags(&method, &args).is_empty());
         assert_eq!(
             get_path(&args, "item.policy"),
             Some(&Value::String("policy-v2".into()))
@@ -820,15 +798,15 @@ mod tests {
         assert!(get_path(&args, "item.locales").is_none());
 
         args["update_mask"] = Value::String("policy,locales".into());
-        assert_eq!(missing_required(&method, &args), ["--locales"]);
+        assert_eq!(missing_flags(&method, &args), ["--locales"]);
         args["update_mask"] = Value::String("*".into());
         assert_eq!(
-            missing_required(&method, &args),
+            missing_flags(&method, &args),
             ["--locales", "--intake-bound"]
         );
         args.as_object_mut().unwrap().remove("update_mask");
         assert_eq!(
-            missing_required(&method, &args),
+            missing_flags(&method, &args),
             ["--locales", "--intake-bound"]
         );
 
@@ -837,14 +815,14 @@ mod tests {
         create.method = "demo.items.create".into();
         create.update_mask = None;
         args["update_mask"] = Value::String("policy".into());
-        assert!(missing_required(&create, &args).contains(&"--locales".into()));
+        assert!(missing_flags(&create, &args).contains(&"--locales".into()));
 
         let mut request_required = method.clone();
         request_required
             .flags
             .push(make_flag("--expected-version", "expected_version", true));
         assert_eq!(
-            missing_required(&request_required, &args),
+            missing_flags(&request_required, &args),
             ["--expected-version"]
         );
     }
@@ -869,7 +847,7 @@ mod tests {
         ] {
             let args = serde_json::json!({"update_mask": mask});
             assert_eq!(
-                missing_required(method, &args).contains(&"--spec.slug".into()),
+                missing_flags(method, &args).contains(&"--spec.slug".into()),
                 required,
                 "{mask}"
             );

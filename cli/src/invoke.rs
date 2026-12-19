@@ -240,13 +240,8 @@ pub(crate) async fn generated(
     {
         args.insert("update_mask".into(), Value::String(mask.join(",")));
     }
-    let missing = tree::missing_required(method, &Value::Object(args.clone()));
-    if !missing.is_empty() {
-        return Err(Failure::Usage(format!(
-            "missing required flags: {}",
-            missing.join(", ")
-        )));
-    }
+    let file = root.get_one::<String>("from-file").map(String::as_str);
+    tree::validate_required(method, &Value::Object(args.clone()), file).map_err(Failure::Usage)?;
 
     // Updates and deletes send the etag they read (§3.5), unless one is given.
     if method.sends_etag || method.flags.iter().any(|f| f.field == "etag") {

@@ -14,7 +14,8 @@ use std::sync::Arc;
 use serde_json::{json, Value};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpListener;
-
+#[path = "support/agents_run.rs"]
+mod agents_run;
 #[path = "support/hosting_gitlab.rs"]
 mod hosting_gitlab;
 
@@ -406,7 +407,6 @@ async fn secret_bindings_only_exposes_metadata_reads() {
         .starts_with(&format!("GET /v1/{ENV}/secret_bindings ")));
     assert!(log[1].line.starts_with(&format!("GET /v1/{binding} ")));
 }
-
 #[path = "support/releases.rs"]
 mod releases;
 
