@@ -269,7 +269,7 @@ fn static_integrity_ddl_has_a_narrow_admission_boundary() {
     }
     for sql in [
         "GRANT SELECT ON TABLE app.items TO PUBLIC;",
-        "REVOKE ALL ON TABLE items FROM another_role;",
+        "REVOKE ALL ON TABLE items FROM CURRENT_USER;",
         "REVOKE ALL ON ALL TABLES IN SCHEMA app FROM PUBLIC;",
         "DO $$ BEGIN NULL; END; $$;",
         "INSERT INTO items VALUES (1);",
@@ -371,8 +371,10 @@ fn static_table_grants_refuse_ambient_authority_and_non_table_targets() {
         "GRANT ALL (id) ON items TO app_reader;",
         "GRANT SELECT ON ALL TABLES IN SCHEMA app TO app_reader;",
         "GRANT CREATE ON SCHEMA app TO app_reader;",
+        "GRANT ALL ON SCHEMA app TO app_reader;",
         "GRANT CONNECT ON DATABASE app TO app_reader;",
-        "GRANT SELECT ON SEQUENCE app.ids TO app_reader;",
+        "GRANT ALL ON SEQUENCE app.ids TO app_reader;",
+        "GRANT USAGE ON SEQUENCE app.ids TO PUBLIC;",
         "GRANT SELECT ON app.items* TO app_reader;",
         "GRANT TRUNCATE ON items TO app_reader;",
         "GRANT TRIGGER ON items TO app_reader;",
@@ -393,5 +395,43 @@ fn static_table_grants_refuse_ambient_authority_and_non_table_targets() {
         "GRANT SELECT ON app.items TO app_reader; EXECUTE dynamic_grant;",
     ] {
         assert_eq!(rules(sql), ["MIG002"], "{sql}");
+    }
+}
+
+#[test]
+fn zero_trust_rls_and_multi_role_least_privilege_grants_pass_static_lint() {
+    let rls_sql = "SET LOCAL lock_timeout = '3s';
+-- data-migrate:approve MIG105 SEC-20270128: isolate xt_reason to build_xt
+DROP POLICY IF EXISTS tenant ON public.build_builds;
+CREATE POLICY tenant ON public.build_builds AS PERMISSIVE FOR ALL TO PUBLIC USING (org_id = current_setting('sylphx.org_id'::text, true));
+CREATE POLICY tenant_xt ON public.build_builds AS PERMISSIVE FOR ALL TO build_xt USING (COALESCE(current_setting('sylphx.xt_reason'::text, true), '') <> '');
+REVOKE TRUNCATE ON TABLE public.build_builds, public.usage_spool FROM PUBLIC, build_app, build_xt;";
+    assert!(
+        rules(rls_sql).is_empty(),
+        "expected clean RLS migration: {:?}",
+        rules(rls_sql)
+    );
+
+    let grants_sql = "SET LOCAL lock_timeout = '3s';
+GRANT USAGE ON SCHEMA public TO build_app, build_xt;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.build_builds, public.usage_spool TO build_app, build_xt;
+GRANT USAGE, SELECT ON SEQUENCE public.usage_spool_seq_seq TO build_app, build_xt;";
+    assert!(
+        rules(grants_sql).is_empty(),
+        "expected clean grants migration: {:?}",
+        rules(grants_sql)
+    );
+
+    for bad in [
+        "SET lock_timeout = '3s';",
+        "SET LOCAL lock_timeout = '0s';",
+        "SET LOCAL search_path = 'public';",
+        "SET LOCAL row_security = 'off';",
+        "GRANT USAGE ON SCHEMA public TO PUBLIC;",
+        "GRANT CREATE ON SCHEMA public TO build_app, build_xt;",
+        "GRANT USAGE, SELECT ON SEQUENCE public.usage_spool_seq_seq TO build_app, PUBLIC;",
+        "REVOKE TRUNCATE ON TABLE public.build_builds FROM PUBLIC, CURRENT_USER;",
+    ] {
+        assert_eq!(rules(bad), ["MIG002"], "{bad}");
     }
 }

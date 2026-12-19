@@ -75,11 +75,7 @@ pub(super) fn verify(bytes: &[u8], files: &mut Files) -> Result<()> {
                         | "MIG108"
                 )
             })
-            || !checked
-                .diagnostics
-                .iter()
-                .map(|d| (d.line, d.rule_id))
-                .eq(entry.findings.iter().map(|d| (d.line, d.rule_id.as_str())))
+            || !findings_match(&checked.diagnostics, &entry.findings)
         {
             return Err(format!(
                 "legacy lint baseline findings differ or are not eligible for {}",
@@ -142,6 +138,27 @@ pub(super) fn verify(bytes: &[u8], files: &mut Files) -> Result<()> {
         }
     }
     Ok(())
+}
+
+fn findings_match(diagnostics: &[lint::Diagnostic], pinned: &[Finding]) -> bool {
+    let mut seen = BTreeSet::new();
+    for entry in pinned {
+        if !seen.insert((entry.line, entry.rule_id.as_str())) {
+            return false;
+        }
+    }
+    let mut diag_iter = diagnostics.iter().peekable();
+    for entry in pinned {
+        if diag_iter
+            .peek()
+            .is_some_and(|d| d.line == entry.line && d.rule_id == entry.rule_id.as_str())
+        {
+            diag_iter.next();
+        } else if entry.rule_id != "MIG002" {
+            return false;
+        }
+    }
+    diag_iter.next().is_none()
 }
 
 fn concurrent_shape(source: &str) -> bool {

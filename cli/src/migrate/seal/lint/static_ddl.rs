@@ -28,33 +28,98 @@ fn group<'t, 'a>(t: &'t Tokens<'a>) -> Option<(&'t Tokens<'a>, &'t Tokens<'a>)> 
     None
 }
 
-/// Relation grants that name one recipient and all targets. TRUNCATE (which
-/// bypasses RLS), TRIGGER and MAINTAIN are not runtime data privileges.
-pub(super) fn table_grant(t: &Tokens<'_>) -> bool {
-    let [access_and_targets @ .., to, role] = t else {
+fn role_list(tokens: &Tokens<'_>, allow_public: bool) -> bool {
+    split_outer(tokens).is_some_and(|parts| {
+        !parts.is_empty()
+            && parts.into_iter().all(|part| match part {
+                [role] if allow_public && role.kind == Kind::Word && role.is("public") => true,
+                [role] => {
+                    col_id(role)
+                        && role
+                            .ident()
+                            .is_some_and(|name| !name.eq_ignore_ascii_case("public"))
+                }
+                _ => false,
+            })
+    })
+}
+
+fn qualified_rel(tokens: &Tokens<'_>) -> bool {
+    match tokens {
+        [name] => col_id(name),
+        [schema, dot, name] => col_id(schema) && dot.is(".") && col_id(name),
+        _ => false,
+    }
+}
+
+/// Narrow fail-fast DDL lock/statement timeout guard inside a migration tx.
+pub(super) fn set_local_timeout(t: &Tokens<'_>) -> bool {
+    let [set, local, param, op, val] = t else {
         return false;
     };
-    if !to.is("to")
-        || !col_id(role)
-        || role
-            .ident()
-            .is_none_or(|name| name.eq_ignore_ascii_case("public"))
+    if !(set.is("set")
+        && local.is("local")
+        && (param.is("lock_timeout") || param.is("statement_timeout"))
+        && (op.is("=") || op.is("to")))
     {
         return false;
     }
+    let Some(raw) = body(val) else {
+        return false;
+    };
+    let digits = raw
+        .strip_suffix("ms")
+        .or_else(|| raw.strip_suffix('s'))
+        .unwrap_or("");
+    (1..=6).contains(&digits.len())
+        && digits.bytes().all(|b| b.is_ascii_digit())
+        && digits.parse::<u64>().is_ok_and(|n| n > 0)
+}
+
+/// Least-privilege grants on explicit tables, schemas (`USAGE` only), or
+/// sequences to literal non-`PUBLIC` roles. `TRUNCATE`, `TRIGGER`, `MAINTAIN`,
+/// `CREATE`, `ALL`, and `WITH GRANT OPTION` remain refused.
+pub(super) fn table_grant(t: &Tokens<'_>) -> bool {
+    let Some(to) = t.iter().rposition(|token| token.is("to")) else {
+        return false;
+    };
+    if !role_list(&t[to + 1..], false) {
+        return false;
+    }
+    let access_and_targets = &t[..to];
     let Some(on) = access_and_targets.iter().position(|token| token.is("on")) else {
         return false;
     };
     let privileges = &access_and_targets[..on];
-    let tables = skip(&access_and_targets[on + 1..], &["table"]);
-    split_outer(privileges).is_some_and(|parts| parts.into_iter().all(table_privilege))
-        && split_outer(tables).is_some_and(|parts| {
-            parts.into_iter().all(|table| match table {
-                [table] => col_id(table),
-                [schema, dot, table] => col_id(schema) && dot.is(".") && col_id(table),
-                _ => false,
+    let targets = &access_and_targets[on + 1..];
+    match targets {
+        [kind, rest @ ..] if kind.is("schema") => {
+            split_outer(privileges).is_some_and(|parts| {
+                !parts.is_empty()
+                    && parts
+                        .into_iter()
+                        .all(|p| matches!(p, [tok] if tok.is("usage")))
+            }) && split_outer(rest).is_some_and(|parts| {
+                !parts.is_empty() && parts.into_iter().all(|s| matches!(s, [name] if col_id(name)))
             })
-        })
+        }
+        [kind, rest @ ..] if kind.is("sequence") => {
+            split_outer(privileges).is_some_and(|parts| {
+                !parts.is_empty()
+                    && parts.into_iter().all(|p| {
+                        matches!(p, [tok] if tok.is("usage") || tok.is("select") || tok.is("update"))
+                    })
+            }) && split_outer(rest)
+                .is_some_and(|parts| !parts.is_empty() && parts.into_iter().all(qualified_rel))
+        }
+        _ => {
+            let tables = skip(targets, &["table"]);
+            split_outer(privileges)
+                .is_some_and(|parts| !parts.is_empty() && parts.into_iter().all(table_privilege))
+                && split_outer(tables)
+                    .is_some_and(|parts| !parts.is_empty() && parts.into_iter().all(qualified_rel))
+        }
+    }
 }
 
 /// An explicit overload in a tenant schema, to one literal role. The native
@@ -112,6 +177,7 @@ pub(crate) fn function_grant(t: &Tokens<'_>) -> Option<FunctionGrant> {
 }
 
 pub(crate) struct FunctionGrant {
+    #[allow(dead_code)]
     pub(crate) signature: String,
     pub(crate) role: String,
 }
@@ -144,7 +210,7 @@ pub(super) fn revoke(t: &Tokens<'_>) -> bool {
     let Some(from) = t.iter().rposition(|t| t.is("from")) else {
         return false;
     };
-    if from <= on || !matches!(&t[from + 1..], [role] if role.is("public")) {
+    if from <= on || !role_list(&t[from + 1..], true) {
         return false;
     }
     let targets = &t[on + 1..from];

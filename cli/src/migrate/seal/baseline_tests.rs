@@ -119,7 +119,7 @@ fn exact_concurrent_replay_shape_requires_opt_in_and_rejects_unrelated_statement
     for other in [
         "UPDATE t SET x = 1;",
         "SET search_path = other;",
-        "SET LOCAL lock_timeout = '2s';",
+        "SET LOCAL lock_timeout = '0s';",
     ] {
         let sql = format!("{other}\nCREATE INDEX CONCURRENTLY i ON t(x);");
         assert!(
@@ -179,4 +179,29 @@ fn writer_only_pin_is_exact_and_does_not_authorize_an_atlas_baseline() {
     let mut omitted = review(destructive, &[], false);
     omitted[0]["justification"] = pin[0]["justification"].clone();
     assert!(load(destructive, &omitted).is_err());
+}
+
+#[test]
+fn retired_mig002_pins_remain_valid_while_other_drift_is_still_refused() {
+    // Legacy baseline recorded MIG002 on SET LOCAL lock_timeout before the
+    // static DDL grammar admitted it; MIG104 still fires and matches exactly.
+    let sql = "SET LOCAL lock_timeout = '3s';\nCREATE INDEX i ON t (x);";
+    let pin = review(sql, &[(1, "MIG002"), (2, "MIG104")], false);
+    let tree = load(sql, &pin).unwrap();
+    assert!(tree.lint().is_empty());
+
+    // Pure retired MIG002 file still validates cleanly under exact SHA-256 pin.
+    let pure_sql = "SET LOCAL lock_timeout = '3s';\nGRANT USAGE ON SCHEMA public TO app, xt;";
+    let pure_pin = review(pure_sql, &[(1, "MIG002"), (2, "MIG002")], false);
+    assert!(load(pure_sql, &pure_pin).unwrap().lint().is_empty());
+
+    // Duplicate retired MIG002 pin is still refused.
+    let dup_pin = review(sql, &[(1, "MIG002"), (1, "MIG002"), (2, "MIG104")], false);
+    assert!(load(sql, &dup_pin).is_err());
+
+    // Missing non-MIG002 finding or unreviewed live finding is still refused.
+    let missing_non_mig002 = review(sql, &[(1, "MIG101"), (2, "MIG104")], false);
+    assert!(load(sql, &missing_non_mig002).is_err());
+    let unreviewed = review(sql, &[(1, "MIG002")], false);
+    assert!(load(sql, &unreviewed).is_err());
 }

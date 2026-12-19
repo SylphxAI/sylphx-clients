@@ -292,8 +292,7 @@ fn identifier(t: &Token<'_>) -> bool {
 }
 
 fn col_id(t: &Token<'_>) -> bool {
-    // PostgreSQL 18 ColId excludes reserved and type/function-name keywords
-    // (src/include/parser/kwlist.h). Quoted names are never keywords.
+    // PG18 ColId excludes reserved/type keywords; quoted names are never keywords.
     const NON_COL_IDS: &str = "all analyse analyze and any array as asc asymmetric authorization \
         binary both case cast check collate collation column concurrently constraint create cross \
         current_catalog current_date current_role current_schema current_time current_timestamp \
@@ -368,16 +367,17 @@ fn drop_policy(t: &Tokens<'_>) -> bool {
 }
 
 fn allow_destructive<'a>(s: &Statement<'a>) -> Option<&'a str> {
-    s.comments.last().and_then(|c| {
-        let note = c.trim().strip_prefix("sylphx:allow-destructive ")?.trim();
-        let (ticket, reason) = note.split_once(':')?;
-        (ticket.chars().any(|c| c.is_ascii_digit())
-            && ticket
-                .bytes()
-                .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'#')
-            && !reason.trim().is_empty())
-        .then_some(note)
-    })
+    let raw = s.comments.last()?.trim();
+    let note = raw
+        .strip_prefix("sylphx:allow-destructive ")
+        .or_else(|| raw.strip_prefix("data-migrate:approve MIG105 "))?
+        .trim();
+    let (ticket, reason) = note.split_once(':')?;
+    let ok = ticket.chars().any(|c| c.is_ascii_digit())
+        && ticket
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'#');
+    (ok && !reason.trim().is_empty()).then_some(note)
 }
 
 pub(super) fn check(m: &Migration) -> Checked<'_> {
@@ -396,8 +396,7 @@ pub(super) fn check(m: &Migration) -> Checked<'_> {
         Ok(s) => s,
         Err(line) => {
             emit(&mut out, m, line, LEX);
-            // A legacy lint review can pin a lexical error for import only.
-            // Do not let the aborted scan hide a visible ledger reference.
+            // Never let an aborted scan hide a visible ledger reference.
             for (n, text) in m.sql.lines().enumerate() {
                 let lower = text.to_ascii_lowercase();
                 if LEDGER_NAMES.iter().any(|name| lower.contains(name)) {
@@ -618,8 +617,8 @@ pub(super) fn check(m: &Migration) -> Checked<'_> {
             if !static_ddl::trigger(&skip(&t[1..], &["or", "replace"])[1..]) {
                 rules.push(UNSUPPORTED);
             }
-        } else if enum_append(t) {
-            // Extends a catalog enum; no table rewrite or row scan.
+        } else if enum_append(t) || static_ddl::set_local_timeout(t) {
+            // Extends a catalog enum or bounds lock/statement timeout locally.
         } else if ![
             &["create", "schema"][..],
             &["create", "type"],
