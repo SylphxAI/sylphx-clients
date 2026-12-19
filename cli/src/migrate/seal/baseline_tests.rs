@@ -205,3 +205,39 @@ fn retired_mig002_pins_remain_valid_while_other_drift_is_still_refused() {
     let unreviewed = review(sql, &[(1, "MIG002")], false);
     assert!(load(sql, &unreviewed).is_err());
 }
+
+#[test]
+fn engine_finding_acknowledges_data_migrate_rules_and_rejects_malformed_pins() {
+    let sql = "ALTER TABLE t VALIDATE CONSTRAINT t_check;";
+    for rule in [
+        "MIG002", "MIG101", "MIG103", "MIG105", "MIG106", "MIG110", "MIG111",
+    ] {
+        let mut pin = review(sql, &[], false);
+        pin[0]["engine_finding"] = json!(rule);
+        let tree = load(sql, &pin).unwrap();
+        assert_eq!(tree.files[&1].legacy, Legacy::Strict);
+        assert!(!tree.files[&1].atlas_baseline_pin);
+    }
+    for bad in ["", "MIG109", "MIG999"] {
+        let mut pin = review(sql, &[], false);
+        pin[0]["engine_finding"] = json!(bad);
+        assert!(load(sql, &pin)
+            .err()
+            .unwrap()
+            .contains("invalid engine acknowledgement"));
+    }
+    let mut with_findings = review("DROP TABLE t;", &[(1, "MIG105")], false);
+    with_findings[0]["engine_finding"] = json!("MIG105");
+    assert!(load("DROP TABLE t;", &with_findings)
+        .err()
+        .unwrap()
+        .contains("invalid engine acknowledgement"));
+
+    let mut no_reason = review(sql, &[], false);
+    no_reason[0]["engine_finding"] = json!("MIG111");
+    no_reason[0]["justification"] = json!("   ");
+    assert!(load(sql, &no_reason)
+        .err()
+        .unwrap()
+        .contains("invalid engine acknowledgement"));
+}

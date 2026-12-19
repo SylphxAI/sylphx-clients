@@ -22,6 +22,7 @@ struct Entry {
     findings: Vec<Finding>,
     // Slice 2's existing MIG002/MIG106 manifests predate this field.
     justification: Option<String>,
+    engine_finding: Option<String>,
     #[serde(default)]
     autocommit: bool,
     #[serde(default)]
@@ -52,13 +53,33 @@ pub(super) fn verify(bytes: &[u8], files: &mut Files) -> Result<()> {
             ));
         }
         let checked = lint::check(file);
+        let engine_pin = if let Some(rule) = entry.engine_finding.as_deref() {
+            if !entry.findings.is_empty()
+                || entry.autocommit
+                || entry.atlas_baseline
+                || !matches!(
+                    rule,
+                    "MIG002" | "MIG101" | "MIG103" | "MIG105" | "MIG106" | "MIG110" | "MIG111"
+                )
+                || entry
+                    .justification
+                    .as_deref()
+                    .is_none_or(|s| s.trim().is_empty())
+            {
+                return Err(format!("invalid engine acknowledgement for {}", file.file));
+            }
+            true
+        } else {
+            false
+        };
         // The canonical writer also checks SQL admission and release phases.
         // Its exact-byte pins need no synthetic Sylphx finding or Atlas trust.
-        let writer_only = entry.findings.is_empty()
-            && entry.justification.as_deref().is_some_and(|s| {
-                s.strip_prefix("data-migrate:")
-                    .is_some_and(|reason| !reason.trim().is_empty())
-            });
+        let writer_only = engine_pin
+            || (entry.findings.is_empty()
+                && entry.justification.as_deref().is_some_and(|s| {
+                    s.strip_prefix("data-migrate:")
+                        .is_some_and(|reason| !reason.trim().is_empty())
+                }));
         if (entry.findings.is_empty() && !entry.atlas_baseline && !writer_only)
             || checked.diagnostics.iter().any(|d| {
                 !matches!(
