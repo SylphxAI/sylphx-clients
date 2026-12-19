@@ -1,12 +1,5 @@
 //! `sylphx`: the Sylphx CLI (docs/specs/one-platform/resource-api-and-clients.md §8.5).
-//!
-//! `sylphx <service> <collection> <verb> [NAME|PARENT|ID] [--flags]` is
-//! generated from the one schema (`generated/commands.json`) and calls the
-//! generated Rust SDK; the developer & AI-agent porcelain (`login`, `logout`,
-//! `whoami`, `link`, `init`, `api`, `deploy`, `status`, `rollback`, `env`,
-//! `logs`, `migrate`, `apply`, `events listen`, `mcp`, `completion`) is
-//! hand-written on the same SDK. Internal build-machine and device-farm
-//! operator workflows live in `sylphx-operator`.
+//! Generated service verbs (`generated/commands.json`) + developer porcelain (`dev`, `env`, `deploy`, ...).
 
 mod ai_aliases;
 mod apply;
@@ -15,9 +8,11 @@ mod build_logs;
 mod context;
 mod defaults;
 mod detect;
+mod dev_cmd;
 mod docs_cmd;
 mod enable;
 mod env_cmd;
+mod env_pull;
 mod events_listen;
 mod hosting_gitlab;
 mod invoke;
@@ -317,6 +312,7 @@ fn cli(tree: &Tree) -> Command {
                         ),
                 ),
         )
+        .subcommand(dev_cmd::command())
         .subcommand(env_cmd::command())
         .subcommand(logs_cmd::command())
         .subcommands(release_cmd::commands())
@@ -387,7 +383,7 @@ const HELP_GROUPS: &[(&str, &[&str])] = &[
     (
         "Workflow",
         &[
-            "up", "logs", "env", "init", "link", "deploy", "status", "rollback",
+            "dev", "up", "logs", "env", "init", "link", "deploy", "status", "rollback",
         ],
     ),
     (
@@ -735,6 +731,7 @@ async fn run(tree: &Tree, m: &ArgMatches) -> Result<(), Failure> {
                 link(&client().await?, sub).await
             }
         }
+        "dev" => dev_cmd::run(client(), sub, org).await,
         "env" => env_cmd::run(&client().await?, sub, org, format, m.get_flag("yes")).await,
         "logs" => logs_cmd::run(&client().await?, sub, org, format).await,
         "up" | "deploy" | "status" | "rollback" => {

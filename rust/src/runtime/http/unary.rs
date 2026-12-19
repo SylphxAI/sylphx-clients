@@ -5,6 +5,7 @@ impl HttpTransport {
     fn prepare(
         &self,
         request: &HttpRequest,
+        bearer: Option<&str>,
         effect_id: Option<&str>,
         extra: &[(String, String)],
     ) -> Result<reqwest::RequestBuilder, Error> {
@@ -20,12 +21,12 @@ impl HttpTransport {
         if !request.query.is_empty() {
             rb = rb.query(&request.query);
         }
-        if let Some(key) = &self.api_key {
+        if let Some(key) = bearer {
             rb = rb.bearer_auth(key);
         }
         if protocol {
             if let Some(pk) = &self.publishable_key {
-                if self.api_key.as_deref() != Some(pk.as_str()) {
+                if bearer != Some(pk.as_str()) {
                     rb = rb.header("X-Sylphx-Key", pk);
                 }
             }
@@ -174,7 +175,8 @@ impl HttpTransport {
             (None, None) => None,
         };
         // Prepare once: retries share immutable JSON bytes, URL and replay identity.
-        let prepared = self.prepare(&request, key.as_deref(), headers)?;
+        let bearer = self.resolve_bearer_token().await?;
+        let prepared = self.prepare(&request, bearer.as_deref(), key.as_deref(), headers)?;
         let mut attempt = 0u32;
         loop {
             let rb = prepared.try_clone().ok_or_else(|| {

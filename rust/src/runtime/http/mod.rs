@@ -5,6 +5,7 @@ use futures_util::StreamExt;
 mod delay;
 mod retry;
 mod unary;
+mod workload_identity;
 const DEFAULT_SOCKET_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(120);
 
 /// The production transport: HTTPS to `https://api.sylphx.com` (spec §3.1).
@@ -22,6 +23,7 @@ pub struct HttpTransport {
     max_response_bytes: Option<usize>,
     default_headers: Vec<(String, String)>,
     origins: std::collections::BTreeMap<String, String>,
+    workload_identity: Option<workload_identity::WorkloadIdentityProvider>,
 }
 
 /// Configures an [`HttpTransport`].
@@ -165,6 +167,7 @@ impl HttpTransportBuilder {
             max_response_bytes: self.max_response_bytes,
             default_headers: self.default_headers,
             origins: self.origins,
+            workload_identity: None,
         })
     }
 }
@@ -174,26 +177,51 @@ impl HttpTransport {
         HttpTransportBuilder::default()
     }
 
-    /// `SYLPHX_API_KEY` (required), `SYLPHX_BASE_URL`, `SYLPHX_API_VERSION`.
-    /// `SYLPHX_URL` and `SYLPHX_SECRET_URL` (retired connection URLs) are not
-    /// read; when set, a warning says so.
+    /// Zero-config client initialization from environment:
+    /// 1. `SYLPHX_API_KEY` or `SYLPHX_SECRET_URL` (`sylphx://<key>@<host>` or bare token)
+    /// 2. `SYLPHX_PUBLISHABLE_KEY`
+    /// 3. Platform workload identity (SPIFFE socket `/spiffe-workload-api/spire-agent.sock`
+    ///    or `SYLPHX_WORKLOAD_JWT[_FILE]`, exchanged lazily via `/v1/access/workload/token`).
+    ///
+    /// Optional overrides: `SYLPHX_BASE_URL`, `SYLPHX_API_VERSION`.
+    /// `SYLPHX_URL` (retired per-project URL) is ignored with a warning.
     pub fn from_env() -> Result<Self, Error> {
-        for retired in ["SYLPHX_URL", "SYLPHX_SECRET_URL"] {
-            if std::env::var(retired).is_ok_and(|v| !v.is_empty()) {
-                eprintln!(
-                    "sylphx: {retired} is retired and ignored; the SDK uses SYLPHX_API_KEY \
-                     and https://api.sylphx.com (and each service's own host)"
-                );
-            }
+        if std::env::var("SYLPHX_URL").is_ok_and(|v| !v.is_empty()) {
+            eprintln!(
+                "sylphx: SYLPHX_URL is retired and ignored; the SDK uses SYLPHX_SECRET_URL / \
+                 SYLPHX_API_KEY (or automatic workload identity) and https://api.sylphx.com"
+            );
         }
-        let key = std::env::var("SYLPHX_API_KEY")
+        let secret_url = std::env::var("SYLPHX_SECRET_URL")
+            .ok()
+            .and_then(|v| workload_identity::parse_secret_url(&v));
+        let explicit_key = std::env::var("SYLPHX_API_KEY")
             .ok()
             .filter(|k| !k.is_empty())
-            .ok_or_else(|| Error::InvalidArgument("SYLPHX_API_KEY is not set".into()))?;
-        let mut b = Self::builder().api_key(key);
+            .or_else(|| secret_url.as_ref().map(|s| s.api_key.clone()))
+            .or_else(|| {
+                std::env::var("SYLPHX_PUBLISHABLE_KEY")
+                    .ok()
+                    .filter(|k| !k.is_empty())
+            });
+        let workload = if explicit_key.is_none() {
+            workload_identity::WorkloadIdentityProvider::from_env()
+        } else {
+            None
+        };
+        if explicit_key.is_none() && workload.is_none() {
+            return Err(Error::InvalidArgument(
+                "SYLPHX_API_KEY / SYLPHX_SECRET_URL is not set and no workload identity socket was found".into(),
+            ));
+        }
+        let mut b = Self::builder();
+        if let Some(key) = explicit_key {
+            b = b.api_key(key);
+        }
         if let Some(url) = std::env::var("SYLPHX_BASE_URL")
             .ok()
             .filter(|u| !u.is_empty())
+            .or_else(|| secret_url.and_then(|s| s.base_url))
         {
             b = b.base_url(url);
         }
@@ -203,7 +231,27 @@ impl HttpTransport {
         {
             b = b.api_version(v);
         }
-        b.build()
+        let mut transport = b.build()?;
+        transport.workload_identity = workload;
+        Ok(transport)
+    }
+
+    /// Best-known canonical environment resource path (`orgs/{org}/projects/{project}/envs/{env}`).
+    pub fn resolved_environment(&self) -> Option<String> {
+        self.workload_identity
+            .as_ref()
+            .and_then(|w| w.cached_environment())
+            .or_else(workload_identity::infer_environment_from_env)
+    }
+
+    pub(crate) async fn resolve_bearer_token(&self) -> Result<Option<String>, Error> {
+        if let Some(ref key) = self.api_key {
+            return Ok(Some(key.clone()));
+        }
+        if let Some(ref workload) = self.workload_identity {
+            return Ok(Some(workload.resolve(&self.http, &self.base_url).await?));
+        }
+        Ok(None)
     }
 
     /// The base URL requests go to.
@@ -290,7 +338,7 @@ impl StreamTransport for HttpTransport {
             .request(method, format!("{base}{}", request.path))
             .query(&request.query)
             .header("accept", "text/event-stream");
-        if let Some(key) = &self.api_key {
+        if let Some(key) = self.resolve_bearer_token().await? {
             rb = rb.bearer_auth(key);
         }
         if let Some(version) = &self.api_version {

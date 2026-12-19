@@ -8,6 +8,11 @@
 
 import type { Operation as OperationMessage, ProblemDetails } from './common.js'
 import { SseParser } from './sse.js'
+import {
+	inferEnvironmentFromEnv,
+	parseSylphxSecretUrl,
+	WorkloadIdentityProvider,
+} from './workload-identity.js'
 
 /** `[camelName, wireName, messageType?, 'map' | 'json'?]`. */
 export type FieldSpec = readonly [string, string, (string | undefined)?, ('map' | 'json')?]
@@ -73,11 +78,19 @@ export interface ClientOptions {
 	 */
 	publishableKey?: string
 	/**
-	 * Defaults to `SYLPHX_BASE_URL`, then `https://api.sylphx.com`. A retired
-	 * per-project host (`<project>.api.sylphx.com`) is ignored with a warning.
-	 * `SYLPHX_URL` and `SYLPHX_SECRET_URL` are retired and never read.
+	 * Defaults to `SYLPHX_BASE_URL`, then the host in `SYLPHX_SECRET_URL`, then
+	 * `https://api.sylphx.com`. A retired per-project host (`<project>.api.sylphx.com`)
+	 * is ignored with a warning. `SYLPHX_URL` is retired and never read.
 	 */
 	baseUrl?: string
+	/**
+	 * Enables automatic platform workload identity token exchange
+	 * (`/v1/access/workload/token`) when no explicit key is configured.
+	 * Defaults to `true` on hosted runtimes; pass `false` to disable.
+	 */
+	workloadIdentity?: boolean
+	/** Optional BaaS service allow-list requested during workload token exchange. */
+	workloadServices?: readonly string[]
 	/** Pins `Sylphx-Version` (spec §5); by default the key's or org's pin applies. */
 	apiVersion?: string
 	/** Whole-call deadline in milliseconds, retries included; sent only to the Resource API.
@@ -285,9 +298,12 @@ export class Client {
 	private readonly defaultHeaders: Record<string, string> | undefined
 	private readonly redirect: RequestRedirect | undefined
 	private readonly cache: RequestCache | undefined
+	private readonly workloadProvider: WorkloadIdentityProvider | undefined
+	private readonly envFromProcess: string | undefined
 
 	constructor(options: ClientOptions = {}) {
 		const env = typeof process === 'undefined' ? {} : process.env
+		const secretUrl = parseSylphxSecretUrl(env.SYLPHX_SECRET_URL)
 		if (options.publishableKey !== undefined && options.publishableKey !== '') {
 			if (!options.publishableKey.startsWith('sylphx_pk_')) {
 				throw new TypeError('publishableKey must start with `sylphx_pk_`')
@@ -296,16 +312,21 @@ export class Client {
 		} else if (options.apiKey?.startsWith('sylphx_pk_')) {
 			this.publishableKey = options.apiKey
 		}
-		this.apiKey = options.apiKey ?? this.publishableKey ?? env.SYLPHX_API_KEY ?? env.SYLPHX_PUBLISHABLE_KEY
+		this.apiKey =
+			options.apiKey ??
+			this.publishableKey ??
+			env.SYLPHX_API_KEY ??
+			secretUrl?.apiKey ??
+			env.SYLPHX_PUBLISHABLE_KEY
 		if (this.publishableKey === undefined && this.apiKey?.startsWith('sylphx_pk_')) {
 			this.publishableKey = this.apiKey
 		}
-		for (const retired of ['SYLPHX_URL', 'SYLPHX_SECRET_URL'])
-			if (env[retired] !== undefined && env[retired] !== '')
-				warnOnce(
-					`${retired} is retired and ignored; the SDK uses SYLPHX_API_KEY and https://api.sylphx.com (and each service's own host)`,
-				)
-		const base = options.baseUrl ?? env.SYLPHX_BASE_URL
+		if (env.SYLPHX_URL !== undefined && env.SYLPHX_URL !== '') {
+			warnOnce(
+				'SYLPHX_URL is retired and ignored; the SDK uses SYLPHX_SECRET_URL / SYLPHX_API_KEY (or automatic workload identity) and https://api.sylphx.com',
+			)
+		}
+		const base = options.baseUrl ?? env.SYLPHX_BASE_URL ?? secretUrl?.baseUrl
 		this.baseUrl = (base !== undefined && !retiredBaseUrl(base) ? base : 'https://api.sylphx.com').replace(/\/$/, '')
 		this.apiVersion = options.apiVersion ?? env.SYLPHX_API_VERSION
 		this.timeoutMs = options.timeoutMs
@@ -315,6 +336,25 @@ export class Client {
 		this.defaultHeaders = options.headers
 		this.redirect = options.redirect
 		this.cache = options.cache
+		this.envFromProcess = inferEnvironmentFromEnv(env)
+		if (this.apiKey === undefined && options.workloadIdentity !== false) {
+			this.workloadProvider = new WorkloadIdentityProvider(
+				this.baseUrl,
+				this.fetchImpl,
+				env,
+				options.workloadServices,
+			)
+		}
+	}
+
+	/** Best-known environment resource path (`orgs/{org}/projects/{project}/envs/{env}`). */
+	get resolvedEnvironment(): string | undefined {
+		return this.workloadProvider?.environment ?? this.envFromProcess
+	}
+
+	private async resolveBearerToken(): Promise<string | undefined> {
+		if (this.apiKey !== undefined && this.apiKey !== '') return this.apiKey
+		return (await this.workloadProvider?.resolve())?.apiKey
 	}
 
 	/** Options for creating a derived client bound to an authenticated end user. */
@@ -364,7 +404,8 @@ export class Client {
 		}
 		const headers: Record<string, string> = { accept: 'text/event-stream' }
 		for (const [k, v] of Object.entries(this.defaultHeaders ?? {})) headers[k.toLowerCase()] = v
-		if (this.apiKey !== undefined) headers.authorization = `Bearer ${this.apiKey}`
+		const streamBearer = await this.resolveBearerToken()
+		if (streamBearer !== undefined && streamBearer !== '') headers.authorization = `Bearer ${streamBearer}`
 		if (this.apiVersion !== undefined) headers['sylphx-version'] = this.apiVersion
 		if (lastEventId !== undefined) headers['last-event-id'] = lastEventId
 		const controller = new AbortController()
@@ -433,8 +474,9 @@ export class Client {
 			url.searchParams.set(key, String(value))
 		}
 		const headers: Record<string, string> = { accept: 'application/json' }
-		if (this.apiKey !== undefined && this.apiKey !== '') headers.authorization = `Bearer ${this.apiKey}`
-		if (protocol && this.publishableKey !== undefined && this.apiKey !== this.publishableKey) {
+		const bearer = await this.resolveBearerToken()
+		if (bearer !== undefined && bearer !== '') headers.authorization = `Bearer ${bearer}`
+		if (protocol && this.publishableKey !== undefined && bearer !== this.publishableKey) {
 			headers['x-sylphx-key'] = this.publishableKey
 		}
 		if (!protocol && this.apiVersion !== undefined && this.apiVersion !== '')

@@ -30,6 +30,7 @@
       "sync"
     ],
     "deploy": [],
+    "dev": [],
     "env": [
       "get",
       "ls",

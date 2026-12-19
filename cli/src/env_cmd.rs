@@ -8,17 +8,17 @@ use clap::{Arg, ArgAction, ArgMatches, Command};
 use serde_json::{json, Value};
 use sylphx::{Client, Error};
 
+use crate::env_pull;
 use crate::output::{self, Format};
 use crate::{confirm, names, Defaults, Failure};
 
-const ENV_PATTERN: &str = "orgs/{org}/projects/{project}/envs/{env}";
 const SECRET_PATTERN: &str = "orgs/{org}/projects/{project}/envs/{env}/secrets/{secret}";
 
 fn env_arg() -> Arg {
     Arg::new("env")
         .long("env")
         .value_name("NAME")
-        .help("orgs/{org}/projects/{project}/envs/{env}; default: linked environment")
+        .help("Environment slug (production, staging, development) or full orgs/.../envs/... path")
 }
 
 /// Build the `sylphx env` command tree.
@@ -86,11 +86,23 @@ pub fn command() -> Command {
         )
         .subcommand(
             Command::new("pull")
-                .about("Write decrypted environment secrets in .env format")
+                .about("Write decrypted environment secrets and manifest defaults in .env format")
                 .arg(
                     Arg::new("file")
                         .value_name("FILE")
-                        .help("Destination file path (or `-` / omitted for stdout)"),
+                        .help("Destination file path (e.g. .env.local, or `-` / omitted for stdout)"),
+                )
+                .arg(
+                    Arg::new("service")
+                        .long("service")
+                        .value_name("NAME")
+                        .help("Also merge [services.<name>.env] defaults from local sylphx.toml"),
+                )
+                .arg(
+                    Arg::new("with-token")
+                        .long("with-token")
+                        .action(ArgAction::SetTrue)
+                        .help("Mint a short-lived local dev SYLPHX_SECRET_URL for BaaS SDK calls"),
                 )
                 .arg(env_arg()),
         )
@@ -101,20 +113,12 @@ async fn resolve_env(
     sub: &ArgMatches,
     org: Option<&str>,
 ) -> Result<String, Failure> {
-    if let Some(given) = sub.get_one::<String>("env") {
-        if !given.starts_with("orgs/") {
-            return Err(Failure::Usage(
-                "--env: a full name, orgs/{org}/projects/{project}/envs/{env}".into(),
-            ));
-        }
-        return names::resolve(client, given).await;
-    }
-    let mut defaults = Defaults {
+    env_pull::resolve_env_arg(
         client,
-        link: None,
-        org: org.map(str::to_owned),
-    };
-    defaults.at(ENV_PATTERN).await
+        sub.get_one::<String>("env").map(String::as_str),
+        org,
+    )
+    .await
 }
 
 async fn resolve_secret_name(
@@ -127,7 +131,7 @@ async fn resolve_secret_name(
         return names::resolve(client, key).await;
     }
     if let Some(env_flag) = sub.get_one::<String>("env") {
-        let env = resolve_env_explicit(client, env_flag).await?;
+        let env = env_pull::resolve_env_arg(client, Some(env_flag.as_str()), org).await?;
         return Ok(format!("{env}/secrets/{key}"));
     }
     let mut defaults = Defaults {
@@ -138,16 +142,7 @@ async fn resolve_secret_name(
     defaults.name(key, SECRET_PATTERN).await
 }
 
-async fn resolve_env_explicit(client: &Client, given: &str) -> Result<String, Failure> {
-    if !given.starts_with("orgs/") {
-        return Err(Failure::Usage(
-            "--env: a full name, orgs/{org}/projects/{project}/envs/{env}".into(),
-        ));
-    }
-    names::resolve(client, given).await
-}
-
-fn secret_short_name(resource_name: &str) -> &str {
+pub(crate) fn secret_short_name(resource_name: &str) -> &str {
     resource_name.rsplit('/').next().unwrap_or(resource_name)
 }
 
@@ -177,7 +172,7 @@ fn decode_payload(encoded: &str) -> Result<String, Failure> {
         .map_err(|_| Failure::Refused("secret payload is binary, not UTF-8 text".into()))
 }
 
-fn format_dotenv_line(key: &str, value: &str) -> String {
+pub(crate) fn format_dotenv_line(key: &str, value: &str) -> String {
     let needs_quotes = value.is_empty()
         || value
             .chars()
@@ -193,7 +188,7 @@ fn format_dotenv_line(key: &str, value: &str) -> String {
     format!("{key}=\"{escaped}\"")
 }
 
-async fn list_all_secrets(client: &Client, env: &str) -> Result<Vec<Value>, Failure> {
+pub(crate) async fn list_all_secrets(client: &Client, env: &str) -> Result<Vec<Value>, Failure> {
     let mut items = Vec::new();
     let mut token = String::new();
     loop {
@@ -217,7 +212,7 @@ async fn list_all_secrets(client: &Client, env: &str) -> Result<Vec<Value>, Fail
     Ok(items)
 }
 
-async fn access_secret_value(client: &Client, version_name: &str) -> Result<String, Failure> {
+pub(crate) async fn access_secret_value(client: &Client, version_name: &str) -> Result<String, Failure> {
     let res = client
         .invoke(
             "secrets.secret_versions.access",
@@ -373,60 +368,12 @@ pub async fn run(
             }
             Ok(())
         }
-        "pull" => {
-            let env = resolve_env(client, vm, org).await?;
-            let secrets = list_all_secrets(client, &env).await?;
-            let mut entries = Vec::new();
-            for item in &secrets {
-                let Some(name) = item.get("name").and_then(Value::as_str) else {
-                    continue;
-                };
-                let Some(latest) = item
-                    .pointer("/status/latest_version")
-                    .and_then(Value::as_str)
-                    .filter(|s| !s.is_empty())
-                else {
-                    continue;
-                };
-                let key = secret_short_name(name).to_string();
-                let val = access_secret_value(client, latest).await?;
-                entries.push((key, val));
-            }
-            entries.sort_by(|a, b| a.0.cmp(&b.0));
-            let lines: Vec<String> = entries
-                .iter()
-                .map(|(k, v)| format_dotenv_line(k, v))
-                .collect();
-            let body = if lines.is_empty() {
-                String::new()
-            } else {
-                format!("{}\n", lines.join("\n"))
-            };
-            let target = vm.get_one::<String>("file").map(String::as_str);
-            match target {
-                None | Some("-") => {
-                    if format == Format::Json {
-                        let map: serde_json::Map<String, Value> = entries
-                            .into_iter()
-                            .map(|(k, v)| (k, Value::String(v)))
-                            .collect();
-                        println!("{}", serde_json::to_string_pretty(&map).unwrap_or_default());
-                    } else if !body.is_empty() {
-                        print!("{body}");
-                    }
-                }
-                Some(path) => {
-                    write_env_file(path, body.as_bytes())?;
-                    println!("Wrote {} environment variable(s) to {path}.", entries.len());
-                }
-            }
-            Ok(())
-        }
+        "pull" => env_pull::run_pull(client, vm, org, format).await,
         other => Err(Failure::Usage(format!("unknown env command `{other}`"))),
     }
 }
 
-fn write_env_file(path: &str, bytes: &[u8]) -> Result<(), Failure> {
+pub(crate) fn write_env_file(path: &str, bytes: &[u8]) -> Result<(), Failure> {
     #[cfg(unix)]
     {
         use std::io::Write;

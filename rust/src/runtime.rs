@@ -297,6 +297,12 @@ impl Client<HttpTransport> {
         Ok(Self::new(self.transport.as_user(access_token)?))
     }
 
+    /// Best-known canonical environment path (`orgs/{org}/projects/{project}/envs/{env}`)
+    /// resolved from platform workload identity or runtime environment variables.
+    pub fn default_environment(&self) -> Option<String> {
+        self.transport.resolved_environment()
+    }
+
     /// A copy of this client whose calls share one absolute deadline: every
     /// request and every retry of a retryable answer must finish by then, and
     /// a retry that would start past it returns the last answer instead, so

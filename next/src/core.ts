@@ -75,7 +75,7 @@ export class CacheCore {
 
 	constructor(private readonly options: CacheOptions = {}) {
 		const env = process.env
-		this.prefix = options.prefix ?? `next:${env.SYLPHX_SERVICE_NAME ?? 'app'}`
+		this.prefix = options.prefix ?? `next:${env.SYLPHX_SERVICE ?? env.SYLPHX_SERVICE_NAME ?? 'app'}`
 		this.buildId = options.buildId ?? resolveBuildId(options.distDir)
 		this.threshold = options.blobThresholdBytes ?? 262_144
 		this.retention = options.retentionSeconds ?? 30 * DAY
@@ -262,7 +262,11 @@ function foldTags(rows: (Uint8Array | undefined)[]): TagState {
  */
 export function resolveBuildId(distDir = join(process.cwd(), '.next')): string {
 	const env = process.env
-	const fromEnv = env.SYLPHX_IMAGE_DIGEST || env.SYLPHX_DEPLOYMENT_ID || env.SYLPHX_GIT_COMMIT_SHA
+	const fromEnv =
+		env.SYLPHX_IMAGE_DIGEST ||
+		env.SYLPHX_DEPLOYMENT_ID ||
+		env.SYLPHX_COMMIT_SHA ||
+		env.SYLPHX_GIT_COMMIT_SHA
 	if (fromEnv) return fromEnv
 	try {
 		const id = readFileSync(join(distDir, 'BUILD_ID'), 'utf8').trim()
@@ -308,5 +312,7 @@ async function defaultClient(): Promise<SdkClient> {
 	}>('@sylphx/sdk', 'install @sylphx/sdk (npm install @sylphx/sdk), or pass `objects`')
 	const env = process.env
 	const apiKey = env.SYLPHX_API_KEY ?? env.SYLPHX_SECRET_KEY
-	return mod.createSylphx ? mod.createSylphx({ apiKey }) : new mod.Sylphx({ apiKey })
+	return mod.createSylphx
+		? mod.createSylphx(apiKey ? { apiKey } : {})
+		: new mod.Sylphx(apiKey ? { apiKey } : {})
 }

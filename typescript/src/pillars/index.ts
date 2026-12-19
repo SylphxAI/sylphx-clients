@@ -96,7 +96,7 @@ export class SylphxClient implements EightPillars {
 		this.transportOptions = clientOptions
 		this.client = existingClient ?? new Client(clientOptions)
 		this.config = {
-			env,
+			env: env ?? this.client.resolvedEnvironment,
 			sqlEndpoint,
 			sqlDatabaseId,
 			sqlExecutor,

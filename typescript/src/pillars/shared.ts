@@ -6,6 +6,9 @@
  */
 
 import type * as runtime from '../runtime.js'
+import { inferEnvironmentFromEnv } from '../workload-identity.js'
+
+declare const process: { env: Record<string, string | undefined> } | undefined
 
 /** Structured Sylphx environment coordinates (`orgs/{org}/projects/{project}/envs/{env}`). */
 export interface EnvRef {
@@ -131,7 +134,7 @@ export function formatEnvTarget(target: EnvTarget): string {
 	return `orgs/${target.org}/projects/${target.project}/envs/${target.env}`
 }
 
-/** Resolves an environment parent path from an explicit override or client defaults. */
+/** Resolves an environment parent path from an explicit override, client defaults, or runtime env. */
 export function resolveEnvParent(
 	config: SylphxPillarConfig,
 	explicitParent?: string,
@@ -141,12 +144,16 @@ export function resolveEnvParent(
 			? formatEnvTarget(explicitParent)
 			: explicitParent
 	}
-	if (config.env === undefined) {
-		throw new TypeError(
-			'Sylphx environment target is required (`env: "orgs/{org}/projects/{project}/envs/{env}"` or `{ org, project, env }`)',
-		)
+	if (config.env !== undefined) {
+		return formatEnvTarget(config.env)
 	}
-	return formatEnvTarget(config.env)
+	const inferred = typeof process === 'undefined' ? undefined : inferEnvironmentFromEnv(process.env)
+	if (inferred !== undefined) {
+		return inferred
+	}
+	throw new TypeError(
+		'Sylphx environment target is required (`env: "orgs/{org}/projects/{project}/envs/{env}"` or `{ org, project, env }`, or set `SYLPHX_ENVIRONMENT`)',
+	)
 }
 
 /** Parses `orgs/{org}/projects/{project}/envs/{env}` into its component parts. */
