@@ -210,7 +210,7 @@ fn retired_mig002_pins_remain_valid_while_other_drift_is_still_refused() {
 fn engine_finding_acknowledges_data_migrate_rules_and_rejects_malformed_pins() {
     let sql = "ALTER TABLE t VALIDATE CONSTRAINT t_check;";
     for rule in [
-        "MIG002", "MIG101", "MIG103", "MIG105", "MIG106", "MIG110", "MIG111",
+        "MIG002", "MIG101", "MIG103", "MIG105", "MIG106", "MIG110", "MIG111", "MIG112",
     ] {
         let mut pin = review(sql, &[], false);
         pin[0]["engine_finding"] = json!(rule);
@@ -240,4 +240,18 @@ fn engine_finding_acknowledges_data_migrate_rules_and_rejects_malformed_pins() {
         .err()
         .unwrap()
         .contains("invalid engine acknowledgement"));
+}
+
+#[test]
+fn mig112_grandfathered_for_pinned_legacy_files_but_still_linted_for_new_files() {
+    let sql = "CREATE SCHEMA IF NOT EXISTS desk_report;\nCREATE FUNCTION desk_report.f(x int) RETURNS int LANGUAGE sql AS $$ SELECT x $$;";
+    let pre_mig112_pin = review(sql, &[(2, "MIG002")], false);
+    assert!(load(sql, &pre_mig112_pin).unwrap().lint().is_empty());
+
+    let explicit_pin = review(sql, &[(1, "MIG112"), (2, "MIG002")], false);
+    assert!(load(sql, &explicit_pin).unwrap().lint().is_empty());
+
+    let unpinned =
+        SourceTree::from_blobs(vec![("20261219000001_new.sql".into(), sql.into())], None).unwrap();
+    assert!(unpinned.lint().iter().any(|d| d.rule_id == "MIG112"));
 }

@@ -59,7 +59,14 @@ pub(super) fn verify(bytes: &[u8], files: &mut Files) -> Result<()> {
                 || entry.atlas_baseline
                 || !matches!(
                     rule,
-                    "MIG002" | "MIG101" | "MIG103" | "MIG105" | "MIG106" | "MIG110" | "MIG111"
+                    "MIG002"
+                        | "MIG101"
+                        | "MIG103"
+                        | "MIG105"
+                        | "MIG106"
+                        | "MIG110"
+                        | "MIG111"
+                        | "MIG112"
                 )
                 || entry
                     .justification
@@ -94,6 +101,7 @@ pub(super) fn verify(bytes: &[u8], files: &mut Files) -> Result<()> {
                         | "MIG106"
                         | "MIG107"
                         | "MIG108"
+                        | "MIG112"
                 )
             })
             || !findings_match(&checked.diagnostics, &entry.findings)
@@ -170,6 +178,12 @@ fn findings_match(diagnostics: &[lint::Diagnostic], pinned: &[Finding]) -> bool 
     }
     let mut diag_iter = diagnostics.iter().peekable();
     for entry in pinned {
+        while diag_iter.peek().is_some_and(|d| {
+            d.rule_id == "MIG112"
+                && (d.line < entry.line || (d.line == entry.line && entry.rule_id != "MIG112"))
+        }) {
+            diag_iter.next();
+        }
         if diag_iter
             .peek()
             .is_some_and(|d| d.line == entry.line && d.rule_id == entry.rule_id.as_str())
@@ -178,6 +192,9 @@ fn findings_match(diagnostics: &[lint::Diagnostic], pinned: &[Finding]) -> bool 
         } else if entry.rule_id != "MIG002" {
             return false;
         }
+    }
+    while diag_iter.peek().is_some_and(|d| d.rule_id == "MIG112") {
+        diag_iter.next();
     }
     diag_iter.next().is_none()
 }
