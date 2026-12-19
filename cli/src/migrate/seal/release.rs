@@ -103,18 +103,17 @@ impl ReleaseTarget {
         self.host == host && self.database == database && self.role == role
     }
 
-    // Only an owned _data_migrate may have CREATE outside public; any foreign
-    // _data_migrate is refused. Keep in sync with managed_resource/pg_migrator_role.rs
-    // (Identity::safe_catalog).
+    // Mirror Identity::safe_catalog: private, migrator-owned report schema only.
     pub async fn check_session(&self, conn: &mut PgConnection) -> Result<()> {
         let safe: Option<bool> = sqlx::query_scalar(
             "SELECT current_database() = $1 AND current_user = $2 AND session_user = $2
                  AND NOT pg_is_in_recovery() AND NOT rolsuper AND NOT rolbypassrls
                  AND NOT rolcreaterole AND NOT rolcreatedb
                  AND NOT has_database_privilege(current_database(), 'CREATE')
-                 AND NOT EXISTS (SELECT 1 FROM pg_catalog.pg_namespace n
-                     WHERE n.nspname <> 'public'
+                 AND NOT EXISTS (SELECT 1 FROM pg_catalog.pg_namespace n WHERE n.nspname <> 'public'
                        AND CASE WHEN n.nspname = '_data_migrate' THEN n.nspowner <> r.oid
+                                WHEN n.nspname = 'desk_report' THEN n.nspowner <> r.oid OR EXISTS
+                                  (SELECT FROM pg_catalog.aclexplode(n.nspacl) a WHERE a.grantee = 0)
                                 ELSE has_schema_privilege(r.oid, n.oid, 'CREATE') END)
                FROM pg_catalog.pg_roles r WHERE rolname = current_user",
         )

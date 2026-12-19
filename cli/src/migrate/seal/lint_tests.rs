@@ -207,11 +207,18 @@ DROP POLICY p ON public."_sylphx_migrations";"#
 
 #[test]
 fn exact_desk_report_must_start_closed() {
+    for ddl in [
+        "CREATE SCHEMA desk_report;",
+        r#"CREATE SCHEMA IF NOT EXISTS "desk_report";"#,
+    ] {
+        assert_eq!(rules(ddl), ["MIG112"]);
+    }
     let create = "CREATE FUNCTION desk_report.report() RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $$ SELECT pg_catalog.jsonb_build_object('ready', true) $$;";
     let revoke = "REVOKE EXECUTE ON FUNCTION desk_report.report() FROM PUBLIC;";
     assert!(rules(&format!("{create}{revoke}")).is_empty());
     for sql in [
         create.to_owned(),
+        format!("{create}{revoke}").replace("desk_report", "public"),
         format!("{create}CREATE SCHEMA other;{revoke}"),
         format!("{create}{}", revoke.replace(".report", ".other")),
         format!("{create}{}", revoke.replace("()", "(text)")),

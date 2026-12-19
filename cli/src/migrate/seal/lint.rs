@@ -630,12 +630,12 @@ pub(super) fn check(m: &Migration) -> Checked<'_> {
         .any(|p| starts(t, p))
         {
             rules.push(UNSUPPORTED);
-        } else if starts(t, &["create", "schema"])
-            && !object(skip(&t[2..], &["if", "not", "exists"]))
-                .is_some_and(|(_, tail)| tail.is_empty())
-        {
-            // CREATE SCHEMA can otherwise embed unchecked CREATE TABLE/INDEX.
-            rules.push(UNSUPPORTED);
+        } else if starts(t, &["create", "schema"]) {
+            match skip(&t[2..], &["if", "not", "exists"]) {
+                [name] if name.ident().as_deref() == Some("desk_report") => rules.push(("MIG112", "Remove CREATE SCHEMA desk_report (even IF NOT EXISTS); the platform provisions it before migration.")),
+                rest if !object(rest).is_some_and(|(_, tail)| tail.is_empty()) => rules.push(UNSUPPORTED),
+                _ => (),
+            }
         }
         if destructive {
             if let Some(note) = allow_destructive(s) {
