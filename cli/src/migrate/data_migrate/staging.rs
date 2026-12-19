@@ -5,7 +5,10 @@ pub(super) fn snapshot(tree: &SourceTree) -> Result<tempfile::TempDir> {
     stage(tree.forward_sql())
 }
 
-fn takeover_snapshot(tree: &SourceTree, versions: &BTreeSet<i64>) -> Result<tempfile::TempDir> {
+fn takeover_snapshot(
+    tree: &SourceTree,
+    versions: &BTreeSet<i64>,
+) -> Result<(tempfile::TempDir, BTreeSet<String>)> {
     if versions.is_empty() {
         return Err(Failure::Refused(
             "takeover requires verified legacy receipts".into(),
@@ -20,7 +23,42 @@ fn takeover_snapshot(tree: &SourceTree, versions: &BTreeSet<i64>) -> Result<temp
             "missing migration file for verified legacy receipt".into(),
         ));
     }
-    stage(files)
+    let names = files
+        .iter()
+        .map(|(_, name, _)| (*name).to_string())
+        .collect();
+    Ok((stage(files)?, names))
+}
+
+fn takeover_baseline(
+    tree: &SourceTree,
+    path: &Path,
+    legacy_names: &BTreeSet<String>,
+) -> Result<tempfile::TempDir> {
+    tree.verify_baseline_path(path).map_err(Failure::Refused)?;
+    let bytes =
+        fs::read(path).map_err(|_| Failure::Refused("cannot read legacy lint baseline".into()))?;
+    let entries: Vec<serde_json::Value> = serde_json::from_slice(&bytes).map_err(|_| {
+        Failure::Refused(
+            "invalid legacy lint baseline; expected a JSON array of reviewed files".into(),
+        )
+    })?;
+    let filtered: Vec<serde_json::Value> = entries
+        .into_iter()
+        .filter(|entry| {
+            entry
+                .get("file")
+                .and_then(serde_json::Value::as_str)
+                .is_some_and(|file| legacy_names.contains(file))
+        })
+        .collect();
+    let dir = tempfile::tempdir()
+        .map_err(|_| Failure::Refused("cannot stage takeover legacy lint baseline".into()))?;
+    let serialized = serde_json::to_vec(&filtered)
+        .map_err(|_| Failure::Refused("cannot encode takeover legacy lint baseline".into()))?;
+    fs::write(dir.path().join("legacy-lint-baseline.json"), serialized)
+        .map_err(|_| Failure::Refused("cannot write takeover legacy lint baseline".into()))?;
+    Ok(dir)
 }
 
 fn stage<'a>(
@@ -65,12 +103,24 @@ impl LegacyOptions<'_> {
                     return Err(Failure::Refused("missing takeover source".into()))
                 }
             };
-            let takeover = takeover_snapshot(tree, &outcome.legacy_versions)?;
-            launch(
-                action,
-                takeover.path(),
-                &["--source-table".into(), table.into()],
-            )?;
+            let (takeover, legacy_names) = takeover_snapshot(tree, &outcome.legacy_versions)?;
+            let extra: [OsString; 2] = ["--source-table".into(), table.into()];
+            let mut command =
+                connection.command_with_extra(binary, action, takeover.path(), roles, &extra);
+            let _baseline_dir = if let Some(path) = self.baseline {
+                let dir = takeover_baseline(tree, path, &legacy_names)?;
+                let filtered_path = dir.path().join("legacy-lint-baseline.json");
+                let import_options = LegacyOptions {
+                    baseline: Some(&filtered_path),
+                    sequential: self.sequential,
+                };
+                import_options.add_args(tree, action, &mut command);
+                Some(dir)
+            } else {
+                self.add_args(tree, action, &mut command);
+                None
+            };
+            run_child(&mut command)?;
         }
         launch("apply", snapshot.path(), apply_extra)
     }

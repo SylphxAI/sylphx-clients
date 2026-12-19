@@ -350,3 +350,87 @@ fn incomplete_takeover_inputs_refuse_before_launch() {
         assert!(log.is_empty());
     }
 }
+
+#[cfg(unix)]
+#[test]
+fn takeover_filters_legacy_lint_baseline_to_imported_versions_only() {
+    use sha2::{Digest, Sha256};
+    use std::os::unix::fs::PermissionsExt;
+
+    let tmp = tempfile::tempdir().unwrap();
+    let binary = tmp.path().join("data-migrate");
+    fs::write(
+        &binary,
+        r#"#!/bin/sh
+set -eu
+action="$1"
+baseline=""
+while [ $# -gt 0 ]; do
+    if [ "$1" = "--legacy-lint-baseline" ]; then
+        baseline="$2"
+        shift 2
+    else
+        shift
+    fi
+done
+printf '%s:%s\n' "$action" "$(cat "$baseline")" >> "$0.log"
+"#,
+    )
+    .unwrap();
+    fs::set_permissions(&binary, fs::Permissions::from_mode(0o700)).unwrap();
+
+    let s1 = "CREATE FUNCTION f1() RETURNS void LANGUAGE sql AS 'SELECT 1';";
+    let s2 = "CREATE FUNCTION f2() RETURNS void LANGUAGE sql AS 'SELECT 2';";
+    let sha1 = format!("{:x}", Sha256::digest(s1.as_bytes()));
+    let sha2 = format!("{:x}", Sha256::digest(s2.as_bytes()));
+    let baseline = serde_json::json!([
+        {
+            "file": "1_legacy.sql",
+            "sha256": sha1,
+            "findings": [{"line": 1, "rule_id": "MIG002"}],
+            "justification": "legacy function"
+        },
+        {
+            "file": "2_pending.sql",
+            "sha256": sha2,
+            "findings": [{"line": 1, "rule_id": "MIG002"}],
+            "justification": "pending function"
+        }
+    ]);
+    let baseline_bytes = serde_json::to_vec(&baseline).unwrap();
+    let baseline_path = tmp.path().join("migrate-legacy-lint.json");
+    fs::write(&baseline_path, &baseline_bytes).unwrap();
+
+    let tree = SourceTree::from_blobs(
+        vec![
+            ("1_legacy.sql".into(), s1.into()),
+            ("2_pending.sql".into(), s2.into()),
+        ],
+        Some(&baseline_bytes),
+    )
+    .unwrap();
+    let outcome = VerifyOutcome {
+        legacy_exists: true,
+        kind: TakeoverKind::Sha256,
+        needs_import: true,
+        legacy_versions: [1].into_iter().collect(),
+    };
+    let conn = ConnectionArgs::parse(TLS_URL).unwrap();
+    let options = LegacyOptions {
+        baseline: Some(&baseline_path),
+        sequential: false,
+    };
+    options
+        .execute(&tree, &conn, &binary, outcome, &[], &[])
+        .unwrap();
+
+    let log = fs::read_to_string(binary.with_extension("log")).unwrap();
+    let lines: Vec<&str> = log.lines().collect();
+    assert_eq!(lines.len(), 2);
+    assert!(lines[0].starts_with("import-sha256:"));
+    assert!(lines[0].contains("1_legacy.sql"));
+    assert!(!lines[0].contains("2_pending.sql"));
+    assert!(lines[1].starts_with("apply:"));
+    assert!(lines[1].contains("1_legacy.sql"));
+    assert!(lines[1].contains("2_pending.sql"));
+}
