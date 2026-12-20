@@ -1,6 +1,5 @@
 import { describe, expect, test } from 'bun:test'
 import { SignIn } from '@sylphx/next/auth'
-import { createContinueMock } from '@sylphx/sdk/auth/continue-mock'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { type AuthRuntime, createSignInActions, type SignInState } from '../src/auth-actions.js'
 import { SignInForm } from '../src/auth-client.js'
@@ -53,10 +52,9 @@ const form = (values: Record<string, string | undefined>) => {
 }
 const initial: SignInState = { step: 'identifier' }
 function harness() {
-	const mock = createContinueMock({
-		publishableKey: options.publishableKey,
-		accounts: [{ email: 'password@example.com', password: true }],
-	})
+	// The SDK archive deliberately omits its generated test doubles.
+	const outbox: { flow: string; code: string }[] = []
+	const pending = new Map<string, string>()
 	const requests: Request[] = []
 	const cookies: { name: string; value: string; options: unknown }[] = []
 	const tickets = new Set<string>()
@@ -82,7 +80,24 @@ function harness() {
 			expect(((await req.json()) as any).session_mode).toBe('server')
 			return Response.json({ ticket: 'password-ticket' })
 		}
-		return mock.fetch(req.url, init)
+		if (path === '/v1/client/continue') {
+			const { email, method } = (await req.json()) as { email: string; method?: string }
+			if (email === 'password@example.com' && !method) return Response.json({ step: 'password' })
+			const flow = Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString('base64url')
+			const code = '123456'
+			pending.set(flow, code)
+			outbox.push({ flow, code })
+			return Response.json({ step: 'email_otp', flow, expires_in: 600 })
+		}
+		if (path === '/v1/client/continue/verify') {
+			const { flow, code } = (await req.json()) as { flow: string; code: string }
+			if (!pending.has(flow) || pending.get(flow) !== code) {
+				return Response.json({ code: 'unauthorized' }, { status: 401 })
+			}
+			pending.delete(flow)
+			return Response.json({ ticket: 'mock-ticket-' + flow, expires_in: 120 })
+		}
+		throw new Error('Unexpected request: ' + path)
 	}
 	const runtime: AuthRuntime = {
 		userAgent: 'Browser under test',
@@ -94,7 +109,7 @@ function harness() {
 			throw new Error(`REDIRECT:${url}`)
 		},
 	}
-	return { ...mock, actions: createSignInActions(options, runtime), requests, cookies }
+	return { outbox, actions: createSignInActions(options, runtime), requests, cookies }
 }
 const html = (state: SignInState = initial, overrides = config) =>
 	renderToStaticMarkup(
@@ -159,7 +174,7 @@ describe('public Next auth', () => {
 		})
 		expect(markup).not.toMatch(/sylphx|name="email"|Continue with/)
 	})
-	test('Continue replays generated contract mock and code completion redeems on server only', async () => {
+	test('Continue code completion redeems on server only', async () => {
 		const h = harness()
 		const state = await h.actions.submit(
 			initial,
