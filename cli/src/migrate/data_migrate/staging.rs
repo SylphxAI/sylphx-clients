@@ -221,14 +221,13 @@ impl LegacyOptions<'_> {
 
 #[cfg(all(test, unix))]
 mod takeover_tests {
-    use super::super::tests::TLS_URL;
+    use super::super::tests::{write_mock_script, TLS_URL};
     use super::*;
 
     fn run_takeover(kind: TakeoverKind, ids: &[i64], count: i64) -> (Result<()>, String) {
-        use std::os::unix::fs::PermissionsExt;
         let tmp = tempfile::tempdir().unwrap();
         let binary = tmp.path().join("data-migrate");
-        fs::write(
+        write_mock_script(
             &binary,
             r#"#!/bin/sh
 set -eu
@@ -243,9 +242,7 @@ for f in "$3"/*.sql; do
     echo "$(basename "$f"):$(cat "$f")"
 done
 "#,
-        )
-        .unwrap();
-        fs::set_permissions(&binary, fs::Permissions::from_mode(0o700)).unwrap();
+        );
         let files = (1..=count)
             .map(|id| (format!("{id}_step.sql"), format!("SELECT {id};")))
             .collect();
@@ -296,11 +293,10 @@ done
     #[test]
     fn takeover_filters_legacy_lint_baseline_to_imported_versions_only() {
         use sha2::{Digest, Sha256};
-        use std::os::unix::fs::PermissionsExt;
 
         let tmp = tempfile::tempdir().unwrap();
         let binary = tmp.path().join("data-migrate");
-        fs::write(
+        write_mock_script(
             &binary,
             r#"#!/bin/sh
 set -eu
@@ -316,9 +312,7 @@ while [ $# -gt 0 ]; do
 done
 printf '%s:%s\n' "$action" "$(cat "$baseline")" >> "$0.log"
 "#,
-        )
-        .unwrap();
-        fs::set_permissions(&binary, fs::Permissions::from_mode(0o700)).unwrap();
+        );
 
         let s1 = "CREATE FUNCTION f1() RETURNS void LANGUAGE sql AS 'SELECT 1';";
         let s2 = "CREATE FUNCTION f2() RETURNS void LANGUAGE sql AS 'SELECT 2';";

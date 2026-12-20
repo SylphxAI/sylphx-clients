@@ -314,10 +314,30 @@ fn plan_output_must_reference_unique_staged_versions() {
     }
 }
 #[cfg(unix)]
+pub(super) fn write_mock_script(path: &Path, body: &str) {
+    use std::io::Write;
+    // Write in a short-lived child so no sibling cargo-test fork() ever inherits
+    // a writable fd on the script and triggers Linux ETXTBSY on execve.
+    let mut child = Command::new("/bin/sh")
+        .args(["-c", "cat > \"$1\" && chmod 700 \"$1\"", "_"])
+        .arg(path)
+        .stdin(Stdio::piped())
+        .spawn()
+        .unwrap();
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(body.as_bytes())
+        .unwrap();
+    assert!(child.wait().unwrap().success());
+}
+
+#[cfg(unix)]
 mod apply_retry {
     use super::*;
     use staging::ApplyRetryPolicy;
-    use std::{os::unix::fs::PermissionsExt, time::Duration};
+    use std::time::Duration;
 
     fn fast_policy() -> ApplyRetryPolicy {
         ApplyRetryPolicy {
@@ -330,9 +350,9 @@ mod apply_retry {
     fn run(script: &str, policy: ApplyRetryPolicy, expected: usize) -> Result<()> {
         let tmp = tempfile::tempdir().unwrap();
         let binary = tmp.path().join("data-migrate");
-        fs::write(
+        write_mock_script(
             &binary,
-            format!(
+            &format!(
                 r#"#!/bin/sh
 set -eu
 echo "$1" >> "$0.log"
@@ -340,9 +360,7 @@ attempt=$(wc -l < "$0.log")
 {script}
 "#
             ),
-        )
-        .unwrap();
-        fs::set_permissions(&binary, fs::Permissions::from_mode(0o700)).unwrap();
+        );
         let tree =
             SourceTree::from_blobs(vec![("1_step.sql".into(), "SELECT 1;".into())], None).unwrap();
         let outcome = VerifyOutcome {
