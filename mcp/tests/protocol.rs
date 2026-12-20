@@ -494,15 +494,15 @@ async fn retired_knowledge_search_is_refused_when_service_unserved() {
 }
 
 #[tokio::test]
-async fn remote_mode_exposes_served_read_only_knowledge_tools_and_hides_writes() {
+async fn remote_mode_hides_unserved_knowledge_tools_and_local_bootstrap() {
     let s = Server::remote(None::<Client<Recorder>>);
     let names: Vec<Value> = s
         .tools()
         .into_iter()
         .map(|tool| tool["name"].clone())
         .collect();
-    assert!(names.contains(&json!("knowledge_search")));
-    assert!(names.contains(&json!("knowledge_recall")));
+    assert!(!names.contains(&json!("knowledge_search")));
+    assert!(!names.contains(&json!("knowledge_recall")));
     assert!(!names.contains(&json!("knowledge_remember")));
     assert!(names.contains(&json!("skill_load")));
     assert!(!names.contains(&json!("project_bootstrap_unclaimed")));
