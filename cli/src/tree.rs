@@ -911,11 +911,10 @@ mod tests {
             "expected served CLI method present: hosting.source_links.create"
         );
         assert!(tree.services.iter().any(|s| s.noun == "network"));
-        assert!(tree.services.iter().any(|s| s.noun == "knowledge"));
-        assert!(!tree
-            .services
-            .iter()
-            .any(|s| matches!(s.noun.as_str(), "entitlement" | "runners" | "realtime")));
+        assert!(!tree.services.iter().any(|s| matches!(
+            s.noun.as_str(),
+            "entitlement" | "knowledge" | "runners" | "realtime"
+        )));
     }
 
     #[test]
