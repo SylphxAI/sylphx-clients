@@ -442,3 +442,49 @@ GRANT USAGE, SELECT ON SEQUENCE public.usage_spool_seq_seq TO build_app, build_x
         assert_eq!(rules(bad), ["MIG002"], "{bad}");
     }
 }
+
+#[test]
+fn views_require_explicit_enabled_security_options_before_select() {
+    for sql in [
+        "CREATE VIEW v WITH (security_invoker = true) AS SELECT 1;",
+        "CREATE VIEW public.v WITH (security_barrier = true) AS SELECT * FROM t;",
+        "CREATE VIEW v (x) WITH (security_invoker=1) AS SELECT 1;",
+        r#"CrEaTe OR REPLACE VIEW "Sales"."View Name" (id, "Display, Name")
+           WITH (SECURITY_INVOKER = ON, /* policy */ security_barrier = True)
+           AS SELECT id, name FROM public.users;"#,
+    ] {
+        assert_eq!(rules(sql), Vec::<&str>::new(), "{sql}");
+    }
+    for sql in [
+        "CREATE VIEW v AS SELECT 1;",
+        "CREATE OR REPLACE VIEW public.v AS SELECT 'WITH (security_invoker=true)';",
+        "CREATE VIEW v /* WITH (security_barrier=true) */ AS SELECT 1;",
+        "CREATE VIEW v WITH (security_invoker=false) AS SELECT 1;",
+        "CREATE VIEW v WITH (security_barrier=off) AS SELECT 1;",
+        "CREATE VIEW v WITH (security_invoker=true, security_invoker=false) AS SELECT 1;",
+        "CREATE VIEW v WITH (security_invoker=true, other=true) AS SELECT 1;",
+        "CREATE VIEW v WITH (security_invoker='true') AS SELECT 1;",
+        "CREATE VIEW v WITH () AS SELECT 1;",
+        "CREATE VIEW v (x,) WITH (security_invoker=true) AS SELECT 1;",
+        "CREATE VIEW v WITH (security_invoker=true) AS DELETE FROM t;",
+        "CREATE VIEW v WITH (security_invoker=true) AS SELECT;",
+    ] {
+        assert_eq!(rules(sql), ["MIG002"], "{sql}");
+    }
+    assert_eq!(
+        rules("CREATE VIEW v WITH (security_invoker=true) AS SELECT 1; DROP TABLE t;"),
+        ["MIG105"]
+    );
+    assert_eq!(
+        rules("CREATE VIEW v WITH (security_barrier=true) AS SELECT * FROM _sqlx_migrations;"),
+        ["MIG109"]
+    );
+}
+
+#[test]
+fn functions_allow_on_conflict_do_while_refusing_anonymous_do() {
+    let ok = "CREATE FUNCTION f() RETURNS void LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$ BEGIN INSERT INTO t VALUES (1) ON CONFLICT (id) DO NOTHING; INSERT INTO t VALUES (2) ON CONFLICT (id) DO UPDATE SET v = 1; END $$;";
+    assert_eq!(rules(ok), Vec::<&str>::new());
+    let bad = "CREATE FUNCTION f() RETURNS void LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$ BEGIN DO 'SELECT 1'; END $$;";
+    assert_eq!(rules(bad), ["MIG002"]);
+}

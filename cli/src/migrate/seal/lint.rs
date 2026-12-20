@@ -13,6 +13,7 @@ use super::{
 };
 
 mod static_ddl;
+mod view;
 pub(super) use static_ddl::FunctionGrant;
 
 type Tokens<'a> = [Token<'a>];
@@ -613,8 +614,8 @@ pub(super) fn check(m: &Migration) -> Checked<'_> {
             } else if reserved {
                 rules.push(RESERVED);
             }
-        } else if word("create") && starts(skip(&t[1..], &["or", "replace"]), &["trigger"]) {
-            if !static_ddl::trigger(&skip(&t[1..], &["or", "replace"])[1..]) {
+        } else if let Some(ok) = view::check_create(t) {
+            if !ok {
                 rules.push(UNSUPPORTED);
             }
         } else if enum_append(t) || static_ddl::set_local_timeout(t) {

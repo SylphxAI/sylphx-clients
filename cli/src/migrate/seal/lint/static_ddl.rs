@@ -2,7 +2,7 @@
 use super::super::sql::{self, Kind, Token};
 use super::{col_id, object, skip, split_outer, starts, Tokens, LEDGER_NAMES};
 
-fn name<'t, 'a>(t: &'t Tokens<'a>) -> Option<&'t Tokens<'a>> {
+pub(super) fn name<'t, 'a>(t: &'t Tokens<'a>) -> Option<&'t Tokens<'a>> {
     if !col_id(t.first()?) {
         return None;
     }
@@ -10,7 +10,7 @@ fn name<'t, 'a>(t: &'t Tokens<'a>) -> Option<&'t Tokens<'a>> {
     (parts.len() <= 2 && parts.iter().all(|p| !p.is_empty())).then_some(tail)
 }
 
-fn group<'t, 'a>(t: &'t Tokens<'a>) -> Option<(&'t Tokens<'a>, &'t Tokens<'a>)> {
+pub(super) fn group<'t, 'a>(t: &'t Tokens<'a>) -> Option<(&'t Tokens<'a>, &'t Tokens<'a>)> {
     if !starts(t, &["("]) {
         return None;
     }
@@ -421,8 +421,14 @@ fn function_shape(t: &Tokens<'_>) -> bool {
             sql::scan_body(&source).is_ok_and(|statements| {
                 !statements.is_empty()
                     && statements.iter().all(|s| {
-                        s.tokens.iter().all(|t| {
-                            !["execute", "do", "call"].iter().any(|w| t.is(w))
+                        s.tokens.iter().enumerate().all(|(idx, t)| {
+                            let conflict_do = t.is("do")
+                                && idx > 0
+                                && s.tokens
+                                    .get(idx + 1)
+                                    .is_some_and(|n| n.is("nothing") || n.is("update"));
+                            !["execute", "call"].iter().any(|w| t.is(w))
+                                && (!t.is("do") || conflict_do)
                                 && !t.ident().is_some_and(|i| i == "set_config")
                         })
                     })
