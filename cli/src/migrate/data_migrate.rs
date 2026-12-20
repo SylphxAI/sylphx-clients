@@ -326,19 +326,20 @@ impl LegacyOptions<'_> {
                 phase,
             )
         };
-        let output = self.launch(tree, action, &mut command)?;
+        self.prepare(tree, action, &mut command)?;
+        let output = run_child(&mut command)?;
         if action == "lint" {
             return Ok(serde_json::json!({"diagnostics": []}));
         }
         pending_json(tree, &output)
     }
 
-    fn launch(self, tree: &SourceTree, action: &str, command: &mut Command) -> Result<Vec<u8>> {
+    fn prepare(self, tree: &SourceTree, action: &str, command: &mut Command) -> Result<()> {
         if let Some(path) = self.baseline {
             tree.verify_baseline_path(path).map_err(Failure::Refused)?;
         }
         self.add_args(tree, action, command);
-        run_child(command)
+        Ok(())
     }
 }
 
