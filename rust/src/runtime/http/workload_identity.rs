@@ -14,8 +14,9 @@ use std::time::{Duration, Instant};
 
 const DEFAULT_SPIFFE_SOCKET: &str = "/spiffe-workload-api/spire-agent.sock";
 const WORKLOAD_TOKEN_AUDIENCE: &str = "sylphx-access-workload";
-const TOKEN_REFRESH_SKEW: Duration = Duration::from_secs(60);
-const DEFAULT_TOKEN_TTL: Duration = Duration::from_secs(600);
+const MAX_REFRESH_SKEW: Duration = Duration::from_secs(30);
+const DEFAULT_TOKEN_TTL: Duration = Duration::from_secs(300);
+const MAX_TOKEN_TTL: Duration = Duration::from_secs(7_200);
 
 /// Parsed `SYLPHX_SECRET_URL` components.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -90,20 +91,41 @@ fn env_non_empty(name: &str) -> Option<String> {
         .filter(|v| !v.is_empty())
 }
 
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 struct CachedWorkloadToken {
     api_key: String,
     environment: Option<String>,
-    expires_at: Instant,
+    refresh_at: Instant,
 }
 
-#[derive(Debug, Clone)]
+impl std::fmt::Debug for CachedWorkloadToken {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CachedWorkloadToken")
+            .field("api_key", &"[redacted]")
+            .field("environment", &self.environment)
+            .field("refresh_at", &self.refresh_at)
+            .finish()
+    }
+}
+
+#[derive(Clone)]
 pub(crate) struct WorkloadIdentityProvider {
     socket_path: Option<String>,
     jwt_file: Option<String>,
     inline_jwt: Option<String>,
     services: Vec<String>,
     cache: Arc<tokio::sync::Mutex<Option<CachedWorkloadToken>>>,
+}
+
+impl std::fmt::Debug for WorkloadIdentityProvider {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("WorkloadIdentityProvider")
+            .field("socket_path", &self.socket_path)
+            .field("jwt_file", &self.jwt_file)
+            .field("has_inline_jwt", &self.inline_jwt.is_some())
+            .field("services", &self.services)
+            .finish()
+    }
 }
 
 impl WorkloadIdentityProvider {
@@ -161,7 +183,7 @@ impl WorkloadIdentityProvider {
     ) -> Result<String, Error> {
         let mut guard = self.cache.lock().await;
         if let Some(ref cached) = *guard {
-            if Instant::now() + TOKEN_REFRESH_SKEW < cached.expires_at {
+            if Instant::now() < cached.refresh_at {
                 return Ok(cached.api_key.clone());
             }
         }
@@ -190,18 +212,27 @@ impl WorkloadIdentityProvider {
         let api_key = body
             .get("api_key")
             .and_then(|v| v.as_str())
+            .or_else(|| body.get("access_token").and_then(|v| v.as_str()))
+            .map(str::trim)
             .filter(|s| !s.is_empty())
             .ok_or_else(|| Error::Decode("workload token response missing api_key".into()))?
             .to_string();
+        if api_key == svid {
+            return Err(Error::Decode(
+                "workload token response echoed subject JWT-SVID".into(),
+            ));
+        }
         let environment = body
             .get("environment")
             .and_then(|v| v.as_str())
             .filter(|s| !s.is_empty())
             .map(str::to_string);
+        let ttl = parse_response_ttl(&body)?;
+        let skew = (ttl / 4).min(MAX_REFRESH_SKEW);
         *guard = Some(CachedWorkloadToken {
             api_key: api_key.clone(),
             environment,
-            expires_at: Instant::now() + DEFAULT_TOKEN_TTL,
+            refresh_at: Instant::now() + ttl.saturating_sub(skew),
         });
         Ok(api_key)
     }
@@ -251,10 +282,40 @@ async fn fetch_spiffe_jwt_svid(socket_path: &str) -> Result<String, Error> {
         .send()
         .await
         .map_err(|e| classify_reqwest_error(&e))?;
+    if !resp.status().is_success() {
+        return Err(Error::Transport(format!(
+            "[other] SPIFFE Workload API returned HTTP {}",
+            resp.status().as_u16()
+        )));
+    }
+    if let Some(status) = resp
+        .headers()
+        .get("grpc-status")
+        .and_then(|v| v.to_str().ok())
+    {
+        if status != "0" {
+            return Err(Error::Transport(format!(
+                "[other] SPIFFE Workload API refused request (grpc-status={status})"
+            )));
+        }
+    }
     let bytes = resp.bytes().await.map_err(|e| classify_reqwest_error(&e))?;
     decode_first_jwt_svid(&bytes).ok_or_else(|| {
         Error::Decode("SPIFFE Workload API FetchJWTSVID returned no JWT-SVID".into())
     })
+}
+
+fn parse_response_ttl(body: &serde_json::Value) -> Result<Duration, Error> {
+    if let Some(raw) = body.get("expires_in") {
+        let secs = raw
+            .as_f64()
+            .filter(|n| n.is_finite() && *n > 0.0)
+            .ok_or_else(|| {
+                Error::Decode("workload token response has invalid expires_in".into())
+            })?;
+        return Ok(Duration::from_secs_f64(secs).min(MAX_TOKEN_TTL));
+    }
+    Ok(DEFAULT_TOKEN_TTL)
 }
 
 fn encode_protobuf_string(field_number: u8, value: &str) -> Vec<u8> {
@@ -340,36 +401,4 @@ fn decode_first_jwt_svid(frame: &[u8]) -> Option<String> {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn parses_secret_url_and_bare_tokens() {
-        let demo = ["sylphx", "sk", "demo"].join("_");
-        let parsed = parse_secret_url(&format!("sylphx://{demo}@edge.sylphx.com")).unwrap();
-        assert_eq!(parsed.api_key, demo);
-        assert_eq!(parsed.base_url.as_deref(), Some("https://edge.sylphx.com"));
-
-        let local = parse_secret_url(&format!("http://{demo}@127.0.0.1:8080")).unwrap();
-        assert_eq!(local.api_key, demo);
-        assert_eq!(local.base_url.as_deref(), Some("http://127.0.0.1:8080"));
-
-        let bare = parse_secret_url(&demo).unwrap();
-        assert_eq!(bare.api_key, demo);
-        assert_eq!(bare.base_url, None);
-    }
-
-    #[test]
-    fn decodes_grpc_spiffe_jwt_svid_frame() {
-        let jwt = ["header", "payload", "sig"].join(".");
-        let svid_msg = encode_protobuf_string(2, &jwt);
-        let mut resp_msg = Vec::new();
-        resp_msg.push((1 << 3) | 2);
-        resp_msg.push(svid_msg.len() as u8);
-        resp_msg.extend_from_slice(&svid_msg);
-        let mut frame = vec![0u8];
-        frame.extend_from_slice(&(resp_msg.len() as u32).to_be_bytes());
-        frame.extend_from_slice(&resp_msg);
-        assert_eq!(decode_first_jwt_svid(&frame).as_deref(), Some(jwt.as_str()));
-    }
-}
+mod tests;
