@@ -192,9 +192,14 @@ impl LegacyOptions<'_> {
                 .stderr(Stdio::piped())
                 .output()
                 .map_err(|e| Failure::Refused(format!("cannot execute data-migrate: {e}")))?;
-            let _ = io::stdout().write_all(&output.stdout);
             let _ = io::stderr().write_all(&output.stderr);
-            if output.status.success() || attempt >= max_attempts {
+            if output.status.success() {
+                return Ok(());
+            }
+            if !output.stdout.is_empty() {
+                let _ = io::stderr().write_all(&output.stdout);
+            }
+            if attempt >= max_attempts {
                 return child_result(output.status);
             }
             let combined = format!(

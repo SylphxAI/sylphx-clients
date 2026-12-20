@@ -227,17 +227,33 @@ fn matches(row: &PgRow) -> bool {
         )
 }
 
-pub(super) async fn verify(db: &mut PgConnection, d: &Declaration) -> Result<()> {
-    if catalog(db, d)
-        .await?
-        .is_some_and(|row| matches(&row) && flags(&row, &["indisvalid", "indisready"], true))
-    {
-        Ok(())
-    } else {
-        Err(format!(
+async fn table_exists(connection: &mut PgConnection, d: &Declaration) -> Result<bool> {
+    sqlx::query_scalar(
+        "SELECT EXISTS(
+             SELECT 1 FROM pg_catalog.pg_class t
+             JOIN pg_catalog.pg_namespace ns ON ns.oid = t.relnamespace
+             WHERE ns.nspname = $1 AND t.relname = $2 AND t.relkind IN ('r', 'p')
+         )",
+    )
+    .bind(&d.schema)
+    .bind(&d.table)
+    .fetch_one(connection)
+    .await
+    .map_err(|_| "cannot inspect qualified table catalog".to_owned())
+}
+
+pub(super) async fn verify(
+    db: &mut PgConnection,
+    d: &Declaration,
+    later_applied: bool,
+) -> Result<()> {
+    match catalog(db, d).await? {
+        Some(row) if matches(&row) && flags(&row, &["indisvalid", "indisready"], true) => Ok(()),
+        None if later_applied && !table_exists(db, d).await? => Ok(()),
+        _ => Err(format!(
             "qualified index {} is missing, mismatched, or not valid and ready",
             d.index
-        ))
+        )),
     }
 }
 

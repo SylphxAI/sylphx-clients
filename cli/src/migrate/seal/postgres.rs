@@ -279,7 +279,11 @@ async fn verify_qualified(
             .iter()
             .any(|file| file.file == files[id].file)
         {
-            qualified::verify(db, d).await?;
+            let later = report
+                .applied
+                .iter()
+                .any(|f| f.id.parse::<i64>().is_ok_and(|n| n > *id));
+            qualified::verify(db, d, later).await?;
         } else {
             let recovery = interrupted.filter(|(interrupted_id, _)| interrupted_id == id);
             let identity = qualified::pending(db, d, recovery.is_some()).await?;
