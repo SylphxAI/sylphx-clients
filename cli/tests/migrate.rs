@@ -281,15 +281,21 @@ async fn postgres_migration_proof() {
         if !atlas && !sqlx {
             read(project.run("apply", Some(url.as_str())), 0);
         }
-        // Lower-version arrival below the already-applied high-watermark must be
-        // refused by canonical data-migrate rather than applied out of order.
+        // Linear stores (native/sqlx) refuse lower versions; Atlas reconciles by set membership.
         let lower_file = "202611260100_lower.sql";
         project.write(lower_file, "CREATE TABLE lower_arrival (id int);");
-        let rejected = project.run("apply", Some(url.as_str()));
-        assert_eq!(rejected.status.code(), Some(1));
-        assert!(String::from_utf8_lossy(&rejected.stderr).contains("is not after applied version"));
-        fs::remove_file(project.0.join("sql").join(lower_file)).unwrap();
-
+        let lower = project.run("apply", Some(url.as_str()));
+        if atlas {
+            assert!(read(lower, 0)["applied"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|r| r["id"] == "202611260100"));
+        } else {
+            assert_eq!(lower.status.code(), Some(1));
+            assert!(String::from_utf8_lossy(&lower.stderr).contains("is not after applied version"));
+            fs::remove_file(project.0.join("sql").join(lower_file)).unwrap();
+        }
         project.write(
             "202611260250_next.sql",
             "CREATE TABLE next_arrival (id int);",
@@ -299,14 +305,13 @@ async fn postgres_migration_proof() {
             "CREATE INDEX CONCURRENTLY idx_next ON next_arrival (id);",
         );
         let plan = read(project.run("plan", Some(url.as_str())), 0);
-        assert_eq!(
-            plan.as_array()
-                .unwrap()
-                .iter()
-                .map(|v| v["id"].as_str().unwrap())
-                .collect::<Vec<_>>(),
-            ["202611260250", "202611260300"]
-        );
+        let ids: Vec<_> = plan
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|v| v["id"].as_str().unwrap())
+            .collect();
+        assert_eq!(ids, ["202611260250", "202611260300"]);
         let state = read(project.run("apply", Some(url.as_str())), 0);
         let imported = state["applied"]
             .as_array()
@@ -314,18 +319,13 @@ async fn postgres_migration_proof() {
             .iter()
             .find(|row| row["id"] == "202611260200")
             .unwrap();
-        assert_eq!(
-            imported["source"],
-            if atlas && sqlx {
-                "atlas_and_sqlx"
-            } else if atlas {
-                "atlas"
-            } else if sqlx {
-                "sqlx"
-            } else {
-                "sylphx"
-            }
-        );
+        let expected_source = match (atlas, sqlx) {
+            (true, true) => "atlas_and_sqlx",
+            (true, false) => "atlas",
+            (false, true) => "sqlx",
+            (false, false) => "sylphx",
+        };
+        assert_eq!(imported["source"], expected_source);
         assert_eq!(
             imported["sha256"],
             format!("{:x}", Sha256::digest(old.as_bytes()))
@@ -341,12 +341,12 @@ async fn postgres_migration_proof() {
         project.write(file, "CREATE TABLE changed (id integer);");
         let out = project.run("apply", Some(url.as_str()));
         assert_eq!(out.status.code(), Some(1));
-        let expected_drift = if atlas {
-            "Atlas checksum drift or unsupported revision lineage for migration 202611260200"
-        } else if sqlx {
-            "SQLx checksum drift for migration 202611260200"
-        } else {
-            "checksum drift for applied migration 202611260200"
+        let expected_drift = match (atlas, sqlx) {
+            (true, _) => {
+                "Atlas checksum drift or unsupported revision lineage for migration 202611260200"
+            }
+            (false, true) => "SQLx checksum drift for migration 202611260200",
+            (false, false) => "checksum drift for applied migration 202611260200",
         };
         assert!(String::from_utf8_lossy(&out.stderr).contains(expected_drift));
         pg.close().await.unwrap();
