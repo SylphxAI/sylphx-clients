@@ -19,6 +19,7 @@ const BINARY: &str = "/usr/local/bin/data-migrate";
 const BINARY_ENV: &str = "SYLPHX_DATA_MIGRATE_BIN";
 const JOB_URL: &str = "MIGRATOR_DATABASE_URL";
 const PHASE_ENV: &str = "SYLPHX_MIGRATION_PHASE";
+const STATEMENT_TIMEOUT_MS_ENV: &str = "SYLPHX_MIGRATION_STATEMENT_TIMEOUT_MS";
 const PASSWORD_ENV: &str = "SYLPHX_DATA_MIGRATE_PASSWORD";
 const SYSTEM_CA: &str = "/etc/ssl/certs/ca-certificates.crt";
 
@@ -75,6 +76,23 @@ fn resolve_phase(selected: Option<&str>, allow: bool, env: Option<&str>) -> Resu
         extra.push("--allow-contract".into());
     }
     Ok(extra)
+}
+
+fn sealed_statement_timeout_args(env: Option<&str>) -> Result<Vec<OsString>> {
+    let ms = match env {
+        // Allow large VALIDATE CONSTRAINT scans within the ten-minute Job deadline.
+        None | Some("") => 300_000,
+        Some(value) => value
+            .parse::<u32>()
+            .ok()
+            .filter(|ms| !value.starts_with('+') && (1..=900_000).contains(ms))
+            .ok_or_else(|| {
+                Failure::Refused(format!(
+                    "invalid {STATEMENT_TIMEOUT_MS_ENV}; expected an integer in 1..=900000"
+                ))
+            })?,
+    };
+    Ok(vec!["--statement-timeout-ms".into(), ms.to_string().into()])
 }
 
 pub(super) async fn run_sealed_json(
@@ -174,6 +192,9 @@ async fn run_verified_with(
         .await;
     let result = after_seal(verified, |outcome| {
         let mut apply_extra = phase;
+        apply_extra.extend(sealed_statement_timeout_args(
+            std::env::var(STATEMENT_TIMEOUT_MS_ENV).ok().as_deref(),
+        )?);
         if explicit_runtime_acl {
             apply_extra.push("--explicit-runtime-acl".into());
         }

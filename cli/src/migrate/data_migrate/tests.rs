@@ -6,6 +6,35 @@ use super::*;
 const TLS_URL: &str = "postgresql://fixture_writer:sample%3B%24word@db.example.invalid:6432/fixture?sslmode=verify-full";
 
 #[test]
+fn sealed_statement_timeout_defaults_and_accepts_bounded_overrides() {
+    for (env, expected) in [
+        (None, "300000"),
+        (Some(""), "300000"),
+        (Some("1"), "1"),
+        (Some("120000"), "120000"),
+        (Some("900000"), "900000"),
+    ] {
+        assert_eq!(
+            sealed_statement_timeout_args(env).unwrap(),
+            ["--statement-timeout-ms", expected]
+        );
+    }
+}
+
+#[test]
+fn sealed_statement_timeout_refuses_invalid_overrides() {
+    for value in ["0", "900001", "abc", "-1", "+1", " 1", "1 ", "4294967296"] {
+        assert!(
+            matches!(
+                sealed_statement_timeout_args(Some(value)),
+                Err(Failure::Refused(message)) if message.contains(STATEMENT_TIMEOUT_MS_ENV)
+            ),
+            "{value}"
+        );
+    }
+}
+
+#[test]
 fn missing_malformed_or_mismatched_seal_never_reaches_the_launcher() {
     for seal in [None, Some("not-a-seal")] {
         assert!(matches!(required_seal(seal), Err(Failure::Refused(_))));
@@ -295,6 +324,10 @@ fn run_takeover(kind: TakeoverKind, ids: &[i64], count: i64) -> (Result<()>, Str
 set -eu
 [ "$2" = --dir ]
 exec >> "$0.log"
+case " $* " in
+    " apply "*" --statement-timeout-ms 300000 "*) ;;
+    " apply "*|*" --statement-timeout-ms "*) exit 1 ;;
+esac
 echo "$1"
 for f in "$3"/*.sql; do
     echo "$(basename "$f"):$(cat "$f")"
@@ -314,7 +347,8 @@ done
         legacy_versions: ids.iter().copied().collect(),
     };
     let conn = ConnectionArgs::parse(TLS_URL).unwrap();
-    let result = LegacyOptions::default().execute(&tree, &conn, &binary, outcome, &[], &[]);
+    let extra = sealed_statement_timeout_args(None).unwrap();
+    let result = LegacyOptions::default().execute(&tree, &conn, &binary, outcome, &[], &extra);
     (
         result,
         fs::read_to_string(binary.with_extension("log")).unwrap_or_default(),
