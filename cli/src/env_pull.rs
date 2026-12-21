@@ -59,11 +59,19 @@ pub(crate) async fn run_pull(
     org: Option<&str>,
     format: Format,
 ) -> Result<(), Failure> {
-    let env = resolve_env_arg(client, vm.get_one::<String>("env").map(String::as_str), org).await?;
+    let given_env = vm.get_one::<String>("env").map(String::as_str);
+    let env = resolve_env_arg(client, given_env, org).await?;
     let service = vm.get_one::<String>("service").map(String::as_str);
     let with_token = vm.get_flag("with-token");
 
-    let mut entries = pull_env_map(client, &env, service, with_token).await?;
+    let mut entries = pull_env_map_for_env(
+        client,
+        &env,
+        env_override_name(given_env, &env),
+        service,
+        with_token,
+    )
+    .await?;
     let lines: Vec<String> = entries
         .iter()
         .map(|(k, v)| format_dotenv_line(k, v))
@@ -105,12 +113,23 @@ impl MapToJson for BTreeMap<String, String> {
     }
 }
 
-/// Fetches environment secrets concurrently, merges `sylphx.toml` literal `[env]`,
-/// injects canonical `SYLPHX_ENVIRONMENT` / `SYLPHX_ENV`, and optionally mints a
-/// short-lived local dev `SYLPHX_SECRET_URL`.
-pub(crate) async fn pull_env_map(
+/// Infers the manifest `[environments.<name>.env]` lookup key from either
+/// the user-supplied `--env` argument or the resolved environment path.
+pub(crate) fn env_override_name<'a>(given: Option<&'a str>, resolved: &'a str) -> Option<&'a str> {
+    given
+        .and_then(|raw| raw.trim().rsplit('/').next())
+        .filter(|s| !s.is_empty())
+        .or_else(|| resolved.rsplit('/').next().filter(|s| !s.is_empty()))
+}
+
+/// Fetches environment secrets concurrently, merges `sylphx.toml` literal `[env]`
+/// (plus `[environments.<env_name>.env]` when matched), injects canonical
+/// `SYLPHX_ENVIRONMENT` / `SYLPHX_ENV`, and optionally mints a short-lived local
+/// dev `SYLPHX_SECRET_URL`.
+pub(crate) async fn pull_env_map_for_env(
     client: &Client,
     env: &str,
+    env_name: Option<&str>,
     service: Option<&str>,
     with_token: bool,
 ) -> Result<BTreeMap<String, String>, Failure> {
@@ -118,7 +137,7 @@ pub(crate) async fn pull_env_map(
 
     // 1. Seed non-secret literal defaults from local sylphx.toml (lowest priority).
     if let Ok(cwd) = std::env::current_dir() {
-        for (k, v) in read_manifest_env_literals(&cwd, service) {
+        for (k, v) in read_manifest_env_literals_for_env(&cwd, env_name, service) {
             map.insert(k, v);
         }
     }
@@ -227,9 +246,20 @@ fn format_rfc3339_utc(secs: u64) -> String {
     )
 }
 
-/// Reads plain string literal `[env]` (and `[services.<service>.env]`) defaults from `sylphx.toml`.
+/// Reads non-secret literal `[env]` (and `[services.<service>.env]`) defaults from `sylphx.toml`.
+#[cfg_attr(not(test), allow(dead_code))]
 pub(crate) fn read_manifest_env_literals(
     dir: &Path,
+    service: Option<&str>,
+) -> BTreeMap<String, String> {
+    read_manifest_env_literals_for_env(dir, None, service)
+}
+
+/// Reads non-secret literal `[env]` defaults from `sylphx.toml`, overlaying
+/// `[environments.<env_name>.env]` and `[services.<service>.env]` when present.
+pub(crate) fn read_manifest_env_literals_for_env(
+    dir: &Path,
+    env_name: Option<&str>,
     service: Option<&str>,
 ) -> BTreeMap<String, String> {
     let mut out = BTreeMap::new();
@@ -241,6 +271,15 @@ pub(crate) fn read_manifest_env_literals(
         return out;
     };
     collect_env_table(doc.get("env"), &mut out);
+    if let Some(env_key) = env_name {
+        if let Some(env_node) = doc
+            .get("environments")
+            .and_then(toml::Value::as_table)
+            .and_then(|envs| envs.get(env_key))
+        {
+            collect_env_table(env_node.get("env"), &mut out);
+        }
+    }
     if let Some(svc_name) = service {
         if let Some(services) = doc.get("services") {
             if let Some(tbl) = services.as_table() {
@@ -259,53 +298,57 @@ pub(crate) fn read_manifest_env_literals(
     out
 }
 
-fn collect_env_table(node: Option<&toml::Value>, out: &mut BTreeMap<String, String>) {
+/// Extracts a non-secret literal value from a single `[env]` TOML entry.
+///
+/// Supports canonical ADR-2938 object form (`KEY = { value = "..." }` and
+/// `[env.KEY]\nvalue = "..."`) as well as legacy bare scalars (`String`,
+/// `Integer`, `Boolean`). Fails closed (`None`) for secret or resource
+/// bindings (`from_secret`, `from_resource`, `from`) and `secret = true`.
+fn extract_env_literal(value: &toml::Value) -> Option<String> {
+    match value {
+        toml::Value::String(s) => Some(s.clone()),
+        toml::Value::Integer(n) => Some(n.to_string()),
+        toml::Value::Boolean(b) => Some(b.to_string()),
+        toml::Value::Table(entry) => {
+            if entry
+                .get("secret")
+                .is_some_and(|v| v.as_bool() != Some(false))
+                || entry.contains_key("from_secret")
+                || entry.contains_key("from_resource")
+                || entry.contains_key("from")
+            {
+                return None;
+            }
+            match entry.get("value")? {
+                toml::Value::String(s) => Some(s.clone()),
+                toml::Value::Integer(n) => Some(n.to_string()),
+                toml::Value::Boolean(b) => Some(b.to_string()),
+                _ => None,
+            }
+        }
+        _ => None,
+    }
+}
+
+/// Collects non-secret literal `[env]` entries from a TOML table node into `out`.
+pub(crate) fn collect_env_table(node: Option<&toml::Value>, out: &mut BTreeMap<String, String>) {
     let Some(tbl) = node.and_then(toml::Value::as_table) else {
         return;
     };
     for (k, v) in tbl {
-        match v {
-            toml::Value::String(s) => {
-                out.insert(k.clone(), s.clone());
-            }
-            toml::Value::Integer(n) => {
-                out.insert(k.clone(), n.to_string());
-            }
-            toml::Value::Boolean(b) => {
-                out.insert(k.clone(), b.to_string());
-            }
-            _ => {}
+        if let Some(literal) = extract_env_literal(v) {
+            out.insert(k.clone(), literal);
         }
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn reads_manifest_top_level_and_service_env_literals() {
-        let dir = tempfile::tempdir().unwrap();
-        std::fs::write(
-            dir.path().join("sylphx.toml"),
-            r#"
-version = "2"
-[env]
-LOG_LEVEL = "info"
-ENABLE_CACHE = true
-
-[services.api.env]
-LOG_LEVEL = "debug"
-PORT = 8080
-"#,
-        )
-        .unwrap();
-        let top = read_manifest_env_literals(dir.path(), None);
-        assert_eq!(top.get("LOG_LEVEL").map(String::as_str), Some("info"));
-        assert_eq!(top.get("ENABLE_CACHE").map(String::as_str), Some("true"));
-
-        let api = read_manifest_env_literals(dir.path(), Some("api"));
-        assert_eq!(api.get("LOG_LEVEL").map(String::as_str), Some("debug"));
-        assert_eq!(api.get("PORT").map(String::as_str), Some("8080"));
-    }
+/// Extracts non-secret literal `[env]` entries from a TOML table node into a new map.
+pub(crate) fn extract_env_map(node: Option<&toml::Value>) -> BTreeMap<String, String> {
+    let mut out = BTreeMap::new();
+    collect_env_table(node, &mut out);
+    out
 }
+
+#[cfg(test)]
+#[path = "env_pull_tests.rs"]
+mod tests;

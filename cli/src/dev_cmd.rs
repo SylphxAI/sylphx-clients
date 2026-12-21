@@ -93,14 +93,16 @@ pub async fn run(
 
     if sub.get_flag("pull") {
         let client = client_fn.await?;
-        let env_path = env_pull::resolve_env_arg(
+        let given_env = sub.get_one::<String>("env").map(String::as_str);
+        let env_path = env_pull::resolve_env_arg(&client, given_env, org).await?;
+        let pulled = env_pull::pull_env_map_for_env(
             &client,
-            sub.get_one::<String>("env").map(String::as_str),
-            org,
+            &env_path,
+            env_pull::env_override_name(given_env, &env_path),
+            None,
+            sub.get_flag("with-token"),
         )
         .await?;
-        let pulled =
-            env_pull::pull_env_map(&client, &env_path, None, sub.get_flag("with-token")).await?;
         let lines: Vec<String> = pulled
             .iter()
             .map(|(k, v)| format_dotenv_line(k, v))
@@ -234,7 +236,15 @@ pub(crate) fn build_local_plan(
         let doc: toml::Value = raw
             .parse()
             .map_err(|e| Failure::Usage(format!("parsing {}: {e}", manifest_path.display())))?;
-        for (k, v) in extract_env_map(doc.get("env")) {
+        let mut manifest_env = env_pull::extract_env_map(doc.get("env"));
+        if let Some(dev_env) = doc
+            .get("environments")
+            .and_then(toml::Value::as_table)
+            .and_then(|envs| envs.get("development"))
+        {
+            env_pull::collect_env_table(dev_env.get("env"), &mut manifest_env);
+        }
+        for (k, v) in manifest_env {
             base_env.entry(k).or_insert(v);
         }
         parse_manifest_services(&doc, cwd, base_port)
@@ -363,30 +373,8 @@ fn parse_manifest_services(doc: &toml::Value, cwd: &Path, base_port: u16) -> Vec
             dir,
             command,
             port,
-            env: extract_env_map(val.get("env")),
+            env: env_pull::extract_env_map(val.get("env")),
         });
-    }
-    out
-}
-
-fn extract_env_map(node: Option<&toml::Value>) -> BTreeMap<String, String> {
-    let mut out = BTreeMap::new();
-    let Some(tbl) = node.and_then(toml::Value::as_table) else {
-        return out;
-    };
-    for (k, v) in tbl {
-        match v {
-            toml::Value::String(s) => {
-                out.insert(k.clone(), s.clone());
-            }
-            toml::Value::Integer(n) => {
-                out.insert(k.clone(), n.to_string());
-            }
-            toml::Value::Boolean(b) => {
-                out.insert(k.clone(), b.to_string());
-            }
-            _ => {}
-        }
     }
     out
 }
