@@ -65,7 +65,7 @@ async fn data_migrate_concurrent_index_postgres_proof() {
     parsed.set_password(Some("fixture-only")).unwrap();
     parsed.set_path(&format!("/{db}"));
     let url = parsed.to_string();
-    let mut session = super::seal::connect(&url).await.unwrap();
+    let mut session = sylphx_migrate::connect(&url).await.unwrap();
     session
         .execute("CREATE TABLE public.t (id bigserial PRIMARY KEY, x int);")
         .await
@@ -94,7 +94,7 @@ CREATE INDEX CONCURRENTLY "idx_t_x" ON "public"."t" USING btree ("x");
     let _ = std::fs::remove_dir_all(&dir);
     assert!(report.is_ok(), "data-migrate apply failed: {report:?}");
 
-    let mut check = super::seal::connect(&url).await.unwrap();
+    let mut check = sylphx_migrate::connect(&url).await.unwrap();
     let valid: bool = sqlx::query_scalar(
         "SELECT indisvalid FROM pg_index WHERE indexrelid = 'public.idx_t_x'::regclass",
     )
@@ -103,7 +103,7 @@ CREATE INDEX CONCURRENTLY "idx_t_x" ON "public"."t" USING btree ("x");
     .unwrap();
     assert!(valid);
     check.execute("DROP INDEX public.idx_t_x").await.unwrap();
-    let tree = super::seal::SourceTree::from_blobs(
+    let tree = sylphx_migrate::SourceTree::from_blobs(
         vec![("20270101000001_idx.sql".into(), sql.into())],
         None,
     )

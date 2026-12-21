@@ -1,5 +1,5 @@
-use super::super::SourceTree;
 use super::{reconcile, AtlasRevision, Recorded, Source};
+use crate::SourceTree;
 use std::collections::BTreeMap;
 
 // Pinned outputs from Atlas migrate hash for each staged directory, not hashes

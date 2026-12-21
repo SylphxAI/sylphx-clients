@@ -9,11 +9,11 @@ use std::{
 use percent_encoding::percent_decode_str;
 use url::Url;
 
-use super::seal::{
+use crate::Failure;
+use sylphx_migrate::{
     connect, grant_data_migrate_receipt_reads, ReceiptReader, ReleaseTarget, RuntimeRoles,
     SourceTree, TakeoverKind, VerifyOutcome,
 };
-use crate::Failure;
 
 const BINARY: &str = "/usr/local/bin/data-migrate";
 const BINARY_ENV: &str = "SYLPHX_DATA_MIGRATE_BIN";
@@ -537,7 +537,7 @@ fn pending_json(tree: &SourceTree, output: &[u8]) -> Result<serde_json::Value> {
             .map(|(id, file, sha256)| {
                 (
                     id,
-                    super::seal::File {
+                    sylphx_migrate::File {
                         id: id.to_string(),
                         file,
                         sha256,

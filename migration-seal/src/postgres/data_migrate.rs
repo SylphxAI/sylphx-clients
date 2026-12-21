@@ -3,11 +3,11 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use sqlx::{Connection, PgConnection};
 
-use super::super::{
+use super::history;
+use crate::{
     runtime_roles, File, ReceiptReader, ReleaseTarget, Report, Result, RuntimeRoles, Source,
     SourceTree,
 };
-use super::history;
 
 // The unsealed report also includes native data-migrate rows. Read only
 // completed legacy IDs in the same snapshot used for checksum reconciliation.

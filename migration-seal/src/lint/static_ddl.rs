@@ -1,6 +1,6 @@
 //! Narrow static PostgreSQL forms; PostgreSQL validates expressions and types.
-use super::super::sql::{self, Kind, Token};
 use super::{col_id, object, skip, split_outer, starts, Tokens, LEDGER_NAMES};
+use crate::sql::{self, Kind, Token};
 
 pub(super) fn name<'t, 'a>(t: &'t Tokens<'a>) -> Option<&'t Tokens<'a>> {
     if !col_id(t.first()?) {

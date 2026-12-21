@@ -2765,6 +2765,7 @@ dependencies = [
  "sylphx",
  "sylphx-apply",
  "sylphx-mcp",
+ "sylphx-migrate",
  "sylphx-resource-codec",
  "tempfile",
  "tokio",
@@ -2808,6 +2809,19 @@ dependencies = [
  "serde_json",
  "tokio",
  "toml_edit 0.23.10+spec-1.0.0",
+]
+
+[[package]]
+name = "sylphx-migrate"
+version = "0.2.0"
+dependencies = [
+ "base64 0.23.1",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "sqlx",
+ "tokio",
+ "url",
 ]
 
 [[package]]

@@ -5,7 +5,8 @@ use std::{
     time::{Duration, Instant},
 };
 
-// Keep in sync with sylphx-migration-seal's lock_retry across Cargo workspaces.
+use sylphx_migrate::lock_retry::is_retryable_lock_error;
+
 pub(super) struct ApplyRetryPolicy {
     pub(super) max_attempts: u32,
     pub(super) max_budget: Duration,
@@ -24,20 +25,8 @@ impl Default for ApplyRetryPolicy {
     }
 }
 
-fn is_retryable_lock_error(output: &str) -> bool {
-    let lower = output.to_ascii_lowercase();
-    if lower.contains("incomplete concurrent") || lower.contains("reconcile-concurrent-index") {
-        return false;
-    }
-    lower.contains("55p03")
-        || lower.contains("lock_not_available")
-        || lower.contains("canceling statement due to lock timeout")
-        || lower.contains("40p01")
-        || lower.contains("deadlock detected")
-}
-
 pub(super) fn snapshot(tree: &SourceTree) -> Result<tempfile::TempDir> {
-    stage(tree.forward_sql())
+    stage(tree.forward_sql_with_ids())
 }
 
 fn takeover_snapshot(
@@ -50,7 +39,7 @@ fn takeover_snapshot(
         ));
     }
     let files: Vec<_> = tree
-        .forward_sql()
+        .forward_sql_with_ids()
         .filter(|(id, _, _)| versions.contains(id))
         .collect();
     if files.len() != versions.len() {

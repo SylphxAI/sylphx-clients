@@ -56,9 +56,7 @@ async fn postgres_takeover_twice() {
         .with_runtime_roles(RuntimeRoles::new([&role]).unwrap());
     let first_sql = "CREATE TABLE public.example (id bigint PRIMARY KEY);\n";
     let first_sha = format!("{:x}", Sha256::digest(first_sql.as_bytes()));
-    let mut legacy = crate::migrate::seal::connect(writer_url.as_str())
-        .await
-        .unwrap();
+    let mut legacy = sylphx_migrate::connect(writer_url.as_str()).await.unwrap();
     legacy.execute(first_sql).await.unwrap();
     legacy
         .execute(
@@ -105,9 +103,7 @@ async fn postgres_takeover_twice() {
     assert!(no_ledger, "invalid seal must not start the child");
 
     for run in 0..2 {
-        let mut planner = crate::migrate::seal::connect(writer_url.as_str())
-            .await
-            .unwrap();
+        let mut planner = sylphx_migrate::connect(writer_url.as_str()).await.unwrap();
         let plan = tree
             .release_plan_for_data_migrate(
                 &mut planner,
@@ -165,9 +161,7 @@ async fn postgres_takeover_twice() {
     .unwrap();
     let roles = RuntimeRoles::new([&role]).unwrap();
     let next = SourceTree::load(project.path(), Some(&baseline)).unwrap();
-    let mut planner = crate::migrate::seal::connect(writer_url.as_str())
-        .await
-        .unwrap();
+    let mut planner = sylphx_migrate::connect(writer_url.as_str()).await.unwrap();
     let plan = next
         .release_plan_for_data_migrate(&mut planner, &target, &roles)
         .await

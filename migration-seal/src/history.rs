@@ -5,7 +5,7 @@ use base64::{engine::general_purpose::STANDARD, Engine as _};
 use serde::Serialize;
 use sha2::{Digest, Sha256, Sha384};
 
-use super::{Files, Migration, Result};
+use crate::{Files, Migration, Result, TakeoverKind};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -20,7 +20,7 @@ pub enum Source {
 }
 
 impl Source {
-    pub(super) fn as_str(self) -> &'static str {
+    pub fn as_str(self) -> &'static str {
         match self {
             Self::Sylphx => "sylphx",
             Self::Atlas => "atlas",
@@ -32,7 +32,7 @@ impl Source {
         }
     }
 
-    pub(super) fn parse(source: &str) -> Result<Self> {
+    pub(crate) fn parse(source: &str) -> Result<Self> {
         match source {
             "sylphx" => Ok(Self::Sylphx),
             "atlas" => Ok(Self::Atlas),
@@ -59,13 +59,13 @@ impl Source {
     }
 }
 
-pub(super) struct Recorded {
+pub(crate) struct Recorded {
     pub sha256: String,
     pub source: Source,
-    pub(super) done: bool,
+    pub(crate) done: bool,
 }
 
-pub(super) struct AtlasRevision {
+pub(crate) struct AtlasRevision {
     // Atlas --baseline records no SQL checksum.
     pub hash: Option<String>,
     pub executed_at_us: i64,
@@ -80,7 +80,7 @@ pub struct File<'a> {
 }
 
 impl<'a> File<'a> {
-    pub(super) fn new(m: &'a Migration, source: Option<Source>) -> Self {
+    pub(crate) fn new(m: &'a Migration, source: Option<Source>) -> Self {
         Self {
             id: m.id.to_string(),
             file: &m.file,
@@ -91,7 +91,7 @@ impl<'a> File<'a> {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
-pub(super) struct IndexIdentity {
+pub(crate) struct IndexIdentity {
     pub table_oid: i64,
     pub index_oid: i64,
 }
@@ -102,25 +102,20 @@ pub struct Report<'a> {
     pub pending: Vec<File<'a>>,
     // Rows to insert, already verified; not mixed into the status JSON.
     #[serde(skip)]
-    pub(super) imports: Vec<(i64, Source)>,
+    pub(crate) imports: Vec<(i64, Source)>,
     // Bind an interrupted lane to the Release seal, not the public report.
     #[serde(skip)]
-    pub(super) qualified_recovery: Option<(i64, &'static str, Option<IndexIdentity>)>,
+    pub(crate) qualified_recovery: Option<(i64, &'static str, Option<IndexIdentity>)>,
 }
 
 impl Report<'_> {
     // Mixed histories can include receipts belonging only to the other ledger.
-    pub(super) fn takeover_versions(
-        &self,
-        kind: super::TakeoverKind,
-    ) -> std::collections::BTreeSet<i64> {
+    pub(crate) fn takeover_versions(&self, kind: TakeoverKind) -> std::collections::BTreeSet<i64> {
         self.imports
             .iter()
             .filter_map(|&(id, source)| match kind {
-                super::TakeoverKind::Atlas(_) if source.atlas() || source.atlas_baseline() => {
-                    Some(id)
-                }
-                super::TakeoverKind::Sqlx if source.sqlx() => Some(id),
+                TakeoverKind::Atlas(_) if source.atlas() || source.atlas_baseline() => Some(id),
+                TakeoverKind::Sqlx if source.sqlx() => Some(id),
                 _ => None,
             })
             .collect()

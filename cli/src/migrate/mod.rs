@@ -1,16 +1,15 @@
 //! Local PostgreSQL migration porcelain.
 mod data_migrate;
-mod seal;
 
 use crate::Failure;
 use clap::{value_parser, Arg, ArgMatches, Command};
-use seal::{ReceiptReader, ReleaseTarget, RuntimeRoles, SourceTree};
 use serde::Deserialize;
 use std::{
     ffi::OsString,
     fs,
     path::{Path, PathBuf},
 };
+use sylphx_migrate::{ReceiptReader, ReleaseTarget, RuntimeRoles, SourceTree};
 type Result<T> = std::result::Result<T, String>;
 
 pub(crate) fn command() -> Command {
@@ -289,7 +288,9 @@ pub(crate) async fn run(args: &ArgMatches) -> std::result::Result<(), Failure> {
         })
         .transpose()
         .map_err(Failure::Refused)?;
-    let mut db = seal::connect(&url).await.map_err(Failure::Refused)?;
+    let mut db = sylphx_migrate::connect(&url)
+        .await
+        .map_err(Failure::Refused)?;
     if release_plan {
         let target = target.as_ref().expect("release target");
         let plan = files

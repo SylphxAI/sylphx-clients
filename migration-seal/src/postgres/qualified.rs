@@ -4,8 +4,8 @@ use base64::{engine::general_purpose::STANDARD, Engine};
 use sha2::{Digest, Sha256};
 use sqlx::{postgres::PgRow, PgConnection, Row};
 
-use super::super::{Files, Result};
 use super::history::IndexIdentity;
+use crate::{Files, Result};
 use serde::Deserialize;
 
 const HEADER: &str = "-- atlas:txmode none\n\n";
@@ -16,7 +16,7 @@ const CONCURRENT_INDEX_MAX_STATEMENT_MS: u32 = 900_000;
 /// migration guard, not arbitrary CREATE INDEX statements.
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
-pub(super) struct Declaration {
+pub(crate) struct Declaration {
     pub schema: String,
     pub table: String,
     pub index: String,
@@ -55,7 +55,7 @@ impl Declaration {
         )
     }
 
-    pub(super) fn parse(file: &str) -> Result<Option<Self>> {
+    pub(crate) fn parse(file: &str) -> Result<Option<Self>> {
         if !file.contains("migration:concurrent-index-v1") {
             return Ok(None);
         }

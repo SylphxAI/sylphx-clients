@@ -3,7 +3,7 @@
 //! SECURITY DEFINER routines intended to be private.
 use sqlx::PgConnection;
 
-use super::Result;
+use crate::Result;
 
 /// Approved projections for managed readiness checks.
 #[derive(Clone, Copy)]

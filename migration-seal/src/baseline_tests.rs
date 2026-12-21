@@ -1,8 +1,8 @@
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 
-use super::super::{lint, SourceTree};
 use super::Legacy;
+use crate::{lint, SourceTree};
 
 const FILE: &str = "1_immutable.sql";
 
@@ -16,7 +16,7 @@ fn review(sql: &str, findings: &[(usize, &str)], autocommit: bool) -> Value {
     }])
 }
 
-fn load(sql: &str, pin: &Value) -> super::super::Result<SourceTree> {
+fn load(sql: &str, pin: &Value) -> crate::Result<SourceTree> {
     SourceTree::from_blobs(
         vec![(FILE.into(), sql.into())],
         Some(&pin.to_string().into_bytes()),

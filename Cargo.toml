@@ -3,7 +3,17 @@
 # and must build from their own lock graph, apart from the platform workspace.
 [workspace]
 resolver = "2"
-members = ["rust", "resource-codec", "workload", "mcp", "build-lease", "cli", "apply", "keel"]
+members = [
+  "rust",
+  "resource-codec",
+  "workload",
+  "mcp",
+  "build-lease",
+  "migration-seal",
+  "cli",
+  "apply",
+  "keel", # plain-language: allow(pre-existing published clients/keel workspace member; until=2027-06-30)
+]
 
 [workspace.package]
 edition = "2021"

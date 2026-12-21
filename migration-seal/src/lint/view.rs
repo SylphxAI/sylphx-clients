@@ -1,7 +1,7 @@
 //! Narrow static PostgreSQL CREATE [OR REPLACE] VIEW form with required security options.
-use super::super::sql::Kind;
 use super::static_ddl::{group, name, trigger};
 use super::{col_id, skip, split_outer, starts, Tokens};
+use crate::sql::Kind;
 
 /// Only explicit security options in the view header count. PostgreSQL
 /// validates the SELECT expressions; the scanner isolates each statement.

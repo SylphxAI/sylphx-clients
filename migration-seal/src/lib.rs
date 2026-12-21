@@ -1,11 +1,14 @@
-//! Read-only PostgreSQL migration tree validation, ledger inspection, and
-//! deterministic Release v2 plan sealing for the Sylphx CLI.
-#![allow(dead_code)]
+//! Read-only PostgreSQL migration tree validation, ledger inspection,
+//! concurrent-index recovery, and deterministic Release v2 plan sealing shared
+//! by the Sylphx CLI and controllers.
 
 mod baseline;
+pub mod concurrent_recovery;
 mod history;
 mod lint;
+pub mod lock_retry;
 mod postgres;
+mod release;
 mod runtime_roles;
 mod sql;
 
@@ -19,10 +22,8 @@ type Files = BTreeMap<i64, Migration>;
 pub use history::{File, Report, Source};
 pub use lint::Diagnostic;
 pub use postgres::{connect, TakeoverKind, VerifyOutcome};
+pub use release::{ReleasePlan, ReleasePlanError, ReleaseTarget, DATA_MIGRATE_PROTOCOL};
 pub use runtime_roles::{grant_data_migrate_receipt_reads, ReceiptReader, RuntimeRoles};
-
-pub(crate) mod release;
-pub use release::ReleaseTarget;
 
 pub struct SourceTree {
     files: Files,
@@ -139,12 +140,13 @@ impl SourceTree {
         self
     }
 
-    pub(super) fn has_sequential_versions(&self) -> bool {
+    /// Returns `true` when the lowest forward migration ID uses sequential numbering (`< 10_000_000`).
+    pub fn has_sequential_versions(&self) -> bool {
         self.files.keys().next().is_some_and(|id| *id < 10_000_000)
     }
 
-    // The engine reopens the supplied path. Refuse drift since plan validation.
-    pub(super) fn verify_baseline_path(&self, path: &Path) -> Result<()> {
+    /// Re-hash the supplied legacy lint baseline path to refuse drift since validation.
+    pub fn verify_baseline_path(&self, path: &Path) -> Result<()> {
         let bytes = fs::read(path).map_err(|_| "cannot reread legacy lint baseline")?;
         let digest = format!("{:x}", Sha256::digest(bytes));
         if self.baseline_sha.as_ref() != Some(&digest) {
@@ -154,7 +156,14 @@ impl SourceTree {
     }
 
     /// The already-validated forward SQL bytes bound by a Release seal.
-    pub fn forward_sql(&self) -> impl Iterator<Item = (i64, &str, &str)> {
+    pub fn forward_sql(&self) -> impl Iterator<Item = (&str, &str)> {
+        self.files
+            .values()
+            .map(|m| (m.file.as_str(), m.sql.as_str()))
+    }
+
+    /// Forward SQL files paired with their canonical numeric migration IDs.
+    pub fn forward_sql_with_ids(&self) -> impl Iterator<Item = (i64, &str, &str)> {
         self.files
             .values()
             .map(|m| (m.id, m.file.as_str(), m.sql.as_str()))
@@ -190,8 +199,8 @@ impl SourceTree {
         self
     }
 
-    /// Split contract directives (`-- sylphx:contract`) for two-phase Expand ->
-    /// Drain -> Contract releases without changing historical file checksums.
+    /// Split contract directives (`-- sylphx:contract` / `-- migrate:phase contract`)
+    /// for two-phase Expand -> Drain -> Contract releases without changing historical checksums.
     pub fn split_two_phase(&self) -> (Vec<String>, Vec<String>) {
         let mut expand = Vec::new();
         let mut contract = Vec::new();
@@ -230,8 +239,30 @@ impl SourceTree {
     }
 }
 
-/// Matches the repository-wide `-- sylphx:contract` line directive (ADR-2673 / Expand-Drain-Contract).
+/// Matches the repository-wide `-- sylphx:contract` line directive (ADR-2673 / Expand-Drain-Contract)
+/// or `data-migrate`'s leading `-- migrate:phase contract` header directive.
 pub fn is_contract_migration(sql: &str) -> bool {
-    sql.lines()
+    if sql
+        .lines()
         .any(|line| line.trim().eq_ignore_ascii_case("-- sylphx:contract"))
+    {
+        return true;
+    }
+    for line in sql.split(['\r', '\n']) {
+        let line = line.trim_ascii_start();
+        if line.is_empty() {
+            continue;
+        }
+        let Some(comment) = line.strip_prefix("--") else {
+            break;
+        };
+        let mut words = comment.split_ascii_whitespace();
+        if words.next() == Some("migrate:phase")
+            && words.next() == Some("contract")
+            && words.next().is_none()
+        {
+            return true;
+        }
+    }
+    false
 }
