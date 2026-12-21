@@ -4907,6 +4907,17 @@ pub struct SessionTurnExecution {
         alias = "maxContextTokens"
     )]
     pub max_context_tokens: Option<i32>,
+    /// AgentVersion to pin for this turn and set as the session's active version
+    /// (supports both upgrades and rollbacks between immutable versions of the
+    /// same Agent in the same environment). Omit to continue on the session's
+    /// currently pinned version.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "agentVersion"
+    )]
+    pub agent_version: String,
 }
 
 /// SessionUsage is what a session has used. Model tokens are on the Sylphx AI

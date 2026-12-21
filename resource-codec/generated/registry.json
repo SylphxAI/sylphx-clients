@@ -20586,6 +20586,25 @@
               "minimum": 1
             }
           }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "AgentVersion to pin for this turn and set as the session's active version\n(supports both upgrades and rollbacks between immutable versions of the\nsame Agent in the same environment). Omit to continue on the session's\ncurrently pinned version.",
+          "filterable": false,
+          "name": "agent_version",
+          "number": 5,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": "agents.sylphx.com/AgentVersion",
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
         }
       ],
       "name": "sylphx.agents.v1.SessionTurnExecution",

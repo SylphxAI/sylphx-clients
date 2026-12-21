@@ -1864,6 +1864,13 @@ export interface SessionTurnExecution {
 	 * larger value never expands the model's native window.
 	 */
 	maxContextTokens?: number
+	/**
+	 * AgentVersion to pin for this turn and set as the session's active version
+	 * (supports both upgrades and rollbacks between immutable versions of the
+	 * same Agent in the same environment). Omit to continue on the session's
+	 * currently pinned version.
+	 */
+	agentVersion?: string
 }
 
 /**
@@ -2720,6 +2727,7 @@ runtime.registerSchemas({
 		['runtimeCredentialHandle', 'runtime_credential_handle'],
 		['credentials', 'credentials', 'sylphx.agents.v1.CredentialBinding', 'map'],
 		['maxContextTokens', 'max_context_tokens'],
+		['agentVersion', 'agent_version'],
 	],
 	'sylphx.agents.v1.SessionUsage': [
 		['activeTurnDuration', 'active_turn_duration'],

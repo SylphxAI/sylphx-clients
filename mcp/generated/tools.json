@@ -5024,6 +5024,11 @@
             "additionalProperties": false,
             "description": "Existing handles captured by this caller for this exact future turn.",
             "properties": {
+              "agent_version": {
+                "description": "AgentVersion to pin for this turn and set as the session's active version\n(supports both upgrades and rollbacks between immutable versions of the\nsame Agent in the same environment). Omit to continue on the session's\ncurrently pinned version.",
+                "type": "string",
+                "x-sylphx-resource-reference": "agents.sylphx.com/AgentVersion"
+              },
               "credentials": {
                 "additionalProperties": {
                   "additionalProperties": false,
@@ -5137,6 +5142,11 @@
             "additionalProperties": false,
             "description": "Fresh handles captured for this exact next turn; no Task is required.",
             "properties": {
+              "agent_version": {
+                "description": "AgentVersion to pin for this turn and set as the session's active version\n(supports both upgrades and rollbacks between immutable versions of the\nsame Agent in the same environment). Omit to continue on the session's\ncurrently pinned version.",
+                "type": "string",
+                "x-sylphx-resource-reference": "agents.sylphx.com/AgentVersion"
+              },
               "credentials": {
                 "additionalProperties": {
                   "additionalProperties": false,
@@ -5249,6 +5259,11 @@
             "additionalProperties": false,
             "description": "Captured authority for a new hosted turn. Required when starting a turn\nwith the hosted runtime; an active-turn steer must omit it. Admission\nchecks the exact turn and pins these inputs atomically with the message.",
             "properties": {
+              "agent_version": {
+                "description": "AgentVersion to pin for this turn and set as the session's active version\n(supports both upgrades and rollbacks between immutable versions of the\nsame Agent in the same environment). Omit to continue on the session's\ncurrently pinned version.",
+                "type": "string",
+                "x-sylphx-resource-reference": "agents.sylphx.com/AgentVersion"
+              },
               "credentials": {
                 "additionalProperties": {
                   "additionalProperties": false,
@@ -55125,6 +55140,11 @@
             "additionalProperties": false,
             "description": "Captured authority for a new hosted turn. Required when starting a turn\nwith the hosted runtime; an active-turn steer must omit it. Admission\nchecks the exact turn and pins these inputs atomically with the message.",
             "properties": {
+              "agent_version": {
+                "description": "AgentVersion to pin for this turn and set as the session's active version\n(supports both upgrades and rollbacks between immutable versions of the\nsame Agent in the same environment). Omit to continue on the session's\ncurrently pinned version.",
+                "type": "string",
+                "x-sylphx-resource-reference": "agents.sylphx.com/AgentVersion"
+              },
               "credentials": {
                 "additionalProperties": {
                   "additionalProperties": false,

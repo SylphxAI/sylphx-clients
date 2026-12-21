@@ -5074,6 +5074,11 @@
       "sylphx.agents.v1.SessionTurnExecution": {
         "description": "Authority for one hosted turn of an existing session. Handles are captured\nthrough the public credential API for this exact session and turn; raw\ncredentials never enter the conversation or model context. No Task or\ncompletion callback is required.",
         "properties": {
+          "agent_version": {
+            "description": "AgentVersion to pin for this turn and set as the session's active version\n(supports both upgrades and rollbacks between immutable versions of the\nsame Agent in the same environment). Omit to continue on the session's\ncurrently pinned version.",
+            "type": "string",
+            "x-sylphx-resource-reference": "agents.sylphx.com/AgentVersion"
+          },
           "credentials": {
             "additionalProperties": {
               "$ref": "#/components/schemas/sylphx.agents.v1.CredentialBinding"
