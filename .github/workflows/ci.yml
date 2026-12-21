@@ -30,13 +30,11 @@ on:
     branches: [main]
   workflow_dispatch:
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}-${{ github.sha }}
-  # A proof is never cancelled by a later push: each pushed commit keeps its
-  # own verdict, and only the head of `main` is required to carry one.
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  # Coalesce queued pushes per branch without cancelling an in-flight proof.
   cancel-in-progress: false
 
 jobs:
@@ -44,6 +42,8 @@ jobs:
   # formatting and the declared lint flags (`.ci-clippy-args`).
   rust:
     name: rust
+    permissions:
+      contents: read
     runs-on: sylphx-linux-standard
     timeout-minutes: 60
     # `clients/` is this job's working directory inside cloud; in the mirror
@@ -57,7 +57,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
         with:
           toolchain: 1.99.0
           components: rustfmt, clippy
@@ -99,6 +99,8 @@ jobs:
   # including declared optional peers and non-JavaScript exports.
   npm:
     name: npm
+    permissions:
+      contents: read
     runs-on: sylphx-linux-standard
     timeout-minutes: 20
     defaults:
@@ -112,7 +114,7 @@ jobs:
 
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
 
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: 24
           package-manager-cache: false
@@ -138,6 +140,8 @@ jobs:
   # in this directory is only found by a release otherwise.
   scripts:
     name: scripts
+    permissions:
+      contents: read
     runs-on: sylphx-linux-standard
     timeout-minutes: 10
     defaults:
@@ -189,19 +193,13 @@ jobs:
     name: ci-ok
     if: always()
     needs: [rust, npm, scripts]
+    permissions:
+      contents: read
+      pull-requests: read
     runs-on: sylphx-linux-control
     timeout-minutes: 3
     steps:
-      - name: Every job succeeded or was skipped
-        env:
-          NEEDS: ${{ toJSON(needs) }}
-        run: |
-          python3 - <<'PY'
-          import json, os, sys
-          needs = json.loads(os.environ["NEEDS"])
-          failed = {job: v["result"] for job, v in needs.items() if v["result"] not in ("success", "skipped")}
-          for job, v in sorted(needs.items()):
-              print(f"{job}: {v['result']}")
-          if failed:
-              sys.exit(f"ci-ok: not green: {failed}")
-          PY
+      - uses: SylphxAI/.github/.github/actions/ci-ok@main
+        with:
+          needs: ${{ toJSON(needs) }}
+          required: rust,npm,scripts

@@ -8,15 +8,16 @@ name: Retire legacy crates
 on:
   workflow_dispatch:
 
-permissions:
-  contents: read
+permissions: {}
 
 jobs:
   yank:
+    permissions:
+      contents: read
     runs-on: sylphx-linux-standard
     timeout-minutes: 20
     steps:
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
         with:
           toolchain: 1.99.0
       - name: Yank every version

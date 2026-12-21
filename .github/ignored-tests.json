@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "entries": [
+    {
+      "path": "cli/src/migrate/data_migrate/tests/postgres_fixture.rs",
+      "test": "postgres_takeover_twice",
+      "reason": "Requires dedicated disposable PostgreSQL 18 TLS instance and verified canonical binary (SYLPHX_MIGRATE_TEST_DATABASE_URL); not run in the public clients mirror.",
+      "reviewed_at": "2026-12-21",
+      "expires_at": "2027-03-19"
+    },
+    {
+      "path": "cli/src/migrate/tests.rs",
+      "test": "data_migrate_concurrent_index_postgres_proof",
+      "reason": "Requires disposable PostgreSQL admin URL and data-migrate (SYLPHX_MIGRATE_TEST_DATABASE_URL); not run in the public clients mirror.",
+      "reviewed_at": "2026-12-21",
+      "expires_at": "2027-03-19"
+    },
+    {
+      "path": "cli/tests/migrate.rs",
+      "test": "postgres_migration_proof",
+      "reason": "Requires disposable PostgreSQL admin URL (SYLPHX_MIGRATE_TEST_DATABASE_URL); not run in the public clients mirror.",
+      "reviewed_at": "2026-12-21",
+      "expires_at": "2027-03-19"
+    },
+    {
+      "path": "cli/tests/migrate.rs",
+      "test": "postgres_migration_proof_data_migrate",
+      "reason": "Requires disposable PostgreSQL admin URL (SYLPHX_MIGRATE_TEST_DATABASE_URL); not run in the public clients mirror.",
+      "reviewed_at": "2026-12-21",
+      "expires_at": "2027-03-19"
+    }
+  ]
+}
