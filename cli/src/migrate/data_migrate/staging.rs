@@ -5,7 +5,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-use sylphx_migrate::lock_retry::is_retryable_lock_error;
+use sylphx_migration_seal::lock_retry::is_retryable_lock_error;
 
 pub(super) struct ApplyRetryPolicy {
     pub(super) max_attempts: u32,

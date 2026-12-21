@@ -3,7 +3,7 @@
 use std::process::Command;
 
 use sqlx::Executor;
-use sylphx_migrate::concurrent_recovery::{
+use sylphx_migration_seal::concurrent_recovery::{
     find_single_incomplete_native_version, recover_incomplete_concurrent_index, RecoveryAction,
 };
 
@@ -17,7 +17,7 @@ fn recovers_absent_invalid_and_valid_concurrent_index_and_refuses_non_concurrent
     rt.block_on(async {
     let url =
         std::env::var("SYLPHX_DCP_TEST_DATABASE_URL").expect("set SYLPHX_DCP_TEST_DATABASE_URL");
-    let mut db = sylphx_migrate::connect(&url).await.unwrap();
+    let mut db = sylphx_migration_seal::connect(&url).await.unwrap();
 
     db.execute(
         "CREATE SCHEMA IF NOT EXISTS _data_migrate;

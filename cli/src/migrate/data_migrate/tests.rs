@@ -1,7 +1,7 @@
 use std::{cell::Cell, ffi::OsStr, fs, path::Path};
 
 use super::*;
-use sylphx_migrate::{ReleaseTarget, RuntimeRoles, SourceTree};
+use sylphx_migration_seal::{ReleaseTarget, RuntimeRoles, SourceTree};
 
 pub(super) const TLS_URL: &str = "postgresql://fixture_writer:sample%3B%24word@db.example.invalid:6432/fixture?sslmode=verify-full";
 

@@ -9,7 +9,7 @@ use std::{
     fs,
     path::{Path, PathBuf},
 };
-use sylphx_migrate::{ReceiptReader, ReleaseTarget, RuntimeRoles, SourceTree};
+use sylphx_migration_seal::{ReceiptReader, ReleaseTarget, RuntimeRoles, SourceTree};
 type Result<T> = std::result::Result<T, String>;
 
 pub(crate) fn command() -> Command {
@@ -288,7 +288,7 @@ pub(crate) async fn run(args: &ArgMatches) -> std::result::Result<(), Failure> {
         })
         .transpose()
         .map_err(Failure::Refused)?;
-    let mut db = sylphx_migrate::connect(&url)
+    let mut db = sylphx_migration_seal::connect(&url)
         .await
         .map_err(Failure::Refused)?;
     if release_plan {

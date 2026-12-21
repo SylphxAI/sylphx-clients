@@ -1,5 +1,5 @@
 [package]
-name = "sylphx-migrate"
+name = "sylphx-migration-seal"
 version = "0.2.0"
 description = "Read-only PostgreSQL migration tree validation, ledger inspection, concurrent-index recovery, and deterministic Release v2 plan sealing for Sylphx CLI and controllers."
 keywords = ["sylphx", "postgres", "migrations", "sql"]

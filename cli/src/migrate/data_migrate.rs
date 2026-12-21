@@ -10,7 +10,7 @@ use percent_encoding::percent_decode_str;
 use url::Url;
 
 use crate::Failure;
-use sylphx_migrate::{
+use sylphx_migration_seal::{
     connect, grant_data_migrate_receipt_reads, ReceiptReader, ReleaseTarget, RuntimeRoles,
     SourceTree, TakeoverKind, VerifyOutcome,
 };
@@ -537,7 +537,7 @@ fn pending_json(tree: &SourceTree, output: &[u8]) -> Result<serde_json::Value> {
             .map(|(id, file, sha256)| {
                 (
                     id,
-                    sylphx_migrate::File {
+                    sylphx_migration_seal::File {
                         id: id.to_string(),
                         file,
                         sha256,
