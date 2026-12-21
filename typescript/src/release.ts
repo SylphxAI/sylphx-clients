@@ -54,6 +54,32 @@ export interface DeployReleaseRequest {
 	staticManifestDigest?: string
 }
 
+/** The request of ForcePromoteRelease. */
+export interface ForcePromoteReleaseRequest {
+	/** The environment to admit the exact commit into. */
+	parent: string
+	/**
+	 * The exact 40-character hexadecimal commit SHA to admit. Mutually exclusive
+	 * with `release`; one of `commit` or `release` must be provided.
+	 */
+	commit?: string
+	/**
+	 * An existing Release in this environment whose exact commit SHA will be
+	 * admitted. Mutually exclusive with `commit`.
+	 */
+	release?: string
+	/**
+	 * Human-authored justification recorded in both operator admissions and
+	 * audit events (at least 8 non-whitespace characters).
+	 */
+	reason: string
+	/**
+	 * Optional validity window for this break-glass admission (60s to 7 days;
+	 * default 24 hours).
+	 */
+	ttl?: string
+}
+
 /** The request of GetRelease. */
 export interface GetReleaseRequest {
 	/** The name of the release to get. */
@@ -457,6 +483,7 @@ runtime.registerSchemas({
 	'sylphx.release.v1.DeployReleaseRequest': [
 		['staticManifestDigest', 'static_manifest_digest'],
 	],
+	'sylphx.release.v1.ForcePromoteReleaseRequest': [],
 	'sylphx.release.v1.GetReleaseRequest': [],
 	'sylphx.release.v1.GetRolloutRequest': [],
 	'sylphx.release.v1.ListBuildAttemptsRequest': [
@@ -713,6 +740,30 @@ export class ReleasesCollection {
 			path: `/v1/${runtime.pathParam(request.name, 'orgs/*/projects/*/envs/*/releases/*', 'name')}:cancel`,
 			body: runtime.omit(request, ['name']),
 			bodyType: 'sylphx.release.v1.CancelReleaseRequest',
+			responseType: 'sylphx.common.v1.Operation',
+			mutation: true,
+		}, options)
+		return new runtime.Operation<Release>(this.client, operation, 'sylphx.release.v1.Release')
+	}
+
+	/**
+	 * Records an audited break-glass operator admission for one exact commit in
+	 * the environment so Release v2 admits it without waiting on Forge checks
+	 * and skips migration classification (the release step still runs). Requires
+	 * an explicit reason and admin permission. Idempotent per (environment,
+	 * commit) while active. The Operation is done once the admission and its
+	 * audit event commit atomically in one transaction.
+	 *
+	 * `POST /v1/{parent=orgs/*\/projects/*\/envs/*}/releases:forcePromote` · permission `release:admin` · effect `write`
+	 *
+	 * Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `UNAVAILABLE`.
+	 */
+	async forcePromote(request: ForcePromoteReleaseRequest, options?: runtime.CallOptions): Promise<runtime.Operation<Release>> {
+		const operation = await this.client.call<common.Operation>({
+			method: 'POST',
+			path: `/v1/${runtime.pathParam(request.parent, 'orgs/*/projects/*/envs/*', 'parent')}/releases:forcePromote`,
+			body: runtime.omit(request, ['parent']),
+			bodyType: 'sylphx.release.v1.ForcePromoteReleaseRequest',
 			responseType: 'sylphx.common.v1.Operation',
 			mutation: true,
 		}, options)

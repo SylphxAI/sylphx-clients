@@ -41,6 +41,13 @@
           },
           "id": "release.releases.cancel",
           "kind": "custom"
+        },
+        {
+          "http": {
+            "query_params": []
+          },
+          "id": "release.releases.force_promote",
+          "kind": "custom"
         }
       ],
       "resource_type": "release.sylphx.com/Release"

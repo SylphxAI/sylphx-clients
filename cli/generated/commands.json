@@ -28001,6 +28001,51 @@
                 "default": true,
                 "skip_flag": "--no-wait"
               }
+            },
+            {
+              "effect": "write",
+              "flags": [
+                {
+                  "field": "commit",
+                  "flag": "--commit",
+                  "summary": "The exact 40-character hexadecimal commit SHA to admit. Mutually exclusive with `release`; one of `commit` or `release` must be provided.",
+                  "type": "string"
+                },
+                {
+                  "field": "release",
+                  "flag": "--release",
+                  "summary": "An existing Release in this environment whose exact commit SHA will be admitted. Mutually exclusive with `commit`.",
+                  "type": "string"
+                },
+                {
+                  "field": "reason",
+                  "flag": "--reason",
+                  "required": true,
+                  "summary": "Human-authored justification recorded in both operator admissions and audit events (at least 8 non-whitespace characters).",
+                  "type": "string"
+                },
+                {
+                  "field": "ttl",
+                  "flag": "--ttl",
+                  "summary": "Optional validity window for this break-glass admission (60s to 7 days; default 24 hours).",
+                  "type": "duration"
+                }
+              ],
+              "http": "POST /v1/{parent=orgs/*/projects/*/envs/*}/releases:forcePromote",
+              "method": "release.releases.force_promote",
+              "permission": "release:admin",
+              "positional": {
+                "arg": "NAME",
+                "default_from_context": false,
+                "field": "parent",
+                "pattern": "orgs/{org}/projects/{project}/envs/{env}"
+              },
+              "summary": "Records an audited break-glass operator admission for one exact commit in the environment so Release v2 admits it without waiting on Forge checks and skips migration classification (the release step still runs). Requires an explicit reason and admin permission. Idempotent per (environment, commit) while active. The Operation is done once the admission and its audit event commit atomically in one transaction.",
+              "verb": "force-promote",
+              "waits": {
+                "default": true,
+                "skip_flag": "--no-wait"
+              }
             }
           ],
           "noun": "releases",

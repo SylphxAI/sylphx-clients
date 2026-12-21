@@ -9,7 +9,9 @@
 //! rejected or superseded. `status` prints the live Release and, when a newer
 //! one is in flight, that one too.
 
+mod force_promote;
 mod static_upload;
+pub(crate) use force_promote::{command as force_promote_command, run as run_force_promote};
 
 use std::io::IsTerminal;
 use std::time::{Duration, Instant};
@@ -26,21 +28,11 @@ use crate::{confirm, names, Failure};
 const POLL: Duration = Duration::from_secs(3);
 
 fn env_arg() -> Arg {
-    Arg::new("env")
-        .long("env")
-        .value_name("NAME")
-        .help("orgs/{org}/projects/{project}/envs/{env}; default: the linked or key's environment")
+    force_promote::env_arg()
 }
 
 fn follow_args(cmd: Command) -> Command {
-    cmd.arg(
-        Arg::new("timeout")
-            .long("timeout")
-            .value_name("SECONDS")
-            .default_value("1800")
-            .value_parser(clap::value_parser!(u64).range(1..))
-            .help("Stop following the Release after this long (exit 1)"),
-    )
+    force_promote::follow_args(cmd)
 }
 
 fn deploy_command(name: &'static str, about: &'static str) -> Command {

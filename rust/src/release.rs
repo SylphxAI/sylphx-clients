@@ -141,6 +141,55 @@ pub struct DeployReleaseRequest {
     pub static_manifest_digest: String,
 }
 
+/// The request of ForcePromoteRelease.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct ForcePromoteReleaseRequest {
+    /// The environment to admit the exact commit into.
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub parent: String,
+    /// The exact 40-character hexadecimal commit SHA to admit. Mutually exclusive
+    /// with `release`; one of `commit` or `release` must be provided.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub commit: String,
+    /// An existing Release in this environment whose exact commit SHA will be
+    /// admitted. Mutually exclusive with `commit`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub release: String,
+    /// Human-authored justification recorded in both operator admissions and
+    /// audit events (at least 8 non-whitespace characters).
+    ///
+    /// Field behavior: `required`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub reason: String,
+    /// Optional validity window for this break-glass admission (60s to 7 days;
+    /// default 24 hours).
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default"
+    )]
+    pub ttl: String,
+}
+
 /// The request of GetRelease.
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]
@@ -1757,6 +1806,38 @@ impl<'a, T: crate::runtime::Transport> ReleasesCollection<'a, T> {
             path,
             query: query.0,
             body: Some(crate::runtime::body_without(&request, &["name"])?),
+            mutation: true,
+            origin: None,
+            effect_ids: false,
+        };
+        let operation = self.client.call(http).await?;
+        Ok(crate::runtime::Operation::new(self.client, operation))
+    }
+
+    /// Records an audited break-glass operator admission for one exact commit in
+    /// the environment so Release v2 admits it without waiting on Forge checks
+    /// and skips migration classification (the release step still runs). Requires
+    /// an explicit reason and admin permission. Idempotent per (environment,
+    /// commit) while active. The Operation is done once the admission and its
+    /// audit event commit atomically in one transaction.
+    ///
+    /// `POST /v1/{parent=orgs/*/projects/*/envs/*}/releases:forcePromote` · permission `release:admin` · effect `write`
+    ///
+    /// Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `INVALID_FIELD`, `INVALID_STATE`, `UNAVAILABLE`.
+    pub async fn force_promote(
+        &self,
+        request: ForcePromoteReleaseRequest,
+    ) -> Result<crate::runtime::Operation<'a, T, Release>, crate::runtime::Error> {
+        let path = format!(
+            "/v1/{}/releases:forcePromote",
+            crate::runtime::path_param(&request.parent, "orgs/*/projects/*/envs/*", "parent")?
+        );
+        let query = crate::runtime::Query::default();
+        let http = crate::runtime::HttpRequest {
+            method: "POST",
+            path,
+            query: query.0,
+            body: Some(crate::runtime::body_without(&request, &["parent"])?),
             mutation: true,
             origin: None,
             effect_ids: false,

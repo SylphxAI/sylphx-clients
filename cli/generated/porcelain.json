@@ -67,6 +67,9 @@
     "org": [
       "use"
     ],
+    "release": [
+      "force-promote"
+    ],
     "rollback": [],
     "status": [],
     "token": [],

@@ -161,4 +161,45 @@ mod tests {
             "generated/porcelain.json is stale: regenerate it"
         );
     }
+
+    #[test]
+    fn customer_cli_tree_excludes_internal_and_weird_collections() {
+        let tree = crate::tree::load();
+        let blocked = [
+            "platform_usage_holds",
+            "scale_sets",
+            "service_observations",
+            "uptime_manifests",
+            "revenue_facts",
+            "revenue_sources",
+            "chat_sticker_packs",
+            "chat_reports",
+            "chat_profiles",
+            "masked_aliases",
+            "app_passwords",
+            "mailbox_oauth_apps",
+            "mailbox_connect_links",
+            "reseller_channels",
+            "partner_entitlements",
+            "bank_transfer_accounts",
+            "bank_receipts",
+            "tax_threshold_statuses",
+            "exchange_rates",
+            "store_consumption_requests",
+            "invoice_settlements",
+            "processor_events",
+            "price_catalog",
+        ];
+        for svc in &tree.services {
+            assert_ne!(svc.noun, "runners", "runners service must stay hidden");
+            for c in &svc.collections {
+                assert!(
+                    !blocked.contains(&c.collection.as_str()),
+                    "internal collection `{}` in `{}` leaked into CLI tree",
+                    c.collection,
+                    svc.noun
+                );
+            }
+        }
+    }
 }

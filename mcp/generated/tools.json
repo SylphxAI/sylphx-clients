@@ -44308,6 +44308,56 @@
     {
       "annotations": {
         "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Records an audited break-glass operator admission for one exact commit in the environment so Release v2 admits it without waiting on Forge checks and skips migration classification (the release step still runs). Requires an explicit reason and admin permission. Idempotent per (environment, commit) while active. The Operation is done once the admission and its audit event commit atomically in one transaction."
+      },
+      "description": "Records an audited break-glass operator admission for one exact commit in\nthe environment so Release v2 admits it without waiting on Forge checks\nand skips migration classification (the release step still runs). Requires\nan explicit reason and admin permission. Idempotent per (environment,\ncommit) while active. The Operation is done once the admission and its\naudit event commit atomically in one transaction.",
+      "effect": "write",
+      "http": "POST /v1/{parent=orgs/*/projects/*/envs/*}/releases:forcePromote",
+      "input_schema": {
+        "additionalProperties": false,
+        "description": "The request of ForcePromoteRelease.",
+        "properties": {
+          "commit": {
+            "description": "The exact 40-character hexadecimal commit SHA to admit. Mutually exclusive\nwith `release`; one of `commit` or `release` must be provided.",
+            "type": "string"
+          },
+          "parent": {
+            "description": "The environment to admit the exact commit into.",
+            "type": "string",
+            "x-sylphx-resource-reference": "release.sylphx.com/Release"
+          },
+          "reason": {
+            "description": "Human-authored justification recorded in both operator admissions and\naudit events (at least 8 non-whitespace characters).",
+            "type": "string"
+          },
+          "release": {
+            "description": "An existing Release in this environment whose exact commit SHA will be\nadmitted. Mutually exclusive with `commit`.",
+            "type": "string",
+            "x-sylphx-resource-reference": "release.sylphx.com/Release"
+          },
+          "ttl": {
+            "description": "Optional validity window for this break-glass admission (60s to 7 days;\ndefault 24 hours).",
+            "pattern": "^-?[0-9]+(\\.[0-9]+)?s$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "parent",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "long_running": true,
+      "method_id": "release.releases.force_promote",
+      "permission": "release:admin",
+      "tool": "release_releases_force_promote"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": false,
         "readOnlyHint": true,

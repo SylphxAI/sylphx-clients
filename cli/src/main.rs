@@ -58,6 +58,7 @@ const HAND_WRITTEN: &[(&str, &str)] = &[
     ("events", "listen"),
     ("hosting", hosting_gitlab::COMMAND),
     ("data", "docs"),
+    ("release", "force-promote"),
 ];
 
 fn cli(tree: &Tree) -> Command {
@@ -358,9 +359,9 @@ fn cli(tree: &Tree) -> Command {
         } else if s.get_name() == "ai" {
             s.subcommand(ai_aliases::command())
         } else if s.get_name() == "events" {
-            // `events listen` is porcelain on the generated `events` service:
-            // a topic relayed to a local URL through a temporary Queue.
             s.subcommand(events_listen::command())
+        } else if s.get_name() == "release" {
+            s.subcommand(release_cmd::force_promote_command())
         } else {
             s
         };
@@ -863,6 +864,18 @@ async fn run(tree: &Tree, m: &ArgMatches) -> Result<(), Failure> {
         "events" if sub.subcommand_name() == Some("listen") => {
             let (_, lm) = sub.subcommand().expect("checked");
             events_listen::run(&client().await?, lm, format == Format::Json).await
+        }
+        "release" if sub.subcommand_name() == Some("force-promote") => {
+            let (_, fm) = sub.subcommand().expect("checked");
+            release_cmd::run_force_promote(
+                &client().await?,
+                fm,
+                org,
+                format,
+                m.get_flag("yes"),
+                m.get_flag("no-wait"),
+            )
+            .await
         }
         "auth" if matches!(sub.subcommand_name(), Some("enable" | "status")) => {
             let (verb, vm) = sub.subcommand().expect("checked");
@@ -1560,47 +1573,6 @@ mod hosting_contract_tests {
             "Other:",
         ] {
             assert!(!help.contains(leaked), "leaked `{leaked}` in:\n{help}");
-        }
-    }
-
-    #[test]
-    fn customer_cli_tree_excludes_internal_and_weird_collections() {
-        let tree = tree::load();
-        let blocked = [
-            "platform_usage_holds",
-            "scale_sets",
-            "service_observations",
-            "uptime_manifests",
-            "revenue_facts",
-            "revenue_sources",
-            "chat_sticker_packs",
-            "chat_reports",
-            "chat_profiles",
-            "masked_aliases",
-            "app_passwords",
-            "mailbox_oauth_apps",
-            "mailbox_connect_links",
-            "reseller_channels",
-            "partner_entitlements",
-            "bank_transfer_accounts",
-            "bank_receipts",
-            "tax_threshold_statuses",
-            "exchange_rates",
-            "store_consumption_requests",
-            "invoice_settlements",
-            "processor_events",
-            "price_catalog",
-        ];
-        for svc in &tree.services {
-            assert_ne!(svc.noun, "runners", "runners service must stay hidden");
-            for c in &svc.collections {
-                assert!(
-                    !blocked.contains(&c.collection.as_str()),
-                    "internal collection `{}` in `{}` leaked into CLI tree",
-                    c.collection,
-                    svc.noun
-                );
-            }
         }
     }
 }

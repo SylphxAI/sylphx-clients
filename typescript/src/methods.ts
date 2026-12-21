@@ -7948,6 +7948,17 @@ export const METHODS: Readonly<Record<string, MethodSpec>> = {
 		effect: 'write',
 		permission: 'release:write',
 	},
+	'release.releases.force_promote': {
+		id: 'release.releases.force_promote',
+		httpMethod: 'POST',
+		template: '/v1/{parent=orgs/*/projects/*/envs/*}/releases:forcePromote',
+		pathParams: [['parent', 'orgs/*/projects/*/envs/*']],
+		queryParams: [],
+		body: '*',
+		longRunning: true,
+		effect: 'write',
+		permission: 'release:admin',
+	},
 	'release.releases.get': {
 		id: 'release.releases.get',
 		httpMethod: 'GET',
