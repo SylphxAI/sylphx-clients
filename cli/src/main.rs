@@ -384,7 +384,8 @@ const HELP_GROUPS: &[(&str, &[&str])] = &[
     (
         "Workflow",
         &[
-            "dev", "up", "logs", "env", "init", "link", "deploy", "status", "rollback",
+            "dev", "up", "logs", "env", "init", "link", "deploy", "promote", "status", "inspect",
+            "rollback",
         ],
     ),
     (
@@ -735,7 +736,7 @@ async fn run(tree: &Tree, m: &ArgMatches) -> Result<(), Failure> {
         "dev" => dev_cmd::run(client(), sub, org).await,
         "env" => env_cmd::run(&client().await?, sub, org, format, m.get_flag("yes")).await,
         "logs" => logs_cmd::run(&client().await?, sub, org, format).await,
-        "up" | "deploy" | "status" | "rollback" => {
+        "up" | "deploy" | "promote" | "status" | "inspect" | "rollback" => {
             let release_verb = if name == "up" { "deploy" } else { name };
             release_cmd::run(
                 &client().await?,

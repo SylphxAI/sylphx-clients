@@ -10,6 +10,9 @@
 //! one is in flight, that one too.
 
 mod force_promote;
+mod inspect;
+mod porcelain_dx;
+mod promote;
 mod static_upload;
 pub(crate) use force_promote::{command as force_promote_command, run as run_force_promote};
 
@@ -18,9 +21,8 @@ use std::time::{Duration, Instant};
 
 use clap::{Arg, ArgAction, ArgMatches, Command};
 use serde_json::{json, Value};
-use sylphx::Client;
+use sylphx::{Client, Transport};
 
-use crate::context::{self, Link};
 use crate::output::{self, Format};
 use crate::{confirm, names, Failure};
 
@@ -41,6 +43,7 @@ fn deploy_command(name: &'static str, about: &'static str) -> Command {
             .about(about)
             .after_help("Managed resources in sylphx.toml: [resources.database], [resources.kv] and [resources.search] may omit tier and storage_gb for platform-managed sizing. Explicit sizing stays repository-owned intent. An explicit database tier uses the resource API's resize planner; omitting it never resizes an existing binding. Other resource kinds keep their own contracts.")
             .arg(env_arg())
+            .arg(porcelain_dx::prod_arg())
             .arg(Arg::new("folder").value_name("DIR").conflicts_with_all(["dir", "commit", "redeploy"]).help("Upload a built static directory without Git (e.g. ./dist)"))
             .arg(Arg::new("dir").long("dir").value_name("PATH").conflicts_with_all(["commit", "redeploy"]).help("Upload a static directory instead of a commit"))
             .arg(
@@ -65,23 +68,24 @@ fn deploy_command(name: &'static str, about: &'static str) -> Command {
     )
 }
 
-pub fn commands() -> [Command; 4] {
+pub fn commands() -> [Command; 6] {
     [
-        deploy_command(
-            "up",
-            "Deploy the linked environment (alias for deploy)",
-        ),
+        deploy_command("up", "Deploy the linked environment (alias for deploy)"),
         deploy_command(
             "deploy",
             "Deploy a static folder without Git or a built commit (default: HEAD), followed until live or failed",
         ),
+        promote::command(),
         Command::new("status")
             .about("Show the linked environment's live Release and any newer one in flight")
-            .arg(env_arg()),
+            .arg(env_arg())
+            .arg(porcelain_dx::prod_arg()),
+        inspect::command(),
         follow_args(
             Command::new("rollback")
                 .about("Roll the linked environment back to the previous served artifacts (or --to), without a build")
                 .arg(env_arg())
+                .arg(porcelain_dx::prod_arg())
                 .arg(
                     Arg::new("to")
                         .long("to")
@@ -98,30 +102,7 @@ pub(crate) async fn environment(
     sub: &ArgMatches,
     org: Option<&str>,
 ) -> Result<String, Failure> {
-    if let Some(given) = sub.get_one::<String>("env") {
-        if !given.starts_with("orgs/") {
-            return Err(Failure::Usage(
-                "--env: a full name, orgs/{org}/projects/{project}/envs/{env}".into(),
-            ));
-        }
-        return names::resolve(client, given).await;
-    }
-    let cwd = std::env::current_dir().map_err(|e| e.to_string())?;
-    let link = match context::default_link_for(&cwd, org).map_err(Failure::Usage)? {
-        Some(l) => l,
-        None => Link::from_whoami(&client.invoke("access.whoami", json!({})).await?),
-    };
-    if link.env.is_empty() {
-        let hint = match crate::detect::detect_project(&cwd) {
-            Some(d) => format!(
-                "no environment linked (detected {} / {} on port {}): run `sylphx init --unclaimed --write-config` for instant zero-config setup, or `sylphx link --env …`, or pass --env",
-                d.framework, d.runtime, d.port
-            ),
-            None => "no environment: pass --env, or run `sylphx link --env …` (or `sylphx init --unclaimed`)".to_owned(),
-        };
-        return Err(Failure::Usage(hint));
-    }
-    names::resolve(client, &link.env).await
+    porcelain_dx::resolve_environment(client, sub, org).await
 }
 
 fn head_commit() -> Result<String, Failure> {
@@ -396,10 +377,11 @@ fn describe(release: &Value) -> String {
         .into_iter()
         .flatten()
     {
+        let svc_name = text(service, "/service_name");
         let source = text(service, "/source_sha");
+        let convergence = porcelain_dx::member_convergence_suffix(release, svc_name);
         out.push_str(&format!(
-            "\n  {}  {}  {}",
-            text(service, "/service_name"),
+            "\n  {svc_name}  {}  {}{convergence}",
             text(service, "/artifact_digest"),
             if source.is_empty() {
                 "source unknown"
@@ -437,6 +419,16 @@ async fn follow(
     client: &Client,
     name: &str,
     timeout: Duration,
+    format: Format,
+) -> Result<(), Failure> {
+    follow_with_poll(client, name, timeout, POLL, format).await
+}
+
+pub(super) async fn follow_with_poll<T: Transport>(
+    client: &Client<T>,
+    name: &str,
+    timeout: Duration,
+    poll: Duration,
     format: Format,
 ) -> Result<(), Failure> {
     let tty = std::io::stderr().is_terminal();
@@ -490,7 +482,7 @@ async fn follow(
         if tty {
             eprint!("\r{} {}…", short(name), human_state_label(state));
         }
-        tokio::time::sleep(POLL).await;
+        tokio::time::sleep(poll).await;
     }
 }
 
@@ -547,6 +539,12 @@ pub async fn run(
     yes: bool,
     no_wait: bool,
 ) -> Result<(), Failure> {
+    if verb == "inspect" {
+        return inspect::run(client, sub, org, format).await;
+    }
+    if verb == "promote" {
+        return promote::run(client, sub, org, format, no_wait).await;
+    }
     let env = environment(client, sub, org).await?;
     if verb == "status" {
         let page = client
@@ -572,56 +570,31 @@ pub async fn run(
         }
         return Ok(());
     }
-    if matches!(verb, "deploy" | "up") && sub.get_flag("detect") {
-        if let Ok(cwd) = std::env::current_dir() {
-            if let Some(d) = crate::detect::detect_project(&cwd) {
-                eprintln!(
-                    "detected {} ({}) service={} port={} health={}",
-                    d.framework, d.runtime, d.service_name, d.port, d.healthcheck_path
-                );
-            }
-        }
+    if matches!(verb, "deploy" | "up") {
+        return porcelain_dx::run_deploy(client, &env, sub, format, no_wait).await;
     }
-    let op = if matches!(verb, "deploy" | "up") {
-        let request = if let Some(dir) = sub
-            .get_one::<String>("folder")
-            .or_else(|| sub.get_one::<String>("dir"))
-        {
-            let digest = static_upload::upload(client, &env, dir.as_ref()).await?;
-            json!({"parent": env, "static_manifest_digest": digest})
-        } else {
-            let commit = match sub.get_one::<String>("commit") {
-                Some(c) => c.clone(),
-                None if sub.get_flag("redeploy") => String::new(),
-                None => head_commit()?,
-            };
-            json!({"parent": env, "commit": commit})
-        };
-        client.invoke("release.releases.deploy", request).await?
-    } else {
-        let to = match sub.get_one::<String>("to") {
-            Some(to) if to.starts_with("orgs/") => names::resolve(client, to).await?,
-            Some(to) => format!("{env}/releases/{to}"),
-            None => String::new(),
-        };
-        if !yes {
-            confirm(&format!(
-                "Roll {} back to {}?",
-                short(&env),
-                if to.is_empty() {
-                    "the previous served Release"
-                } else {
-                    short(&to)
-                }
-            ))?;
-        }
-        client
-            .invoke(
-                "release.releases.rollback",
-                json!({"parent": env, "release": to}),
-            )
-            .await?
+    let to = match sub.get_one::<String>("to") {
+        Some(to) if to.starts_with("orgs/") => names::resolve(client, to).await?,
+        Some(to) => format!("{env}/releases/{to}"),
+        None => String::new(),
     };
+    if !yes {
+        confirm(&format!(
+            "Roll {} back to {}?",
+            short(&env),
+            if to.is_empty() {
+                "the previous served Release"
+            } else {
+                short(&to)
+            }
+        ))?;
+    }
+    let op = client
+        .invoke(
+            "release.releases.rollback",
+            json!({"parent": env, "release": to}),
+        )
+        .await?;
     let name = written(&op)?;
     if no_wait {
         print(op.get("response").unwrap_or(&op), format);

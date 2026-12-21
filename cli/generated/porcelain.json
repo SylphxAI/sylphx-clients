@@ -51,6 +51,7 @@
       "unbind"
     ],
     "init": [],
+    "inspect": [],
     "link": [],
     "login": [],
     "logout": [],
@@ -67,6 +68,7 @@
     "org": [
       "use"
     ],
+    "promote": [],
     "release": [
       "force-promote"
     ],
