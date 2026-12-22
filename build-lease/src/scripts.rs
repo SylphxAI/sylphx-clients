@@ -65,17 +65,62 @@ impl Startup {
     }
 }
 
+/// Flint starts the guest service with a clean system PATH. Restore the
+/// stock Build toolchain directories only for an unprivileged user action.
+/// An explicit caller PATH (including empty) and any other inherited PATH
+/// keep their original semantics. Root setup continues to use `start_script`.
+pub fn user_start_script(
+    setup: &str,
+    provision: bool,
+    env: &std::collections::BTreeMap<String, String>,
+) -> String {
+    action_script(setup, provision, Some(env))
+}
+
+// Check the actual effective UID before looking up any commands through PATH.
+const REQUIRE_USER: &str = r#"[ "$(/usr/bin/id -u)" -gt 0 ] || exit 125
+"#;
+
+// The shared action also prepares a fresh workspace as root. Restrict its
+// search path before setup, including when a container supplied the stock
+// template PATH. Pass the selected prefix through the provisioning subshell.
+const ACTION_PATH: &str = r#"if [ "$(/usr/bin/id -u)" -gt 0 ]; then
+  export sylphx_workspace_bin="$W/cargo/bin:"
+else
+  export sylphx_workspace_bin=
+  export PATH="${PATH#/opt/cargo/bin:/opt/python/bin:}"
+fi
+"#;
+
+// Match templates/build/Dockerfile. Run setup with the original system PATH.
+const USER_TOOL_PATH: &str = r#"if [ "${PATH-}" = /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin ]; then
+  export PATH="/opt/cargo/bin:/opt/python/bin:/usr/local/go/bin:/usr/lib/postgresql/18/bin:$PATH"
+fi
+"#;
+
 /// One guest action, with positional arguments `W, R, E, command…`.
 /// Client-quoted setup executes in a subshell before bounded provisioning.
 /// Startup failures are 125; command exits, including 125, retain their status.
 pub fn start_script(setup: &str, provision: bool) -> String {
+    action_script(setup, provision, None)
+}
+
+fn action_script(
+    setup: &str,
+    provision: bool,
+    user_env: Option<&std::collections::BTreeMap<String, String>>,
+) -> String {
     fn quoted(script: &str) -> String {
         format!("'{}'", script.replace('\'', "'\\''"))
     }
+    let guard = if user_env.is_some() { REQUIRE_USER } else { "" };
     let mut script = format!(
-        "set -e\ntrap 'exit 125' 0\nexport W=$1 R=$2 E=$3\n( sh -c {} sylphx-setup \"$@\" ) || exit 125\n",
+        "{guard}set -e\ntrap 'exit 125' 0\nexport W=$1 R=$2 E=$3\n{ACTION_PATH}( sh -c {} sylphx-setup \"$@\" ) || exit 125\n",
         quoted(&format!("set -eu\n{setup}\n")),
     );
+    if user_env.is_some_and(|env| !env.contains_key("PATH")) {
+        script.push_str(USER_TOOL_PATH);
+    }
     if provision {
         script.push_str(&format!(
             "rm -f \"$W/.sylphx/provisioned-rustup-home\"\ntimeout 900 sh -c {} sylphx-provision \"$W\" \"$R\" || exit 125\nif [ -f \"$W/.sylphx/provisioned-rustup-home\" ]; then export RUSTUP_HOME=$(cat \"$W/.sylphx/provisioned-rustup-home\"); rm -f \"$W/.sylphx/provisioned-rustup-home\"; fi\n",
@@ -88,11 +133,13 @@ pub fn start_script(setup: &str, provision: bool) -> String {
 }
 
 /// The directories both guest scripts share: the build caches live on the
-/// workspace (`$W`) so a warm machine reuses them.
+/// workspace (`$W`) so a warm machine reuses them. Standalone user scripts
+/// get the workspace binaries. Composed actions supply the prefix above.
 macro_rules! guest_dirs {
     () => {
         r#"export CARGO_TARGET_DIR="${CARGO_TARGET_DIR-$W/target}" CARGO_HOME="${CARGO_HOME-$W/cargo}" SCCACHE_DIR="$W/sccache"
-export PATH="$W/cargo/bin:$PATH"
+export PATH="${sylphx_workspace_bin-$W/cargo/bin:}$PATH"
+unset sylphx_workspace_bin
 "#
     };
 }
@@ -370,3 +417,7 @@ exit 0
 #[cfg(test)]
 #[path = "scripts_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "scripts_path_tests.rs"]
+mod path_tests;
