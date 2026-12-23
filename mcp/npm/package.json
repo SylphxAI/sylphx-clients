@@ -1,6 +1,6 @@
 {
 	"name": "@sylphx/mcp",
-	"version": "0.29.131",
+	"version": "0.29.132",
 	"description": "The Sylphx 8-pillar Agent-Native MCP server: tools, resources, and prompts across compute, data, security, flow, comms, observe, ai, and money (runs `sylphx mcp`).",
 	"license": "MIT",
 	"type": "module",
@@ -30,7 +30,7 @@
 		"README.md"
 	],
 	"dependencies": {
-		"@sylphx/cli": "0.29.131"
+		"@sylphx/cli": "0.29.132"
 	},
 	"engines": {
 		"node": ">=18"
