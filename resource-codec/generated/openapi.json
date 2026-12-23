@@ -29449,9 +29449,19 @@
             "readOnly": true,
             "type": "string"
           },
+          "business_registration_number": {
+            "description": "Business registration number, distinct from a tax ID. Required for non-GB businesses; maximum 64 characters.",
+            "type": "string",
+            "x-sylphx-immutable": true
+          },
           "buyer_country_code": {
             "description": "Where the buyer is, upper-case ISO 3166-1 alpha-2, when the caller knows\nit (for example from the request's IP address). A country the\nenvironment's checkout policy denies is refused here, before any page is\nmade, unless the policy lets a business buy. Not trusted for anything\nelse: the billing address the buyer gives is checked again when the\npayment completes.",
             "type": "string",
+            "x-sylphx-immutable": true
+          },
+          "buyer_is_business": {
+            "description": "Business purchase. Requires buyer_country_code (ISO 3166-1 alpha-2).",
+            "type": "boolean",
             "x-sylphx-immutable": true
           },
           "cancel_url": {
@@ -29945,6 +29955,10 @@
             "description": "Whether the buyer may enter promotion codes on the hosted page.",
             "type": "boolean"
           },
+          "business_registration_number": {
+            "description": "Business registration number, distinct from a tax ID. Required for non-GB businesses; maximum 64 characters.",
+            "type": "string"
+          },
           "buyer_country_code": {
             "description": "Optional buyer country hint, upper-case ISO 3166-1 alpha-2.",
             "type": "string"
@@ -29952,6 +29966,10 @@
           "buyer_email": {
             "description": "Optional buyer email; omit for an anonymous claimable guest checkout.",
             "type": "string"
+          },
+          "buyer_is_business": {
+            "description": "Business purchase. Requires buyer_country_code (ISO 3166-1 alpha-2).",
+            "type": "boolean"
           },
           "cancel_url": {
             "description": "Optional HTTPS URL when the buyer cancels checkout.",
@@ -36358,6 +36376,10 @@
             "description": "Whether the buyer may enter promotion codes on the hosted page.",
             "type": "boolean"
           },
+          "business_registration_number": {
+            "description": "Business registration number, distinct from a tax ID. Required for non-GB businesses; maximum 64 characters.",
+            "type": "string"
+          },
           "buyer_country_code": {
             "description": "Optional buyer country hint, upper-case ISO 3166-1 alpha-2.",
             "type": "string"
@@ -36365,6 +36387,10 @@
           "buyer_email": {
             "description": "Optional buyer email hint.",
             "type": "string"
+          },
+          "buyer_is_business": {
+            "description": "Business purchase. Requires buyer_country_code (ISO 3166-1 alpha-2).",
+            "type": "boolean"
           },
           "cancel_url": {
             "description": "Optional HTTPS URL when the buyer cancels checkout.",
@@ -58311,6 +58337,10 @@
                     "description": "Whether the buyer may enter promotion codes on the hosted page.",
                     "type": "boolean"
                   },
+                  "business_registration_number": {
+                    "description": "Business registration number, distinct from a tax ID. Required for non-GB businesses; maximum 64 characters.",
+                    "type": "string"
+                  },
                   "buyer_country_code": {
                     "description": "Optional buyer country hint, upper-case ISO 3166-1 alpha-2.",
                     "type": "string"
@@ -58318,6 +58348,10 @@
                   "buyer_email": {
                     "description": "Optional buyer email; omit for an anonymous claimable guest checkout.",
                     "type": "string"
+                  },
+                  "buyer_is_business": {
+                    "description": "Business purchase. Requires buyer_country_code (ISO 3166-1 alpha-2).",
+                    "type": "boolean"
                   },
                   "cancel_url": {
                     "description": "Optional HTTPS URL when the buyer cancels checkout.",
@@ -58509,6 +58543,10 @@
                     "description": "Whether the buyer may enter promotion codes on the hosted page.",
                     "type": "boolean"
                   },
+                  "business_registration_number": {
+                    "description": "Business registration number, distinct from a tax ID. Required for non-GB businesses; maximum 64 characters.",
+                    "type": "string"
+                  },
                   "buyer_country_code": {
                     "description": "Optional buyer country hint, upper-case ISO 3166-1 alpha-2.",
                     "type": "string"
@@ -58516,6 +58554,10 @@
                   "buyer_email": {
                     "description": "Optional buyer email hint.",
                     "type": "string"
+                  },
+                  "buyer_is_business": {
+                    "description": "Business purchase. Requires buyer_country_code (ISO 3166-1 alpha-2).",
+                    "type": "boolean"
                   },
                   "cancel_url": {
                     "description": "Optional HTTPS URL when the buyer cancels checkout.",

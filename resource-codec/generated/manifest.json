@@ -90968,6 +90968,46 @@
             "kind": "scalar",
             "scalar": "bool"
           }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL",
+            "IMMUTABLE"
+          ],
+          "cli_flag": "",
+          "doc": "Business purchase. Requires buyer_country_code (ISO 3166-1 alpha-2).",
+          "filterable": false,
+          "name": "buyer_is_business",
+          "number": 56,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "bool"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL",
+            "IMMUTABLE"
+          ],
+          "cli_flag": "",
+          "doc": "Business registration number, distinct from a tax ID. Required for non-GB businesses; maximum 64 characters.",
+          "filterable": false,
+          "name": "business_registration_number",
+          "number": 57,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
+          }
         }
       ],
       "name": "sylphx.money.v1.CheckoutSession",
@@ -92217,6 +92257,44 @@
           "type": {
             "kind": "scalar",
             "scalar": "bool"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Business purchase. Requires buyer_country_code (ISO 3166-1 alpha-2).",
+          "filterable": false,
+          "name": "buyer_is_business",
+          "number": 23,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "bool"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Business registration number, distinct from a tax ID. Required for non-GB businesses; maximum 64 characters.",
+          "filterable": false,
+          "name": "business_registration_number",
+          "number": 24,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
           }
         }
       ],
@@ -111612,6 +111690,44 @@
           "type": {
             "kind": "message",
             "name": "sylphx.money.v1.CheckoutTaxIdCollection"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Business purchase. Requires buyer_country_code (ISO 3166-1 alpha-2).",
+          "filterable": false,
+          "name": "buyer_is_business",
+          "number": 17,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "bool"
+          }
+        },
+        {
+          "behaviors": [
+            "OPTIONAL"
+          ],
+          "cli_flag": "",
+          "doc": "Business registration number, distinct from a tax ID. Required for non-GB businesses; maximum 64 characters.",
+          "filterable": false,
+          "name": "business_registration_number",
+          "number": 18,
+          "oneof": null,
+          "optional": false,
+          "repeated": false,
+          "resource_reference": null,
+          "sensitive": false,
+          "type": {
+            "kind": "scalar",
+            "scalar": "string"
           }
         }
       ],

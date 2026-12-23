@@ -780,6 +780,10 @@ export interface CheckoutSession {
 	disableProcessorRecovery?: boolean
 	/** True when a `:claim` request replayed a checkout already bound to the same owner. */
 	readonly idempotentReplay?: boolean
+	/** Business purchase. Requires buyer_country_code (ISO 3166-1 alpha-2). */
+	buyerIsBusiness?: boolean
+	/** Business registration number, distinct from a tax ID. Required for non-GB businesses; maximum 64 characters. */
+	businessRegistrationNumber?: string
 }
 
 /** The exact immutable scope captured by Money at checkout creation. */
@@ -955,6 +959,10 @@ export interface ClientCreateCheckoutSessionRequest {
 	metadata?: Record<string, string>
 	/** Opt out of Stripe-hosted recovery links when checkout must be revocable. */
 	disableProcessorRecovery?: boolean
+	/** Business purchase. Requires buyer_country_code (ISO 3166-1 alpha-2). */
+	buyerIsBusiness?: boolean
+	/** Business registration number, distinct from a tax ID. Required for non-GB businesses; maximum 64 characters. */
+	businessRegistrationNumber?: string
 }
 
 /** The request of ClientVerifyStorePurchase. */
@@ -4274,6 +4282,10 @@ export interface UserCreateCheckoutSessionRequest {
 	paymentMethod?: string
 	/** Optional tax ID collection toggle on the hosted checkout page. */
 	taxIdCollection?: CheckoutTaxIdCollection
+	/** Business purchase. Requires buyer_country_code (ISO 3166-1 alpha-2). */
+	buyerIsBusiness?: boolean
+	/** Business registration number, distinct from a tax ID. Required for non-GB businesses; maximum 64 characters. */
+	businessRegistrationNumber?: string
 }
 
 /** Request of UserCreatePortalSession. */
@@ -4640,6 +4652,8 @@ runtime.registerSchemas({
 		['taxIdCollection', 'tax_id_collection', 'sylphx.money.v1.CheckoutTaxIdCollection'],
 		['disableProcessorRecovery', 'disable_processor_recovery'],
 		['idempotentReplay', 'idempotent_replay'],
+		['buyerIsBusiness', 'buyer_is_business'],
+		['businessRegistrationNumber', 'business_registration_number'],
 	],
 	'sylphx.money.v1.CheckoutSessionScope': [
 		['subject', 'subject', 'sylphx.money.v1.Subject'],
@@ -4699,6 +4713,8 @@ runtime.registerSchemas({
 		['buyerCountryCode', 'buyer_country_code'],
 		['metadata', 'metadata', undefined, 'map'],
 		['disableProcessorRecovery', 'disable_processor_recovery'],
+		['buyerIsBusiness', 'buyer_is_business'],
+		['businessRegistrationNumber', 'business_registration_number'],
 	],
 	'sylphx.money.v1.ClientVerifyStorePurchaseRequest': [
 		['subject', 'subject', 'sylphx.money.v1.Subject'],
@@ -5656,6 +5672,8 @@ runtime.registerSchemas({
 		['buyerEmail', 'buyer_email'],
 		['paymentMethod', 'payment_method'],
 		['taxIdCollection', 'tax_id_collection', 'sylphx.money.v1.CheckoutTaxIdCollection'],
+		['buyerIsBusiness', 'buyer_is_business'],
+		['businessRegistrationNumber', 'business_registration_number'],
 	],
 	'sylphx.money.v1.UserCreatePortalSessionRequest': [
 		['subject', 'subject', 'sylphx.money.v1.Subject'],

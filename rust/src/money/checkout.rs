@@ -1238,6 +1238,26 @@ pub struct CheckoutSession {
         alias = "idempotentReplay"
     )]
     pub idempotent_replay: Option<bool>,
+    /// Business purchase. Requires buyer_country_code (ISO 3166-1 alpha-2).
+    ///
+    /// Field behavior: `immutable`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "buyerIsBusiness"
+    )]
+    pub buyer_is_business: bool,
+    /// Business registration number, distinct from a tax ID. Required for non-GB businesses; maximum 64 characters.
+    ///
+    /// Field behavior: `immutable`.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "businessRegistrationNumber"
+    )]
+    pub business_registration_number: String,
 }
 
 /// The exact immutable scope captured by Money at checkout creation.
@@ -1487,6 +1507,22 @@ pub struct ClientCreateCheckoutSessionRequest {
         alias = "disableProcessorRecovery"
     )]
     pub disable_processor_recovery: bool,
+    /// Business purchase. Requires buyer_country_code (ISO 3166-1 alpha-2).
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "buyerIsBusiness"
+    )]
+    pub buyer_is_business: bool,
+    /// Business registration number, distinct from a tax ID. Required for non-GB businesses; maximum 64 characters.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "businessRegistrationNumber"
+    )]
+    pub business_registration_number: String,
 }
 
 /// The request of CreateCheckoutSession.
@@ -3082,6 +3118,22 @@ pub struct UserCreateCheckoutSessionRequest {
         alias = "taxIdCollection"
     )]
     pub tax_id_collection: Option<CheckoutTaxIdCollection>,
+    /// Business purchase. Requires buyer_country_code (ISO 3166-1 alpha-2).
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "buyerIsBusiness"
+    )]
+    pub buyer_is_business: bool,
+    /// Business registration number, distinct from a tax ID. Required for non-GB businesses; maximum 64 characters.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::runtime::is_default",
+        deserialize_with = "crate::runtime::null_default",
+        alias = "businessRegistrationNumber"
+    )]
+    pub business_registration_number: String,
 }
 
 /// Request of UserCreatePortalSession.

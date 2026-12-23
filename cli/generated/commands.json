@@ -19813,6 +19813,18 @@
                   "flag": "--disable-processor-recovery",
                   "summary": "Opt out of Stripe-hosted recovery when an application needs revocable checkout.",
                   "type": "bool"
+                },
+                {
+                  "field": "checkout_session.buyer_is_business",
+                  "flag": "--buyer-is-business",
+                  "summary": "Business purchase. Requires buyer_country_code (ISO 3166-1 alpha-2).",
+                  "type": "bool"
+                },
+                {
+                  "field": "checkout_session.business_registration_number",
+                  "flag": "--business-registration-number",
+                  "summary": "Business registration number, distinct from a tax ID. Required for non-GB businesses; maximum 64 characters.",
+                  "type": "string"
                 }
               ],
               "http": "POST /v1/{parent=orgs/*/projects/*/envs/*}/checkout_sessions",
