@@ -165493,9 +165493,9 @@
       "kind": "Bucket",
       "message": "sylphx.data.v1.Bucket",
       "meters": [
-        "data.storage.bytes",
-        "data.requests",
-        "data.egress.bytes"
+        "data.object_storage_mib_hours",
+        "data.object_operations",
+        "data.object_egress_bytes"
       ],
       "parent_pattern": "orgs/{org}/projects/{project}/envs/{env}",
       "pattern": "orgs/{org}/projects/{project}/envs/{env}/buckets/{bucket}",
