@@ -431,3 +431,29 @@ describe('Clean-cut 8-pillar @sylphx/sdk facade', () => {
 		expect(mock.calls.some((c) => c.path.endsWith('releases:deploy'))).toBe(true)
 	})
 })
+
+test('AI requests use the configured platform prefix, including POST streams', async () => {
+	const mock = mockFetch((url, init, body) => {
+		expect(url.origin).toBe('https://platform.test')
+		expect(url.pathname.startsWith('/tenant/v1/')).toBe(true)
+		expect(init.method).toBe('POST')
+		if (!(body as { stream?: boolean }).stream) return Response.json({ id: 'ok' })
+		expect(new Headers(init.headers).get('accept')).toBe('text/event-stream')
+		expect(new Headers(init.headers).get('content-type')).toBe('application/json')
+		return new Response('data: {"id":"first"}\n\ndata: [DONE]\n\n', {
+			headers: { 'content-type': 'text/event-stream' },
+		})
+	})
+	const sx = createSylphx({
+		baseUrl: 'https://platform.test/tenant/',
+		apiKey: 'sylphx_sk_test',
+		fetch: mock.fetch,
+	})
+	const input = { model: 'test/model', messages: [{ role: 'user', content: 'hello' }] }
+	await sx.ai.chat(input)
+	await sx.ai.embeddings({ model: input.model, input: 'hello' })
+	const chunks = []
+	for await (const chunk of sx.ai.chat({ ...input, stream: true })) chunks.push(chunk)
+	expect(chunks).toEqual([{ id: 'first' }])
+	expect(mock.calls).toHaveLength(3)
+})

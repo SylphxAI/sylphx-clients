@@ -150,6 +150,8 @@ export interface Call {
 	 * header; mutations need `effectIds` to retry an ambiguous result).
 	 */
 	origin?: string
+	/** AI protocol uses the configured platform URL, not a custom Auth domain. */
+	platformProtocol?: boolean
 	/**
 	 * Every attempt carries `Sylphx-Effect-Id`, one per logical call
 	 * (`ServiceInfo.effect_ids`), so a mutation is retried safely.
@@ -423,6 +425,10 @@ export class Client {
 		try {
 			if (signal?.aborted) return
 			const init: RequestInit = { method: call.method, headers, signal: controller.signal }
+			if (call.method === 'POST' && call.body !== undefined) {
+				headers['content-type'] = 'application/json'
+				init.body = JSON.stringify(toWire(call.bodyType, call.body))
+			}
 			if (this.redirect !== undefined) init.redirect = this.redirect
 			if (this.cache !== undefined) init.cache = this.cache
 			const response = await this.fetchImpl(url, init)
@@ -459,7 +465,7 @@ export class Client {
 	}
 
 	async call<T>(call: Call, options?: CallOptions): Promise<T> {
-		const protocol = call.origin !== undefined
+		const protocol = call.platformProtocol === true || call.origin !== undefined
 		const moneyClientDoor = protocol && call.path.startsWith('/v1/money/')
 		// A white-label Auth origin never handles the platform's Data/Realtime/Money calls.
 		const base =

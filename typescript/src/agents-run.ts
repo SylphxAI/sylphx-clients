@@ -2,6 +2,8 @@
 import { AgentsApi, type AgentSession, type SessionEvent, type SessionTurnExecution, type TurnTokenUsage } from './agents.js'
 import { type Client, fromWire, pathParam } from './runtime.js'
 
+const efforts = ['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max'] as const
+
 export interface RunAgentSessionOptions {
 	client: Client
 	/** Full environment resource name. */
@@ -9,6 +11,8 @@ export interface RunAgentSessionOptions {
 	agent?: string
 	/** Exact catalog ID, required when creating an Agent. */
 	model?: string
+	/** Reasoning effort for a new Agent. Supply a bare catalog ID. */
+	effort?: (typeof efforts)[number]
 	instructions?: string
 	session?: string
 	forkFrom?: { session: string; throughEventSequence?: string }
@@ -69,6 +73,11 @@ function stepTotals(events: SessionEvent[]): TurnTokenUsage | undefined {
 export async function runAgentSession(options: RunAgentSessionOptions): Promise<RunAgentSessionResult> {
 	const { client, env, agent, model, instructions, prompt, forkFrom, signal, onDelta, onEvent } = options
 	if (options.session !== undefined && forkFrom) throw new TypeError('Choose session or forkFrom, not both')
+	const effort = options.effort
+	if (effort !== undefined && (!efforts.includes(effort) || !model?.trim() || model.includes('#') || agent !== undefined || options.session !== undefined || forkFrom)) {
+		throw new TypeError('effort requires a new agent with a single bare model and a supported effort')
+	}
+	const selection = effort === undefined ? model : `${model}#${effort}`
 	const api = new AgentsApi(client)
 	const call = <T>(operation: () => Promise<T>) => observe(operation, signal)
 	let session: AgentSession
@@ -80,7 +89,7 @@ export async function runAgentSession(options: RunAgentSessionOptions): Promise<
 	} else {
 		if (!agent && !model) throw new TypeError('model is required when creating an agent')
 		const name = agent ?? (await call(() => api.agents.create({
-			parent: env, agent: { spec: { instructions, models: { primary: model, light: model } } },
+			parent: env, agent: { spec: { instructions, models: { primary: selection, light: selection } } },
 		}))).name
 		if (!name) throw new Error('Agent response has no name')
 		session = await call(() => api.agentSessions.create({ parent: env, agentSession: { agent: name } }))

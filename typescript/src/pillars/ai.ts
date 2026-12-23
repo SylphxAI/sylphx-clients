@@ -100,14 +100,29 @@ export class AiPillar {
 	}
 
 	/** Invokes the OpenAI-compatible AI Gateway `/v1/chat/completions` endpoint using Sylphx credentials. */
-	chat<T = Record<string, unknown>>(input: ChatCompletionInput): Promise<T> {
-		return this.ctx.client.call<T>({
+	chat<T = Record<string, unknown>>(input: ChatCompletionInput & { stream: true }, signal?: AbortSignal): AsyncGenerator<T>
+	chat<T = Record<string, unknown>>(input: ChatCompletionInput & { stream?: false }): Promise<T>
+	chat<T = Record<string, unknown>>(input: ChatCompletionInput, signal?: AbortSignal): Promise<T> | AsyncGenerator<T>
+	chat<T = Record<string, unknown>>(input: ChatCompletionInput, signal?: AbortSignal): Promise<T> | AsyncGenerator<T> {
+		const call = {
 			method: 'POST',
 			path: '/v1/chat/completions',
-			origin: 'https://api.sylphx.com',
+			platformProtocol: true,
 			mutation: true,
 			body: input,
-		})
+		} as const
+		if (!input.stream) return this.ctx.client.call<T>(call)
+		const frames = this.ctx.client.streamFrames(call, signal)
+		return (async function* () {
+			for await (const frame of frames) {
+				if (frame.data === '[DONE]') return
+				const chunk = JSON.parse(frame.data)
+				if (frame.event === 'error' || chunk?.error) throw new Error('AI Gateway stream failed')
+				yield chunk as T
+			}
+			signal?.throwIfAborted()
+			throw new Error('AI Gateway stream ended before [DONE]')
+		})()
 	}
 
 	/** Invokes the OpenAI-compatible AI Gateway `/v1/embeddings` endpoint using Sylphx credentials. */
@@ -115,7 +130,7 @@ export class AiPillar {
 		return this.ctx.client.call<T>({
 			method: 'POST',
 			path: '/v1/embeddings',
-			origin: 'https://api.sylphx.com',
+			platformProtocol: true,
 			mutation: true,
 			body: input,
 		})

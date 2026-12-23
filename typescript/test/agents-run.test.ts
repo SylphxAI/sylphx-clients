@@ -101,7 +101,10 @@ test('creates an agent and session, sends the prompt, and decodes the turn respo
 			expect(init.method).toBe('POST')
 			expect(url.pathname).toBe(`/v1/${env}/agents`)
 			expect(JSON.parse(String(init.body))).toEqual({
-				spec: { instructions: 'Be brief', models: { primary: 'test/model', light: 'test/model' } },
+				spec: {
+					instructions: 'Be brief',
+					models: { primary: 'test/model#high', light: 'test/model#high' },
+				},
 			})
 			return Response.json({ name: agent })
 		},
@@ -119,6 +122,7 @@ test('creates an agent and session, sends the prompt, and decodes the turn respo
 		client,
 		env,
 		model: 'test/model',
+		effort: 'high',
 		instructions: 'Be brief',
 		prompt: 'Prompt',
 	})
@@ -260,5 +264,15 @@ test('creates a session for a supplied agent and cancels an open SSE read on abo
 	abort.abort(reason)
 	await expect(pending).rejects.toBe(reason)
 	expect(cancelled).toBe(true)
+	done()
+})
+
+test('effort cannot override a pinned model or duplicate an effort suffix', async () => {
+	const { client, done } = mock()
+	for (const options of [{ agent }, { model: 'test/model#low' }, { session: source }]) {
+		await expect(
+			runAgentSession({ client, env, prompt: 'Prompt', effort: 'high', ...options }),
+		).rejects.toThrow(TypeError)
+	}
 	done()
 })
