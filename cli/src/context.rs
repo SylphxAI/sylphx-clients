@@ -473,39 +473,9 @@ pub fn default_link_for(start: &Path, org: Option<&str>) -> Result<Option<Link>,
     Ok(link.filter(|l| l.org.is_empty() || org_id(&l.org) == selected))
 }
 
-/// The nearest `.sylphx/project.json` at or above `start` that names an org,
-/// project or env.
-///
-/// A file in another shape (the older `{orgId, projectId}` link) parses as an
-/// empty link; it is not a link, so the walk goes on upward and, with none
-/// found, the key's own scope (`whoami`) applies. One warning names the file.
-pub fn find_link(start: &Path) -> Option<(PathBuf, Link)> {
-    let mut dir = Some(start);
-    while let Some(d) = dir {
-        let p = d.join(".sylphx").join("project.json");
-        if let Ok(text) = std::fs::read_to_string(&p) {
-            match serde_json::from_str::<Link>(&text) {
-                Ok(link) if link != Link::default() => return Some((p, link)),
-                _ => eprintln!(
-                    "warning: ignoring {}: not a link (expected org, project or env)",
-                    p.display()
-                ),
-            }
-        }
-        dir = d.parent();
-    }
-    None
-}
-
-pub fn write_link(dir: &Path, link: &Link) -> Result<PathBuf, String> {
-    link.validate()?;
-    let d = dir.join(".sylphx");
-    std::fs::create_dir_all(&d).map_err(|e| format!("{}: {e}", d.display()))?;
-    let p = d.join("project.json");
-    let text = serde_json::to_string_pretty(link).map_err(|e| e.to_string())? + "\n";
-    std::fs::write(&p, text).map_err(|e| format!("{}: {e}", p.display()))?;
-    Ok(p)
-}
+#[path = "link_git.rs"]
+mod link_git;
+pub use link_git::{find_link, write_link};
 
 /// The credential a command runs as, and where it came from.
 pub struct Resolved {
