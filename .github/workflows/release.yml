@@ -234,7 +234,7 @@ jobs:
         run: |
           set -euo pipefail
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" dist/* --clobber
+            echo "Existing release: verify the original assets without replacing them"
           else
             flags="--latest=false"
             [ "${{ needs.check.outputs.prerelease }}" = true ] && flags="$flags --prerelease"
@@ -245,7 +245,27 @@ jobs:
           Verify a binary: \`gh attestation verify <file> --repo ${GITHUB_REPOSITORY}\`
           npm: \`@sylphx/cli\`, \`@sylphx/mcp\`, \`@sylphx/sdk\` · crates.io: \`sylphx-cli\`, \`sylphx-mcp\`, \`sylphx\`"
           fi
-          gh release view "$TAG" --json assets --jq '.assets[].name'
+      - name: Verify published binaries and clean bootstrap before Latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          gh release download "$TAG" --dir "$tmp"
+          cmp cli/install.sh "$tmp/install.sh"
+          source_sha=$(git rev-parse HEAD)
+          for asset in sylphx-cli-{linux,darwin}-{x64,arm64}; do
+            gh attestation verify "$tmp/$asset" --repo "$GITHUB_REPOSITORY" \
+              --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" \
+              --source-ref "refs/tags/$TAG" --source-digest "$source_sha"
+          done
+          (cd "$tmp" && sha256sum sylphx-cli-* install.sh | diff - SHA256SUMS)
+          env -i HOME="$tmp/home" PATH=/usr/bin:/bin SYLPHX_VERSION="$TAG" \
+            SYLPHX_SHA256="$(sha256sum "$tmp/sylphx-cli-linux-x64" | cut -d" " -f1)" \
+            sh .release-control/cli/install.sh
+          cmp "$tmp/sylphx-cli-linux-x64" "$tmp/home/.local/bin/sylphx"
+          test "$(env -i HOME="$tmp/home" PATH=/usr/bin:/bin "$tmp/home/.local/bin/sylphx" --version)" = "sylphx ${TAG#v}"
           python3 -I .release-control/scripts/mark-latest-release.py
 
   # npm packages with npm provenance. The one job on a GitHub-hosted runner:

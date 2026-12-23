@@ -6,6 +6,7 @@
 # Environment:
 #   SYLPHX_VERSION   a release version (0.24.0) instead of the latest
 #   SYLPHX_BIN_DIR   install directory (default ~/.local/bin)
+#   SYLPHX_SHA256    optional independent SHA256 pin for the platform binary
 #
 # The binary is checked against the release's SHA256SUMS. Its build provenance
 # (Sigstore-signed, GitHub-built) verifies with:
@@ -43,6 +44,10 @@ fetch "${base}/${asset}" "${tmp}/${asset}"
 fetch "${base}/SHA256SUMS" "${tmp}/SHA256SUMS"
 
 want="$(grep " ${asset}\$" "${tmp}/SHA256SUMS" | cut -d' ' -f1)"
+if [ -n "${SYLPHX_SHA256:-}" ] && [ "$want" != "$SYLPHX_SHA256" ]; then
+  echo "sylphx: release checksum differs from pinned SHA256; not installed" >&2
+  exit 1
+fi
 if command -v sha256sum >/dev/null 2>&1; then got="$(sha256sum "${tmp}/${asset}" | cut -d' ' -f1)"
 else got="$(shasum -a 256 "${tmp}/${asset}" | cut -d' ' -f1)"; fi
 if [ -z "$want" ] || [ "$want" != "$got" ]; then
