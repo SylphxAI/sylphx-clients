@@ -2907,15 +2907,35 @@ async fn events_listen_relays_a_published_event_signed_to_the_local_url() {
     let key = base64::engine::general_purpose::STANDARD
         .decode(LISTEN_SECRET.trim_start_matches("whsec_"))
         .unwrap();
-    let mut mac = <hmac::Hmac<sha2::Sha256> as hmac::Mac>::new_from_slice(&key).unwrap();
-    hmac::Mac::update(
-        &mut mac,
-        format!("01HMSG.{timestamp}.{}", got.body).as_bytes(),
-    );
-    let expected = format!(
-        "v1,{}",
-        base64::engine::general_purpose::STANDARD.encode(hmac::Mac::finalize(mac).into_bytes())
-    );
+    let expected = {
+        use sha2::{Digest, Sha256};
+        let mut kblock = [0u8; 64];
+        if key.len() > 64 {
+            kblock[..32].copy_from_slice(&Sha256::digest(&key));
+        } else {
+            kblock[..key.len()].copy_from_slice(&key);
+        }
+        let mut ipad = [0x36u8; 64];
+        let mut opad = [0x5cu8; 64];
+        for i in 0..64 {
+            ipad[i] ^= kblock[i];
+            opad[i] ^= kblock[i];
+        }
+        let mut inner = Sha256::new();
+        inner.update(ipad);
+        inner.update(b"01HMSG.");
+        inner.update(timestamp.as_bytes());
+        inner.update(b".");
+        inner.update(got.body.as_bytes());
+        let mut outer = Sha256::new();
+        outer.update(opad);
+        outer.update(inner.finalize());
+        let tag = outer.finalize();
+        format!(
+            "v1,{}",
+            base64::Engine::encode(&base64::engine::general_purpose::STANDARD, tag)
+        )
+    };
     assert_eq!(header("webhook-signature"), expected);
     assert_eq!(
         serde_json::from_str::<Value>(&got.body).unwrap(),
