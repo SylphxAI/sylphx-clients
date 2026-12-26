@@ -22,9 +22,8 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use base64::Engine as _;
 use clap::{Arg, ArgAction, ArgMatches, Command};
-use hmac::{Hmac, Mac};
 use serde_json::{json, Map, Value};
-use sha2::Sha256;
+use sha2::{Digest, Sha256};
 use sylphx::events::{CloudEvent, LeaseQueueMessagesResponse, LeasedMessage, MessageLease};
 use sylphx::Client;
 
@@ -188,16 +187,33 @@ fn secret(given: Option<&str>) -> Result<String, String> {
 }
 
 /// The Standard Webhooks `v1,<base64 HMAC-SHA256>` of `body`.
+fn hmac_sha256(key: &[u8], parts: &[&[u8]]) -> [u8; 32] {
+    let mut kpad = [0u8; 64];
+    if key.len() > 64 {
+        kpad[..32].copy_from_slice(&Sha256::digest(key));
+    } else {
+        kpad[..key.len()].copy_from_slice(key);
+    }
+    let mut inner = Sha256::new();
+    let ipad = kpad.map(|x| x ^ 0x36);
+    inner.update(ipad);
+    for p in parts {
+        inner.update(p);
+    }
+    let inner_dig = inner.finalize();
+    let mut outer = Sha256::new();
+    let opad = kpad.map(|x| x ^ 0x5c);
+    outer.update(opad);
+    outer.update(inner_dig);
+    outer.finalize().into()
+}
+
 pub fn sign(key: &[u8], id: &str, timestamp: i64, body: &[u8]) -> String {
-    let mut mac = Hmac::<Sha256>::new_from_slice(key).expect("HMAC takes any key length");
-    mac.update(id.as_bytes());
-    mac.update(b".");
-    mac.update(timestamp.to_string().as_bytes());
-    mac.update(b".");
-    mac.update(body);
+    let ts = timestamp.to_string();
+    let dig = hmac_sha256(key, &[id.as_bytes(), b".", ts.as_bytes(), b".", body]);
     format!(
         "v1,{}",
-        base64::engine::general_purpose::STANDARD.encode(mac.finalize().into_bytes())
+        base64::engine::general_purpose::STANDARD.encode(dig)
     )
 }
 

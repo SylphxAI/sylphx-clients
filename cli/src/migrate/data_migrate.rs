@@ -6,7 +6,6 @@ use std::{
     process::{Command, ExitStatus, Stdio},
 };
 
-use percent_encoding::percent_decode_str;
 use url::Url;
 
 use crate::Failure;
@@ -380,9 +379,8 @@ impl ConnectionArgs {
         let url = Url::parse(url).map_err(|_| invalid())?;
         let address_host = url.host_str().ok_or_else(invalid)?;
         let host = address_host.trim_start_matches('[').trim_end_matches(']');
-        let password = percent_decode_str(url.password().ok_or_else(invalid)?)
-            .decode_utf8()
-            .map_err(|_| invalid())?;
+        let password =
+            percent_decode_utf8(url.password().ok_or_else(invalid)?).map_err(|_| invalid())?;
         if password.is_empty() || password.contains('\0') {
             return Err(invalid());
         }
@@ -401,7 +399,7 @@ impl ConnectionArgs {
             user: url.username().into(),
             database: url.path().strip_prefix('/').ok_or_else(invalid)?.into(),
             ca,
-            password: password.into_owned(),
+            password,
         })
     }
 
@@ -588,3 +586,30 @@ fn child_result(status: ExitStatus) -> Result<()> {
 
 #[cfg(test)]
 mod tests;
+
+fn percent_decode_utf8(input: &str) -> std::result::Result<String, ()> {
+    let bytes = input.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i] == b'%' && i + 2 < bytes.len() {
+            if let (Some(hi), Some(lo)) = (hex_val(bytes[i + 1]), hex_val(bytes[i + 2])) {
+                out.push((hi << 4) | lo);
+                i += 3;
+                continue;
+            }
+        }
+        out.push(bytes[i]);
+        i += 1;
+    }
+    String::from_utf8(out).map_err(|_| ())
+}
+
+fn hex_val(b: u8) -> Option<u8> {
+    match b {
+        b'0'..=b'9' => Some(b - b'0'),
+        b'a'..=b'f' => Some(b - b'a' + 10),
+        b'A'..=b'F' => Some(b - b'A' + 10),
+        _ => None,
+    }
+}

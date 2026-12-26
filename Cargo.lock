@@ -2751,11 +2751,9 @@ dependencies = [
  "clap_complete",
  "futures-util",
  "getrandom 0.2.17",
- "hmac 0.12.1",
  "keyring",
  "libc",
  "parking_lot",
- "percent-encoding",
  "reqwest",
  "serde",
  "serde_json",
@@ -2828,7 +2826,6 @@ dependencies = [
 name = "sylphx-resource-codec"
 version = "0.1.82"
 dependencies = [
- "chrono",
  "heck",
  "serde",
  "serde_json",

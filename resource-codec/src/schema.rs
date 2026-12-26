@@ -173,9 +173,7 @@ fn ty(ix: &Index, t: &Type, v: &Value, at: &str) -> Result<(), ApiError> {
         Type::Message { name } => validate(ix, name, v, at)?,
         Type::WellKnown { wkt } => match wkt.as_str() {
             "timestamp" => {
-                let ok = v
-                    .as_str()
-                    .is_some_and(|s| chrono::DateTime::parse_from_rfc3339(s).is_ok());
+                let ok = v.as_str().is_some_and(crate::rfc3339::is_rfc3339);
                 if !ok {
                     return bad("an RFC 3339 timestamp");
                 }
