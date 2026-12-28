@@ -10,12 +10,14 @@ use crate::eligibility::{check_kind, Declarable};
 use crate::error::Issue;
 use crate::registry::{Field, FieldType, Registry};
 
+include!("name_char.sx");
+
 /// Whether `name` is a slug: `^[a-z][a-z0-9-]{0,62}$`.
 pub fn is_slug(name: &str) -> bool {
     let mut chars = name.chars();
     matches!(chars.next(), Some(c) if c.is_ascii_lowercase())
         && name.len() <= 63
-        && chars.all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
+        && chars.all(|c| name_char(c.into(), false))
 }
 
 /// Every problem in `decls`; empty when the file is sound.
@@ -129,9 +131,7 @@ fn issue(location: String, message: String) -> Issue {
 }
 
 fn label_ok(s: &str) -> bool {
-    s.len() <= 63
-        && s.chars()
-            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_' || c == '-')
+    s.len() <= 63 && s.chars().all(|c| name_char(c.into(), true))
 }
 
 /// Checks the members of `obj` against the fields of one message, and its

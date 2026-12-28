@@ -1,0 +1,10 @@
+// Slug tails and labels allow lowercase letters, digits and hyphens.
+// Only labels allow underscores.
+fn name_char(b: u64, label: bool) -> bool {
+    if b == 45 { return true; }
+    if b < 48 { return false; }
+    if b <= 57 { return true; }
+    if b == 95 { return label; }
+    if b < 97 { return false; }
+    b <= 122
+}
