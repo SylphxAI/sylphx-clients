@@ -1,0 +1,10 @@
+// SQL words and dollar tags: all UTF-8 bytes above ASCII belong to a word.
+// A digit can continue but never start one. Dollar signs are handled by scan.
+fn word_byte(b: u64, first: bool) -> bool {
+    if b < 48 { return false; }
+    if b <= 57 { return !first; }
+    if b < 65 { return false; }
+    if b <= 90 || b == 95 { return true; }
+    if b < 97 { return false; }
+    b <= 122 || b >= 128
+}

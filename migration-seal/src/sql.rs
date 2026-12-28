@@ -38,12 +38,7 @@ pub(super) struct Statement<'a> {
     pub(super) comments: Vec<&'a str>,
 }
 
-fn word_start(b: u8) -> bool {
-    b == b'_' || b.is_ascii_alphabetic() || !b.is_ascii()
-}
-fn word_part(b: u8) -> bool {
-    word_start(b) || b.is_ascii_digit()
-}
+include!("word_byte.sx");
 
 pub(super) fn scan(sql: &str) -> Result<Vec<Statement<'_>>, usize> {
     scan_inner(sql, false)
@@ -159,8 +154,8 @@ fn scan_inner(sql: &str, parameters: bool) -> Result<Vec<Statement<'_>>, usize> 
             Kind::Symbol
         } else if b == b'$' {
             let mut end = i;
-            if bytes.get(end).is_some_and(|&b| word_start(b)) {
-                while bytes.get(end).is_some_and(|&b| word_part(b)) {
+            if bytes.get(end).is_some_and(|&b| word_byte(b.into(), true)) {
+                while bytes.get(end).is_some_and(|&b| word_byte(b.into(), false)) {
                     end += 1;
                 }
             }
@@ -170,8 +165,11 @@ fn scan_inner(sql: &str, parameters: bool) -> Result<Vec<Statement<'_>>, usize> 
             let tag = &sql[start..=end];
             i = end + 1 + sql[end + 1..].find(tag).ok_or(line)? + tag.len();
             Kind::String
-        } else if word_start(b) {
-            while bytes.get(i).is_some_and(|&b| word_part(b) || b == b'$') {
+        } else if word_byte(b.into(), true) {
+            while bytes
+                .get(i)
+                .is_some_and(|&b| word_byte(b.into(), false) || b == b'$')
+            {
                 i += 1;
             }
             Kind::Word
